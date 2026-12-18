@@ -1,0 +1,53 @@
+# PuzzleOS: context for Claude
+
+Keep the "State" and "Next" sections current after every round.
+
+## What PuzzleOS is
+- Successor of FreeLFS (discontinued 2026-12-18; repo github.com/wasselnl77-hash/freelfs, local ~/Dokumente/FreeLFS).
+  Same owner. Public repo github.com/wasselnl77-hash/puzzleos, image ghcr.io/wasselnl77-hash/puzzleos:latest.
+- Fedora atomic (bootc) image FROM ghcr.io/ublue-os/kinoite-main:latest (Universal Blue; since late 2026 that base is
+  built on Fedora Remix Atomic Desktops, os-release ID=fedora-remix, Fedora 45). KDE Plasma 6.
+- Audience: people who build their OS themselves (Gentoo-like); PuzzleOS Base = ready desktop for beginners.
+- Layout: Containerfile, build_files/build.sh (dnf5 installs, os-release, services), system_files/ (copied to /),
+  disk_config/iso.toml, .github/workflows/build.yml (image, every push + daily) and build-disk.yml (ISO, manual
+  dispatch only; runs on ubuntu-24.04 because osbuild mounts fail on 26.04). docs/PLAN.md = phases.
+
+## How work is done
+- Opus coordinates, reviews every screenshot, commits and pushes (pre-authorized for this repo). Sonnet writes code
+  (user, 2026-12-18); opencode with opencode/deepseek-v4.1-flash-free may test. Agents never commit.
+- No podman on the host; image builds only on GitHub. Watch runs with the API (token file, see FreeLFS memory).
+  ISO: dispatch build-disk.yml after the image build of the wanted commit finished; artifact = zip with
+  bootiso/install.iso (~4.7 GB).
+- Host: 7 GB RAM laptop; a Plasma VM needs ~2.5 GB free. Check `free -m` first; if the user's browser uses the RAM,
+  ask instead of starting (the host froze twice in 2026-12).
+- Never run sudo on the host. Releases/publishing need the user's OK.
+
+## Decisions (user)
+- Look: purple-magenta low-poly wallpaper "PuzzleOS Facets" (branding/facets.py, COLS = 9.7 as in the approved
+  mockup), solid panel on the LEFT without any outline, menu button at the bottom with the P> logo
+  (branding/logo.svg: P + chevron with a round socket), accent #9a4fcf, NO accent picker. Calm, not "look at me",
+  not "AI-ish". Ask before UX changes.
+- Pinned: Help Center (own app puzzle-help), Discover, Mission Center (Flathub, preinstalled on first online
+  boot), kitty.
+- flpkg (name kept, "fits the lore"): one command over Flathub + Distrobox boxes (apt/pacman/dnf); Nix later.
+- Put: own file-snapshot tool (btrfs, read-only snapshots of /var/home), bare-bones GUI with hidden depth.
+- pry: making the read-only system writable, deliberately hard, cryptic compiler-like errors, deeply documented,
+  ends with "return while you can." Spec: docs/PRY-SPEC.md (approved, not built).
+
+## State (2026-12-19)
+- Built and pushed: look, Help Center, kitty, Mission Center preinstall, flpkg (28 mock checks), Put v1 (150 mock
+  checks + 12-mutation negative control), btrfs root (usr/lib/bootc/install), os-release ID=fedora (needed by the
+  ISO builder), dnf/apt/pacman hint (etc/profile.d/puzzleos-pkg-hint.sh: explains the read-only system and points
+  to flpkg/Discover).
+- First ISO (commit 623bbd5, without Put) built 2026-12-18; on the user's Ventoy stick as
+  puzzleos-base-20261218.iso with TODO-test-puzzleos.txt. Never booted in our VM (no RAM). The user tested it
+  (with DeepSeek's help, "a lot of troubleshooting"): "everything seems to work"; `install via the terminal` was
+  refused as read-only (= dnf on an atomic system; the hint above answers it). No written report yet.
+- Unknown: whether /var/home is its own btrfs subvolume on an installed system (Put needs it); Put's real btrfs
+  test (tests/put/vm-btrfs.sh) has not run; polkit prompts, Dolphin menus, the update path unit untested.
+
+## Next
+1. Live ISO (try without installing), probably Universal Blue's Titanoboa.
+2. VM/real test of Put (vm-btrfs.sh as root, subvolume question).
+3. pry (docs/PRY-SPEC.md).
+4. cosign signing key (secret SIGNING_SECRET), then NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.
