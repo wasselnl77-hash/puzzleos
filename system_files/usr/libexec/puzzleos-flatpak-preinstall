@@ -1,0 +1,12 @@
+#!/bin/bash
+# Runs `flatpak preinstall` when the preinstall list changed (new system or new image).
+# Needs network: on failure systemd retries later (see the .service file).
+set -eu
+STATE=/var/lib/puzzleos
+mkdir -p "$STATE"
+want=$(cat /usr/share/flatpak/preinstall.d/*.preinstall /etc/flatpak/preinstall.d/*.preinstall 2>/dev/null | sha256sum | cut -d' ' -f1)
+[ "$(cat "$STATE/flatpak-preinstall.sha" 2>/dev/null || true)" = "$want" ] && exit 0
+# Make sure Flathub is there (the Fedora/Universal Blue images usually have it already).
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak preinstall -y --system
+echo "$want" > "$STATE/flatpak-preinstall.sha"

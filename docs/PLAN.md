@@ -25,13 +25,21 @@ Decided (2026-12-18):
    - panel layout (where the taskbar is, how it looks), wallpaper and icons;
    - login screen (SDDM) and boot splash (Plymouth).
    - Direction to be decided with the user (mockups first).
-4. **First start:** a welcome screen. It covers Flathub apps via Discover, how updates work, and the Base vs. pieces choice.
+   - **Done (first version, untested in a VM):** Look-and-Feel package `org.puzzleos.base` (bottom panel 44 px, Menu button
+     with logo, pinned Help Center / Discover / Mission Center / kitty, tray, clock with date below), placeholder logo
+     (`puzzleos-logo`, grey outline), neutral grey accent, quiet grey wallpaper "PuzzleOS Hills". Each is one file to swap (`branding/hills.svg`
+     is the wallpaper source).
+   - **Still open:** colour scheme and window decoration of our own, icons, SDDM and Plymouth.
+4. **First start:** a welcome screen. (Partly done: the **Help Center** `puzzle-help` is in; it does not start by itself yet.) It covers Flathub apps via Discover, how updates work, and the Base vs. pieces choice.
 5. **Signing:** a cosign key pair, with the private key stored as the repository secret `SIGNING_SECRET`. The workflow
    then signs every image; until then images are unsigned.
 6. **Test:**
    - in QEMU, from the ISO: install, update, roll back;
    - then on the two laptops (HP 255 G10 AMD, Acer Intel), including wired headphones, the problem FreeLFS never solved.
 7. **NVIDIA variant:** `kinoite-nvidia` as a second image, `puzzleos-nvidia`.
+
+Also in Base: Mission Center is installed from Flathub by `puzzleos-flatpak-preinstall.service` on the first online boot
+(Fedora has no RPM for it); kitty and the Help Center (PyQt6 + QML, texts in `/usr/share/puzzle-help/content/en`) are in the image.
 
 ## Phase 2: pieces and the `puzzle` tool
 

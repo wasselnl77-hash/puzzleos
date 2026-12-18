@@ -1,0 +1,6 @@
+# Help Center pages in order: FILE|Title
+welcome.md|Welcome
+apps.md|Installing apps
+updates.md|Updates and going back
+files.md|Your files and backups
+help.md|Getting help

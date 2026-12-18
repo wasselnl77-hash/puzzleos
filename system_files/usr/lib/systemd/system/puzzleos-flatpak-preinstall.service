@@ -1,0 +1,15 @@
+[Unit]
+Description=Install PuzzleOS default Flatpak apps (Mission Center)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/puzzleos-flatpak-preinstall
+# Offline on first boot? Try again every 5 minutes, without a retry limit.
+Restart=on-failure
+RestartSec=300
+
+[Install]
+WantedBy=multi-user.target

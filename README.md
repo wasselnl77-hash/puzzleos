@@ -11,6 +11,8 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
 - Built on [Universal Blue](https://universal-blue.org/) (Fedora atomic with codecs and drivers included).
 - **Atomic updates:** the whole system is one image. An update swaps it for the newest one and keeps your files; if
   something breaks, start the previous version from the boot menu or run `bootc rollback`.
+- The desktop: panel at the bottom, a "Menu" button at the left, Help Center, Discover, Mission Center and the kitty
+  terminal pinned, tray and clock at the right. A built-in Help Center explains the basics.
 - Apps come from Flathub (Discover), so they never touch the system image.
 
 ### Switch an existing Fedora atomic system to PuzzleOS

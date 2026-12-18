@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher for the PuzzleOS Help Center (Python + PyQt6 + QML, see /usr/share/puzzle-help).
+exec python3 /usr/share/puzzle-help/puzzle-help.py "$@"

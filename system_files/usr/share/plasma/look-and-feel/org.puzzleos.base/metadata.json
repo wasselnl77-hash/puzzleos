@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "PuzzleOS" }],
+        "Category": "",
+        "Description": "The PuzzleOS Base desktop: bottom panel, Menu button, grey accent",
+        "Id": "org.puzzleos.base",
+        "License": "Apache-2.0",
+        "Name": "PuzzleOS Base",
+        "Website": "https://github.com/wasselnl77-hash/puzzleos"
+    }
+}

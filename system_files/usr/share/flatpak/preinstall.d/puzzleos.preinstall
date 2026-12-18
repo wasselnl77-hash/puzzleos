@@ -1,0 +1,4 @@
+# Flatpak apps every PuzzleOS Base system gets (installed by puzzleos-flatpak-preinstall.service).
+# Users can uninstall them; they are not put back.
+[Flatpak Preinstall io.missioncenter.MissionCenter]
+Branch=stable
