@@ -30,10 +30,13 @@ if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VAR
 # kitty: the terminal pinned in the taskbar (Konsole stays installed as a fallback).
 # python3-pyqt6: runtime of the Help Center (/usr/share/puzzle-help, Qt Quick/QML; no compiler needed).
 # distrobox: the containers behind flpkg (Ubuntu, Arch, Fedora boxes; podman is already in the image).
-dnf5 install -y kitty python3-pyqt6 distrobox
+# btrfs-progs: Put (snapshots of your files) calls `btrfs subvolume snapshot`; already in the base image, listed so it stays.
+dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
 chmod +x /usr/bin/puzzle-help /usr/bin/flpkg /usr/libexec/puzzleos-flatpak-preinstall
+# Put: the commands, the root helper, and the Dolphin service menus (Plasma 6 only shows service menus that are executable).
+chmod +x /usr/bin/put /usr/bin/put-gui /usr/libexec/put/put-helper /usr/share/kio/servicemenus/put.desktop /usr/share/kio/servicemenus/put-folder.desktop
 
 ### Default desktop for new users
 # Use kwriteconfig6 (not a shipped file) so existing keys in /etc/xdg/kdeglobals stay.
@@ -49,3 +52,5 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 # Installs Mission Center (Flatpak) once the machine is online; see system_files/usr/libexec/puzzleos-flatpak-preinstall.
 systemctl enable puzzleos-flatpak-preinstall.service
 systemctl enable podman.socket
+# Put: an hourly snapshot of the home folders, and one before each staged system update.
+systemctl enable put-auto.timer put-update.path

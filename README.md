@@ -34,6 +34,21 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
   Also: `flpkg remove`, `flpkg upgrade`, `flpkg search`, `flpkg list`, `flpkg help`; `--from=flatpak|apt|pacman|dnf`
   picks the source.
 
+### Getting files back (Put)
+
+**Put** is PuzzleOS's own tool for "put it back". The system takes a read-only btrfs snapshot of the home folders every
+hour and one before each system update. Open **Put**, drag the slider back in time, right-click a file and choose
+**Put back**: the old version appears next to the current one (`report (Tue 14:00).odt`), nothing is overwritten.
+Dolphin has **Older versions…** (files) and **Show deleted files here** (folders).
+
+- Keeps 24 hourly, 7 daily and 4 weekly snapshots; pinned snapshots and update snapshots (14 days) are kept; the oldest
+  unpinned go first when less than 10 % of the disk is free.
+- Terminal: `put list`, `put status`, `put back FILE [--from N|yesterday|2h ago|before update]`, `put undo`,
+  `put changed A [B]`, `put deleted [FOLDER]`, `put snap`, `put pin N`, `put unpin N`; every command takes `--json`.
+- Needs `/var/home` to be its own btrfs subvolume; otherwise `put status` and the window say so. Not tested on a real
+  install yet (tests: `tests/put/`, mock backend, plus `tests/put/vm-btrfs.sh` for a real btrfs in a VM).
+- Put protects against mistakes. It is not a backup: it lives on the same disk.
+
 ### Switch an existing Fedora atomic system to PuzzleOS
 
 ```bash

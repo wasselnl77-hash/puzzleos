@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Put
+GenericName=Get files back
+Comment=Go back in time and put old versions of your files back
+Exec=put-gui
+Icon=put
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=backup;restore;snapshot;undo;old versions;deleted files;history;

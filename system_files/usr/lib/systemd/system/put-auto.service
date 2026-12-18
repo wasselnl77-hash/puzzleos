@@ -1,0 +1,9 @@
+[Unit]
+Description=Put: take an hourly snapshot of the home folders and clean up old ones
+ConditionPathExists=/var/home
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/put/put-helper auto
+Nice=19
+IOSchedulingClass=idle

@@ -3,4 +3,5 @@ welcome.md|Welcome
 apps.md|Installing apps
 updates.md|Updates and going back
 files.md|Your files and backups
+getting-files-back.md|Getting files back
 help.md|Getting help

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Service
+# all files inherit from application/octet-stream (same as KDE's own file service menus)
+MimeType=application/octet-stream;
+Actions=putOlderVersions;
+X-KDE-Priority=TopLevel
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action putOlderVersions]
+Name=Older versions…
+Icon=put
+Exec=put-gui --file %f

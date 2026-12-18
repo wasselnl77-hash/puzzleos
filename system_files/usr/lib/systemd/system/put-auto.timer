@@ -1,0 +1,11 @@
+[Unit]
+Description=Put: hourly snapshots of the home folders
+
+[Timer]
+OnCalendar=hourly
+# After a night with the computer off, take one snapshot at the next start instead of none.
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

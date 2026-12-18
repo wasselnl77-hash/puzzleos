@@ -1,0 +1,22 @@
+#!/usr/bin/python3 -I
+"""put-helper: the only part of Put that runs as root. Started by pkexec (polkit action org.puzzleos.put.*), by
+put-auto.service (hourly) and by put-update.service (before system updates). Every argument is validated; paths are
+compiled in. Prints one JSON object. SPDX-License-Identifier: Apache-2.0"""
+import json
+import os
+import sys
+
+_lib = "/usr/lib/put"
+if os.geteuid() != 0 and "PKEXEC_UID" not in os.environ and os.environ.get("PUT_LIB"):
+    _lib = os.environ["PUT_LIB"]  # test builds only; never honoured for root
+sys.path.insert(0, _lib)
+import putlib  # noqa: E402
+
+try:
+    print(json.dumps(putlib.helper_main(sys.argv[1:]), ensure_ascii=False))
+except putlib.PutError as e:
+    print(str(e), file=sys.stderr)
+    sys.exit(2)
+except OSError as e:
+    print("put-helper: %s" % e, file=sys.stderr)
+    sys.exit(1)

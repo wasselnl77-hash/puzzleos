@@ -1,0 +1,11 @@
+[Unit]
+Description=Put: watch for a staged system update
+
+[Path]
+# libostree writes the staged deployment's description here (replaced atomically, so this fires on the rename).
+# It lives in /run, so it is gone after the reboot that applies the update: one snapshot per staged update.
+PathChanged=/run/ostree/staged-deployment
+Unit=put-update.service
+
+[Install]
+WantedBy=paths.target

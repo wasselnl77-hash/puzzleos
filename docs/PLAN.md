@@ -66,3 +66,26 @@ Also in Base: Mission Center is installed from Flathub by `puzzleos-flatpak-prei
 - The coordinator (Claude Opus) plans, reviews every screenshot, commits and pushes.
 - Sonnet agents write the code. opencode with DeepSeek (`opencode/deepseek-v4.1-flash-free`) tests like an outsider.
 - Nothing is published as a release without the user's OK.
+
+## Put (own tool, v1 written, untested on a real btrfs install)
+
+"Put it back": snapshots of people's files, with a window that looks like a time slider.
+
+- **Engine** `put` (`system_files/usr/bin/put`, logic in `/usr/lib/put/putlib.py`, Python stdlib only). Read-only btrfs
+  snapshots of the home subvolume (`/var/home`) in `<subvol>/.put/N` with `N.json` (number, epoch, date, reason, kind
+  hourly|daily|weekly|manual|update, pinned, name, keep_until). Numbers are never reused (`.last`).
+- **Root part** `/usr/libexec/put/put-helper`, started by pkexec; polkit actions `org.puzzleos.put.{snap,pin,unpin,rename}`
+  need no password for the logged-in local user, `delete` asks for the admin password. Arguments are validated; paths are compiled in.
+- **Automatic:** `put-auto.timer` hourly (snapshot, then prune: 24 hourly, 7 daily, 4 weekly; pinned and the newest never;
+  if the disk has < 10 % free the oldest unpinned go first, manual ones last); `put-update.path` on
+  `/run/ostree/staged-deployment` takes a snapshot "before update to VERSION", kept 14 days.
+- **User commands** (no privilege, `--json` everywhere): list, status, back, undo, changed, deleted, snap, pin, unpin.
+  `back` copies the old version next to the current one, never overwrites, and logs to `~/.local/state/put/restores.jsonl`;
+  `undo` moves the last copy to the trash.
+- **Window** `put-gui` (PyQt6 + QML): timeline slider, the home folder at that time, right-click Put back / Show what
+  changed here, Ghost files, pins, What changed? dialog. Dolphin: "Older versions…" and "Show deleted files here".
+- **Open until a VM test:** is `/var/home` its own btrfs subvolume on an installed system (if not, the installer
+  or a first-boot step must create it); polkit and pkexec from the GUI; `btrfs subvolume snapshot -r` of a subvolume that holds
+  `.put`; the ostree path unit firing; free-space numbers after deleting snapshots. Script: `tests/put/vm-btrfs.sh`.
+- **v2 ideas:** compare versions side by side; command bar (Ctrl+K); search through time; export to a USB stick;
+  folder rules and excludes; drag from the past.

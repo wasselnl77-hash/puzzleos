@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=putDeletedHere;
+X-KDE-Priority=TopLevel
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action putDeletedHere]
+Name=Show deleted files here
+Icon=put
+Exec=put-gui --folder %f --ghost

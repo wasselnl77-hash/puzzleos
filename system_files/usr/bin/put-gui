@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher for Put's window (Python + PyQt6 + QML, see /usr/share/put).
+exec python3 /usr/share/put/put-gui.py "$@"

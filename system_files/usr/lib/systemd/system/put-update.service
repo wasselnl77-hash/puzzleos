@@ -1,0 +1,8 @@
+[Unit]
+Description=Put: snapshot of the home folders before a system update
+ConditionPathExists=/run/ostree/staged-deployment
+ConditionPathExists=/var/home
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/put/put-helper update

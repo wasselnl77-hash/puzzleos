@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!-- Put. pkexec picks an action by program path plus the first argument (org.freedesktop.policykit.exec.argv1, see pkexec(1)).
+     snap/pin/unpin/rename: no password for the logged-in local user. delete: administrator password.
+     "put-helper auto" and "put-helper update" match none of these, so a user asking for them via pkexec is asked for the admin password and the helper refuses them anyway. -->
+<policyconfig>
+  <vendor>PuzzleOS</vendor>
+  <vendor_url>https://github.com/wasselnl77-hash/puzzleos</vendor_url>
+
+  <action id="org.puzzleos.put.snap">
+    <description>Take a snapshot of your files</description>
+    <message>Authentication is required to take a snapshot of your files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/put/put-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">snap</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+  <action id="org.puzzleos.put.pin">
+    <description>Keep a snapshot of your files</description>
+    <message>Authentication is required to keep a snapshot of your files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/put/put-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">pin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+  <action id="org.puzzleos.put.unpin">
+    <description>Stop keeping a snapshot of your files</description>
+    <message>Authentication is required to stop keeping a snapshot of your files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/put/put-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">unpin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+  <action id="org.puzzleos.put.rename">
+    <description>Rename a snapshot of your files</description>
+    <message>Authentication is required to rename a snapshot of your files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/put/put-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">rename</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+  <action id="org.puzzleos.put.delete">
+    <description>Delete a snapshot of your files</description>
+    <message>Authentication is required to delete a snapshot of your files</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/put/put-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">delete</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+
+</policyconfig>
