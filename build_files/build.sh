@@ -8,14 +8,19 @@ set -ouex pipefail
 cp -avf "/ctx/system_files"/. /
 
 ### Name the system PuzzleOS.
-# ID stays "fedora" on purpose: dnf, Flatpak and the Fedora repos look at it.
+# ID becomes "fedora": the Universal Blue base (Fedora Remix Atomic Desktops) says ID=fedora-remix, and
+# bootc-image-builder only knows Fedora's package repos under "fedora-<version>", so ISO builds failed with
+# 'requested repository not found: for distribution "fedora-remix-45"'. ID_LIKE keeps "fedora" too.
 FEDORA_VERSION=$(rpm -E %fedora)
 sed -i \
+    -e "s|^ID=.*|ID=fedora|" \
     -e "s|^NAME=.*|NAME=\"PuzzleOS\"|" \
     -e "s|^PRETTY_NAME=.*|PRETTY_NAME=\"PuzzleOS Base ${FEDORA_VERSION}\"|" \
     -e "s|^HOME_URL=.*|HOME_URL=\"https://github.com/wasselnl77-hash/puzzleos\"|" \
     -e "s|^BUG_REPORT_URL=.*|BUG_REPORT_URL=\"https://github.com/wasselnl77-hash/puzzleos/issues\"|" \
     /usr/lib/os-release
+grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE="fedora"' >> /usr/lib/os-release
+grep '^ID=\|^ID_LIKE=\|^VERSION_ID=' /usr/lib/os-release
 if grep -q '^VARIANT=' /usr/lib/os-release; then sed -i 's|^VARIANT=.*|VARIANT="Base"|' /usr/lib/os-release; else echo 'VARIANT="Base"' >> /usr/lib/os-release; fi
 if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VARIANT_ID=puzzleos-base|' /usr/lib/os-release; else echo 'VARIANT_ID=puzzleos-base' >> /usr/lib/os-release; fi
 
