@@ -1,0 +1,15 @@
+PuzzleOS
+Copyright 2026 wasselnl77-hash and the PuzzleOS contributors
+https://github.com/wasselnl77-hash/puzzleos
+
+PuzzleOS is the successor of FreeLFS (https://github.com/wasselnl77-hash/freelfs),
+an independent Linux distribution built from scratch by wasselnl77-hash.
+
+This repository started from Universal Blue's image-template
+(https://github.com/ublue-os/image-template, Apache License 2.0), and the
+PuzzleOS images are built on Universal Blue and Fedora images. Their software
+keeps its own licenses.
+
+PuzzleOS's own files are licensed under the Apache License, Version 2.0 (see
+LICENSE). If you redistribute PuzzleOS or a work based on it, keep this NOTICE
+file and mark the files you changed (Apache License 2.0, section 4).
