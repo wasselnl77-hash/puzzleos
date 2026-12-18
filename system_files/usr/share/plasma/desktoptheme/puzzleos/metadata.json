@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [{ "Name": "PuzzleOS" }],
+        "Description": "Breeze Dark colours with a flat, solid panel (no outline, no shadow)",
+        "Id": "puzzleos",
+        "License": "Apache-2.0",
+        "Name": "PuzzleOS",
+        "Website": "https://github.com/wasselnl77-hash/puzzleos"
+    }
+}

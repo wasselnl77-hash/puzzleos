@@ -1,8 +1,8 @@
 {
     "KPlugin": {
         "Authors": [{ "Name": "PuzzleOS" }],
-        "Id": "PuzzleOS-Hills",
+        "Id": "PuzzleOS-Facets",
         "License": "Apache-2.0",
-        "Name": "PuzzleOS Hills"
+        "Name": "PuzzleOS Facets"
     }
 }

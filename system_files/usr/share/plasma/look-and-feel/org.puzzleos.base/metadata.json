@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [{ "Name": "PuzzleOS" }],
         "Category": "",
-        "Description": "The PuzzleOS Base desktop: bottom panel, Menu button, grey accent",
+        "Description": "The PuzzleOS Base desktop: side panel, logo menu button, purple accent",
         "Id": "org.puzzleos.base",
         "License": "Apache-2.0",
         "Name": "PuzzleOS Base",

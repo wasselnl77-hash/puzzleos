@@ -3,17 +3,17 @@ widgetStyle=Breeze
 
 [kdeglobals][General]
 ColorScheme=BreezeDark
-# Neutral grey accent (R,G,B) so selections/highlights are grey, not blue. Also set system-wide in build.sh.
-AccentColor=140,140,140
+# PuzzleOS purple-magenta accent (R,G,B). Also set system-wide in build.sh.
+AccentColor=154,79,207
 
 [kdeglobals][Icons]
 Theme=breeze-dark
 
 [plasmarc][Theme]
-name=default
+name=puzzleos
 
 [Wallpaper]
-Image=PuzzleOS-Hills
+Image=PuzzleOS-Facets
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

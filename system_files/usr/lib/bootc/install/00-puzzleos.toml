@@ -1,0 +1,5 @@
+# PuzzleOS: the root filesystem for `bootc install` and bootc-image-builder (ISO, qcow2).
+# The base image declares none, so the disk builds stopped with "no default root filesystem type".
+# btrfs, like Fedora's KDE edition (Kinoite).
+[install.filesystem.root]
+type = "btrfs"

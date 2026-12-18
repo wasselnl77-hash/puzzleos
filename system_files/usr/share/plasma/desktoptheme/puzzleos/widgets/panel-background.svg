@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- PuzzleOS panel: one flat rectangle in the colour scheme's window background.
+       No border, shadow or highlight elements, so Plasma draws no outline or shadow. -->
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Background { color:#232629; }
+    </style>
+  </defs>
+  <rect id="center" class="ColorScheme-Background" x="0" y="0" width="64" height="64" fill="currentColor"/>
+  <rect id="mask-center" x="0" y="0" width="64" height="64" fill="#000"/>
+</svg>

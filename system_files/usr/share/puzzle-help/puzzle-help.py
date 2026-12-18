@@ -46,7 +46,7 @@ def main():
     app = QGuiApplication(sys.argv)
     app.setApplicationName("puzzle-help")
     app.setDesktopFileName("puzzle-help")
-    app.setWindowIcon(QIcon.fromTheme("puzzleos-logo"))
+    app.setWindowIcon(QIcon.fromTheme("puzzleos"))
     engine = QQmlApplicationEngine()
     helper = Helper()
     ctx = engine.rootContext()

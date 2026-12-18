@@ -33,9 +33,10 @@ chmod +x /usr/bin/puzzle-help /usr/libexec/puzzleos-flatpak-preinstall
 # Use kwriteconfig6 (not a shipped file) so existing keys in /etc/xdg/kdeglobals stay.
 # LookAndFeelPackage: Plasma builds a new user's panel from org.puzzleos.base (system_files/usr/share/plasma/look-and-feel).
 kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key LookAndFeelPackage org.puzzleos.base
-# Neutral grey accent (R,G,B): no coloured highlights. Change here to re-colour.
-kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key AccentColor 140,140,140
-# Rebuild the icon cache so "puzzleos-logo" is found.
+# PuzzleOS purple-magenta accent (R,G,B). Change here to re-colour.
+kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key AccentColor 154,79,207
+# Plasma theme "puzzleos" (solid side panel, no outline); the icon cache lets "puzzleos-logo" and "puzzleos" be found.
+kwriteconfig6 --file /etc/xdg/plasmarc --group Theme --key name puzzleos
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
 ### Services

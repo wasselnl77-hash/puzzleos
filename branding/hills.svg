@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
-  <!-- PuzzleOS Hills wallpaper source (quiet greys). Render to contents/images/3840x2160.png with a headless Firefox screenshot at 3840x2160 (magick has no SVG support here). -->
-  <rect width="3840" height="2160" fill="#25282b"/>
-  <path d="M0 1500 C 600 1250 1200 1300 1900 1480 S 3200 1350 3840 1450 V2160 H0z" fill="#2b2f32"/>
-  <path d="M0 1680 C 700 1450 1500 1560 2200 1690 S 3300 1560 3840 1650 V2160 H0z" fill="#313538"/>
-  <path d="M0 1880 C 800 1720 1600 1800 2400 1900 S 3400 1830 3840 1880 V2160 H0z" fill="#373b3f"/>
-</svg>

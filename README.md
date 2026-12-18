@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo.svg">
+    <source media="(prefers-color-scheme: light)" srcset="branding/logo-dark.svg">
+    <img alt="PuzzleOS logo" src="branding/logo-dark.svg" width="96">
+  </picture>
+</p>
+
 # PuzzleOS
 
 An atomic Linux desktop you can **build from pieces**: start from a finished desktop, or put your own system together.
@@ -11,8 +19,9 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
 - Built on [Universal Blue](https://universal-blue.org/) (Fedora atomic with codecs and drivers included).
 - **Atomic updates:** the whole system is one image. An update swaps it for the newest one and keeps your files; if
   something breaks, start the previous version from the boot menu or run `bootc rollback`.
-- The desktop: panel at the bottom, a "Menu" button at the left, Help Center, Discover, Mission Center and the kitty
-  terminal pinned, tray and clock at the right. A built-in Help Center explains the basics.
+- The desktop: a solid panel on the left edge with Help Center, Discover, Mission Center and the kitty terminal pinned,
+  tray and clock at the bottom, and the PuzzleOS logo as the menu button in the bottom-left corner, on the purple
+  "Facets" wallpaper. A built-in Help Center explains the basics.
 - Apps come from Flathub (Discover), so they never touch the system image.
 
 ### Switch an existing Fedora atomic system to PuzzleOS

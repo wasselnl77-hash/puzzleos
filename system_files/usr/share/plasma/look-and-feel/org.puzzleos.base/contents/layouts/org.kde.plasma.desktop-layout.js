@@ -1,18 +1,16 @@
 // PuzzleOS Base default desktop (runs once for a new user).
-// One panel at the bottom: [logo + "Menu"] [pinned apps / open windows] ... [tray] [clock]
+// One panel on the LEFT edge, top to bottom:
+//   [pinned apps / open windows] ... (spacer) ... [tray] [clock] [menu button = logo, bottom-left corner]
 
 var panel = new Panel;
-panel.location = "bottom";
-panel.height = 44;                 // pixels
+panel.location = "left";
+panel.height = 48;                 // thickness in pixels (for a vertical panel "height" is the width)
 if (panel.floating !== undefined) {
     panel.floating = false;        // attached to the screen edge, not floating
 }
-
-// Menu button: our logo plus the text "Menu".
-var menu = panel.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "puzzleos-logo");
-menu.writeConfig("menuLabel", "Menu");
+if (panel.opacity !== undefined) {
+    panel.opacity = "opaque";      // solid panel: "adaptive" | "opaque" | "translucent"
+}
 
 // Task bar with pinned apps: Help Center, Discover, Mission Center, kitty.
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
@@ -23,18 +21,28 @@ tasks.writeConfig("launchers",
     "applications:io.missioncenter.MissionCenter.desktop," +
     "applications:kitty.desktop");
 
-// Right side: system tray, then the clock with the date below the time.
+// Spacer: pushes everything after it to the bottom of the panel.
+panel.addWidget("org.kde.plasma.panelspacer");
+
+// System tray, then the clock (time with the date below it; a 48 px panel shows the short date).
 panel.addWidget("org.kde.plasma.systemtray");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);
 clock.writeConfig("dateDisplayFormat", "BelowTime");
+clock.writeConfig("dateFormat", "shortDate");
 
-// Wallpaper: PuzzleOS Hills (/usr/share/wallpapers/PuzzleOS-Hills).
+// Menu button LAST = bottom-left corner: our logo, no text label.
+var menu = panel.addWidget("org.kde.plasma.kickoff");
+menu.currentConfigGroup = ["General"];
+menu.writeConfig("icon", "puzzleos-logo");
+menu.writeConfig("menuLabel", "");
+
+// Wallpaper: PuzzleOS Facets (/usr/share/wallpapers/PuzzleOS-Facets).
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     var d = desktopsArray[j];
     d.wallpaperPlugin = "org.kde.image";
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    d.writeConfig("Image", "file:///usr/share/wallpapers/PuzzleOS-Hills");
+    d.writeConfig("Image", "file:///usr/share/wallpapers/PuzzleOS-Facets");
 }
