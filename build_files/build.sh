@@ -24,10 +24,11 @@ if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VAR
 # dnf5 install -y PACKAGE
 # kitty: the terminal pinned in the taskbar (Konsole stays installed as a fallback).
 # python3-pyqt6: runtime of the Help Center (/usr/share/puzzle-help, Qt Quick/QML; no compiler needed).
-dnf5 install -y kitty python3-pyqt6
+# distrobox: the containers behind flpkg (Ubuntu, Arch, Fedora boxes; podman is already in the image).
+dnf5 install -y kitty python3-pyqt6 distrobox
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
-chmod +x /usr/bin/puzzle-help /usr/libexec/puzzleos-flatpak-preinstall
+chmod +x /usr/bin/puzzle-help /usr/bin/flpkg /usr/libexec/puzzleos-flatpak-preinstall
 
 ### Default desktop for new users
 # Use kwriteconfig6 (not a shipped file) so existing keys in /etc/xdg/kdeglobals stay.

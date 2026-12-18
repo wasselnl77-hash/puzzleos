@@ -13,8 +13,8 @@ Decided (2026-12-18):
 - Users can choose other desktops later, as pieces.
 - Audience: people who like to build their own system. Base is also for people who just want a working desktop.
 - Built on **GitHub Actions**; images go to `ghcr.io/wasselnl77-hash/puzzleos`, ISOs are workflow artifacts.
-- flpkg (from FreeLFS) stays as it is for now. It may come back later, either while the image is built or for
-  installs into `/usr/local`, as its own repo.
+- flpkg (from FreeLFS) is ported (`system_files/usr/bin/flpkg`, tests in `tests/flpkg/`): Flathub + Distrobox boxes
+  (apt, pacman, dnf) are done. **Nix is next** (the place is marked in the script; `--from=nix` says "not available yet").
 
 ## Phase 1: PuzzleOS Base
 
@@ -59,7 +59,7 @@ Also in Base: Mission Center is installed from Flathub by `puzzleos-flatpak-prei
 
 - FreeLFS apps (Terminal, fledit, flview, Snappel, General Manager, Hardware) built against Fedora's libraries, as pieces.
 - flde (the FreeLFS desktop) as an optional desktop piece, if porting flcomp and flpanel is worth it.
-- flpkg: see above.
+- flpkg: ported, see above (Nix still to come).
 
 ## How the work is done
 

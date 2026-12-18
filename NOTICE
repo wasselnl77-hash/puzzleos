@@ -2,6 +2,8 @@ PuzzleOS
 Copyright 2026 wasselnl77-hash and the PuzzleOS contributors
 https://github.com/wasselnl77-hash/puzzleos
 
+/usr/bin/flpkg is based on the flpkg sources script of FreeLFS (Apache License 2.0).
+
 PuzzleOS is the successor of FreeLFS (https://github.com/wasselnl77-hash/freelfs),
 an independent Linux distribution built from scratch by wasselnl77-hash.
 

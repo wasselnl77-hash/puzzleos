@@ -1,0 +1,116 @@
+#!/bin/bash
+# Tests for system_files/usr/bin/flpkg with fake flatpak and distrobox programs that log their calls.
+# Host-side, no root, no network, no containers. Every check can fail.
+# SPDX-License-Identifier: Apache-2.0
+here=$(cd "$(dirname "$0")/../.." && pwd)
+S=${FLPKG_UNDER_TEST:-$here/system_files/usr/bin/flpkg}
+d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+mkdir -p "$d/bin" "$d/state" "$d/home"
+LOG=$d/log
+cat > "$d/bin/flatpak" <<'F'
+#!/bin/sh
+echo "flatpak $*" >> "$LOG"
+case $1 in
+remotes) echo flathub ;;
+search) printf 'org.mozilla.firefox\tFirefox\t140.0\tWeb browser\n' ;;
+install) for a; do last=$a; done; printf '%s\t1\tuser\n' "$last" >> "$LOGDIR/fp-installed" ;;
+uninstall) : > "$LOGDIR/fp-installed" ;;
+list) cat "$LOGDIR/fp-installed" 2>/dev/null ;;
+esac
+exit 0
+F
+cat > "$d/bin/distrobox" <<'F'
+#!/bin/sh
+echo "distrobox $*" >> "$LOG"
+case $1 in
+list) [ -f "$LOGDIR/boxes" ] && cat "$LOGDIR/boxes" ;;
+create) for a; do [ "$prev" = -n ] && n=$a; prev=$a; done; printf ' 1 | %s | now | Up | img\n' "$n" >> "$LOGDIR/boxes" ;;
+esac
+exit 0
+F
+chmod +x "$d"/bin/*
+printf 'NAME=Fedora\nVERSION_ID=44\n' > "$d/os-release"
+export LOG LOGDIR=$d FLPKG_FLATPAK=$d/bin/flatpak FLPKG_DISTROBOX=$d/bin/distrobox FLPKG_STATE=$d/state \
+	FLPKG_OS_RELEASE=$d/os-release FLPKG_ASSUME_TTY=1 HOME=$d/home
+fails=0
+ok() { printf '  %-66s ok\n' "$1"; }
+bad() { printf '  %-66s FAIL\n' "$1"; fails=$((fails + 1)); }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+reset() { : > "$LOG"; rm -f "$d/fp-installed" "$d/boxes" "$d/state/"*; }
+run() { local in=$1; shift; printf '%s' "$in" | bash "$S" "$@" > "$d/out" 2>&1; echo $? > "$d/rc"; }
+
+echo "help and errors"
+reset; run '' help
+check "help lists the commands" 'grep -q "flpkg install" "$d/out" && grep -q "flpkg list" "$d/out"'
+reset; run '' install --from=nix foo
+check "--from=nix: not available yet, nothing run" 'grep -q "Nix is not available on PuzzleOS yet" "$d/out" && [ "$(cat "$d/rc")" != 0 ] && [ ! -s "$LOG" ]'
+reset; run '' install --from=bogus foo
+check "unknown source is an error" '[ "$(cat "$d/rc")" != 0 ] && grep -q "unknown source" "$d/out"'
+
+echo "install: Flathub"
+reset; run '' install firefox
+check "search then install per user (--user, no root)" 'grep -q "^flatpak search --user" "$LOG" && grep -q "^flatpak install --user -y --noninteractive flathub org.mozilla.firefox" "$LOG"'
+check "recorded as flatpak" 'grep -q "^flatpak	org.mozilla.firefox	firefox" "$d/state/sources.list"'
+
+echo "search order and --from"
+reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"
+cat > "$d/bin/distrobox" <<'F'
+#!/bin/sh
+echo "distrobox $*" >> "$LOG"
+case $1 in
+list) [ -f "$LOGDIR/boxes" ] && cat "$LOGDIR/boxes" ;;
+create) for a; do [ "$prev" = -n ] && n=$a; prev=$a; done; printf ' 1 | %s | now | Up | img\n' "$n" >> "$LOGDIR/boxes" ;;
+enter) case "$*" in *apt-cache*) printf 'firefox - Safe and easy web browser\n' ;; esac ;;
+esac
+exit 0
+F
+run $'\n' search firefox
+check "search shows Flathub before apt" '[ "$(grep -n "^flathub/" "$d/out" | head -1 | cut -d: -f1)" -lt "$(grep -n "^apt/" "$d/out" | head -1 | cut -d: -f1)" ]'
+reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install firefox
+check "two sources: list with Flathub preselected, Enter picks Flathub" 'grep -q "1) Flathub.*(preselected)" "$d/out" && grep -q "2) Ubuntu" "$d/out" && grep -q "^flatpak install" "$LOG" && ! grep -q "apt-get install" "$LOG"'
+reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'2\n' install firefox
+check "choice 2 installs with apt in the box" 'grep -q "enter -n puzzleos-apt -- sudo apt-get install -y firefox" "$LOG" && ! grep -q "^flatpak install" "$LOG"'
+reset; run '' install --from=flatpak firefox
+check "--from=flatpak skips the question" '! grep -q preselected "$d/out" && grep -q "^flatpak install .* org.mozilla.firefox" "$LOG"'
+
+echo "boxes"
+reset; run $'n\n' install --from=apt hello
+check "answer no: download notice shown, cancelled, nothing created" 'grep -q "30 MB download" "$d/out" && grep -q cancelled "$d/out" && ! grep -q "^distrobox create" "$LOG" && [ "$(cat "$d/rc")" != 0 ]'
+reset; run $'y\n' install --from=apt hello
+check "yes: notice with size, create puzzleos-apt (Ubuntu 24.04), install, export" 'grep -q "30 MB download" "$d/out" && grep -q "^distrobox create --yes -n puzzleos-apt -i docker.io/library/ubuntu:24.04" "$LOG" && grep -q "apt-get install -y hello" "$LOG" && grep -q "distrobox-export --app hello" "$LOG"'
+check "recorded as apt" 'grep -q "^apt	hello" "$d/state/sources.list"'
+reset; run $'y\n' install --from=dnf hello
+check "dnf box uses the host Fedora version (44)" 'grep -q "^distrobox create --yes -n puzzleos-dnf -i registry.fedoraproject.org/fedora:44" "$LOG" && grep -q "dnf install -y hello" "$LOG"'
+printf 'NAME=X\n' > "$d/os-release"; reset; run $'y\n' install --from=dnf hello
+check "no VERSION_ID: pinned fallback Fedora 43" 'grep -q "fedora:43" "$LOG"'
+printf 'NAME=Fedora\nVERSION_ID=44\n' > "$d/os-release"
+reset; run $'y\n' install --from=pacman hello
+check "pacman box (Arch)" 'grep -q "create --yes -n puzzleos-pacman -i docker.io/library/archlinux:latest" "$LOG" && grep -q "pacman -Sy --noconfirm hello" "$LOG"'
+reset; run '' install --yes --from=apt hello
+check "--yes skips the question" 'grep -q "^distrobox create" "$LOG"'
+
+echo "remove uses the recording source"
+reset; run $'y\n' install --from=apt hello; run '' install --from=flatpak firefox
+: > "$LOG"; run '' remove hello
+check "remove hello: apt in its box, no flatpak call" 'grep -q "sudo apt-get remove -y hello" "$LOG" && ! grep -q "^flatpak uninstall" "$LOG"'
+check "record of hello is gone" '! grep -q "hello" "$d/state/sources.list"'
+: > "$LOG"; run '' remove firefox
+check "remove firefox: flatpak uninstall --user" 'grep -q "^flatpak uninstall --user -y --noninteractive org.mozilla.firefox" "$LOG" && ! grep -q "apt-get remove" "$LOG"'
+reset; run '' remove nothing
+check "removing something unknown fails" '[ "$(cat "$d/rc")" != 0 ] && grep -q "not installed" "$d/out"'
+
+echo "system-wide Flatpaks"
+reset; printf 'org.kde.MissionCenter\t1.0\tsystem\norg.mozilla.firefox\t140\tuser\n' > "$d/fp-installed"
+run '' list
+check "list shows system and user Flatpaks" 'grep -q "flatpak/org.kde.MissionCenter 1.0 (system)" "$d/out" && grep -q "flatpak/org.mozilla.firefox 140 (user)" "$d/out"'
+: > "$LOG"; run '' remove MissionCenter
+check "remove of a system Flatpak (not recorded) uses --system" 'grep -q "^flatpak uninstall --system -y --noninteractive org.kde.MissionCenter" "$LOG"'
+reset; printf 'org.kde.MissionCenter\t1.0\tsystem\n' > "$d/fp-installed"; run '' upgrade
+check "upgrade updates both installations (no --user)" 'grep -qx "flatpak update -y --noninteractive" "$LOG"'
+
+echo "list from all sources"
+reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install --from=apt hello; run '' install --from=flatpak firefox; run '' list
+check "list has apt and flatpak entries" 'grep -q "^apt/hello" "$d/out" && grep -q "^flatpak/org.mozilla.firefox" "$d/out"'
+
+echo
+if [ "$fails" = 0 ]; then echo "flpkg tests: PASS"; else echo "flpkg tests: $fails FAILED"; exit 1; fi

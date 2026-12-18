@@ -1,0 +1,428 @@
+#!/bin/bash
+# flpkg -- one command for all software on PuzzleOS.
+# SPDX-License-Identifier: Apache-2.0
+# Based on flpkg sources from FreeLFS (https://github.com/wasselnl77-hash/freelfs), Apache-2.0.
+#
+#   flpkg install [--from=flatpak|apt|pacman|dnf] [--yes] NAME...
+#   flpkg remove  [--from=...] [--yes] NAME...   uses the source that installed NAME
+#   flpkg upgrade                                every source's own update
+#   flpkg search TEXT                            all sources
+#   flpkg list                                   what is installed, from every source
+#   flpkg help
+#
+# Sources, in this order everywhere:
+#   flatpak   Flathub. Installs go to your account (flatpak --user, no root); list, remove and
+#             upgrade also see the system-wide Flatpaks (Discover, preinstalled apps).
+#   apt       a Distrobox container with Ubuntu 24.04   (box puzzleos-apt)
+#   pacman    a Distrobox container with Arch Linux      (box puzzleos-pacman)
+#   dnf       a Distrobox container with Fedora          (box puzzleos-dnf)
+# The containers are created only when you ask for them, after a download notice and a question.
+# GUI apps from a container are exported to the start menu, commands to ~/.local/bin.
+#
+# Which source installed what is written to $STATE/sources.list (per person).
+#
+# Test hooks (environment): FLPKG_FLATPAK, FLPKG_DISTROBOX (programs to run instead of flatpak /
+# distrobox), FLPKG_STATE (state directory), FLPKG_OS_RELEASE (default /etc/os-release),
+# FLPKG_ASSUME_TTY=1 (behave as if on a terminal).
+
+FLATPAK=${FLPKG_FLATPAK:-flatpak}
+DBX=${FLPKG_DISTROBOX:-distrobox}
+OSREL=${FLPKG_OS_RELEASE:-/etc/os-release}
+STATE=${FLPKG_STATE:-${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}/flpkg}
+FEDORA_FALLBACK=43
+
+fedora_version() {
+	local v
+	v=$(. "$OSREL" 2> /dev/null && printf '%s' "${VERSION_ID:-}")
+	case $v in '' | *[!0-9]*) v=$FEDORA_FALLBACK ;; esac
+	echo "$v"
+}
+box_name() { echo "puzzleos-$1"; }
+box_image() {
+	case $1 in
+		apt) echo docker.io/library/ubuntu:24.04 ;;
+		pacman) echo docker.io/library/archlinux:latest ;;
+		dnf) echo "registry.fedoraproject.org/fedora:$(fedora_version)" ;;
+	esac
+}
+box_label() { case $1 in apt) echo "Ubuntu (apt)" ;; pacman) echo "Arch (pacman)" ;; dnf) echo "Fedora (dnf)" ;; esac; }
+# download and size on disk of the image alone (the first start installs a few more tools inside it)
+box_size() { case $1 in apt) echo "about 30 MB download, 150 MB on disk" ;; pacman) echo "about 135 MB download, 450 MB on disk" ;; dnf) echo "about 75 MB download, 250 MB on disk" ;; esac; }
+label() {
+	case $1 in
+		flatpak) echo "Flathub (Flatpak)" ;; nix) echo "Nix (nixpkgs)" ;;
+		apt | pacman | dnf) box_label "$1" ;;
+	esac
+}
+ORDER="flatpak apt pacman dnf"
+
+say() { printf 'flpkg: %s\n' "$*" >&2; }
+die() { say "$*"; exit 1; }
+have() { command -v "$1" > /dev/null 2>&1; }
+is_tty() { [ -n "${FLPKG_ASSUME_TTY:-}" ] || [ -t 0 ]; }
+
+usage() {
+	cat <<'U'
+flpkg: one command for all software on PuzzleOS
+
+  flpkg install [--from=SOURCE] [--yes] NAME...   install (the first source that has it)
+  flpkg remove  [--from=SOURCE] [--yes] NAME...   remove (from the source that installed it)
+  flpkg upgrade                                   update everything flpkg installed
+  flpkg search TEXT                               search all sources
+  flpkg list                                      show what is installed
+  flpkg help
+
+SOURCE is flatpak (Flathub), apt (Ubuntu), pacman (Arch) or dnf (Fedora).
+Apps from Flathub are installed for your account only. apt, pacman and dnf packages live in
+a container (Distrobox) that flpkg creates after asking; the system itself is never changed.
+U
+}
+
+# ---- arguments ---------------------------------------------------------------------------
+CMD=${1:-help}
+[ $# -eq 0 ] || shift
+FROM=
+YES=
+NAMES=()
+while [ $# -gt 0 ]; do
+	a=$1
+	shift
+	case $a in
+		--from=*) FROM=${a#--from=} ;;
+		--yes | -y) YES=1 ;;
+		-h | --help) CMD=help ;;
+		-*) die "unknown option $a for flpkg $CMD (see 'flpkg help')" ;;
+		*) NAMES+=("$a") ;;
+	esac
+done
+case $FROM in
+	'' | flatpak | apt | pacman | dnf) ;;
+	flathub) FROM=flatpak ;;
+	# --- Nix goes here later: add "nix" to the case above and source a sources-nix.sh. ---
+	nix) die "Nix is not available on PuzzleOS yet" ;;
+	*) die "unknown source '$FROM' (flatpak, apt, pacman, dnf)" ;;
+esac
+
+# ---- the record of what installed what -----------------------------------------------------
+# lines: BACKEND TAB ID TAB ALIAS
+record_add() {
+	mkdir -p "$STATE" 2> /dev/null || return 0
+	record_del "$1" "$2"
+	printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$STATE/sources.list"
+}
+record_del() {
+	[ -f "$STATE/sources.list" ] || return 0
+	awk -F'\t' -v b="$1" -v i="$2" '!($1 == b && $2 == i)' "$STATE/sources.list" > "$STATE/sources.list.new" &&
+		mv "$STATE/sources.list.new" "$STATE/sources.list"
+}
+record_find() { # record_find NAME -> "backend<TAB>id" lines
+	[ -f "$STATE/sources.list" ] || return 0
+	awk -F'\t' -v n="$1" '$3 == n || $2 == n { print $1 "\t" $2 }' "$STATE/sources.list"
+}
+
+# exact name matches only when there are any; else the first five
+exact_first() {
+	local t=$1 all ex
+	all=$(cat)
+	[ -n "$all" ] || return 0
+	ex=$(printf '%s\n' "$all" | awk -F'\t' -v t="$t" 'tolower($2) == tolower(t)')
+	if [ -n "$ex" ]; then printf '%s\n' "$ex"; else printf '%s\n' "$all" | head -n 5; fi
+}
+
+# ---- Flathub ------------------------------------------------------------------------------
+fp_ok() { have "$FLATPAK"; }
+fp_remote() {
+	"$FLATPAK" remotes --user --columns=name 2> /dev/null | grep -qx flathub && return 0
+	say "adding the Flathub remote for your account (flatpak --user)"
+	"$FLATPAK" remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+}
+# "flatpak<TAB>app.id<TAB>version<TAB>name - description"
+search_flatpak() {
+	fp_ok || return 0
+	fp_remote > /dev/null 2>&1 || return 0
+	"$FLATPAK" search --user --columns=application,name,version,description "$1" 2> /dev/null |
+		awk -F'\t' '$1 ~ /\./ { print "flatpak\t" $1 "\t" $3 "\t" $2 " - " $4 }' |
+		exact_flatpak "$1"
+}
+# a match on the app's last name part wins; else the first five
+exact_flatpak() {
+	local t=$1 all ex
+	all=$(cat)
+	[ -n "$all" ] || return 0
+	ex=$(printf '%s\n' "$all" | awk -F'\t' -v t="$t" '{ n = split($2, p, "."); if (tolower(p[n]) == tolower(t)) print }')
+	if [ -n "$ex" ]; then printf '%s\n' "$ex"; else printf '%s\n' "$all" | head -n 5; fi
+}
+# installed apps of both installations: "app.id<TAB>version<TAB>user|system"
+fp_installed() {
+	"$FLATPAK" list --app --columns=application,version,installation 2> /dev/null |
+		awk -F'\t' '$1 ~ /\./ { print $1 "\t" $2 "\t" $3 }'
+}
+
+# ---- Nix (not yet) --------------------------------------------------------------------------
+# Later: nix_ok, nixc, search_nix and the Nix branches in gather, do_install_one, do_remove_one,
+# do_upgrade, do_search and do_list (see FreeLFS src/flpkg/sources-nix.sh). Until then --from=nix
+# is refused above.
+
+# ---- Distrobox ------------------------------------------------------------------------------
+dbx_ok() { have "$DBX"; }
+box_exists() { dbx_ok && "$DBX" list --no-color 2> /dev/null | awk -F'|' -v n="$(box_name "$1")" '{ gsub(/ /, "", $2) } $2 == n { f = 1 } END { exit !f }'; }
+box_run() { local b=$1; shift; "$DBX" enter -n "$(box_name "$b")" -- "$@"; }
+box_search_cmd() {
+	case $1 in
+		apt) echo "apt-cache search --names-only" ;;
+		pacman) echo "pacman -Ss" ;;
+		dnf) echo "dnf -q search" ;;
+	esac
+}
+search_box() { # search_box BACKEND TERM -> "backend<TAB>name<TAB>version<TAB>summary" (existing boxes only)
+	box_exists "$1" || return 0
+	# shellcheck disable=SC2046
+	box_run "$1" $(box_search_cmd "$1") "$2" 2> /dev/null | awk -v b="$1" '
+		b == "apt" { n = $1; $1 = ""; $2 = ""; print b "\t" n "\t\t" $0 }
+		b == "pacman" && /^[a-z]+\// { split($1, p, "/"); n = p[2]; v = $2; getline s; print b "\t" n "\t" v "\t" s }
+		b == "dnf" && /^[A-Za-z0-9._+-]+\.[a-z0-9_]+ *:/ { split($1, p, "."); print b "\t" p[1] "\t\t" substr($0, index($0, ":") + 2) }' |
+		sed -E 's/\t +/\t/' | exact_first "$2"
+}
+box_create() { # box_create BACKEND: asks first
+	local b=$1 img
+	box_exists "$b" && return 0
+	dbx_ok || die "$(label "$b") needs distrobox (it is part of PuzzleOS: is it removed?)"
+	[ -n "${FLPKG_DISTROBOX:-}" ] || have podman || die "$(label "$b") needs podman"
+	img=$(box_image "$b")
+	say "no $(label "$b") container yet. Creating one downloads $img ($(box_size "$b")) and keeps it in your home (~/.local/share/containers)."
+	confirm "Create the $(label "$b") container?" n || die "cancelled"
+	"$DBX" create --yes -n "$(box_name "$b")" -i "$img" --no-entry --unshare-process || die "creating the container failed (is the network up?)"
+}
+box_install() { # box_install BACKEND PKG
+	local b=$1 p=$2 bin
+	box_create "$b" || return 1
+	# a fresh image has no package lists
+	case $b in
+		apt) box_run "$b" sudo apt-get update -qq && box_run "$b" sudo apt-get install -y "$p" ;;
+		pacman) box_run "$b" sudo pacman -Sy --noconfirm "$p" ;;
+		dnf) box_run "$b" sudo dnf install -y "$p" ;;
+	esac || return 1
+	# apps into the start menu (a package with a .desktop file), commands into ~/.local/bin
+	box_run "$b" distrobox-export --app "$p" > /dev/null 2>&1 || true
+	bin=$(box_run "$b" sh -c "command -v $p" 2> /dev/null | tail -n 1)
+	if [ -n "$bin" ]; then
+		LAST_BIN=${bin##*/}
+		mkdir -p "${HOME:-/tmp}/.local/bin"
+		box_run "$b" distrobox-export --bin "$bin" --export-path "${HOME:-/tmp}/.local/bin" > /dev/null 2>&1 || true
+		mkdir -p "$STATE" 2> /dev/null && printf '%s\n' "$bin" > "$STATE/bin-$(box_name "$b")-$p" 2> /dev/null || true
+	fi
+	return 0
+}
+box_remove() {
+	local b=$1 p=$2 bin
+	box_run "$b" distrobox-export --app "$p" --delete > /dev/null 2>&1 || true
+	bin=$(cat "$STATE/bin-$(box_name "$b")-$p" 2> /dev/null)
+	[ -n "$bin" ] || bin=$(box_run "$b" sh -c "command -v $p" 2> /dev/null | tail -n 1)
+	if [ -n "$bin" ]; then
+		box_run "$b" distrobox-export --bin "$bin" --export-path "${HOME:-/tmp}/.local/bin" --delete > /dev/null 2>&1 || true
+		rm -f "$STATE/bin-$(box_name "$b")-$p"
+	fi
+	case $b in
+		apt) box_run "$b" sudo apt-get remove -y "$p" ;;
+		pacman) box_run "$b" sudo pacman -R --noconfirm "$p" ;;
+		dnf) box_run "$b" sudo dnf remove -y "$p" ;;
+	esac || {
+		box_exists "$b" || { say "the $(label "$b") container is gone, so $p is gone with it; dropping the record"; return 0; }
+		return 1
+	}
+}
+
+# ---- asking --------------------------------------------------------------------------------
+confirm() { # confirm QUESTION [default y|n]
+	local d=${2:-y} r
+	[ -n "$YES" ] && return 0
+	is_tty || { [ "$d" = y ]; return; }
+	read -r -p "$1 [$([ "$d" = y ] && echo Y/n || echo y/N)] " r
+	case ${r:-$d} in y | Y | yes) return 0 ;; *) return 1 ;; esac
+}
+
+# choose WHAT LINES -> the chosen line; LINES are "backend<TAB>id<TAB>version<TAB>text"
+choose() {
+	local what=$1 lines=$2 n i=1 line pick=1 first
+	n=$(printf '%s\n' "$lines" | wc -l)
+	if [ "$n" -eq 1 ]; then printf '%s\n' "$lines"; return; fi
+	say "'${NAMES[0]:-?}' can be $what from $n places:"
+	while IFS=$'\t' read -r b id ver txt; do
+		printf '  %d) %-20s %-34s %s%s\n' "$i" "$(label "$b")" "$id${ver:+ $ver}" "$([ "$i" = 1 ] && echo '(preselected) ')" "${txt:0:50}" >&2
+		i=$((i + 1))
+	done <<< "$lines"
+	if is_tty && [ -z "$YES" ]; then
+		read -r -p "Which one? [1] " pick
+		pick=${pick:-1}
+		case $pick in '' | *[!0-9]*) die "not a number" ;; esac
+		[ "$pick" -ge 1 ] && [ "$pick" -le "$n" ] || die "no such choice"
+	fi
+	line=$(printf '%s\n' "$lines" | sed -n "${pick}p")
+	first=$(printf '%s\n' "$lines" | sed -n 1p)
+	[ -n "$line" ] || line=$first
+	printf '%s\n' "$line"
+}
+
+# ---- gathering -----------------------------------------------------------------------------
+# gather TERM -> lines in source order. With --from only that source.
+gather() {
+	local t=$1 b
+	for b in $ORDER; do
+		[ -z "$FROM" ] || [ "$FROM" = "$b" ] || continue
+		case $b in
+			flatpak) search_flatpak "$t" ;;
+			*) search_box "$b" "$t" ;;
+		esac
+	done
+}
+
+do_install_one() { # do_install_one NAME
+	local name=$1 lines line b id
+	if [ "$FROM" = apt ] || [ "$FROM" = pacman ] || [ "$FROM" = dnf ]; then
+		# the package name as typed, in a box that is created if needed
+		lines=
+		box_exists "$FROM" && lines=$(search_box "$FROM" "$name" | awk -F'\t' -v t="$name" 'tolower($2) == tolower(t)')
+		[ -n "$lines" ] || lines=$(printf '%s\t%s\t\t\n' "$FROM" "$name")
+	else
+		lines=$(gather "$name")
+		if [ -z "$lines" ] && [ -z "$FROM" ] && dbx_ok && is_tty; then
+			say "$name: not found on Flathub."
+			for b in apt pacman dnf; do
+				lines=$(printf '%s\t%s\t\t\n' "$b" "$name")
+				confirm "Try $(label "$b")?" n && break
+				lines=
+			done
+		fi
+	fi
+	[ -n "$lines" ] || { say "$name: nothing found${FROM:+ in $(label "$FROM")}"; return 1; }
+	line=$(choose installed "$lines") || return 1
+	IFS=$'\t' read -r b id _ <<< "$line"
+	say "installing $id from $(label "$b")"
+	LAST_BIN=
+	case $b in
+		flatpak)
+			fp_ok || die "Flatpak is not installed"
+			fp_remote || die "cannot add Flathub"
+			"$FLATPAK" install --user -y --noninteractive flathub "$id"
+			;;
+		*) box_install "$b" "$id" ;;
+	esac || {
+		say "$id: the install failed"
+		case $b in
+			apt | pacman | dnf) say "(is $id in $(label "$b")'s repositories under that name? look with: flpkg search $name)" ;;
+		esac
+		return 1
+	}
+	record_add "$b" "$id" "$name"
+	after_install "$b" "$id"
+}
+
+# What to type now. A command from a container lands in ~/.local/bin (on the PATH of a new terminal).
+after_install() { # after_install BACKEND ID
+	local b=$1 id=$2 dir=$HOME/.local/bin
+	case $b in
+		flatpak) say "installed - run it from the start menu, or with: flatpak run $id"; return 0 ;;
+	esac
+	if [ -z "$LAST_BIN" ]; then
+		say "installed (it has no command of its own; look in the start menu)"
+		return 0
+	fi
+	say "installed - run it with: $LAST_BIN"
+	case ":$PATH:" in
+		*":$dir:"*) ;;
+		*) say "$dir is not on the PATH of this terminal: open a new terminal, or run: export PATH=\$PATH:$dir" ;;
+	esac
+}
+
+# remove: the source that installed it
+do_remove_one() {
+	local name=$1 cands="" b id line inst
+	while IFS=$'\t' read -r b id; do
+		[ -n "$b" ] || continue
+		[ -z "$FROM" ] || [ "$FROM" = "$b" ] || continue
+		cands+=$(printf '%s\t%s\t\t\n' "$b" "$id")$'\n'
+	done <<< "$(record_find "$name")"
+	# Flatpak apps installed some other way (Discover, preinstalled): the app whose last name part is NAME
+	if [ -z "$cands" ] && { [ -z "$FROM" ] || [ "$FROM" = flatpak ]; } && fp_ok; then
+		id=$(fp_installed | awk -F'\t' -v n="$name" '{ k = split($1, p, "."); if (tolower(p[k]) == tolower(n) || $1 == n) { print $1; exit } }')
+		[ -n "$id" ] && cands+=$(printf 'flatpak\t%s\t\t\n' "$id")$'\n'
+	fi
+	cands=$(printf '%s' "$cands" | sed '/^$/d' | awk '!seen[$0]++')
+	[ -n "$cands" ] || { say "$name is not installed${FROM:+ from $(label "$FROM")}"; return 1; }
+	line=$(choose removed "$cands") || return 1
+	IFS=$'\t' read -r b id _ <<< "$line"
+	say "removing $id (installed from $(label "$b"))"
+	case $b in
+		flatpak)
+			# user or system installation, whichever has it (a system one asks for your password)
+			inst=$(fp_installed | awk -F'\t' -v i="$id" '$1 == i { print $3; exit }')
+			case $inst in
+				system) "$FLATPAK" uninstall --system -y --noninteractive "$id" ;;
+				*) "$FLATPAK" uninstall --user -y --noninteractive "$id" ;;
+			esac
+			;;
+		*) box_remove "$b" "$id" ;;
+	esac || { say "$id: removing failed"; return 1; }
+	record_del "$b" "$id"
+}
+
+do_upgrade() {
+	local rc=0 b
+	if fp_ok && fp_installed | grep -q .; then
+		say "Flathub (Flatpak)"
+		# no --user/--system: flatpak updates both installations
+		"$FLATPAK" update -y --noninteractive || rc=1
+	fi
+	if dbx_ok; then
+		for b in apt pacman dnf; do
+			box_exists "$b" || continue
+			say "$(label "$b")"
+			"$DBX" upgrade "$(box_name "$b")" || rc=1
+		done
+	fi
+	return $rc
+}
+
+do_search() {
+	[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg search TEXT"
+	local t=${NAMES[*]} found=0 b lines
+	for b in $ORDER; do
+		[ -z "$FROM" ] || [ "$FROM" = "$b" ] || continue
+		case $b in
+			flatpak) lines=$(fp_ok && fp_remote > /dev/null 2>&1 && "$FLATPAK" search --user --columns=application,version,name "$t" 2> /dev/null | awk -F'\t' '$1 ~ /\./ { print "flathub/" $1 " " $2 " " $3 }') ;;
+			*) lines=$(search_box "$b" "$t" | awk -F'\t' -v b="$b" '{ print b "/" $2 " " $3 " " $4 }') ;;
+		esac
+		[ -n "$lines" ] || continue
+		found=1
+		printf '%s\n' "$lines" | sed 's/ *$//' | head -n 25
+	done
+	[ "$found" = 1 ] || { say "nothing found for '$t'"; return 1; }
+}
+
+do_list() {
+	local b
+	if fp_ok; then fp_installed | awk -F'\t' '{ print "flatpak/" $1 " " $2 " (" $3 ")" }'; fi
+	if dbx_ok; then
+		for b in apt pacman dnf; do box_exists "$b" && awk -F'\t' -v b="$b" '$1 == b { print b "/" $2 }' "$STATE/sources.list" 2> /dev/null; done
+	fi
+	return 0
+}
+
+# ---- run -----------------------------------------------------------------------------------
+rc=0
+case $CMD in
+	install)
+		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg install [--from=SOURCE] NAME..."
+		for n in "${NAMES[@]}"; do do_install_one "$n" || rc=1; done
+		;;
+	remove)
+		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg remove [--from=SOURCE] NAME..."
+		for n in "${NAMES[@]}"; do do_remove_one "$n" || rc=1; done
+		;;
+	upgrade) do_upgrade || rc=1 ;;
+	search) do_search || rc=1 ;;
+	list) do_list ;;
+	help) usage ;;
+	*) say "unknown command '$CMD'"; usage >&2; rc=1 ;;
+esac
+exit $rc

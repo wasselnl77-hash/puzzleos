@@ -24,6 +24,16 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
   "Facets" wallpaper. A built-in Help Center explains the basics.
 - Apps come from Flathub (Discover), so they never touch the system image.
 
+### Installing software
+
+- **Apps:** open Discover and press Install (Flathub).
+- **Everything else:** `flpkg install NAME` in a terminal. It looks on Flathub first (installed for your account only,
+  no root). If Flathub does not have it, it can use a Distrobox container with Ubuntu (`apt`), Arch (`pacman`) or
+  Fedora (`dnf`). A container is created only after asking, with a download notice, and the system image is never
+  touched. Apps from a container show up in the menu; commands land in `~/.local/bin`.
+  Also: `flpkg remove`, `flpkg upgrade`, `flpkg search`, `flpkg list`, `flpkg help`; `--from=flatpak|apt|pacman|dnf`
+  picks the source.
+
 ### Switch an existing Fedora atomic system to PuzzleOS
 
 ```bash

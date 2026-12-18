@@ -9,3 +9,12 @@ To remove an app, open Discover, go to "Installed" and press Remove.
 
 **Mission Center**, a viewer for your processor, memory and disks, is already installed. You find it in the taskbar.
 It is downloaded in the first minutes after your first start, so the very first time it can take a moment to show up.
+
+## Something Discover does not have
+
+Open the terminal (kitty) and type `flpkg install NAME`, for example `flpkg install htop`. flpkg is PuzzleOS's
+"one command for all software": it first looks on Flathub, and if the program is not there it can fetch it from
+Ubuntu, Arch or Fedora instead. Those run inside a small container that flpkg sets up for you after asking (it
+tells you how much it downloads first), so your system stays untouched. Programs from a container appear in the
+menu like any other app. `flpkg list` shows what you installed, `flpkg remove NAME` takes it away and
+`flpkg upgrade` updates everything. `flpkg help` shows all commands.
