@@ -1,6 +1,6 @@
 # What it has, and what it does not have
 
-The complete list for PuzzleOS 0.1. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
+The complete list for PuzzleOS 0.2. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
 machine only. "Untested" means it is in the system, but nobody has tried it yet.
 
 ## The system
@@ -30,7 +30,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Help Center with the basics, in English | Works |
 | kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
 | Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
-| Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works; the others are new and untested |
+| Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works, the others VM |
 
 ## Its own tools
 

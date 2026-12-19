@@ -34,7 +34,7 @@ A source is a place software comes from. They are always tried in this order.
 - `--from=nix` stops with "Nix is not available on PuzzleOS yet". Nix is not built.
 - Any other value stops with "unknown source 'X' (flatpak, apt, pacman, dnf)".
 - Container images: `docker.io/library/ubuntu:24.04`, `docker.io/library/archlinux:latest` and
-  `registry.fedoraproject.org/fedora:N`. N is `VERSION_ID` from `/etc/os-release` (45 on PuzzleOS 0.1). If that file
+  `registry.fedoraproject.org/fedora:N`. N is `VERSION_ID` from `/etc/os-release` (45 on PuzzleOS 0.2). If that file
   cannot be read, N is 43.
 - The containers are created only when you ask for them (see [Prompts](#prompts)). The package lists of a new
   container are empty, so `flpkg` updates them before the first install (`apt-get update`, `pacman -Sy`).
@@ -155,9 +155,8 @@ listed, not runtimes. Box packages are listed from the record, only while their 
 ### help
 
 `flpkg help` and `flpkg` alone print the usage text and exit with 0. An option `-h` or `--help` **after** a command
-turns that command into `help` (`flpkg install --help`). As the very first word, `flpkg -h` and `flpkg --help` do not
-work: they print `flpkg: unknown command '-h'` and the usage text on standard error, and exit with 1.
-This is fixed in the first version after 0.1.
+turns that command into `help` (`flpkg install --help`). As the very
+first word they do the same (since 0.2).
 
 ## Options
 
@@ -165,7 +164,7 @@ This is fixed in the first version after 0.1.
 |---|---|
 | `--from=SOURCE` | Use only this source: `flatpak`, `flathub`, `apt`, `pacman`, `dnf`. |
 | `--yes`, `-y` | Answer every question with the default that leads on: create the container, take the first choice. |
-| `-h`, `--help` | Print the help (only after a command, see [help](#help)). |
+| `-h`, `--help` | Print the help . |
 
 Any other word that starts with `-` stops with `flpkg: unknown option X for flpkg COMMAND (see 'flpkg help')`.
 An unknown command prints `flpkg: unknown command 'X'`, then the usage text on standard error, and exits with 1.

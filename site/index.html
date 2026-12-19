@@ -2,7 +2,7 @@
 <h1>PuzzleOS</h1>
 <p>A Linux desktop for people who want their computer to keep working, and for people who want to take it apart. The system is
 one finished image: an update swaps it for a new one, and if you do not like the new one, you start the old one again.</p>
-<p><a href="download.html"><strong>Download PuzzleOS 0.1</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
+<p><a href="download.html"><strong>Download PuzzleOS 0.2</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
 <a href="docs/index.html">The handbook</a></p>
 
 <figure>
@@ -46,7 +46,12 @@ one finished image: an update swaps it for a new one, and if you do not like the
   <figcaption>The installer. No mouse needed.</figcaption>
 </figure>
 
-<h2>The puzzle part is still missing</h2>
-<p>The name comes from the goal: pick a desktop, a package manager, a shell and the rest as pieces, and get your own system with
-the same updates and the same way back. That part does not exist yet. What you can install today is the finished desktop we
-call Base. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>
+<h2>Build your own</h2>
+<p>New in 0.2, and still experimental: write down what you want, for example <code>desktop tiny</code>, and <code>pzmk</code> builds your own
+system from it, with the same updates and the same way back. The first desktop without KDE is called tiny. In the same virtual
+machine it needed 503 MB of memory with nothing open, the normal one 909 MB. <a href="docs/pieces.html">Pieces</a></p>
+<figure>
+  <img src="img/tiny.png" alt="The tiny desktop: the same wallpaper and a solid bar on the left, without KDE" width="1280" height="800" loading="lazy">
+  <figcaption>PuzzleOS tiny. Tested in a virtual machine only.</figcaption>
+</figure>
+<p>Choosing pieces already in the installer does not work yet. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>

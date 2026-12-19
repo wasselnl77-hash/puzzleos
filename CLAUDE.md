@@ -103,6 +103,7 @@ Keep the "State" and "Next" sections current after every round.
 
 
 ## Next
+- AFTER 0.2: the puzzle menu (docs/MENU-SPEC.md, user idea, before `puzzle install`).
 - PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
   second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
   gaming/dev/office/zsh/fish builds, the timer. Next: niri, bluetooth, printing, then `puzzle install` on the ISO + last steps.
