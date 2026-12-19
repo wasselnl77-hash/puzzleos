@@ -33,9 +33,15 @@ if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VAR
 # btrfs-progs: Put (snapshots of your files) calls `btrfs subvolume snapshot`; already in the base image, listed so it stays.
 # jetbrains-mono-fonts: kitty's font (/etc/xdg/kitty/kitty.conf).
 # dolphin: the base (Fedora Remix Atomic Desktops) ships no file manager; Put's service menus need it too.
+# Lean: same job, less memory (idle measurement on the HP, 2026-12-19: 594 MB of programs).
+# tuned + tuned-ppd (two Python daemons, ~80 MB) -> power-profiles-daemon (C, same D-Bus API: Quick Settings and the
+# battery page keep working). xwaylandvideobridge (~39 MB, also keeps Xwayland running): only lets X11 apps see Wayland
+# windows in screen sharing; current browsers and Discord use the portal.
+dnf5 remove -y --no-autoremove tuned-ppd tuned xwaylandvideobridge
+
 # Up to 3 tries with fresh metadata: a mirror sometimes serves a damaged file ("Checksum error", 2026-12-19).
 for try in 1 2 3; do
-    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts && break
+    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon && break
     [ "$try" = 3 ] && exit 1
     dnf5 clean all
     sleep $((try * 20))
@@ -56,9 +62,32 @@ kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key AccentColor 154,7
 kwriteconfig6 --file /etc/xdg/plasmarc --group Theme --key name puzzleos
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
+### Lean defaults
+# Not started at login; both still work when opened (KDE Connect is D-Bus activated). Updates do not need the
+# notifier: flatpak-{system,user}-update.timer and rpm-ostreed-automatic.timer do them.
+for f in org.kde.kdeconnect.daemon org.kde.discover.notifier; do
+    desktop-file-edit --set-key=Hidden --set-value=true "/etc/xdg/autostart/$f.desktop"
+done
+# File search: names only, no file contents (the content index took 215 MB with a big home folder).
+kwriteconfig6 --file /etc/xdg/baloofilerc --group General --key "only basic indexing" true
+# On-screen keyboard off (~86 MB); touch devices turn it on in System Settings > Keyboard > Virtual Keyboard.
+KWINRC=/usr/share/kde-settings/kde-profile/default/xdg/kwinrc
+sed -i '/^InputMethod/d' "$KWINRC"
+kwriteconfig6 --file "$KWINRC" --group Wayland --key VirtualKeyboardEnabled false
+
 ### Services
 # Installs Mission Center (Flatpak) once the machine is online; see system_files/usr/libexec/puzzleos-flatpak-preinstall.
 systemctl enable puzzleos-flatpak-preinstall.service
 systemctl enable podman.socket
 # Put: an hourly snapshot of the home folders, and one before each staged system update.
 systemctl enable put-auto.timer put-update.path
+systemctl enable power-profiles-daemon.service
+
+### Check the lean set, so a base image change cannot bring the heavy programs back unnoticed
+for p in tuned tuned-ppd xwaylandvideobridge; do
+    if rpm -q "$p"; then echo "ERROR: $p is back" >&2; exit 1; fi
+done
+grep -qx 'Hidden=true' /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
+grep -qx 'Hidden=true' /etc/xdg/autostart/org.kde.discover.notifier.desktop
+grep -qx 'only basic indexing=true' /etc/xdg/baloofilerc
+grep -qx 'VirtualKeyboardEnabled=false' "$KWINRC"

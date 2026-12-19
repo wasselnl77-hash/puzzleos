@@ -73,7 +73,13 @@ Keep the "State" and "Next" sections current after every round.
   copies a tested image by digest to :latest + latest-DATE. The daily system follows :latest, so nothing reaches the
   user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
-- RAM (user: "insane" vs 800 MB on openSUSE): not measured at idle yet; needs `free -m` after a fresh login.
+- RAM (user: "we cant use bloated ones"): real idle on the HP = 1620 MB used (free -m, nothing open), programs 594 MB
+  anon, rest kernel/drivers/graphics/reserve. Measure with ~/puzzleos-work/ram/measure.sh (autostart once), never with
+  Mission Center open. plasmashell 235 MB, of which Quick Settings only ~6. Lean set in build.sh: power-profiles-daemon
+  instead of tuned, no xwaylandvideobridge, KDE Connect + Discover notifier not autostarted, baloo names only, no
+  on-screen keyboard. Not yet measured.
+- Secure Boot works on the HP (Fedora-signed shim/GRUB/kernel). Not tested: live ISO + Secure Boot, NVIDIA (needs MOK).
+
 
 ## Next
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
