@@ -31,7 +31,8 @@ F
 chmod +x "$d"/bin/*
 printf 'NAME=Fedora\nVERSION_ID=44\n' > "$d/os-release"
 export LOG LOGDIR=$d FLPKG_FLATPAK=$d/bin/flatpak FLPKG_DISTROBOX=$d/bin/distrobox FLPKG_STATE=$d/state \
-	FLPKG_OS_RELEASE=$d/os-release FLPKG_ASSUME_TTY=1 HOME=$d/home
+	FLPKG_OS_RELEASE=$d/os-release FLPKG_ASSUME_TTY=1 HOME=$d/home FLPKG_CMDLINE=$d/cmdline
+printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"
 fails=0
 ok() { printf '  %-66s ok\n' "$1"; }
 bad() { printf '  %-66s FAIL\n' "$1"; fails=$((fails + 1)); }
@@ -111,6 +112,16 @@ check "upgrade updates both installations (no --user)" 'grep -qx "flatpak update
 echo "list from all sources"
 reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install --from=apt hello; run '' install --from=flatpak firefox; run '' list
 check "list has apt and flatpak entries" 'grep -q "^apt/hello" "$d/out" && grep -q "^flatpak/org.mozilla.firefox" "$d/out"'
+
+echo "live session (rd.live.image)"
+printf 'BOOT_IMAGE=/images/pxeboot/vmlinuz root=live:CDLABEL=x rd.live.image quiet\n' > "$d/cmdline"
+reset; run '' install firefox
+check "install refused in the live session, nothing run" '[ "$(cat "$d/rc")" != 0 ] && grep -q "live session" "$d/out" && [ ! -s "$LOG" ]'
+reset; run '' upgrade
+check "upgrade refused in the live session" '[ "$(cat "$d/rc")" != 0 ] && grep -q "live session" "$d/out" && [ ! -s "$LOG" ]'
+reset; run '' search firefox
+check "search still works in the live session" '[ "$(cat "$d/rc")" = 0 ] && grep -q "^flatpak search" "$LOG"'
+printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"
 
 echo
 if [ "$fails" = 0 ]; then echo "flpkg tests: PASS"; else echo "flpkg tests: $fails FAILED"; exit 1; fi

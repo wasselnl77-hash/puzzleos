@@ -23,11 +23,12 @@
 #
 # Test hooks (environment): FLPKG_FLATPAK, FLPKG_DISTROBOX (programs to run instead of flatpak /
 # distrobox), FLPKG_STATE (state directory), FLPKG_OS_RELEASE (default /etc/os-release),
-# FLPKG_ASSUME_TTY=1 (behave as if on a terminal).
+# FLPKG_ASSUME_TTY=1 (behave as if on a terminal), FLPKG_CMDLINE (default /proc/cmdline).
 
 FLATPAK=${FLPKG_FLATPAK:-flatpak}
 DBX=${FLPKG_DISTROBOX:-distrobox}
 OSREL=${FLPKG_OS_RELEASE:-/etc/os-release}
+CMDLINE=${FLPKG_CMDLINE:-/proc/cmdline}
 STATE=${FLPKG_STATE:-${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}/flpkg}
 FEDORA_FALLBACK=43
 
@@ -408,8 +409,23 @@ do_list() {
 	return 0
 }
 
+# ---- the live session ----------------------------------------------------------------------
+# Booted from the live ISO (rd.live.image): the writable layer is a small overlay in memory. Flatpaks and boxes
+# fill it within minutes, then the desktop freezes (seen on the first live test, 2026-12-19). Refuse, and say why.
+live_session() { grep -qw 'rd.live.image' "$CMDLINE" 2> /dev/null; }
+live_refuse() {
+	local free
+	free=$(df -Pm "${HOME:-/}" 2> /dev/null | awk 'NR == 2 { print $4 }')
+	say "this is the live session from the USB stick: there is nowhere to install to."
+	say "Everything written here lives in memory (${free:-a few hundred} MB free) and is gone after a restart;"
+	say "installing fills it and can freeze the desktop. Install PuzzleOS first (\"Install PuzzleOS\" on the"
+	say "desktop), then use flpkg on the installed system."
+	exit 1
+}
+
 # ---- run -----------------------------------------------------------------------------------
 rc=0
+case $CMD in install | upgrade) live_session && live_refuse ;; esac
 case $CMD in
 	install)
 		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg install [--from=SOURCE] NAME..."
