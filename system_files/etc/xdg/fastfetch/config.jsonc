@@ -1,0 +1,32 @@
+// PuzzleOS default for fastfetch. Your own ~/.config/fastfetch/config.jsonc replaces it.
+// The logo is made from the real P> logo by branding/fastfetch-logo.py.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/puzzleos/fastfetch-logo.txt",
+    "color": { "1": "38;2;239;240;241", "2": "38;2;180;111;224" },
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "38;2;180;111;224", "title": "38;2;180;111;224" },
+    "key": { "width": 11 }
+  },
+  "modules": [
+    "break",
+    "title",
+    { "type": "os", "key": "system", "format": "{pretty-name}" },
+    { "type": "kernel", "key": "kernel", "format": "{release}" },
+    { "type": "de", "key": "desktop" },
+    { "type": "command", "key": "apps", "text": "flatpak list --app --columns=application | sort -u | wc -l", "format": "{} from Flathub" },
+    { "type": "shell", "key": "shell" },
+    { "type": "cpu", "key": "cpu", "format": "{name}" },
+    { "type": "gpu", "key": "gpu", "format": "{name}" },
+    { "type": "memory", "key": "memory" },
+    { "type": "disk", "key": "disk", "folders": "/var/home", "format": "{size-used} / {size-total} ({size-percentage})" },
+    { "type": "uptime", "key": "uptime" },
+    "break",
+    "colors"
+  ]
+}

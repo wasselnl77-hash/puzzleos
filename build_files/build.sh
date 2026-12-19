@@ -41,7 +41,7 @@ dnf5 remove -y --no-autoremove tuned-ppd tuned xwaylandvideobridge
 
 # Up to 3 tries with fresh metadata: a mirror sometimes serves a damaged file ("Checksum error", 2026-12-19).
 for try in 1 2 3; do
-    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon && break
+    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon fastfetch && break
     [ "$try" = 3 ] && exit 1
     dnf5 clean all
     sleep $((try * 20))
