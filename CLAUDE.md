@@ -69,10 +69,15 @@ Keep the "State" and "Next" sections current after every round.
   and the old Claude data in ~/openSUSE-settings. The user replaced our default pins with their old openSUSE ones
   (12 apps) on their own machine only. Claude Desktop runs in an Ubuntu Distrobox ("claude"): use
   `distrobox-host-exec CMD` for anything on the host (git, skopeo, podman, just are there; QEMU is not installed).
-- CHANNELS: build.yml pushes to :testing (DEFAULT_TAG in image-template.env). promote.yml ("Promote to latest", manual)
-  copies a tested image by digest to :latest + latest-DATE. The daily system follows :latest, so nothing reaches the
+- CHANNELS: build.yml pushes to :testing (DEFAULT_TAG in image-template.env). promote.yml ("Promote to latest", started by
+  tools/release.sh) copies a tested image by digest to :latest + latest-DATE. The daily system follows :latest, so nothing reaches the
   user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
+- SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
+  never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
+  system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by
+  release.sh, not by hand. After the first signed release, installed systems must run once:
+  `sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest`. tests/signing: 17 checks.
 - RAM (user: "we cant use bloated ones"): real idle on the HP = 1620 MB used (free -m, nothing open), programs 594 MB
   anon, rest kernel/drivers/graphics/reserve. Measure with ~/puzzleos-work/ram/measure.sh (autostart once), never with
   Mission Center open. plasmashell 235 MB, of which Quick Settings only ~6. Lean set in build.sh: power-profiles-daemon
@@ -88,4 +93,4 @@ Keep the "State" and "Next" sections current after every round.
 1. Idle RAM: measure after a fresh login, then trim.
 2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).
-4. cosign signing key (secret SIGNING_SECRET), then NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.
+4. NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.

@@ -1,0 +1,4 @@
+# Where to find signatures of PuzzleOS images: next to the image in the registry (cosign).
+docker:
+  ghcr.io/wasselnl77-hash/puzzleos:
+    use-sigstore-attachments: true

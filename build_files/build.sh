@@ -75,6 +75,18 @@ KWINRC=/usr/share/kde-settings/kde-profile/default/xdg/kwinrc
 sed -i '/^InputMethod/d' "$KWINRC"
 kwriteconfig6 --file "$KWINRC" --group Wayland --key VirtualKeyboardEnabled false
 
+### Signed updates
+# :latest is accepted only with our signature (key made by tools/release.sh keygen; the private key is not on GitHub).
+if [ -f /etc/pki/containers/puzzleos.pub ]; then
+    jq --arg s ghcr.io/wasselnl77-hash/puzzleos --arg k /etc/pki/containers/puzzleos.pub \
+        -f /ctx/signing-policy.jq /etc/containers/policy.json > /tmp/policy.json
+    jq -e '.default[0].type == "reject"' /tmp/policy.json > /dev/null
+    cat /tmp/policy.json > /etc/containers/policy.json
+    install -m 644 /ctx/puzzleos-registry.yaml /etc/containers/registries.d/puzzleos.yaml
+else
+    echo "WARNING: no signing key in the repo yet, updates are not verified" >&2
+fi
+
 ### Services
 # Installs Mission Center (Flatpak) once the machine is online; see system_files/usr/libexec/puzzleos-flatpak-preinstall.
 systemctl enable puzzleos-flatpak-preinstall.service

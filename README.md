@@ -75,7 +75,8 @@ sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
 | `testing` | Every change and the daily rebuild, untested. |
 
 Try the testing channel with `sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing` and go back with the command
-above. Maintainers move a tested build to `latest` with the "Promote to latest" workflow (Actions tab).
+above. Maintainers sign and release a tested build with `tools/release.sh`. Systems accept `latest` only with the PuzzleOS
+signature; the signing key is not on GitHub, so access to this repository is not enough to ship an update.
 
 Restart afterwards.
 

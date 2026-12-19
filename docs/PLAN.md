@@ -33,12 +33,9 @@ Decided (2026-12-18):
      - a tiny Plasma theme `puzzleos` (Breeze Dark colours, flat panel background without outline or shadow).
    - **Still open:** SDDM login screen, Plymouth boot splash; the panel outline if the `puzzleos` theme does not remove it on a real session; colour scheme and window decoration of our own.
 4. **First start:** a welcome screen. (Partly done: the **Help Center** `puzzle-help` is in; it does not start by itself yet.) It covers Flathub apps via Discover, how updates work, and the Base vs. pieces choice.
-5. **Signing:** a cosign key pair, with the private key stored as the repository secret `SIGNING_SECRET`. The workflow
-   then signs every image; until then images are unsigned.
-   **Live ISO (written, not run yet):** `build-live.yml` builds `live_files/` (Containerfile + build.sh: livesys-scripts,
-   dracut-live, Anaconda WebUI, kickstart `bootc --source-imgref=containers-storage:...`) on top of the PuzzleOS image and
-   lets Titanoboa make the ISO (same method as Aurora). The installer icon is pinned first in the panel and put on the
-   desktop of the live user only. Open: first run, boot test in a VM, user creation in the installer, Put's /var/home subvolume.
+5. **Signing:** `tools/release.sh` signs a tested image on the maintainer's machine (key password-protected, not on GitHub)
+   and `promote.yml` attaches the signature and moves `latest`. Installed systems accept `latest` only with that signature.
+   Test: `tests/signing/test-signing.sh`.
 6. **Test:**
    - in QEMU, from the ISO: install, update, roll back;
    - then on the two laptops (HP 255 G10 AMD, Acer Intel), including wired headphones, the problem FreeLFS never solved.

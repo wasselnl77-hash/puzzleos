@@ -1,17 +1,24 @@
 ---
-# PuzzleOS channels: every build lands in :testing. This workflow copies a tested build to :latest, the tag installed
-# systems update from. The image is copied, not rebuilt: what was tested is bit for bit what people get (same digest).
-# To undo a bad release, run it again with an older tag, e.g. latest-20261219.
+# PuzzleOS channels: every build lands in :testing. tools/release.sh signs a tested image on the maintainer's machine and
+# starts this workflow, which checks the signature and moves :latest, the tag installed systems update from, to it.
+# The private key is not on GitHub. The image is copied, not rebuilt. To go back, release an older tag:
+# tools/release.sh latest-20261219
 name: Promote to latest
 on:
   workflow_dispatch:
     inputs:
-      from:
-        description: "Tag to promote (testing, testing-<sha>, or latest-<date> to go back)"
+      digest:
+        description: "sha256:... of the signed image (started by tools/release.sh, not by hand)"
         required: true
-        default: testing
+      signature:
+        description: "Signature (base64)"
+        required: true
+      payload:
+        description: "Signed payload (base64)"
+        required: true
 
 permissions:
+  contents: read
   packages: write
 
 concurrency:
@@ -24,27 +31,25 @@ jobs:
     runs-on: ubuntu-24.04
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     steps:
-      - name: Copy the tested image to latest
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.5'
+      - name: Check the signature and move latest
         env:
-          FROM: ${{ inputs.from }}
+          DIGEST: ${{ inputs.digest }}
+          SIGNATURE: ${{ inputs.signature }}
+          PAYLOAD: ${{ inputs.payload }}
           OWNER: ${{ github.repository_owner }}
           ACTOR: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          [[ "$FROM" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] || { echo "::error::not a valid tag: $FROM"; exit 1; }
-          image="docker://ghcr.io/${OWNER,,}/puzzleos"
+          base64 -d <<< "$SIGNATURE" > /tmp/sig
+          base64 -d <<< "$PAYLOAD" > /tmp/payload
           skopeo login ghcr.io -u "$ACTOR" --password-stdin <<< "$TOKEN"
-          digest=$(skopeo inspect --format '{{.Digest}}' "$image:$FROM")
-          old=$(skopeo inspect --format '{{.Digest}}' "$image:latest")
-          # Copy by digest, so a build that finishes right now cannot swap the image under us.
-          for tag in "latest-$(date -u +%Y%m%d)" latest; do
-            skopeo copy --preserve-digests "$image@$digest" "$image:$tag"
-          done
-          new=$(skopeo inspect --format '{{.Digest}}' "$image:latest")
-          [ "$new" = "$digest" ] || { echo "::error::latest is $new, expected $digest"; exit 1; }
-          {
-            echo "### latest is now \`$FROM\`"
-            echo "- new: \`$new\`"
-            echo "- before: \`$old\`"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+          cosign login ghcr.io -u "$ACTOR" --password-stdin <<< "$TOKEN"
+          tools/promote.sh "ghcr.io/${OWNER,,}/puzzleos" "$DIGEST" /tmp/sig /tmp/payload \
+            system_files/etc/pki/containers/puzzleos.pub | tee -a "$GITHUB_STEP_SUMMARY"
