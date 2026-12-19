@@ -1,0 +1,47 @@
+---
+# Every test that needs no PuzzleOS system, on every push. (Real-session tests: tests/keep-awake, tests/signing.)
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Syntax of every script
+        run: |
+          set -euo pipefail
+          git ls-files -z | while IFS= read -r -d '' f; do
+            [ -f "$f" ] || continue
+            case "$(head -c 60 "$f" | head -1 | tr -d '\0')" in
+              '#!'*python*) python3 -m py_compile "$f" ;;
+              '#!'*bash* | '#!/bin/sh'*) bash -n "$f" ;;
+            esac
+          done
+          python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"
+      - name: flpkg
+        run: bash tests/flpkg/test-flpkg.sh
+      - name: Package hint
+        run: bash tests/pkg-hint/test-pkg-hint.sh
+      - name: Put
+        run: bash tests/put/test-put.sh
+      - name: pry
+        run: python3 tests/pry/test-pry.py
+      - name: pry documentation is complete and up to date
+        run: python3 tools/gen-pry-docs.py --check

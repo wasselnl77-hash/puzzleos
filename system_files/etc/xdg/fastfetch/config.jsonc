@@ -17,6 +17,8 @@
     "break",
     "title",
     { "type": "os", "key": "system", "format": "{pretty-name}" },
+    // only there while the system is pried open (pry); fastfetch leaves out a line without output
+    { "type": "command", "key": "pried", "text": "awk '$5 == \"/usr\" && / - overlay / { print \"open: /usr is writable\"; exit }' /proc/self/mountinfo" },
     { "type": "kernel", "key": "kernel", "format": "{release}" },
     { "type": "de", "key": "desktop" },
     { "type": "command", "key": "apps", "text": "flatpak list --app --columns=application | sort -u | wc -l", "format": "{} from Flathub" },
