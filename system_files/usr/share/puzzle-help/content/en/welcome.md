@@ -10,6 +10,15 @@ Your apps and your files are separate from the system. Updating the system never
 
 This is early work, so you may find rough edges. If you do, the "Getting help" page tells you where to report them.
 
+## The panel and Quick Settings
+
+The panel sits on the left edge. At the very top is a small arrow button: click it and **Quick Settings** opens to the
+right. It holds the sound volume (with one-click buttons to switch between speakers and headphones), screen brightness,
+Wi-Fi, Bluetooth, Night Light, Do Not Disturb, airplane mode, battery and power mode, the song that is playing, and your
+notifications. Right-click (or press and hold) a tile to open its full settings page. Your pinned apps are in the middle
+of the panel, the network icon, clock and the PuzzleOS menu are at the bottom. If you like, you can make Quick Settings
+open when you hover over the button: right-click the button and choose "Configure Quick Settings".
+
 ## Want a moving wallpaper?
 
 There is an animated version of the purple wallpaper, off by default. Right-click the desktop, choose "Desktop and

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="openOnHover" type="Bool">
+      <label>Open the popup when the pointer rests on the button (close when it leaves).</label>
+      <default>false</default>
+    </entry>
+    <entry name="ownAnimation" type="Bool">
+      <label>Play the slide/fade animation inside the popup (true) instead of the KWin sliding-popup effect (false).</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

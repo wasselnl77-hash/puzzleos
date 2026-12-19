@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            { "Name": "PuzzleOS" }
+        ],
+        "Category": "System Information",
+        "Description": "Volume, brightness, network, Bluetooth, power and notifications in one popup",
+        "EnabledByDefault": true,
+        "FormFactors": [ "desktop" ],
+        "Icon": "configure",
+        "Id": "org.puzzleos.quicksettings",
+        "License": "Apache-2.0",
+        "Name": "Quick Settings",
+        "Version": "0.1",
+        "Website": "https://github.com/wasselnl77-hash/puzzleos"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
