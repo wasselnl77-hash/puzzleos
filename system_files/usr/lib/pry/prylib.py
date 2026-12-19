@@ -1061,6 +1061,14 @@ COMMANDS = ("loose", "hotfix", "fork", "graft", "reset", "arm", "diff", "log", "
 USAGE = "usage: pry [--json] (--read | loose | hotfix | reset | arm | diff | log | explain) [--attest=HEX] [--machine NONCE]"
 
 
+def split_eq(argv):
+    """--machine=X is the same as --machine X (like --attest=X)."""
+    out = []
+    for a in argv:
+        out += ["--machine", a[len("--machine="):]] if a.startswith("--machine=") else [a]
+    return out
+
+
 def parse(argv):
     args = {"json": False}
     cmd = None
@@ -1099,6 +1107,7 @@ def _usage(why):
 
 
 def main(argv):
+    argv = split_eq(argv)
     out_json = "--json" in argv
     h = None
     ident_name, uid = "-", -1

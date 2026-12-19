@@ -176,15 +176,21 @@ class UI:
     def progress(self, shared, worker):
         self.scr.timeout(200)
         spin = "|/-\\"
-        n = 0
+        n, dl = 0, None
         while worker.is_alive() or shared.get("pending"):
             win, h, w = self.frame("Installing PuzzleOS", "Please wait. This takes a while, do not turn the computer off.")
-            win.addstr(4, 3, shared.get("stage", "Starting")[:w - 6])
-            frac = shared.get("frac", 0.0)
+            stage, frac, line = shared.get("stage", "Starting"), shared.get("frac", 0.0), shared.get("line", "")
+            if stage.startswith("Downloading"):
+                with open("/proc/net/dev") as f:
+                    now = engine.received_bytes(f.read())
+                dl = dl or engine.Download(shared.get("size", 0), now, time.monotonic())
+                part, line = dl.state(now, time.monotonic())
+                frac += part * shared.get("download_share", 0.0)
+            win.addstr(4, 3, stage[:w - 6])
             bar = w - 10
             filled = int(bar * frac)
             win.addstr(6, 3, "[" + "#" * filled + "." * (bar - filled) + "] %3d%%" % int(frac * 100))
-            win.addstr(8, 3, (spin[n % 4] + " " + shared.get("line", ""))[:w - 6])
+            win.addstr(8, 3, (spin[n % 4] + " " + line)[:w - 6])
             self.scr.refresh()
             n += 1
             self.scr.getch()
@@ -373,14 +379,21 @@ class Wizard:
         ui = self.ui
         cfg = self.config()
         plan = engine.build_plan(cfg)
-        shared = {"stage": "Starting", "frac": 0.0, "line": "", "err": None}
+        share = sum(s.weight for s in plan if s.name.startswith("Downloading")) / sum(s.weight for s in plan)
+        shared = {"stage": "Starting", "frac": 0.0, "line": "", "err": None, "download_share": share}
+
+        def seen(line):
+            if line.startswith("download-size "):   # from check-image.sh, not for people
+                shared["size"] = int(line.split()[1])
+            else:
+                shared["line"] = line[:200]
 
         def work():
             runner = self.runner_factory()
             try:
                 engine.run_plan(plan, runner,
                                 on_progress=lambda s, f: shared.update(stage=s, frac=f),
-                                on_line=lambda l: shared.update(line=l[:200]))
+                                on_line=seen)
             except Exception as e:  # StepFailed or a bug: nothing may leave the user in the dark
                 engine.cleanup(cfg, runner)
                 shared["err"] = e

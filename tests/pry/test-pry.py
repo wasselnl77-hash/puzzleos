@@ -511,6 +511,9 @@ check("hotfix: failed unlock -> P0801, loose overlay mounted again, no joke",
       w.code(r) == "P0801" and after[0] == P.UMOUNT_USR and after[-1][:3] == [P.MOUNT, "-t", "overlay"] and "return while" not in r.stdout, (r.stderr, after))
 
 check("hotfix: /usr is detached lazily (a plain umount of a busy /usr always fails)", P.UMOUNT_USR == [P.UMOUNT, "--lazy", "/usr"])
+check("--machine=X is the same as --machine X, and the nonce never reaches the log", P.split_eq(["loose", "--machine=abc", "--attest=123456"]) == ["loose", "--machine", "abc", "--attest=123456"])
+w = World(); w.pry("loose", "--attest=000000", "--machine=0123456789abcdef0123456789abcdef")
+check("--machine=X: the log has no nonce", "0123456789abcdef" not in (w.read("/var/log/pry.log") or "0123456789abcdef"), w.read("/var/log/pry.log"))
 # reset of a hotfix
 w = World(); w.w["deployments"] = [dep(unlocked="hotfix", serial=0), dict(dep(booted=False, unlocked="none", serial=0), checksum="f" * 64), dep(booted=False, unlocked="none", serial=1)]; w.save()
 r = w.pry("reset", tty=True, stdin="reset\n")

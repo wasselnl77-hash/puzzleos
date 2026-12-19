@@ -167,6 +167,38 @@ def cleanup(cfg, runner):
                 pass
 
 
+def received_bytes(text):
+    """Bytes received on all real network cards, from the text of /proc/net/dev."""
+    total = 0
+    for line in text.splitlines():
+        name, sep, rest = line.partition(":")
+        if sep and name.strip() not in ("lo",) and rest.split():
+            total += int(rest.split()[0])
+    return total
+
+
+class Download:
+    """Progress of the download, which podman itself does not report: bytes received since it started, against the size
+    check-image.sh printed. An estimate, so it never claims to be finished."""
+
+    def __init__(self, size, start_bytes, start_time):
+        self.size, self.b0, self.t0 = size, start_bytes, start_time
+
+    def state(self, now_bytes, now):
+        got = max(0, now_bytes - self.b0)
+        if not self.size:
+            return 0.0, "%.1f GB so far" % (got / 1e9)
+        frac = min(0.99, got / self.size)
+        text = "%.1f of %.1f GB" % (min(got, self.size) / 1e9, self.size / 1e9)
+        dt = now - self.t0
+        if dt > 10 and got > 5e6 and frac < 0.99:
+            left = (self.size - got) / (got / dt) / 60
+            text += ", about %d minutes left" % round(left) if left >= 1.5 else ", about a minute left"
+        elif frac >= 0.99:
+            text += ", unpacking"
+        return frac, text
+
+
 def fill(text, values):
     if text is None:
         return None

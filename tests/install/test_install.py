@@ -208,6 +208,23 @@ class SecretsTest(unittest.TestCase):
         self.assertIn("psk=pw123456", kf)
 
 
+class DownloadTest(unittest.TestCase):
+    NET = ("Inter-|   Receive                                                |  Transmit\n"
+           " face |bytes    packets errs\n    lo: 999 1 0\nwlan0: 1000 5 0\n  eth0:2000 5 0\n")
+
+    def test_received_bytes_skip_loopback(self):
+        self.assertEqual(engine.received_bytes(self.NET), 3000)
+
+    def test_progress(self):
+        d = engine.Download(3_500_000_000, 1000, 100.0)
+        self.assertEqual(d.state(1000, 100.0)[0], 0.0)
+        f, t = d.state(1000 + 1_750_000_000, 400.0)
+        self.assertAlmostEqual(f, 0.5)
+        self.assertEqual(t, "1.8 of 3.5 GB, about 5 minutes left")
+        self.assertEqual(d.state(1000 + 9_000_000_000, 900.0), (0.99, "3.5 of 3.5 GB, unpacking"))
+        self.assertEqual(engine.Download(0, 0, 0).state(2_000_000_000, 60), (0.0, "2.0 GB so far"))
+
+
 class FailureTest(unittest.TestCase):
     def test_nothing_is_erased_if_the_image_cannot_be_installed(self):
         class Offline(Fake):
