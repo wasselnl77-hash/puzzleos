@@ -64,14 +64,22 @@ Keep the "State" and "Next" sections current after every round.
   (home.tar.zst, home-extra.tar.zst, tiktok-videos.tar, SHA256SUMS, FS-MAP.md = restore plan + app list). Secrets
   (tokens, .ssh, .gnupg, keyrings) the user copies; tokens/ is in that folder (user's own copy).
 
+- 2026-12-19, the user's HP now RUNS PuzzleOS (daily driver; 3238ffa). Confirmed there: /var/home IS its own btrfs
+  subvolume, Put works (hourly, manual and list). Home restored from the stick; German folder names; old KDE settings
+  and the old Claude data in ~/openSUSE-settings. The user replaced our default pins with their old openSUSE ones
+  (12 apps) on their own machine only. Claude Desktop runs in an Ubuntu Distrobox ("claude"): use
+  `distrobox-host-exec CMD` for anything on the host (git, skopeo, podman, just are there; QEMU is not installed).
+- CHANNELS: build.yml pushes to :testing (DEFAULT_TAG in image-template.env). promote.yml ("Promote to latest", manual)
+  copies a tested image by digest to :latest + latest-DATE. The daily system follows :latest, so nothing reaches the
+  user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
+  so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
+- RAM (user: "insane" vs 800 MB on openSUSE): not measured at idle yet; needs `free -m` after a fresh login.
+
 ## Next
-- FIRST on PuzzleOS: restore from the stick with the user (FS-MAP.md), then set up the `:testing`/`:latest`
-  channel split before more pushes reach the user's daily system.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
-1. Live ISO: WRITTEN 2026-12-19, never run. Dispatch "Build live ISO" (build-live.yml) after the image build, then test
-   the artifact puzzleos-live (boot in QEMU if RAM allows, installer, installed system, Put subvolume). Expect fix rounds.
-2. VM/real test of Put (vm-btrfs.sh as root, subvolume question).
+1. Idle RAM: measure after a fresh login, then trim.
+2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).
 4. cosign signing key (secret SIGNING_SECRET), then NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.

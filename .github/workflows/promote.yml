@@ -1,0 +1,50 @@
+---
+# PuzzleOS channels: every build lands in :testing. This workflow copies a tested build to :latest, the tag installed
+# systems update from. The image is copied, not rebuilt: what was tested is bit for bit what people get (same digest).
+# To undo a bad release, run it again with an older tag, e.g. latest-20261219.
+name: Promote to latest
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Tag to promote (testing, testing-<sha>, or latest-<date> to go back)"
+        required: true
+        default: testing
+
+permissions:
+  packages: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote to latest
+    runs-on: ubuntu-24.04
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    steps:
+      - name: Copy the tested image to latest
+        env:
+          FROM: ${{ inputs.from }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$FROM" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] || { echo "::error::not a valid tag: $FROM"; exit 1; }
+          image="docker://ghcr.io/${OWNER,,}/puzzleos"
+          skopeo login ghcr.io -u "$ACTOR" --password-stdin <<< "$TOKEN"
+          digest=$(skopeo inspect --format '{{.Digest}}' "$image:$FROM")
+          old=$(skopeo inspect --format '{{.Digest}}' "$image:latest")
+          # Copy by digest, so a build that finishes right now cannot swap the image under us.
+          for tag in "latest-$(date -u +%Y%m%d)" latest; do
+            skopeo copy --preserve-digests "$image@$digest" "$image:$tag"
+          done
+          new=$(skopeo inspect --format '{{.Digest}}' "$image:latest")
+          [ "$new" = "$digest" ] || { echo "::error::latest is $new, expected $digest"; exit 1; }
+          {
+            echo "### latest is now \`$FROM\`"
+            echo "- new: \`$new\`"
+            echo "- before: \`$old\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -69,7 +69,7 @@ desktop-file-edit \
 # Interactive kickstart: install the PuzzleOS image from the ISO (no download), remember the registry as the
 # update source. `bootc` kickstart command: see Aurora's configure_iso_anaconda.sh.
 tee -a /usr/share/anaconda/interactive-defaults.ks <<KS
-bootc --source-imgref=containers-storage:${IMAGE_REF}:${IMAGE_TAG} --target-imgref=${IMAGE_REF}:${IMAGE_TAG}
+bootc --source-imgref=containers-storage:${IMAGE_REF}:${IMAGE_TAG} --target-imgref=${IMAGE_REF}:latest
 # Fedora atomic ignores root mount options from fstab (https://bugzilla.redhat.com/show_bug.cgi?id=2332319)
 bootloader --append "rootflags=compress=zstd:1"
 KS

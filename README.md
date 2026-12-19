@@ -67,6 +67,16 @@ Dolphin has **Older versions…** (files) and **Show deleted files here** (folde
 sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
 ```
 
+### Channels
+
+| Tag | What it is |
+|---|---|
+| `latest` | Tested builds. Installed systems update from here. |
+| `testing` | Every change and the daily rebuild, untested. |
+
+Try the testing channel with `sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing` and go back with the command
+above. Maintainers move a tested build to `latest` with the "Promote to latest" workflow (Actions tab).
+
 Restart afterwards.
 
 ### Try it without installing (live ISO)
