@@ -115,10 +115,14 @@ check "list has apt and flatpak entries" 'grep -q "^apt/hello" "$d/out" && grep 
 
 echo "live session (rd.live.image)"
 printf 'BOOT_IMAGE=/images/pxeboot/vmlinuz root=live:CDLABEL=x rd.live.image quiet\n' > "$d/cmdline"
+reset; run $'n\n' install firefox
+check "live session: warns with free space, 'no' installs nothing" '[ "$(cat "$d/rc")" != 0 ] && grep -q "live session" "$d/out" && grep -q "MB free" "$d/out" && [ ! -s "$LOG" ]'
 reset; run '' install firefox
-check "install refused in the live session, nothing run" '[ "$(cat "$d/rc")" != 0 ] && grep -q "live session" "$d/out" && [ ! -s "$LOG" ]'
-reset; run '' upgrade
-check "upgrade refused in the live session" '[ "$(cat "$d/rc")" != 0 ] && grep -q "live session" "$d/out" && [ ! -s "$LOG" ]'
+check "live session: Enter = default no" '[ "$(cat "$d/rc")" != 0 ] && [ ! -s "$LOG" ]'
+reset; run $'y\n' install firefox
+check "live session: 'yes' installs" 'grep -q "^flatpak install --user" "$LOG"'
+reset; printf 'org.kde.MissionCenter\t1.0\tsystem\n' > "$d/fp-installed"; run '' upgrade --yes
+check "live session: --yes skips the question" 'grep -q "^flatpak update" "$LOG"'
 reset; run '' search firefox
 check "search still works in the live session" '[ "$(cat "$d/rc")" = 0 ] && grep -q "^flatpak search" "$LOG"'
 printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"

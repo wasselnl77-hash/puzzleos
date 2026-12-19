@@ -410,22 +410,22 @@ do_list() {
 }
 
 # ---- the live session ----------------------------------------------------------------------
-# Booted from the live ISO (rd.live.image): the writable layer is a small overlay in memory. Flatpaks and boxes
-# fill it within minutes, then the desktop freezes (seen on the first live test, 2026-12-19). Refuse, and say why.
+# Booted from the live ISO (rd.live.image): everything written lives in memory and is gone after a restart. Big
+# installs can fill it and freeze the desktop (seen on the first live test, 2026-12-19). Warn with the free space and
+# ask (default no); --yes skips the question.
 live_session() { grep -qw 'rd.live.image' "$CMDLINE" 2> /dev/null; }
-live_refuse() {
+live_warn() {
 	local free
 	free=$(df -Pm "${HOME:-/}" 2> /dev/null | awk 'NR == 2 { print $4 }')
-	say "this is the live session from the USB stick: there is nowhere to install to."
-	say "Everything written here lives in memory (${free:-a few hundred} MB free) and is gone after a restart;"
-	say "installing fills it and can freeze the desktop. Install PuzzleOS first (\"Install PuzzleOS\" on the"
-	say "desktop), then use flpkg on the installed system."
-	exit 1
+	say "this is the live session from the USB stick: what you install lives in memory (${free:-?} MB free)"
+	say "and is gone after a restart. If it fills up, the desktop can freeze. To keep software, install"
+	say "PuzzleOS first (\"Install PuzzleOS\" on the desktop)."
+	confirm "Install here anyway?" n || exit 1
 }
 
 # ---- run -----------------------------------------------------------------------------------
 rc=0
-case $CMD in install | upgrade) live_session && live_refuse ;; esac
+case $CMD in install | upgrade) live_session && live_warn ;; esac
 case $CMD in
 	install)
 		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg install [--from=SOURCE] NAME..."

@@ -58,10 +58,11 @@ done
 
 ### The installer
 sed -i 's/ANACONDA_PRODUCTVERSION=.*/ANACONDA_PRODUCTVERSION=""/' /usr/{,s}bin/liveinst || true
-# "Install PuzzleOS" with our icon; StartupWMClass lets the running installer window inherit the icon
+# "Install PuzzleOS" with an installer icon (not the PuzzleOS logo: the Help Center already uses it, two equal icons
+# confused the first live test); StartupWMClass lets the running installer window inherit the icon
 desktop-file-edit \
     --set-name="Install PuzzleOS" \
-    --set-key=Icon --set-value=puzzleos \
+    --set-key=Icon --set-value=system-software-install \
     --set-key=StartupWMClass --set-value=slitherer \
     /usr/share/applications/liveinst.desktop
 
@@ -75,10 +76,7 @@ KS
 ksflatten -c /usr/share/anaconda/interactive-defaults.ks
 ksvalidator /usr/share/anaconda/interactive-defaults.ks
 
-# Installer first in the live user's panel (the layout script runs once for a new user, the live user is new
-# on every boot) and as an icon on the live desktop. This edits the live image's copy only.
-LAYOUT=/usr/share/plasma/look-and-feel/org.puzzleos.base/contents/layouts/org.kde.plasma.desktop-layout.js
-sed -i 's|^\( *\)"applications:puzzle-help.desktop," +|\1"applications:liveinst.desktop," +\n\1"applications:puzzle-help.desktop," +|' "$LAYOUT"
+# The installer is an icon on the live desktop only, not pinned: the panel was too crowded (first live test).
 mkdir -p /etc/skel/Desktop
 cp /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
 chmod +x /etc/skel/Desktop/liveinst.desktop
@@ -119,7 +117,7 @@ stat /etc/anaconda/profile.d/puzzleos.conf /usr/share/anaconda/interactive-defau
      /usr/lib/bootc-image-builder/iso.yaml /usr/share/applications/liveinst.desktop \
      /usr/libexec/livesys/sessions.d/livesys-kde
 command -v slitherer
-grep -q 'liveinst.desktop' "$LAYOUT"
+test -x /etc/skel/Desktop/liveinst.desktop
 grep -q "^bootc --source-imgref=containers-storage:${IMAGE_REF}:${IMAGE_TAG}" /usr/share/anaconda/interactive-defaults.ks
 podman image exists "${BASE_IMAGE}"
 test -s "/usr/lib/modules/${kernel}/vmlinuz" -a -s "/usr/lib/modules/${kernel}/initramfs.img"
