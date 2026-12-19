@@ -33,7 +33,13 @@ if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VAR
 # btrfs-progs: Put (snapshots of your files) calls `btrfs subvolume snapshot`; already in the base image, listed so it stays.
 # jetbrains-mono-fonts: kitty's font (/etc/xdg/kitty/kitty.conf).
 # dolphin: the base (Fedora Remix Atomic Desktops) ships no file manager; Put's service menus need it too.
-dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts
+# Up to 3 tries with fresh metadata: a mirror sometimes serves a damaged file ("Checksum error", 2026-12-19).
+for try in 1 2 3; do
+    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts && break
+    [ "$try" = 3 ] && exit 1
+    dnf5 clean all
+    sleep $((try * 20))
+done
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
 chmod +x /usr/bin/puzzle-help /usr/bin/flpkg /usr/libexec/puzzleos-flatpak-preinstall
