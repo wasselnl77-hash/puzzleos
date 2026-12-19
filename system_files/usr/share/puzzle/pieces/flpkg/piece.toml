@@ -1,0 +1,5 @@
+name = "flpkg"
+summary = "flpkg: one command for Flathub apps and Distrobox boxes (Ubuntu, Arch, Fedora)."
+kind = "extra"
+packages = ["flatpak", "distrobox"]
+services = ["puzzleos-flatpak-preinstall.service"]

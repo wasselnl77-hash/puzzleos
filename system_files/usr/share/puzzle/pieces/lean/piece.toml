@@ -1,0 +1,12 @@
+name = "lean"
+summary = "Bar, launcher, notifications, lock screen, login and a file manager in the PuzzleOS look (used by tiny)."
+kind = "extra"
+conflicts = ["plasma"]
+packages = [
+    "waybar", "fuzzel", "mako", "swaylock", "swayidle", "swaybg",
+    "greetd", "greetd-selinux", "gtkgreet", "cage",
+    "kitty", "fastfetch", "pcmanfm", "NetworkManager-tui", "wireplumber",
+    "xdg-desktop-portal-gtk", "adwaita-icon-theme", "librsvg2",
+    "google-noto-sans-fonts", "fontawesome-7-free-fonts",
+]
+services = ["greetd.service"]

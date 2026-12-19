@@ -103,6 +103,10 @@ Keep the "State" and "Next" sections current after every round.
 
 
 ## Next
+- PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
+  second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
+  gaming/dev/office/zsh/fish builds, the timer. Next: niri, bluetooth, printing, then `puzzle install` on the ISO + last steps.
+- USER RULE: usage is tight. Few or no code comments, short output, read parts of files (also in agent briefs).
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.

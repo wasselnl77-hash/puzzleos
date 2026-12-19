@@ -1,0 +1,25 @@
+# PuzzleOS lock screen: one solid colour and a thin ring.
+color=1b1d20
+indicator-radius=60
+indicator-thickness=4
+inside-color=1b1d20
+inside-clear-color=1b1d20
+inside-ver-color=1b1d20
+inside-wrong-color=1b1d20
+ring-color=3a3d44
+ring-clear-color=8d8b94
+ring-ver-color=9a4fcf
+ring-wrong-color=cf5c5c
+key-hl-color=9a4fcf
+bs-hl-color=cf5c5c
+line-color=00000000
+line-clear-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000
+separator-color=00000000
+text-color=e6e4ea
+text-clear-color=e6e4ea
+text-ver-color=e6e4ea
+text-wrong-color=e6e4ea
+font=Noto Sans
+show-failed-attempts

@@ -1,0 +1,8 @@
+# PuzzleOS login: greetd starts the greeter inside cage (a one-window compositor). After the login cage ends,
+# so the greeter does not use memory during the session. Sessions that can be chosen: /etc/greetd/environments.
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/libexec/puzzle/with-keyboard cage -d -s -- gtkgreet -b /usr/share/wallpapers/PuzzleOS-Facets/contents/images/3840x2160.png -s /usr/share/puzzle/lean/gtkgreet.css"
+user = "greetd"

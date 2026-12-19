@@ -39,6 +39,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window VM; the Dolphin menus untested |
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
+| [Pieces](pieces.md): your own system from a recipe, for example without KDE | VM |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
 
 ## Installing
@@ -57,8 +58,8 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 
 | Does not have | Planned? |
 |---|---|
-| `puzzle install`: building your own system piece by piece | Yes, it is the main goal |
-| Ready-made pieces: other desktops, gaming, office, a "tiny" system | Yes |
+| `puzzle install`: building your own system from the ISO. On an installed system it works: [pieces](pieces.md) | Yes, it is the main goal |
+| More pieces: niri and other desktops, printing, Bluetooth for `tiny` | Yes |
 | `puzzle ask`: an optional AI agent on the ISO that helps you choose | Yes, after the pieces |
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora, which is slower in games | Yes |
 | Nix packages in flpkg | Yes |

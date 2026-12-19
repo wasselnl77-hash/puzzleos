@@ -1,0 +1,181 @@
+# Building your own system from pieces
+
+This page shows how to pick pieces, build your own PuzzleOS image on a running PuzzleOS, switch to it and come back. The
+complete list of commands, keys and files is in [Pieces: recipe, pieces and the pz commands](ref-pieces.md).
+
+> **Careful:** This is new and was tested in a virtual machine only: building, switching, a second build and going back
+> all worked there. Do not use it on a computer you need tomorrow.
+
+## What you need
+
+- A running PuzzleOS with the `pz` commands, a network connection, and about 20 GB of free disk space. `pzmk` checks the
+  space before it starts and stops if it is not enough.
+- Time. The first build downloads about 6 GB. A second build with the same base took under a minute on the test
+  computer.
+
+Nothing changes on the running system until you run `pzsw`. After that the old system stays in the boot menu.
+
+## 1. Look at the pieces
+
+```
+pzls
+```
+
+```
+NAME    KIND     MEMORY  IN RECIPE  FROM  SUMMARY
+bash    shell    -       yes              bash, the shell Base already has.
+dev     extra    -                        Compilers, build tools, debuggers and a text editor of your choice.
+fish    shell    -                        fish as the login shell of new users.
+...
+tiny    desktop  -       yes              labwc with a solid bar on the left in the PuzzleOS look, for weak computers.
+zsh     shell    -                        zsh as the login shell of new users.
+```
+
+![The tiny desktop](img/tiny.png)
+
+`MEMORY` stays `-` until someone has measured the piece. `pzcat tiny` shows everything a piece contains: packages,
+services and every file it puts on the system.
+
+## 2. Write the recipe
+
+```
+sudo pzinit
+```
+
+It asks for a desktop, a shell and extra pieces. The first answer of each question is the recommended one. For scripts:
+
+```
+sudo pzinit --desktop tiny --shell bash
+```
+
+```
+wrote /etc/puzzle/recipe:
+  recipe 1
+  desktop tiny
+  shell bash
+next: 'pzdump' shows what it leads to, 'sudo pzmk' builds it.
+```
+
+The recipe is a plain text file. It holds only names of pieces that exist. A line it does not understand stops
+everything and names the line number. `sudo pzadd gaming` and `sudo pzrm gaming` change it. `pzadd` tells you what a
+piece needs and refuses pieces that cannot live together.
+
+## 3. See the plan, then build
+
+```
+pzmk --plan
+```
+
+```
+plan:
+  base:      ghcr.io/ublue-os/base-main:latest (signed by Universal Blue), tools from
+             ghcr.io/wasselnl77-hash/puzzleos:latest
+  pieces:    lean, tiny, bash
+  packages:  20 to install, 0 to remove
+  Flatpaks:  none   services: greetd.service
+  disk:      about 4.2 GiB needed, 348.4 GiB free
+
+changed since the last build:
+  - first build from this recipe
+```
+
+`pzmk --plan` builds nothing. Without `--plan`, `pzmk` shows this and asks `Build this now? [y/N]`. If a piece has a
+`build.sh`, or is one of your own, the plan says so before you answer. Then it downloads the base (the signature rule of
+the system decides if it is accepted), builds, and checks the result:
+
+```
+sudo pzmk
+```
+
+```
+checking the built image
+  [ok] the kernel is there
+  [ok] SELinux policy and labels are there
+  [ok] the signature policy rejects unsigned images and knows the PuzzleOS key
+  [ok] NetworkManager is installed and enabled
+  [ok] a desktop session is there
+  [ok] a login screen is enabled
+  [ok] the pz commands are there, so you can go on
+  [ok] the services of the pieces are enabled
+  [ok] bootc container lint passes
+built localhost/puzzleos-custom:current and it passed its checks. The running system was not changed.
+next: sudo pzsw
+```
+
+If the build or a check fails, the image is thrown away and the last good one stays. The log is
+`/var/lib/puzzle/last-build.log`. The Containerfile it used is `/var/lib/puzzle/build/Containerfile`: a normal file
+you can build by hand.
+
+## 4. Switch
+
+```
+sudo pzsw
+```
+
+This stages the new system with `bootc switch`. It does not reboot. Reboot when you are ready. The system you had
+stays in the boot menu. `pzsw` also turns on a weekly timer that runs `pzup`. A system built from a recipe only gets
+security fixes when it is rebuilt, so the timer matters. Turn it off with `sudo systemctl disable --now
+puzzle-up.timer`.
+
+## 5. Go back
+
+```
+sudo pzback
+```
+
+It switches to the official image, with the signature check, turns the timer off and deletes the built images to free
+disk space. Your recipe stays, so `pzmk` and `pzsw` can bring your system back. If the new system does not boot, pick
+the old entry in the boot menu.
+
+## Update
+
+`sudo pzup` pulls the base again and builds only if the recipe, a piece or the base changed. `sudo pzup --check` only
+tells. The timer runs it for you.
+
+## Your own piece
+
+A piece is a folder in `/etc/puzzle/pieces/NAME/` with a `piece.toml`:
+
+```
+name = "mine"
+summary = "My tools."
+kind = "extra"
+packages = ["htop", "ripgrep"]
+```
+
+Then `sudo pzadd mine`. Optional parts are a `files/` tree copied into the system and a `build.sh`.
+
+> **Careful:** a piece can run code as root while the image is built. `pzls` marks your pieces `yours` and `pzmk` names
+> the ones that run a `build.sh`. Read a piece with `pzcat` before you build it. A piece from someone else, or one an AI
+> wrote, deserves the same care.
+
+## Free disk space
+
+- `sudo pzback` deletes the built images.
+- `sudo podman image prune` removes unused layers. `sudo podman rmi localhost/puzzleos-custom:current` removes the
+  built image.
+- `sudo podman rmi ghcr.io/ublue-os/base-main:latest` removes the downloaded base (6 GB). The next build downloads it
+  again.
+- Old system versions: `bootc status` shows them; the one you do not boot is removed after a later update.
+
+## Understanding it
+
+- **Why root podman.** `bootc` looks for the local image in the root image storage. An image built as a normal user is
+  in your home folder and bootc does not find it. So `pzmk` builds as root.
+- **Signatures.** The base images are pulled by tag, and the system's `policy.json` decides: Universal Blue's
+  signature for its base, the PuzzleOS signature for `ghcr.io/wasselnl77-hash/puzzleos:latest`. The build then uses
+  the digest that was pulled (`--pull=never`), recorded in `/var/lib/puzzle/build/lock.json`. The image you built is
+  local and is not signed.
+- **Why only three programs.** The `pz` commands start `podman`, `bootc` and `systemctl` by full path, without a
+  shell, and a recipe value is always a quoted string in the Containerfile.
+
+## What was and was not tested
+
+In a virtual machine with 2 GB of memory, on 2026-12-19: switching to `tiny` with `pzsw`, its login screen, bar,
+launcher, terminal and file manager, a second build, and `pzback` to the signed official system. Two minutes after
+login, with nothing open, `free -m` showed **503 MB** in use with `tiny` and **909 MB** with Plasma (PuzzleOS Base) in
+the same machine.
+
+Not tested: a real computer, Wi-Fi, sound, battery and sleep in `tiny`, the pieces `gaming`, `dev`, `office`, `zsh`
+and `fish` (they resolve and their packages exist), and the weekly update by timer. `niri`, `bluetooth` and `printing`
+are not built yet.

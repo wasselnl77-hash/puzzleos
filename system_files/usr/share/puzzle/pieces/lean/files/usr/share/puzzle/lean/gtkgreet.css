@@ -1,0 +1,60 @@
+/* PuzzleOS login: flat dark panel on the wallpaper. #1b1d20 / #e6e4ea / #9a4fcf; no outline, no glow. */
+* {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 15px;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    border: none;
+    border-radius: 0;
+}
+
+window {
+    background-color: #1b1d20;
+    color: #e6e4ea;
+}
+
+box#body {
+    background-color: #1b1d20;
+    color: #e6e4ea;
+    padding: 32px 36px;
+    border-radius: 6px;
+}
+
+label {
+    color: #e6e4ea;
+}
+
+entry, combobox button {
+    background-color: #272a2f;
+    color: #e6e4ea;
+    padding: 8px 10px;
+    min-height: 20px;
+    border-radius: 4px;
+    caret-color: #9a4fcf;
+}
+
+entry:focus {
+    background-color: #2f3238;
+}
+
+button {
+    background-image: none;
+    background-color: #272a2f;
+    color: #e6e4ea;
+    padding: 8px 16px;
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #2f3238;
+}
+
+button.suggested-action, button#login {
+    background-color: #9a4fcf;
+    color: #ffffff;
+}
+
+#clock {
+    color: #8d8b94;
+}

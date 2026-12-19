@@ -1,0 +1,75 @@
+/* PuzzleOS look: solid bar, no outline, no glow. #1b1d20 background, #e6e4ea text, #9a4fcf accent. */
+* {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    font-family: "Font Awesome 7 Free", "Noto Sans", sans-serif;
+    font-size: 16px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: #1b1d20;
+    color: #e6e4ea;
+}
+
+#taskbar {
+    padding-top: 8px;
+}
+
+#taskbar button {
+    padding: 6px 0;
+    margin: 0;
+    background: transparent;
+    color: #e6e4ea;
+}
+
+#taskbar button:hover {
+    background: #272a2f;
+}
+
+#taskbar button.active {
+    background: #272a2f;
+    box-shadow: inset 3px 0 #9a4fcf;
+}
+
+#wireplumber, #network, #battery, #clock {
+    padding: 8px 0;
+    margin: 0;
+    color: #e6e4ea;
+    font-weight: 900;
+}
+
+#clock {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+#wireplumber.muted, #network.disconnected {
+    color: #8d8b94;
+}
+
+#battery.warning:not(.charging) {
+    color: #d8a24a;
+}
+
+#battery.critical:not(.charging) {
+    color: #cf5c5c;
+}
+
+#image {
+    padding: 10px 0;
+    margin: 0;
+}
+
+#image:hover, #wireplumber:hover, #network:hover, #battery:hover, #clock:hover {
+    background: #272a2f;
+}
+
+tooltip {
+    background: #272a2f;
+    color: #e6e4ea;
+    border: none;
+}

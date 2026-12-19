@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- PuzzleOS tiny: labwc settings. A copy in ~/.config/labwc/rc.xml replaces this file. -->
+<labwc_config>
+  <theme>
+    <name>PuzzleOS</name>
+    <cornerRadius>6</cornerRadius>
+    <font place="" name="Noto Sans" size="10"/>
+  </theme>
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>yes</raiseOnFocus>
+  </focus>
+  <keyboard>
+    <default />
+    <keybind key="W-Return"><action name="Execute" command="kitty"/></keybind>
+    <keybind key="W-space"><action name="Execute" command="fuzzel"/></keybind>
+    <keybind key="W-e"><action name="Execute" command="pcmanfm"/></keybind>
+    <keybind key="W-l"><action name="Execute" command="swaylock -f"/></keybind>
+    <keybind key="W-q"><action name="Close"/></keybind>
+  </keyboard>
+  <mouse>
+    <default />
+  </mouse>
+  <windowRules>
+    <windowRule identifier="puzzle-popup" serverDecoration="yes"/>
+  </windowRules>
+</labwc_config>

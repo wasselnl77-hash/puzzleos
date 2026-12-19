@@ -16,6 +16,7 @@ keep-awake.md|Keep awake
 look.md|Wallpaper, colours and the terminal
 gaming.md|Games
 development.md|Programming on PuzzleOS
+pieces.md|Building your own system from pieces
 memory-and-battery.md|Memory, swap and battery
 ## Understanding it
 how-it-works.md|How the system works
@@ -30,6 +31,7 @@ faq.md|Questions and answers
 ref-flpkg.md|flpkg
 ref-put.md|put
 ref-keep-awake.md|keep-awake
+ref-pieces.md|Pieces: the recipe and the pz commands
 ref-puzzle.md|puzzle (the console ISO)
 ref-files.md|Files, settings and where they live
 ref-services.md|Services and timers

@@ -1,0 +1,5 @@
+# Started by labwc after login. A copy in ~/.config/labwc/ replaces this file.
+swaybg -i /usr/share/wallpapers/PuzzleOS-Facets/contents/images/3840x2160.png -m fill >/dev/null 2>&1 &
+waybar -c /usr/share/puzzle/lean/waybar.jsonc -s /usr/share/puzzle/lean/waybar.css >/dev/null 2>&1 &
+mako >/dev/null 2>&1 &
+swayidle -w timeout 600 'swaylock -f' before-sleep 'swaylock -f' >/dev/null 2>&1 &

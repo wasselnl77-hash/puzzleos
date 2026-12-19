@@ -1,0 +1,16 @@
+name = "dev"
+summary = "Compilers, build tools, debuggers and a text editor of your choice."
+kind = "extra"
+packages = [
+    "gcc", "gcc-c++", "make", "cmake", "clang", "gdb", "strace", "git", "tmux",
+    "python3-pip", "python3-devel", "rust", "cargo", "golang", "nodejs", "nodejs-npm",
+]
+
+[options.editor]
+default = "neovim"
+
+[options.editor.packages]
+neovim = ["neovim"]
+helix = ["helix"]
+vim = ["vim-enhanced"]
+emacs = ["emacs-nw"]

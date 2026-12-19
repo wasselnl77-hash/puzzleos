@@ -1,0 +1,4 @@
+name = "zsh"
+summary = "zsh as the login shell of new users."
+kind = "shell"
+packages = ["zsh"]

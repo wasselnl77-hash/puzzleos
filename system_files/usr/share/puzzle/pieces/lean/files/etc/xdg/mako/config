@@ -1,0 +1,19 @@
+# PuzzleOS notifications: flat, next to the bar, no outline.
+font=Noto Sans 12
+background-color=#272a2f
+text-color=#e6e4ea
+border-size=0
+border-radius=6
+progress-color=over #9a4fcf
+padding=12
+margin=8,8,8,56
+width=340
+default-timeout=6000
+anchor=bottom-left
+layer=overlay
+
+[urgency=low]
+text-color=#8d8b94
+
+[urgency=high]
+default-timeout=0

@@ -47,6 +47,9 @@ jobs:
         run: python3 tests/pry/test-pry.py
       - name: pry documentation is complete and up to date
         run: python3 tools/gen-pry-docs.py --check
+      - name: Pieces
+        run: python3 tests/pieces/test_pieces.py | tail -5
+        shell: bash -o pipefail {0}
       - name: Handbook and website
         run: |
           python3 tests/docs/check-docs.py --self-test

@@ -1,0 +1,16 @@
+[Unit]
+Description=Rebuild the PuzzleOS system from its recipe if a newer base exists, and stage it (pzup)
+Documentation=file:///usr/share/doc/puzzle/ref-pieces.md
+ConditionPathExists=/etc/puzzle/recipe
+ConditionPathExists=/var/lib/puzzle/state.json
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pzup
+# A build can take a long time on a weak computer; it must not starve the desktop.
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=3G
+TimeoutStartSec=4h

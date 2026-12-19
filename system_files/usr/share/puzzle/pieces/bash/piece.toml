@@ -1,0 +1,4 @@
+name = "bash"
+summary = "bash, the shell Base already has."
+kind = "shell"
+conflicts = []

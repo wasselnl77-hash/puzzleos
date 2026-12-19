@@ -1,0 +1,61 @@
+{
+    "layer": "top",
+    "position": "left",
+    "width": 48,
+    "exclusive": true,
+    "spacing": 6,
+    "reload_style_on_change": false,
+    "modules-left": ["wlr/taskbar"],
+    "modules-center": ["image#files", "image#web", "image#term"],
+    "modules-right": ["wireplumber", "network", "battery", "clock", "image#menu"],
+
+    "wlr/taskbar": {
+        "format": "{icon}",
+        "icon-size": 24,
+        "icon-theme": "Adwaita",
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close"
+    },
+    "wireplumber": {
+        "format": "{icon}",
+        "format-muted": "\uf6a9",
+        "format-icons": ["\uf027", "\uf028"],
+        "tooltip-format": "volume {volume}%",
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "kitty --class puzzle-popup wpctl status"
+    },
+    "network": {
+        "format-wifi": "\uf1eb",
+        "format-ethernet": "\uf796",
+        "format-disconnected": "\uf071",
+        "format-disabled": "\uf071",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+        "tooltip-format-ethernet": "{ifname}",
+        "tooltip-format-disconnected": "not connected",
+        "on-click": "kitty --class puzzle-popup nmtui"
+    },
+    "battery": {
+        "format": "{icon}",
+        "format-charging": "\uf0e7",
+        "format-plugged": "\uf1e6",
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+        "tooltip-format": "{capacity}%, {timeTo}",
+        "states": {"warning": 20, "critical": 10}
+    },
+    "clock": {
+        "format": "{:%H\n%M}",
+        "tooltip-format": "{:%A, %d %B %Y}"
+    },
+    "image#files": {"path": "/usr/share/icons/Adwaita/scalable/places/folder.svg", "size": 30, "interval": 3600, "tooltip": false, "on-click": "pcmanfm"},
+    "image#web": {"path": "/usr/share/icons/hicolor/256x256/apps/firefox.png", "size": 30, "interval": 3600, "tooltip": false, "on-click": "firefox"},
+    "image#term": {"path": "/usr/share/icons/hicolor/scalable/apps/kitty.svg", "size": 30, "interval": 3600, "tooltip": false, "on-click": "kitty"},
+    "image#menu": {
+        "path": "/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg",
+        "size": 28,
+        "interval": 3600,
+        "tooltip": false,
+        "on-click": "fuzzel"
+    }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run a compositor with the keyboard layout chosen at installation.
+F=/etc/X11/xorg.conf.d/00-keyboard.conf
+opt() { sed -n "s/.*\"$1\" *\"\([a-zA-Z0-9_,()-]*\)\".*/\1/p" "$F" 2>/dev/null | head -1; }
+L=$(opt XkbLayout) V=$(opt XkbVariant)
+[ -z "$L" ] || export XKB_DEFAULT_LAYOUT="$L"
+[ -z "$V" ] || export XKB_DEFAULT_VARIANT="$V"
+exec "$@"
