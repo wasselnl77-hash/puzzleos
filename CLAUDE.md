@@ -54,7 +54,7 @@ Keep the "State" and "Next" sections current after every round.
 ## Next
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
-   "gg."). Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
+   "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
 1. Live ISO: WRITTEN 2026-12-19, never run. Dispatch "Build live ISO" (build-live.yml) after the image build, then test
    the artifact puzzleos-live (boot in QEMU if RAM allows, installer, installed system, Put subvolume). Expect fix rounds.
 2. VM/real test of Put (vm-btrfs.sh as root, subvolume question).

@@ -91,3 +91,17 @@ After a successful `pzseal`, the very last output is one line:
 ```
 gg.
 ```
+
+## Dev mode (`pzdev`, user wish 2026-12-19)
+
+Develop, build and test PuzzleOS on PuzzleOS itself (also for Claude Code / opencode running on the system), like
+FreeLFS's fldev. Also a `pzinit` choice: `dev mode: 1. off (recommended)   2. on`.
+
+| Command | What it does |
+|---|---|
+| `pzdev on` | dev box (Distrobox: git, podman, editors, build tools, Claude Code + opencode), repo cloned to ~/src/puzzleos |
+| `pzdev mk` | build an image from the local repo (podman build) |
+| `pzdev try` | boot that image in a VM without touching the system |
+| `pzdev sw` | switch the real system to the local build (`bootc switch --transport containers-storage`); the old deployment stays in the boot menu |
+| `pzdev back` | switch back to ghcr.io/wasselnl77-hash/puzzleos:latest |
+| `pzdev off` | remove the dev box (the repo stays) |
