@@ -123,7 +123,7 @@ Each has what it covers and how to run it on [Testing](testing.md).
 ## docs/
 
 - `manual/`: this handbook. `STYLE.md` has the rules, `pages.txt` the list of pages in order.
-- `INSTALL-SPEC.md`: the design of the installer, including parts that are not built (the manual path, `puzzle ask`).
+- `INSTALL-SPEC.md`: the design of the installer, including parts that are not built (the manual path, the AI install).
 - `PRY-SPEC.md`: the design of pry. The handbook page is [pry](pry.md).
 - `PLAN.md`: the phases of the project.
 

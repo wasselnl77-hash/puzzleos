@@ -9,4 +9,8 @@ mkdir -p "$STATE"
 # Make sure Flathub is there (the Fedora/Universal Blue images usually have it already).
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak preinstall -y --system
+# flatpak counts an app as done even if the computer was switched off during its download, so check each one
+for app in $(sed -n 's/^\[Flatpak Preinstall \(.*\)\]$/\1/p' "${PUZZLEOS_LIST:-/usr/share/flatpak/preinstall.d/puzzleos.preinstall}"); do
+	flatpak info --system "$app" > /dev/null 2>&1 || flatpak install -y --system flathub "$app"
+done
 date -u +%FT%TZ > "$DONE"

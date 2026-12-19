@@ -68,7 +68,8 @@ Details of what they do: [put](ref-put.md).
 - `Wants` and `After` `network-online.target`. `Type=oneshot`.
 - It runs `/usr/libexec/puzzleos-flatpak-preinstall`. If `/var/lib/puzzleos/flatpak-preinstall.sha` exists, it does
   nothing. Otherwise it makes sure the `flathub` remote exists for the system installation, runs
-  `flatpak preinstall -y --system` and writes that file.
+  `flatpak preinstall -y --system`, installs any app of the list that is still missing (after an interrupted
+  download), and writes that file.
 - If it fails (no network at the first start), systemd tries again every 5 minutes without a limit
   (`Restart=on-failure`, `RestartSec=300`, `StartLimitIntervalSec=0`).
 - It installs once per system. An update never adds apps, and an app you removed is not put back.
