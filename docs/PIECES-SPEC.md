@@ -21,7 +21,7 @@ piece put
 ```
 
 - **It is data, never code.** Only known keys, names of pieces that exist, and options a piece declares. Anything else stops
-  with the line number. `pzmk` runs as root on a file an AI or a web page may have influenced (`puzzle ask`).
+  with the line number. `pzmk` runs as root on a file an AI or a web page may have influenced.
 - The order of the lines does not matter. Writing it twice gives the same file (so it can live in git).
 - Without a recipe a system is plain Base and nothing here does anything.
 

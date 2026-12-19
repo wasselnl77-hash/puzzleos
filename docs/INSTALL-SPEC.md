@@ -92,40 +92,31 @@ After a successful `pzseal`, the very last output is one line:
 gg.
 ```
 
-## An AI agent before the system exists (`puzzle ask`, user idea 2026-12-19, not built)
+## An AI agent that installs it for you (user idea 2026-12-19, not built)
 
-On the console ISO, before anything is installed, a person can get help from an AI agent:
+The Arch way: fetch your own tools into the live system, then let the agent work.
 
 ```
-puzzle ask "small and fast, for an old laptop, I mostly game"
+pzget browser       a real browser, full screen from the console (sign in here)
+pzget opencode      or: pzget claude
+opencode
+> install PuzzleOS for me. old laptop, small and fast, I mostly game
 ```
 
-It looks at the hardware, asks a few questions, writes the recipe, says why it chose each piece, and explains I-codes
-and the next step. For the manual path; `puzzle install base` does not need it.
+- Nothing of it is on the ISO. `pzget` says what it downloads, how big it is and how much memory is left, and that what you
+  type and the hardware list go to the company behind the agent. The browser runs in a minimal full-screen compositor.
+- The agent does the whole installation: pieces, recipe, build, and the last steps too (user decision).
+- **Two things stay with the person, enforced by the system:** typing the name of the disk before it is erased, and
+  passwords, passphrases and Wi-Fi keys. So the agent runs as its own user without root or access to block devices, and
+  starts privileged steps through one helper that asks at the console. The helper takes known steps only, never a command.
+- The recipe stays data, checked by `pzmk`; before building, the person sees what is in it.
+- If the agent did the last steps, the last line is `gg. (the AI did it)`. If the person did them, it is `gg.`
+- Every `pz*` command has `--json`, and the handbook is on the ISO as plain text for the agent to read.
 
-**Off by default.** Nothing of it is on the ISO. The first `puzzle ask` says what it downloads, which company the questions
-and the hardware list go to, and asks before doing either. The person picks the agent (opencode, Claude Code). There is no
-browser here, so signing in uses a code or a QR code for the phone.
+The live system is in memory. To measure: browser plus agent with 4 GB and 8 GB, closing the browser after signing in, and
+whether opencode's free models work without signing in.
 
-**Who may do what.** The limits are enforced by the system, not by the agent's instructions:
-
-| The agent | Only the person, at the keyboard |
-|---|---|
-| read the hardware list and the handbook | choose, partition, format and mount disks |
-| change the recipe (`pzadd`, `pzrm`, `pzdump`) | type Wi-Fi keys, passphrases and passwords |
-| run `pzck` and explain the result | `pzmk`, `pzdd`, and every one of the last steps up to `pzseal` |
-
-- It runs as its own user: not root, no sudo, no access to block devices, to /mnt or to NetworkManager's saved keys.
-- The recipe is data: names of known pieces and known options, checked by `pzmk`. It can never hold a command or a script,
-  because `pzmk` runs as root on something an AI wrote (and web pages the AI read may have influenced).
-- Before `pzmk` builds, it shows the recipe and what the agent changed, and the person confirms.
-- The agent may explain the hateful last steps but cannot do them. Otherwise the `gg.` is not earned.
-
-**Needed from the other commands:** `--json` on every read-only `pz*` command and on `pzck` (like `pry`), and the handbook as
-plain text in one place.
-
-**Order:** together with the manual path, which it needs: first the recipe format and `pz*` commands, then `puzzle ask`.
-To find out first: sign-in without a browser for each agent, download size and RAM use on a 4 GB machine.
+Order: the manual path first, then this.
 
 ## Dev mode (`pzdev`, user wish 2026-12-19)
 

@@ -119,8 +119,8 @@ Keep the "State" and "Next" sections current after every round.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
-   `puzzle ask` (user idea, approved 2026-12-19): an optional AI agent on the ISO that writes the recipe, as an
-   unprivileged user; disks, secrets and the last steps stay with the person. Build it with the manual path.
+   AI INSTALL (user idea, clarified 2026-12-19): on the ISO `pzget browser`, `pzget opencode|claude`, then the agent does the whole
+   install incl. the last steps ("gg. (the AI did it)"). Only the disk name and passwords stay with the person.
 1. KDE Connect: find what D-Bus-activates it at login (RAM itself is settled, see State).
 2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).

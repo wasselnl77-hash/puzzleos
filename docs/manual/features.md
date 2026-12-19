@@ -60,7 +60,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 |---|---|
 | `puzzle install`: building your own system from the ISO. On an installed system it works: [pieces](pieces.md) | Yes, it is the main goal |
 | More pieces: niri and other desktops, printing, Bluetooth for `tiny` | Yes |
-| `puzzle ask`: an optional AI agent on the ISO that helps you choose | Yes, after the pieces |
+| An AI agent on the ISO that installs the system for you (you fetch a browser and the agent yourself) | Yes, after the pieces |
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora, which is slower in games | Yes |
 | Nix packages in flpkg | Yes |
 | `pry fork`, the deepest level of pry | Yes |
