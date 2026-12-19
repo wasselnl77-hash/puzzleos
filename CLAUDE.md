@@ -51,7 +51,22 @@ Keep the "State" and "Next" sections current after every round.
   FROM puzzleos:TAG with dracut-live, livesys-scripts, anaconda-live/-webui (slitherer), payload pulled into the live
   container storage, kickstart `bootc --source-imgref=containers-storage:`. Installed systems untouched.
 
+- 2026-12-19 (later): Dolphin added; flpkg warns in the live session; live ISO: installer icon only on the desktop,
+  overlayfs RAM overlay; Help Center own icon (lifebuoy), clock time only, no Mission Center pin in live; kitty look
+  (/etc/xdg/kitty/kitty.conf); animated wallpaper org.puzzleos.facets.animated (off by default, GPU shader);
+  Quick Settings plasmoid org.puzzleos.quicksettings (user picked "B", "insanely smooth"). First VM run of the live
+  ISO found: button invisible (needs a fullRepresentation stub in Plasma 6.8), see-through popup (SolidBackground),
+  dark text (ThemeBridge must inherit), width 372 — all fixed and verified in the VM (9303d03). Wi-Fi/BT/volume/
+  battery tiles only testable on real hardware.
+- Tools for builds/VM: ~/puzzleos-work/tools (gh.py, waitrun.py SHA, dispatch.py build-live.yml, fetch.py ID OUT,
+  vm.py start ISO / shot / click / type / key / stop). VM edits in the live session: writable RAM overlay, sudo -n.
+- The user is moving from openSUSE to PuzzleOS (daily driver). Backup on the Ventoy stick, folder puzzleos-move/
+  (home.tar.zst, home-extra.tar.zst, tiktok-videos.tar, SHA256SUMS, FS-MAP.md = restore plan + app list). Secrets
+  (tokens, .ssh, .gnupg, keyrings) the user copies; tokens/ is in that folder (user's own copy).
+
 ## Next
+- FIRST on PuzzleOS: restore from the stick with the user (FS-MAP.md), then set up the `:testing`/`:latest`
+  channel split before more pushes reach the user's daily system.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
