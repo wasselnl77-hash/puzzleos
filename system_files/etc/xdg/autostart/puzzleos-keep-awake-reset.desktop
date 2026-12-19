@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keep awake: restore the lid setting
+Exec=/usr/bin/keep-awake reset
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

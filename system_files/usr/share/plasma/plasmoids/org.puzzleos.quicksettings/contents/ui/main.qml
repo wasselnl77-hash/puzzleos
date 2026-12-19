@@ -89,6 +89,7 @@ PlasmoidItem {
         Backend { id: btL; source: "backends/BluetoothBackend.qml" }
         Backend { id: nightL; source: "backends/NightLightBackend.qml" }
         Backend { id: dndL; source: "backends/DndBackend.qml" }
+        Backend { id: awakeL; source: "backends/KeepAwakeBackend.qml" }
         Backend { id: mediaL; source: "backends/MediaBackend.qml" }
         Backend { id: notifL; source: "backends/NotifBackend.qml" }
         Backend { id: launcherL; source: "backends/LauncherBackend.qml" }
@@ -125,6 +126,7 @@ PlasmoidItem {
             bt: btL.item
             nl: nightL.item
             dnd: dndL.item
+            awake: awakeL.item
             media: mediaL.item
             notif: notifL.item
             launcher: launcherL.item

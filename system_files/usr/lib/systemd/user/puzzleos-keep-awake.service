@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep awake: no sleep, screen-off or lock
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.puzzleos.KeepAwake
+ExecStart=/usr/bin/keep-awake daemon
+# only matters after a crash: puts the lid setting back
+ExecStopPost=-/usr/bin/keep-awake reset

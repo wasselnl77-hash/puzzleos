@@ -63,7 +63,7 @@ Item {
             id: content
             x: 8; y: 8
             vol: volL.item; bright: brL.item; bat: batL.item; ppd: ppL.item; net: netL.item; bt: btL.item
-            nl: nlL.item; dnd: dndL.item; media: medL.item; notif: ntL.item; launcher: lnL.item
+            nl: nlL.item; dnd: dndL.item; awake: awL.item; media: medL.item; notif: ntL.item; launcher: lnL.item
             ownAnimation: root.ownAnimation
             animating: driver.animating
         }
@@ -81,6 +81,7 @@ Item {
         Loader { id: btL; source: "backends/BluetoothBackend.qml" }
         Loader { id: nlL; source: "backends/NightLightBackend.qml" }
         Loader { id: dndL; source: "backends/DndBackend.qml" }
+        Loader { id: awL; source: "backends/KeepAwakeBackend.qml" }
         Loader { id: medL; source: "backends/MediaBackend.qml" }
         Loader { id: ntL; source: "backends/NotifBackend.qml" }
         Loader { id: lnL; source: "backends/LauncherBackend.qml" }
@@ -102,7 +103,7 @@ Item {
     }
     function backend(name) {
         return { vol: volL.item, bright: brL.item, bat: batL.item, pp: ppL.item, net: netL.item, bt: btL.item,
-                 nl: nlL.item, dnd: dndL.item, media: medL.item, notif: ntL.item, launcher: lnL.item }[name]
+                 nl: nlL.item, dnd: dndL.item, awake: awL.item, media: medL.item, notif: ntL.item, launcher: lnL.item }[name]
     }
     function showSettled() {            // open without animation: final state
         content.reset()

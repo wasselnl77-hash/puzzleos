@@ -17,6 +17,7 @@ FocusScope {
     property var bt: null
     property var nl: null
     property var dnd: null
+    property var awake: null
     property var media: null
     property var notif: null
     property var launcher: null
@@ -280,6 +281,18 @@ FocusScope {
                         opacity: root.rowReveal(4)
                         transform: Translate { y: (1 - root.rowReveal(4)) * root.slide }
                         onClicked: root.net.setAirplane(!root.net.airplaneOn)
+                    }
+                    Tile {
+                        Layout.fillWidth: true
+                        visible: !!root.awake && root.awake.available
+                        iconName: "system-suspend-inhibited"
+                        label: Style.t("Keep awake")
+                        subtitle: !root.awake ? "" : root.awake.on ? Style.t("On") : Style.t("Off")
+                        active: !!root.awake && root.awake.on
+                        opacity: root.rowReveal(4)
+                        transform: Translate { y: (1 - root.rowReveal(4)) * root.slide }
+                        onClicked: root.awake.set(!root.awake.on)
+                        onSecondaryClicked: root.openKcm("kcm_powerdevilprofilesconfig")
                     }
                 }
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Keep awake
+Comment=Turn sleep, screen-off and lock off or on again
+Exec=/usr/bin/keep-awake toggle
+Icon=system-suspend-inhibited
+Categories=System;
+Keywords=sleep;suspend;caffeine;awake;screen;lock;inhibit;
