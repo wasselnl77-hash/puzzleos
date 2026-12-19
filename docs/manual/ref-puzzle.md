@@ -325,8 +325,9 @@ The first screen is printed by `/etc/profile.d/puzzleos-console.sh`: the logo an
 `root@puzzleos ~ #`. The installer needs the classic text console, so the ISO removes `kmscon` (it broke automatic
 login and `loadkeys`).
 
-Tested in a virtual machine with Secure Boot, including an encrypted install. Not tested: Wi-Fi, real disks, an
-install of a signed `:latest` from the finished ISO. See [Known problems](known-problems.md).
+Tested in a virtual machine with Secure Boot, including an encrypted install. An install of the signed `latest` was
+tested too, also
+with the network cut in the middle. Not tested: Wi-Fi, real disks. See [Known problems](known-problems.md).
 
 ## Exit codes
 

@@ -50,6 +50,8 @@ root@puzzleos ~ #
 puzzle install base
 ```
 
+![The first screen](img/console.png)
+
 Notes on that screen:
 
 - `puzzle install` without `base` prints that the manual installation is not ready and does nothing else.
@@ -169,6 +171,8 @@ The account is a member of the `wheel` group, which is the administrator group. 
 password for `root`.
 
 ## 10. Ready to install (step 9)
+
+![The summary before anything is erased](img/installer.png)
 
 A summary lists: disk (will be erased), encryption yes or no, keyboard, time zone, language, user, computer.
 

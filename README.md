@@ -8,6 +8,9 @@
 
 # PuzzleOS
 
+**[Website](https://wasselnl77-hash.github.io/puzzleos/)** · **[Download](https://wasselnl77-hash.github.io/puzzleos/download.html)** ·
+**[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[What it has and what it does not](docs/manual/features.md)**
+
 An atomic Linux desktop you can **build from pieces**: start from a finished desktop, or put your own system together.
 
 > **Early work.** One laptop uses it every day so far. Expect rough edges and keep backups.
@@ -85,7 +88,8 @@ A small ISO (about 1.2 GB) that starts in a text console. Type `puzzle install b
 encryption, keyboard, time zone, language, your account. It downloads the current release (about 3.5 GB) straight onto
 the new disk. Before anything is erased it checks that the release can be downloaded and is signed.
 
-- Run the **Build console ISO** workflow and take the `puzzleos-console` artifact. `puzzle wifi` connects to Wi-Fi.
+- Take the ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases). `puzzle wifi` connects to
+  Wi-Fi. Every screen is explained in the [handbook](docs/manual/install.md).
 - Tested in a virtual machine, with Secure Boot. Building your own system piece by piece (`puzzle install`) is planned.
 - Files: `console_files/`, tests in `tests/install/`.
 

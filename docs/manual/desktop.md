@@ -3,6 +3,8 @@
 This page describes the PuzzleOS desktop as it is set up for a new user: the panel, what is pinned, the look, the
 programs that come with the system, and what was turned off on purpose.
 
+![The desktop after the first login](img/desktop.png)
+
 The desktop is KDE Plasma 6 on Wayland. Everything not named here is stock Plasma, and KDE's own documentation applies.
 
 ## The panel

@@ -4,6 +4,8 @@ Put keeps old versions of the files in your home folder, so that you can get bac
 This page covers the window, the Dolphin menus, what is kept and for how long, the limits, and the terminal use. The
 complete command list is in [put](ref-put.md).
 
+![Put with the slider moved back: a deleted file is there again](img/put.png)
+
 > **Careful:** Put protects against mistakes, not against a broken disk. Its snapshots are on the same disk as your
 > files. For anything you cannot lose, keep a copy somewhere else. See [Backups](backups.md).
 

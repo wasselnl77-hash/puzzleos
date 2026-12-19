@@ -4,6 +4,8 @@ Quick Settings is the popup behind the small arrow at the top of the panel. It r
 brightness and Bluetooth icons of a normal Plasma panel. This page describes every control, what a click and a
 right-click do, and when a control disappears.
 
+![Quick Settings in a virtual machine: Keep awake is on. A laptop shows more tiles.](img/quick-settings.png)
+
 The widget is a PuzzleOS package (`org.puzzleos.quicksettings`). Wi-Fi, Bluetooth, battery and brightness controls
 could only be tested on real hardware, so they are described from the code, and the first laptop is the only real test.
 
