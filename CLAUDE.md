@@ -75,6 +75,11 @@ Keep the "State" and "Next" sections current after every round.
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
 - TEST AND RELEASE THE SAME TAG: have the user switch to testing-<sha> and release that tag (tools/release.sh
   testing-<sha>), because :testing moves with every push. First candidate: testing-6606754 (lean set + signature policy).
+- In the image since e97695d: fastfetch with the ASCII P> logo (user approved "perfect"; no block characters),
+  keep-awake (/usr/bin/keep-awake + user service + Quick Settings tile; tests/keep-awake), zram zstd + swappiness 180.
+  The user's own Ctrl+: shortcut still starts their ~/.local/bin/sleep-mode; point it to `keep-awake toggle` once their
+  system has it.
+- In progress 2026-12-19 (Sonnet agents): console_files/ + `puzzle install base` + build-console.yml; pry stage 1.
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by
