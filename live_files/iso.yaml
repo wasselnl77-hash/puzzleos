@@ -1,0 +1,13 @@
+# GRUB menu of the live ISO (read by Titanoboa, see https://github.com/ublue-os/titanoboa).
+# The label must match root=live:CDLABEL=... below. inst.profile=puzzleos makes the installer use
+# /etc/anaconda/profile.d/puzzleos.conf even if the os-release based detection does not match.
+label: "PuzzleOS-Live"
+grub2:
+  timeout: 10
+  entries:
+    - name: "Try or Install PuzzleOS"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=PuzzleOS-Live enforcing=0 rd.live.image inst.profile=puzzleos"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Try or Install PuzzleOS (Safe Graphics Mode)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=PuzzleOS-Live enforcing=0 rd.live.image inst.profile=puzzleos nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

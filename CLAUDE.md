@@ -46,8 +46,14 @@ Keep the "State" and "Next" sections current after every round.
 - Unknown: whether /var/home is its own btrfs subvolume on an installed system (Put needs it); Put's real btrfs
   test (tests/put/vm-btrfs.sh) has not run; polkit prompts, Dolphin menus, the update path unit untested.
 
+- Live ISO (2026-12-19, not run): .github/workflows/build-live.yml + live_files/ (Containerfile, build.sh, iso.yaml,
+  Anaconda profile). Method = Aurora's ISO repo (get-aurora-dev/iso) + ublue-os/titanoboa @cb43b4bd (pinned): live layer
+  FROM puzzleos:TAG with dracut-live, livesys-scripts, anaconda-live/-webui (slitherer), payload pulled into the live
+  container storage, kickstart `bootc --source-imgref=containers-storage:`. Installed systems untouched.
+
 ## Next
-1. Live ISO (try without installing), probably Universal Blue's Titanoboa.
+1. Live ISO: WRITTEN 2026-12-19, never run. Dispatch "Build live ISO" (build-live.yml) after the image build, then test
+   the artifact puzzleos-live (boot in QEMU if RAM allows, installer, installed system, Put subvolume). Expect fix rounds.
 2. VM/real test of Put (vm-btrfs.sh as root, subvolume question).
 3. pry (docs/PRY-SPEC.md).
 4. cosign signing key (secret SIGNING_SECRET), then NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.

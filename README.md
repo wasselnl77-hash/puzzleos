@@ -55,7 +55,24 @@ Dolphin has **Older versions…** (files) and **Show deleted files here** (folde
 sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
 ```
 
-Restart afterwards. An install ISO will follow.
+Restart afterwards.
+
+### Try it without installing (live ISO)
+
+Boot PuzzleOS from a USB stick without touching your disk, look around, and install from there if you like it.
+
+- Run the **Build live ISO** workflow (Actions tab, manual start) and download the `puzzleos-live` artifact:
+  `puzzleos-live-x86_64.iso` plus a `.sha256` file. Check it with `sha256sum -c puzzleos-live-x86_64.iso.sha256`.
+- Write it to a USB stick (Fedora Media Writer, `dd`, or copy it onto a Ventoy stick) and boot it in UEFI mode.
+  The first menu entry starts the desktop; "Safe Graphics Mode" helps if the screen stays black.
+- You are logged in as `liveuser` into the normal PuzzleOS desktop. **Install PuzzleOS** is the first icon in the
+  panel and on the desktop. Nothing is saved on the stick, everything you change in the live session is gone after
+  a restart.
+- The installer (Anaconda web interface) puts the PuzzleOS image that is already on the stick onto the disk, so the
+  install itself needs no internet. Updates come from ghcr.io afterwards like on any PuzzleOS.
+- The ISO is large (about 6 to 8 GB) because it carries the whole system twice: once to run, once to install.
+- Built with [Titanoboa](https://github.com/ublue-os/titanoboa), the way Aurora builds its ISOs; the live-only parts
+  are in `live_files/` and never end up in an installed system.
 
 ## Plans
 

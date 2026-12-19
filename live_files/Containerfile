@@ -1,0 +1,10 @@
+# Live-only layer on top of the real PuzzleOS image. Built by .github/workflows/build-live.yml, never pushed,
+# never part of ghcr.io/.../puzzleos: installed systems do not get anything from this directory.
+# Run with: podman build --cap-add sys_admin --security-opt label=disable (the build uses dracut and mounts).
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+
+COPY . /src/live_files/
+RUN --mount=type=cache,target=/var/cache/libdnf5 \
+    BASE_IMAGE="${BASE_IMAGE}" bash /src/live_files/build.sh
