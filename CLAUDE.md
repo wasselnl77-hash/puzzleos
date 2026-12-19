@@ -73,6 +73,8 @@ Keep the "State" and "Next" sections current after every round.
   tools/release.sh) copies a tested image by digest to :latest + latest-DATE. The daily system follows :latest, so nothing reaches the
   user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
+- TEST AND RELEASE THE SAME TAG: have the user switch to testing-<sha> and release that tag (tools/release.sh
+  testing-<sha>), because :testing moves with every push. First candidate: testing-6606754 (lean set + signature policy).
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by

@@ -120,10 +120,13 @@ jobs:
           ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
         run: |
           set -euox pipefail
-          for tag in ${ALIAS_TAGS}; do
-            podman push --digestfile=/tmp/digestfile ${IMAGE_NAME}:${tag} ${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}
-          done
-
+          # Push once, then copy by digest: every tag of a build is the same image. (Pushing each tag compressed the
+          # layers again and gave every tag its own digest, so the tested and the signed image could differ.)
+          read -r first rest <<< "${ALIAS_TAGS}"
+          podman push --digestfile=/tmp/digestfile ${IMAGE_NAME}:${first} ${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}
           digest=$(< /tmp/digestfile)
+          for tag in ${rest}; do
+            skopeo copy --preserve-digests "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}@${digest}" "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
+          done
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
