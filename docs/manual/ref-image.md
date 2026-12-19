@@ -97,15 +97,24 @@ The name of `ID`: the disk image builder only knows Fedora's package sources und
 
 ## From Flathub
 
-Only one app is installed from Flathub, system-wide, by `puzzleos-flatpak-preinstall.service` at the first start with
-internet: **Mission Center** (`io.missioncenter.MissionCenter`, branch `stable`). Fedora has no RPM for it.
+These are installed from Flathub, system-wide, by `puzzleos-flatpak-preinstall.service` at the first start with internet
+(branch `stable`):
+
+| App | ID | Why |
+|---|---|---|
+| Firefox | `org.mozilla.firefox` | a fresh system needs a browser |
+| Okular | `org.kde.okular` | PDF, KDE's default |
+| Gwenview | `org.kde.gwenview` | pictures, KDE's default |
+| Mission Center | `io.missioncenter.MissionCenter` | system monitor; Fedora has no RPM |
+
+A system that already had its first start never gets apps added by an update.
 
 The Flathub remote `flathub` is set up for the system installation. Everything else you install yourself, with
 Discover or with `flpkg`.
 
 ## What is not in it
 
-- **No web browser.** Install one (see [Your first hour](first-hour.md)).
+- No office suite and no media player. Install them (see [Your first hour](first-hour.md)).
 - No NVIDIA driver. An NVIDIA variant (`puzzleos-nvidia`) is planned and not built.
 - No Nix. `flpkg` has no Nix source yet.
 

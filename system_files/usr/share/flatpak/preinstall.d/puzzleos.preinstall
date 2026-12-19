@@ -1,4 +1,14 @@
-# Flatpak apps every PuzzleOS Base system gets (installed by puzzleos-flatpak-preinstall.service).
-# Users can uninstall them; they are not put back.
+# Flatpak apps a NEW PuzzleOS Base system gets (installed once by puzzleos-flatpak-preinstall.service).
+# Systems that already had their first start are never given apps they did not ask for. Users can uninstall them; they are
+# not put back. Firefox, Okular and Gwenview are what KDE's own defaults for web pages, PDFs and pictures point to.
+[Flatpak Preinstall org.mozilla.firefox]
+Branch=stable
+
+[Flatpak Preinstall org.kde.okular]
+Branch=stable
+
+[Flatpak Preinstall org.kde.gwenview]
+Branch=stable
+
 [Flatpak Preinstall io.missioncenter.MissionCenter]
 Branch=stable

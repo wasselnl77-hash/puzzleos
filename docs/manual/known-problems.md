@@ -15,7 +15,8 @@ it](https://github.com/wasselnl77-hash/puzzleos/issues).
 
 - **An app in a Distrobox container survives "end process".** Mission Center ends only the small program that started
   it. Use the app's own Quit.
-- **KDE Connect still starts by itself** (about 15 MB of memory), although we turned its automatic start off.
+- **KDE Connect starts by itself in accounts made with 0.1**, and listens on the local network. New accounts do not have
+  this. To stop it, see [The desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on).
 - **Two failed services after an installation with our old graphical ISO:** `systemd-remount-fs` and
   `grub-boot-success`. We know of no harm from them. The console installer does not set the disk up that way.
 - **`mcelog` shows as failed in virtual machines.** It watches real hardware and has nothing to do there.

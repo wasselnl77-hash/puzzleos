@@ -22,7 +22,7 @@ At least 24 GB of disk. Idle memory was 1.3 to 1.4 GB; a minimum RAM size was no
 No. It needs UEFI and x86-64.
 
 **Does it have a web browser?**
-No. Install one with Discover or `flpkg install firefox`. See [Your first hour](first-hour.md).
+Yes, Firefox. It is downloaded at the first start with a network. See [Your first hour](first-hour.md).
 
 ## Installing
 

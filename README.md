@@ -22,7 +22,7 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
 - Built on [Universal Blue](https://universal-blue.org/) (Fedora atomic with codecs and drivers included).
 - **Atomic updates:** the whole system is one image. An update swaps it for the newest one and keeps your files; if
   something breaks, start the previous version from the boot menu or run `sudo bootc rollback`. Secure Boot works.
-- The desktop: a solid panel on the left edge with Help Center, Discover, Mission Center and the kitty terminal pinned
+- The desktop: a solid panel on the left edge with Help Center, Firefox, Discover, Mission Center and kitty pinned
   in the middle, the network icon and clock at the bottom, and the PuzzleOS logo as the menu button in the bottom-left
   corner, on the purple "Facets" wallpaper. The arrow button at the top of the panel opens **Quick Settings** (volume
   with one-click speaker/headphone switching, brightness, Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Keep

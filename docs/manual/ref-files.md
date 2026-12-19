@@ -87,7 +87,8 @@ All of these are read-only parts of the image, below `/usr/share`. They are defa
 - `puzzleos/fastfetch-logo.txt`: the ASCII logo used by fastfetch.
 
 **The panel.** The layout script builds one solid panel, 48 pixels wide, on the left edge. From top to bottom: Quick
-Settings, a spacer, the pinned apps (Help Center, Discover, Mission Center, kitty), a spacer, the system tray with
+Settings, a spacer, the pinned apps (Help Center, Firefox, Discover, Mission Center,
+kitty), a spacer, the system tray with
 only the network icon visible, the clock (time only), and the menu button with the logo. The script runs **once for a
 new user**. An existing user keeps their own panel, and you can change yours freely.
 
@@ -156,8 +157,8 @@ warning, not meant to be removed.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
   app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
-- `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps every system gets: Mission Center, branch
-  `stable`.
+- `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
+  Firefox, Okular, Gwenview and Mission Center, branch `stable`.
 
 ## Units
 
@@ -176,7 +177,7 @@ warning, not meant to be removed.
 | `~/.local/share/containers/` | Podman: the boxes and their images. |
 | `~/.local/state/puzzleos-keep-awake-lid.json` | `keep-awake`: the lid settings from before. |
 | `~/.config/powerdevilrc` | `keep-awake`, temporarily: `LidAction` of three power profiles. |
-| `/var/lib/puzzleos/flatpak-preinstall.sha` | The preinstall script: which list was already installed. |
+| `/var/lib/puzzleos/flatpak-preinstall.sha` | The preinstall script: the first apps were installed (when). |
 | `/var/lib/pry/` | `pry`: `arm.json`, `nonces.json`, and the marker `tainted` while the system is open. |
 | `/var/log/pry.log` | `pry`: one line per command. |
 

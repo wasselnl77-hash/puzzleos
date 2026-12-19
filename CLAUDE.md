@@ -106,7 +106,10 @@ Keep the "State" and "Next" sections current after every round.
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
-- For the version after 0.1: a browser, PDF and image viewer on a fresh system; KDE Connect off by default (listens on 1716).
+- NEXT VERSION (0.2), in main, not released: Firefox, Okular, Gwenview from Flathub on NEW systems only (Firefox pinned), KDE
+  Connect no longer woken by the tray (its applet is in knownItems; proven on the HP). The website describes 0.1 until the
+  release: do not run site-push.sh before it.
+- The user's Brave is a Flatpak: unpacked extensions need `flatpak override --user --filesystem=DIR:ro` (done for 4 OpenFront dirs).
 - RELEASE CANDIDATE: the image of the commit "Keyboard layout at startup" (testing-<its sha>). The user switches to it,
   measures RAM (autostart entry is armed), tries Wi-Fi/sound/sleep, then runs tools/release.sh testing-<sha>.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):

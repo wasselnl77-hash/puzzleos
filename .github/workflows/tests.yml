@@ -39,6 +39,8 @@ jobs:
         run: bash tests/flpkg/test-flpkg.sh
       - name: Package hint
         run: bash tests/pkg-hint/test-pkg-hint.sh
+      - name: First apps
+        run: bash tests/preinstall/test-preinstall.sh
       - name: Put
         run: bash tests/put/test-put.sh
       - name: pry

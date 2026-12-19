@@ -30,7 +30,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Help Center with the basics, in English | Works |
 | kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
 | Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
-| Mission Center (system monitor), installed from Flathub at the first start with internet | Works |
+| Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works; the others are new and untested |
 
 ## Its own tools
 
@@ -68,8 +68,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | Choosing partitions yourself in the installer | With `puzzle install` |
 | An offline installer. The system is downloaded during the installation | Not decided |
 | Old computers without UEFI, 32-bit computers, ARM computers | No |
-| A web browser on a fresh system. Install one from Discover, it takes a minute | Not decided |
-| A PDF viewer, a photo viewer, an office suite, a mail program, games | Install them from Discover |
+| An office suite, a mail program, a media player, games | Install them from Discover |
 | Help Center and installer in other languages than English. KDE itself speaks yours | Yes |
 | A graphical button for system updates. They install themselves | Not decided |
 | Backups. Put keeps old versions on the same disk, that is [not a backup](backups.md) | No, use a backup program |

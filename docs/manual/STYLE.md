@@ -17,5 +17,5 @@
   `-` and `1.` lists (nested by 2 or 3 spaces), pipe tables, fenced code blocks, `code`, **bold**, *italic*,
   [links](page.md#anchor), images `![alt](img/name.png)`, and `> **Careful:** ...` for warnings. No HTML. Anchors are
   the heading in lower case, spaces to dashes, everything but letters, digits and dashes removed.
-- Lines at most 120 characters, except table rows and links. Link to other pages by file name. Start each page with one or two sentences saying
-  what it is for.
+- Lines at most 120 characters, except table rows and links. Link to other pages by file name. Start each page with
+  one or two sentences saying what it is for.

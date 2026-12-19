@@ -7,7 +7,8 @@ system, not inside it, so they never break an update.
 
 To remove an app, open Discover, go to "Installed" and press Remove.
 
-**Mission Center**, a viewer for your processor, memory and disks, is already installed. You find it in the taskbar.
+**Firefox** (web), **Okular** (PDF), **Gwenview** (pictures) and **Mission Center** (processor, memory and disks) are downloaded
+at the first start with internet. Give them a few minutes.
 It is downloaded in the first minutes after your first start, so the very first time it can take a moment to show up.
 
 ## Something Discover does not have

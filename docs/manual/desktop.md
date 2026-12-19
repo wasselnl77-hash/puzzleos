@@ -16,7 +16,7 @@ From top to bottom it holds:
 |---|---|---|
 | 1 (top) | Quick Settings button | a small arrow. See [Quick Settings](quick-settings.md). |
 | 2 | flexible space | |
-| 3 | task manager with pinned apps | Help Center, Discover, Mission Center, kitty. Open programs appear here too. |
+| 3 | task manager with pinned apps | Help Center, Firefox, Discover, Mission Center, kitty. Open programs appear here too. |
 | 4 | flexible space | the pinned apps sit in the vertical middle |
 | 5 | system tray | only the network icon is visible; the rest is behind the tray arrow |
 | 6 | clock | time only; the date shows when you hover or click it |
@@ -24,9 +24,10 @@ From top to bottom it holds:
 
 Details:
 
-- **Pinned apps** are these desktop files: `puzzle-help`, `org.kde.discover`, `io.missioncenter.MissionCenter` and
-  `kitty`. Dolphin is not pinned; find it in the menu.
-- **Mission Center** is installed from Flathub on the first start with a network. Before that, its pin does nothing.
+- **Pinned apps** are these desktop files: `puzzle-help`, `org.mozilla.firefox`, `org.kde.discover`,
+  `io.missioncenter.MissionCenter` and `kitty`. Dolphin is not pinned; find it in the menu.
+- **Firefox** and **Mission Center** are installed from Flathub on the first start with a network. Before that, their
+  pins do nothing.
 - **Tray.** The network applet is shown. Notifications stay loaded but hidden. Volume, battery, brightness and Bluetooth
   are not in the tray, because Quick Settings replaces them. Everything that registers later (clipboard, removable
   devices, media controller, keyboard layout, screen layout, KDE Connect, vaults) stays behind the tray arrow. The Keep
@@ -65,11 +66,12 @@ Checked on an installed system:
 | Software | Discover (Flathub), Help Center |
 | Screenshots | Spectacle |
 | Terminal tools | htop, nvtop, fastfetch, nano, vim |
+| Web, PDF, pictures | Firefox, Okular, Gwenview (from Flathub, at the first start with a network) |
 | Phone link | KDE Connect (see below) |
 | Remote desktop | KRFB and KRDP settings are in the system settings |
 | PuzzleOS tools | Put, Keep awake (in the menu), `flpkg`, `pry` |
 
-Not included: a web browser, an office suite, a media player application, git and compilers. Install them
+Not included: an office suite, a media player application, git and compilers. Install them
 (see [Installing software](installing-software.md) and [Programming on PuzzleOS](development.md)).
 
 `fastfetch` prints the system information with the P> logo. It does not run by itself; type `fastfetch`.
@@ -83,16 +85,17 @@ for new users. All of them can be switched back on by you.
 |---|---|---|---|
 | **On-screen keyboard** | off | about 86 MB of memory | System Settings, Keyboard, Virtual Keyboard. On touch devices turn it on there. |
 | **Searching inside files** | off (names only) | the content index took 215 MB on a big home folder | System Settings, Search, File Search: the option to index file content |
-| **KDE Connect at login** | not started at login | 15 MB | open KDE Connect from the menu when you want it |
+| **KDE Connect at login** | not started at login | 15 MB, and it listens on the network | open KDE Connect from the menu when you want it |
 | **Update notifier of Discover** | not started at login | updates do not need it, timers do them | see below |
 | **power profiles by `tuned`** | replaced by `power-profiles-daemon` | two Python daemons, about 80 MB | not needed: the Saver, Balanced and Performance buttons in Quick Settings work with the new one |
 | **Screen sharing helper `xwaylandvideobridge`** | removed | 39 MB; only for sharing windows of old X11 programs | not available; current browsers and Discord use the screen-sharing portal |
 
 The sizes are the measurements from the build notes, taken on one laptop.
 
-**KDE Connect** still starts by itself as soon as something asks for it through D-Bus, although its autostart entry is
-hidden. On the laptop used for these notes it was running and listening on port 1716 on the local network. See
-[Security, signatures and who you trust](security.md#what-listens-on-the-network).
+**KDE Connect** runs from the moment you open it until you log out. To have it at every login, add its widget to the
+system tray (right-click the tray, Configure System Tray, Entries). Accounts made with PuzzleOS 0.1 have that widget,
+so it starts by itself there; disable the entry in the same place. While it runs it listens on port 1716 on the local
+network.
 
 **Discover's update notifier.** The system hides it with `Hidden=true` in `/etc/xdg/autostart/`. The XDG rule is that a
 file with the same name in `~/.config/autostart/` takes precedence, so you can copy the file there and set

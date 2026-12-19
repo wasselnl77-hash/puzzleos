@@ -105,14 +105,24 @@ can fail.
 - Run `flpkg list` to see what flpkg recorded.
 - For a Flatpak: `flatpak run APP-ID` in a terminal shows the error.
 
+## A browser does not find a folder or an unpacked extension
+
+Browsers from Flathub see only a few folders, usually Downloads. An extension loaded from another folder ("Load
+unpacked") disappears at the next start. Either move its folder to Downloads, or let the browser read that one folder,
+then restart it and load the extension again:
+
+```
+flatpak override --user --filesystem=/var/home/anna/my-extension:ro com.brave.Browser
+```
+
 ## `dnf install` says it cannot install here
 
 That is on purpose. See [Installing software](installing-software.md#why-not-dnf-install).
 
-## Mission Center is not in the panel
+## Firefox, Okular, Gwenview or Mission Center is missing
 
-It is installed in the background after the first start with a network. Wait a few minutes, check `flatpak list --app`.
-If the computer was offline, it retries every 5 minutes. To see the service:
+They are installed in the background after the first start with a network. Wait a few minutes, check `flatpak list
+--app`. If the computer was offline, it retries every 5 minutes. To see the service:
 
 ```
 systemctl status puzzleos-flatpak-preinstall.service

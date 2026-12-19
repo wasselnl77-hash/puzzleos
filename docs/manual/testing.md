@@ -58,6 +58,12 @@ runs the installer's tests, its negative control and a syntax check of its scrip
   no real `dnf` or `sudo` runs.
 - **Result:** PASS.
 
+### First apps: `tests/preinstall/test-preinstall.sh`
+
+- **Covers:** the apps are installed once on a new system, tried again after a failure, and never added to a system in
+  use.
+- **How:** `bash tests/preinstall/test-preinstall.sh`. Uses a fake `flatpak`.
+
 ### Put: `tests/put/test-put.sh` (mock) and `tests/put/negative-control.sh`
 
 - **How:** `bash tests/put/test-put.sh`.

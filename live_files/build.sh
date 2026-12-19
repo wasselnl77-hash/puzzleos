@@ -80,7 +80,7 @@ ksvalidator /usr/share/anaconda/interactive-defaults.ks
 # Mission Center is a Flatpak installed on the first online boot of an INSTALLED system; in the live session it never
 # exists, so its pin showed as a blank page. Drop the pin from the live image's copy of the layout.
 LAYOUT=/usr/share/plasma/look-and-feel/org.puzzleos.base/contents/layouts/org.kde.plasma.desktop-layout.js
-sed -i '/"applications:io.missioncenter.MissionCenter.desktop," +/d' "$LAYOUT"
+sed -i '/"applications:io.missioncenter.MissionCenter.desktop," +/d; /"applications:org.mozilla.firefox.desktop," +/d' "$LAYOUT"
 mkdir -p /etc/skel/Desktop
 cp /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
 chmod +x /etc/skel/Desktop/liveinst.desktop
@@ -122,7 +122,7 @@ stat /etc/anaconda/profile.d/puzzleos.conf /usr/share/anaconda/interactive-defau
      /usr/libexec/livesys/sessions.d/livesys-kde
 command -v slitherer
 test -x /etc/skel/Desktop/liveinst.desktop
-! grep -q 'MissionCenter' "$LAYOUT"
+! grep -qE 'MissionCenter|firefox' "$LAYOUT"
 grep -q "^bootc --source-imgref=containers-storage:${IMAGE_REF}:${IMAGE_TAG}" /usr/share/anaconda/interactive-defaults.ks
 podman image exists "${BASE_IMAGE}"
 test -s "/usr/lib/modules/${kernel}/vmlinuz" -a -s "/usr/lib/modules/${kernel}/initramfs.img"

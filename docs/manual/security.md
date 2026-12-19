@@ -96,7 +96,7 @@ Checked on one installed laptop, as an example; yours may differ:
 | 631 | printing (CUPS) | only this computer |
 | 5353 UDP | mDNS (Avahi): announces the computer name on the local network | the local network |
 | 5355 | LLMNR (name lookup) | the local network |
-| 1716 | KDE Connect | the local network |
+| 1716 | KDE Connect, only while it runs | the local network |
 
 SSH is **not** running (the service is installed but disabled). To see what listens on your computer:
 
@@ -112,10 +112,9 @@ reachable from your network. To see the zone:
 firewall-cmd --list-all
 ```
 
-**KDE Connect.** Its autostart entry is hidden, but it starts through D-Bus as soon as something asks for it, and on the
-laptop checked it was running and listening on port 1716. KDE Connect pairs with devices you approve. A way to stop it
-from
-starting at all was not tested.
+**KDE Connect** does not run until you open it. While it runs it listens on port 1716, and it pairs only with devices
+you approve. Accounts made with PuzzleOS 0.1 start it at login through its tray widget; see [The
+desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on) for how to stop that.
 
 ## Programs you install
 

@@ -18,35 +18,33 @@ network and type the password. The Wi-Fi from the installer was not kept.
 You should see the network name in the Wi-Fi tile of Quick Settings. If the tile is missing, there is no Wi-Fi card
 or its switch is off.
 
-## 3. Check that Mission Center arrived
+## 3. Wait for the first apps
 
-On the first start with a network, the system downloads **Mission Center** (a viewer for processor, memory and disks)
-from Flathub in the background. Until then its pinned icon in the panel may do nothing. If the machine was offline
-the download is retried every 5 minutes.
+On the first start with a network, the system downloads four apps from Flathub in the background: **Firefox** (web),
+**Okular** (PDF), **Gwenview** (pictures) and **Mission Center** (processor, memory and disks). That takes a few
+minutes. Until then the Firefox and Mission Center icons in the panel are blank or do nothing. If the computer was
+offline, the download is tried again every 5 minutes.
 
-To see whether it has arrived, open the menu and look for Mission Center, or in a terminal:
+To see whether they have arrived, open the menu and look for them, or type this in a terminal:
 
 ```
 flatpak list --app
 ```
 
-## 4. Install a web browser
+You can uninstall any of them in Discover. They are not put back.
 
-PuzzleOS Base ships **no web browser**. Install one, for example:
+## 4. Install the other apps you need
 
-- In **Discover**: search for the browser and press Install. Discover installs from Flathub.
-- In a terminal (kitty):
+- In **Discover**: search for the app and press Install. Discover installs from Flathub.
+- In a terminal (kitty), for example another browser:
 
 ```
-flpkg install firefox
+flpkg install brave
 ```
 
-You should see lines that start with `flpkg: installing` and end with `flpkg: installed - run it from the start menu`.
-If several matches exist, flpkg lists them and asks which one. The same works for other
-browsers. See [Installing software](installing-software.md) for how `flpkg` picks and what to do when it finds
-several matches.
+If several matches exist, flpkg lists them and asks which one. See [Installing software](installing-software.md).
 
-The image has no office suite and no media player application either. Install them the same way.
+There is no office suite and no media player application. Install them the same way.
 
 ## 5. Make Put work for you
 

@@ -53,7 +53,7 @@ The full list, including what is missing, is in [What it has, and what it does n
 ## What it is not
 
 - It is not a new kernel or a new desktop. Almost everything is Fedora and KDE software.
-- It does not come with a web browser, an office suite or a media player application. You install them yourself
+- It does not come with an office suite or a media player application. You install them yourself
   (see [Your first hour](first-hour.md)).
 - The "build your own system from pieces" idea in the project plan is not built yet. `puzzle install` without `base`
   only prints that it is not ready.

@@ -225,7 +225,8 @@ so you can switch the computer off at any screen up to "Ready to install" withou
 1. If you chose encryption, a passphrase prompt appears with the boot splash. Type the passphrase.
 2. The login screen shows the PuzzleOS wallpaper. Log in with the user name and password you chose.
 3. Plasma's first-run wizard does not appear; the installer already answered its questions.
-4. On the first start with a network, **Mission Center** is downloaded in the background. Its icon in the panel works
+4. On the first start with a network, **Firefox**, **Okular**, **Gwenview** and **Mission Center** are downloaded in the
+   background. Their icons work
    after that.
 
 Continue with [Your first hour](first-hour.md). If the computer does not start, see

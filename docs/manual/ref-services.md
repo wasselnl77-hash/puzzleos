@@ -63,17 +63,15 @@ Details of what they do: [put](ref-put.md).
 ### First-start Flatpak install
 
 `puzzleos-flatpak-preinstall.service` (enabled, `WantedBy=multi-user.target`) installs the Flatpak apps in
-`/usr/share/flatpak/preinstall.d/` (Mission Center) once the computer is online.
+`/usr/share/flatpak/preinstall.d/` (Firefox, Okular, Gwenview, Mission Center) once the computer is online.
 
 - `Wants` and `After` `network-online.target`. `Type=oneshot`.
-- It runs `/usr/libexec/puzzleos-flatpak-preinstall`. The script hashes all `.preinstall` lists in
-  `/usr/share/flatpak/preinstall.d/` and `/etc/flatpak/preinstall.d/`. If the hash equals the one saved in
-  `/var/lib/puzzleos/flatpak-preinstall.sha`, it does nothing. Otherwise it makes sure the `flathub` remote exists for
-  the system installation, runs `flatpak preinstall -y --system`, and saves the hash.
+- It runs `/usr/libexec/puzzleos-flatpak-preinstall`. If `/var/lib/puzzleos/flatpak-preinstall.sha` exists, it does
+  nothing. Otherwise it makes sure the `flathub` remote exists for the system installation, runs
+  `flatpak preinstall -y --system` and writes that file.
 - If it fails (no network at the first start), systemd tries again every 5 minutes without a limit
   (`Restart=on-failure`, `RestartSec=300`, `StartLimitIntervalSec=0`).
-- It runs again after an update that changes the list. It does not put an app back that you removed, unless the list
-  changes.
+- It installs once per system. An update never adds apps, and an app you removed is not put back.
 
 To look at it: `systemctl status puzzleos-flatpak-preinstall.service`.
 

@@ -19,11 +19,12 @@ panel.addWidget("org.puzzleos.quicksettings");
 // Flexible spacer above and below the task bar: the pinned/running apps sit in the vertical middle.
 panel.addWidget("org.kde.plasma.panelspacer");
 
-// Task bar with pinned apps: Help Center, Discover, Mission Center, kitty.
+// Task bar with pinned apps: Help Center, Firefox, Discover, Mission Center, kitty.
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers",
     "applications:puzzle-help.desktop," +
+    "applications:org.mozilla.firefox.desktop," +
     "applications:org.kde.discover.desktop," +
     "applications:io.missioncenter.MissionCenter.desktop," +
     "applications:kitty.desktop");
@@ -36,7 +37,8 @@ panel.addWidget("org.kde.plasma.panelspacer");
 //                  BaseModel::calculateEffectiveStatus)
 //  * knownItems  = plugins the tray has "seen"; a default-enabled plugin that is NOT known gets added to extraItems on
 //                  first start (plasmoidregistry.cpp registerPlugin). Listing volume, battery, brightness and bluetooth
-//                  here without enabling them means the tray never loads those four: Quick Settings replaces them.
+//                  here without enabling them means the tray never loads those four: Quick Settings replaces them. KDE Connect is
+//                  listed for another reason, see below.
 //  * extraItems  = plugins the tray loads. Notifications must stay loaded (it draws the notification popups), and the
 //                  network applet is the one visible item.
 var tray = panel.addWidget("org.kde.plasma.systemtray");
@@ -45,13 +47,14 @@ tray.writeConfig("knownItems",
     "org.kde.plasma.volume," +
     "org.kde.plasma.battery," +
     "org.kde.plasma.brightness," +
-    "org.kde.plasma.bluetooth");
+    "org.kde.plasma.bluetooth," +
+    "org.kde.kdeconnect");   // its applet starts the KDE Connect service, which listens on the network
 tray.writeConfig("extraItems",
     "org.kde.plasma.networkmanagement," +
     "org.kde.plasma.notifications");
 tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement");
 // Everything else that registers later (clipboard, removable devices, media controller, keyboard layout, screen layout,
-// KDE Connect, vaults ...) stays behind the tray arrow.
+// vaults ...) stays behind the tray arrow.
 tray.writeConfig("hiddenItems",
     "org.kde.plasma.notifications," +
     "org.kde.plasma.mediacontroller," +

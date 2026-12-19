@@ -1,5 +1,5 @@
 [Unit]
-Description=Install PuzzleOS default Flatpak apps (Mission Center)
+Description=Install PuzzleOS default Flatpak apps (first start only)
 Wants=network-online.target
 After=network-online.target
 StartLimitIntervalSec=0

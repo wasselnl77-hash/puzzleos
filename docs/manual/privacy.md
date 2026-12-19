@@ -6,7 +6,7 @@ itself does **not** do. It is based on a search of the PuzzleOS files and on che
 ## PuzzleOS adds no telemetry
 
 The PuzzleOS files contain no analytics, no usage counter and no crash reporter. The only web addresses in them are
-Flathub (for `flpkg` and the first-start install of Mission Center) and the PuzzleOS registry on `ghcr.io` (updates and
+Flathub (for `flpkg` and the apps of the first start) and the PuzzleOS registry on `ghcr.io` (updates and
 the installer). Help Center pages contain one link, to the issue tracker, that only opens when you click it. Put, Quick
 Settings, Keep awake and `pry` work only on your computer.
 
@@ -18,7 +18,7 @@ What the base system and the apps do on their own is listed below.
 |---|---|---|---|
 | **System update** | `ghcr.io` (GitHub's registry) | daily around 04:00, and when you run `bootc upgrade` | new image and its signature |
 | **System Flatpak update, user Flatpak update** | `dl.flathub.org` | 2 minutes after start, daily around 04:00 | new versions of apps |
-| **First-start install** | `dl.flathub.org` | first start with a network, retried every 5 minutes until it works | Mission Center |
+| **First-start install** | `dl.flathub.org` | first start with a network, retried every 5 minutes until it works | Firefox, Okular, Gwenview, Mission Center |
 | **`flpkg` install and search** | Flathub, `docker.io`, `registry.fedoraproject.org`, Ubuntu, Arch or Fedora mirrors | only when you run it | find and download programs |
 | **Discover** | Flathub | when you open it | the store catalogue |
 | **Network check** | `http://fedoraproject.org/static/hotspot.txt` | every 5 minutes while connected | NetworkManager asks whether the connection really reaches the internet (Fedora's default) |

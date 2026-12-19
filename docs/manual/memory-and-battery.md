@@ -32,7 +32,7 @@ desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on)):
 - the Discover update notifier is not started at login
 - the on-screen keyboard is off (about 86 MB)
 - file search indexes names only (the full index took 215 MB with a big home folder)
-- KDE Connect is not started at login, although it still starts when something asks for it (about 15 MB)
+- KDE Connect is not started at login (about 15 MB)
 
 ## Swap: zram
 
