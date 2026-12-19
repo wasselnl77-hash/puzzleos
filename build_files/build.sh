@@ -31,8 +31,9 @@ if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VAR
 # python3-pyqt6: runtime of the Help Center (/usr/share/puzzle-help, Qt Quick/QML; no compiler needed).
 # distrobox: the containers behind flpkg (Ubuntu, Arch, Fedora boxes; podman is already in the image).
 # btrfs-progs: Put (snapshots of your files) calls `btrfs subvolume snapshot`; already in the base image, listed so it stays.
+# jetbrains-mono-fonts: kitty's font (/etc/xdg/kitty/kitty.conf).
 # dolphin: the base (Fedora Remix Atomic Desktops) ships no file manager; Put's service menus need it too.
-dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin
+dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
 chmod +x /usr/bin/puzzle-help /usr/bin/flpkg /usr/libexec/puzzleos-flatpak-preinstall

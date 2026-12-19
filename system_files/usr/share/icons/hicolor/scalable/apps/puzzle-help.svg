@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PuzzleOS Help Center: a lifebuoy on the PuzzleOS purple square (the P> mark stays for the menu button). -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#8a43c2"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" stroke-width="9"
+          stroke-dasharray="17.1 8.03" stroke-dashoffset="8.55" transform="rotate(-45 32 32)"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="9"/>
+</svg>

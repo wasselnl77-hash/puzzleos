@@ -28,9 +28,7 @@ panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", true);
-clock.writeConfig("dateDisplayFormat", "BelowTime");
-clock.writeConfig("dateFormat", "shortDate");
+clock.writeConfig("showDate", false);   // time only: the date took three lines in the 48 px bar; it is in the tooltip and the calendar
 
 // Menu button LAST = bottom-left corner: our logo, no text label.
 var menu = panel.addWidget("org.kde.plasma.kickoff");
