@@ -1,0 +1,15 @@
+# GRUB menu of the console ISO (read by Titanoboa, see https://github.com/ublue-os/titanoboa).
+# The label must match root=live:CDLABEL=... below.
+label: "PuzzleOS-Console"
+grub2:
+  timeout: 5
+  entries:
+    - name: "PuzzleOS console"
+      linux: "/images/pxeboot/vmlinuz quiet loglevel=3 root=live:CDLABEL=PuzzleOS-Console enforcing=0 rd.live.image rd.live.overlay.overlayfs=1"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "PuzzleOS console (also on the serial port)"
+      linux: "/images/pxeboot/vmlinuz loglevel=3 root=live:CDLABEL=PuzzleOS-Console enforcing=0 rd.live.image rd.live.overlay.overlayfs=1 console=tty0 console=ttyS0,115200"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "PuzzleOS console (safe graphics mode)"
+      linux: "/images/pxeboot/vmlinuz quiet loglevel=3 root=live:CDLABEL=PuzzleOS-Console enforcing=0 rd.live.image rd.live.overlay.overlayfs=1 nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

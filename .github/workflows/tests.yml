@@ -45,3 +45,7 @@ jobs:
         run: python3 tests/pry/test-pry.py
       - name: pry documentation is complete and up to date
         run: python3 tools/gen-pry-docs.py --check
+      - name: Installer
+        run: |
+          python3 -W ignore tests/install/test_install.py
+          bash tests/install/negative-control.sh

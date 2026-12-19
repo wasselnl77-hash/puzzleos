@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Unit tests of the PuzzleOS console installer (engine, disk filter, input checks, secrets). No disk is touched:
+every command goes to a fake runner. TEST_LIB=<dir containing puzzlelib> lets the negative control test mutated copies."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIB = os.environ.get("TEST_LIB") or os.path.join(HERE, "..", "..", "console_files", "usr", "lib", "puzzle")
+sys.path.insert(0, LIB)
+sys.dont_write_bytecode = True
+from puzzlelib import cli, data, disks, engine, validate, wifi  # noqa: E402
+
+PW = "Sup3r-Geheim-Pass"
+LPW = "Disk-Passphrase-77"
+
+
+class Fake:
+    def __init__(self):
+        self.calls = []
+
+    def run(self, step, on_line=None):
+        self.calls.append(step)
+        out = {"FS_UUID": "FSUUID-1", "LUKS_UUID": "LUKSUUID-2", "PWHASH": "$6$salt$HASHVALUE"}.get(step.capture, "")
+        return 0, out
+
+
+def cfg(**kw):
+    base = dict(disk="/dev/vda", user="anna", password=PW, hostname="annas-pc", keymap="de", x11_layout="de",
+                timezone="Europe/Berlin", locale="de_DE.UTF-8")
+    base.update(kw)
+    return engine.Config(**base)
+
+
+def run(c):
+    f = Fake()
+    engine.run_plan(engine.build_plan(c), f)
+    return f.calls
+
+
+class PlanTest(unittest.TestCase):
+    def test_exact_commands(self):
+        argvs = [s.argv for s in run(cfg())]
+        pm = ["podman"]
+        T, P = "/mnt/puzzle-target", "/mnt/puzzle-top"
+        exp = [
+            ["/usr/lib/puzzle/check-image.sh", "ghcr.io/wasselnl77-hash/puzzleos:latest", "signed"],
+            ["wipefs", "--all", "--force", "/dev/vda"],
+            ["sgdisk", "--zap-all", "--clear", "--new=1:0:+600M", "--typecode=1:ef00", "--change-name=1:EFI",
+             "--new=2:0:+2G", "--typecode=2:8300", "--change-name=2:boot", "--new=3:0:0", "--typecode=3:8300",
+             "--change-name=3:root", "/dev/vda"],
+            ["partprobe", "/dev/vda"],
+            ["udevadm", "settle", "--timeout=30"],
+            ["mkfs.fat", "-F", "32", "-n", "EFI", "/dev/vda1"],
+            ["mkfs.ext4", "-F", "-q", "-L", "boot", "/dev/vda2"],
+            ["mkfs.btrfs", "--force", "--label", "puzzleos", "/dev/vda3"],
+            ["blkid", "-s", "UUID", "-o", "value", "/dev/vda3"],
+            ["mkdir", "-p", P, T],
+            ["mount", "-o", "compress=zstd:1", "/dev/vda3", P],
+            ["btrfs", "subvolume", "create", P + "/root"],
+            ["btrfs", "subvolume", "create", P + "/home"],
+            ["btrfs", "subvolume", "create", P + "/_installtmp"],
+            ["mount", "-o", "subvol=root,compress=zstd:1", "/dev/vda3", T],
+            ["mkdir", "-p", T + "/boot"],
+            ["mount", "/dev/vda2", T + "/boot"],
+            ["mkdir", "-p", T + "/boot/efi"],
+            ["mount", "/dev/vda1", T + "/boot/efi"],
+            ["mkdir", "-p", P + "/_installtmp/containers", P + "/_installtmp/tmp", "/var/lib/containers"],
+            ["mount", "--bind", P + "/_installtmp/containers", "/var/lib/containers"],
+            pm + ["pull", "docker://ghcr.io/wasselnl77-hash/puzzleos:latest"],
+            pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
+                  "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
+                  "ghcr.io/wasselnl77-hash/puzzleos:latest", "bootc", "install", "to-filesystem", "--target-imgref",
+                  "ghcr.io/wasselnl77-hash/puzzleos:latest", "--enforce-container-sigpolicy", "--skip-finalize", "--root-mount-spec",
+                  "UUID=FSUUID-1", "--karg", "rootflags=subvol=root,compress=zstd:1", "/target"],
+            ["mkdir", "-p", T + "/ostree/deploy/default/var/home"],
+            ["mount", "-o", "subvol=home,compress=zstd:1", "/dev/vda3", T + "/ostree/deploy/default/var/home"],
+            ["openssl", "passwd", "-6", "-stdin"],
+            pm + ["run", "--rm", "-i", "--privileged", "--net=none", "--security-opt", "label=disable",
+                  "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
+                  "-v", "/usr/lib/puzzle/post-install.sh:/post-install.sh:ro", "ghcr.io/wasselnl77-hash/puzzleos:latest",
+                  "/bin/sh", "/post-install.sh", "anna", "annas-pc", "de_DE.UTF-8", "de", "de", "-", "Europe/Berlin",
+                  "FSUUID-1", "-"],
+            ["sync"],
+            ["umount", "/var/lib/containers"],
+            ["btrfs", "subvolume", "delete", "--commit-after", P + "/_installtmp"],
+            ["umount", "--recursive", T],
+            ["umount", P],
+        ]
+        self.assertEqual(argvs, exp)
+
+    def test_nvme_partition_names(self):
+        self.assertEqual(engine.part("/dev/nvme0n1", 3), "/dev/nvme0n1p3")
+        self.assertEqual(engine.part("/dev/sda", 1), "/dev/sda1")
+
+    def test_luks(self):
+        calls = run(cfg(luks=True, luks_passphrase=LPW))
+        names = [" ".join(c.argv[:2]) for c in calls]
+        self.assertIn("cryptsetup luksFormat", names)
+        fmt = [c for c in calls if c.argv[:2] == ["cryptsetup", "luksFormat"]][0]
+        self.assertIn("luks2", fmt.argv)
+        self.assertEqual(fmt.stdin, LPW)
+        self.assertIn("/dev/mapper/puzzleroot", [c.argv[-1] for c in calls if c.argv[:1] == ["mkfs.btrfs"]])
+        boot = [c for c in calls if "to-filesystem" in c.argv][0]
+        self.assertIn("rd.luks.uuid=LUKSUUID-2", boot.argv)
+        self.assertEqual(calls[-1].argv, ["cryptsetup", "close", "puzzleroot"])
+
+    def test_signature_enforced_for_official_image(self):
+        boot = [c for c in run(cfg()) if "to-filesystem" in c.argv][0]
+        self.assertIn("--enforce-container-sigpolicy", boot.argv)
+        self.assertEqual(boot.argv[boot.argv.index("--target-imgref") + 1], engine.OFFICIAL_IMAGE)
+
+    def test_custom_image_follows_itself(self):
+        ref = "ghcr.io/wasselnl77-hash/puzzleos:testing-6606754"
+        boot = [c for c in run(cfg(image=ref, custom_image=True)) if "to-filesystem" in c.argv][0]
+        self.assertNotIn("--enforce-container-sigpolicy", boot.argv)
+        self.assertEqual(boot.argv[boot.argv.index("--target-imgref") + 1], ref)
+
+    def test_untagged_flag_cannot_redirect_updates(self):
+        # an image other than the official one without custom_image=True must still end up following the official one
+        boot = [c for c in run(cfg(image="ghcr.io/wasselnl77-hash/puzzleos:other")) if "to-filesystem" in c.argv][0]
+        self.assertEqual(boot.argv[boot.argv.index("--target-imgref") + 1], engine.OFFICIAL_IMAGE)
+
+    def test_image_is_stored_on_the_new_disk_not_in_ram(self):
+        for s in run(cfg()):
+            if "pull" in s.argv:
+                self.assertEqual(s.env, {"TMPDIR": "/mnt/puzzle-top/_installtmp/tmp"})  # blobs unpack on the disk too
+                self.assertNotIn("--root", s.argv)   # podman's own root, which is the bind mount of the scratch subvolume
+        # the scratch place is created on the btrfs and removed afterwards
+        argvs = [s.argv for s in run(cfg())]
+        self.assertIn(["btrfs", "subvolume", "create", "/mnt/puzzle-top/_installtmp"], argvs)
+
+    def test_home_is_its_own_subvolume(self):
+        calls = run(cfg())
+        self.assertTrue(any(c.argv[:4] == ["btrfs", "subvolume", "create", "/mnt/puzzle-top/home"] for c in calls))
+        self.assertTrue(any("subvol=home" in " ".join(c.argv) and c.argv[0] == "mount" for c in calls))
+        sh = open(os.path.join(LIB, "post-install.sh")).read()
+        self.assertIn("/var/home btrfs subvol=home", sh)
+
+    def test_first_run_wizard_is_skipped(self):
+        # found in the first VM boot: without this file Plasma asks for a new user although we made one
+        self.assertIn('touch "$D/etc/plasma-setup-done"', open(os.path.join(LIB, "post-install.sh")).read())
+
+    def test_placeholders_are_all_resolved(self):
+        for s in run(cfg(luks=True, luks_passphrase=LPW)):
+            self.assertNotIn("@", " ".join(s.argv))
+            self.assertNotIn("@", s.stdin or "")
+
+
+class SecretsTest(unittest.TestCase):
+    def test_password_never_in_argv(self):
+        for c in (cfg(), cfg(luks=True, luks_passphrase=LPW)):
+            for s in run(c):
+                for a in s.argv:
+                    self.assertNotIn(PW, a)
+                    self.assertNotIn(LPW, a)
+                    self.assertNotIn("$6$salt", a)
+
+    def test_password_only_on_stdin_of_secret_steps(self):
+        calls = run(cfg(luks=True, luks_passphrase=LPW))
+        with_stdin = [s for s in calls if s.stdin is not None]
+        self.assertEqual(sorted(s.argv[0] for s in with_stdin), ["cryptsetup", "cryptsetup", "openssl", "podman"])
+        for s in with_stdin:
+            self.assertTrue(s.secret, s.argv)
+        pod = [s for s in with_stdin if s.argv[0] == "podman"][0]
+        self.assertEqual(pod.stdin, "anna:$6$salt$HASHVALUE\n")   # a hash, not the password
+        self.assertNotIn(PW, pod.stdin)
+
+    def test_real_runner_log_and_env(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = os.path.join(d, "log")
+            r = engine.RealRunner(log)
+            rc, out = r.run(engine.Step("x", ["cat"], stdin=PW, secret=True))
+            self.assertEqual((rc, out), (0, PW))     # the secret did reach the command
+            r.run(engine.Step("y", ["sh", "-c", "env"]))
+            r.run(engine.Step("z", ["echo", "hello"]))
+            text = open(log).read()
+            self.assertNotIn(PW, text)
+            self.assertIn("hello", text)
+            self.assertEqual(oct(os.stat(log).st_mode & 0o777), "0o600")
+            _, env = r.run(engine.Step("e", ["sh", "-c", "env"]))
+            self.assertNotIn("PASS", env.upper().replace("PASSWD", ""))
+
+    def test_secret_env_not_inherited(self):
+        os.environ["PUZZLE_TEST_SECRET"] = "leak-me"
+        try:
+            _, env = engine.RealRunner().run(engine.Step("e", ["sh", "-c", "env"]))
+        finally:
+            del os.environ["PUZZLE_TEST_SECRET"]
+        self.assertNotIn("leak-me", env)
+
+    def test_failure_tail_hides_secret_output(self):
+        class Bad(Fake):
+            def run(self, step, on_line=None):
+                return (1, PW) if step.secret else (0, "")
+        with self.assertRaises(engine.StepFailed) as cm:
+            engine.run_plan([engine.Step("s", ["false"], stdin=PW, secret=True)], Bad())
+        self.assertNotIn(PW, cm.exception.tail + str(cm.exception))
+
+    def test_wifi_password_never_on_a_command_line(self):
+        src = open(os.path.join(LIB, "puzzlelib", "wifi.py")).read()
+        self.assertNotIn('"password"', src)
+        kf = wifi.keyfile_text("Home", "pw123456", "WPA2", "wlan0")
+        self.assertIn("psk=pw123456", kf)
+
+
+class FailureTest(unittest.TestCase):
+    def test_nothing_is_erased_if_the_image_cannot_be_installed(self):
+        class Offline(Fake):
+            def run(self, step, on_line=None):
+                super().run(step)
+                return (1, "PuzzleOS could not be reached") if "check-image" in step.argv[0] else (0, "x")
+        for c in (cfg(), cfg(luks=True, luks_passphrase=LPW), cfg(image="ghcr.io/x/y:testing", custom_image=True)):
+            f = Offline()
+            with self.assertRaises(engine.StepFailed):
+                engine.run_plan(engine.build_plan(c), f)
+            self.assertEqual(len(f.calls), 1)
+
+    def test_signature_is_asked_for_only_for_the_official_image(self):
+        self.assertEqual(run(cfg())[0].argv[-1], "signed")
+        self.assertEqual(run(cfg(image="ghcr.io/x/y:testing", custom_image=True))[0].argv[-1], "any")
+
+    def test_cleanup_lets_go_of_the_disk(self):
+        f = Fake()
+        engine.cleanup(cfg(luks=True, luks_passphrase=LPW), f)
+        self.assertEqual([c.argv for c in f.calls], [
+            ["umount", engine.LIBCONT], ["umount", "--recursive", engine.TARGET], ["umount", "--recursive", engine.TOP],
+            ["cryptsetup", "close", engine.MAPPER]])
+
+    def test_fatal_step_stops_the_plan(self):
+        class FailOnPull(Fake):
+            def run(self, step, on_line=None):
+                super().run(step)
+                return (1, "boom") if "pull" in step.argv else (0, "x")
+        f = FailOnPull()
+        with self.assertRaises(engine.StepFailed):
+            engine.run_plan(engine.build_plan(cfg()), f)
+        self.assertFalse(any("to-filesystem" in c.argv for c in f.calls))
+
+    def test_non_fatal_step_continues(self):
+        class FailPartprobe(Fake):
+            def run(self, step, on_line=None):
+                super().run(step)
+                return (1, "") if step.argv[0] == "partprobe" else (0, "u")
+        f = FailPartprobe()
+        engine.run_plan(engine.build_plan(cfg()), f)
+        self.assertEqual(f.calls[-1].argv[0], "umount")
+
+
+def disk(name, size_gb=100, **kw):
+    d = {"name": name, "path": "/dev/" + name, "size": size_gb * 10 ** 9, "type": "disk", "ro": False, "model": "M", "vendor": "V",
+         "mountpoints": [None], "children": []}
+    d.update(kw)
+    return d
+
+
+class DiskTest(unittest.TestCase):
+    def names(self, devs):
+        return [d["name"] for d in disks.installable_disks({"blockdevices": devs})]
+
+    def test_filter(self):
+        stick = disk("sda", 16, children=[
+            {"name": "sda1", "type": "part", "size": 3 * 10 ** 9, "fstype": "iso9660", "label": "PuzzleOS-Console",
+             "mountpoints": ["/run/initramfs/live"]},
+            {"name": "sda2", "type": "part", "size": 10 ** 7, "fstype": "vfat", "mountpoints": [None]}])
+        stick_unmounted_but_iso = disk("sdb", 16, children=[{"name": "sdb1", "type": "part", "fstype": "iso9660", "mountpoints": [None]}])
+        ventoy = disk("sdc", 64, children=[{"name": "sdc1", "type": "part", "fstype": "exfat", "label": "Ventoy",
+                                            "mountpoints": [None], "children": [{"name": "dm-0", "type": "dm", "mountpoints": ["/run/initramfs/live"]}]}])
+        plain_stick = disk("sdg", 16, children=[{"name": "sdg1", "type": "part", "fstype": "ext4", "label": "x",
+                                                 "mountpoints": ["/run/initramfs/live"]}])
+        weird_loop = disk("xyz9", 50, type="loop")
+        devs = [plain_stick, weird_loop, stick, stick_unmounted_but_iso, ventoy, disk("nvme0n1", 512), disk("loop0", type="loop"),
+                disk("zram0"), disk("sr0", type="rom"), disk("sdd", 8), disk("sde", 200, ro=True),
+                disk("sdf", 200, children=[{"name": "sdf1", "type": "part", "mountpoints": ["/run/media/x"]}]),
+                disk("vda", 30)]
+        self.assertEqual(self.names(devs), ["nvme0n1", "vda"])
+        self.assertIn("stick", disks.refusal(plain_stick))
+
+    def test_refusal_reasons(self):
+        self.assertIn("stick", disks.refusal(disk("sda", children=[{"name": "sda1", "fstype": "iso9660", "mountpoints": [None]}])))
+        self.assertIn("too small", disks.refusal(disk("sdd", 8)))
+        self.assertIn("in use", disks.refusal(disk("sdf", children=[{"name": "sdf1", "mountpoints": ["/mnt/x"]}])))
+
+    def test_contents_listed(self):
+        d = disk("nvme0n1", 512, children=[{"name": "nvme0n1p1", "type": "part", "size": 512 * 10 ** 6, "fstype": "ntfs", "label": "Windows"}])
+        c = disks.describe(d)["content"]
+        self.assertIn("ntfs", c[0])
+        self.assertIn("Windows", c[0])
+        self.assertEqual(disks.describe(disk("vda"))["content"], ["empty (no partitions)"])
+
+    def test_engine_refuses_partitions_and_odd_paths(self):
+        for bad in ("/dev/sda1", "/dev/nvme0n1p2", "/run/media/x/disk", "/dev/sda; rm -rf /", "sda", "/dev/../dev/sda", "/dev/loop0"):
+            with self.assertRaises(validate.InputError, msg=bad):
+                engine.build_plan(cfg(disk=bad))
+        for ok in ("/dev/sda", "/dev/nvme0n1", "/dev/vda", "/dev/mmcblk0"):
+            engine.build_plan(cfg(disk=ok))
+
+
+class ValidateTest(unittest.TestCase):
+    def test_user_names(self):
+        for ok in ("anna", "a", "_x", "tom-2", "u" * 32):
+            validate.check_user_name(ok)
+        for bad in ("", "Anna", "1abc", "a b", "a:b", "a/b", "-x", "root", "wheel", "u" * 33, "ann\na", "an$a", "ä"):
+            with self.assertRaises(validate.InputError, msg=repr(bad)):
+                validate.check_user_name(bad)
+
+    def test_host_names(self):
+        for ok in ("puzzleos", "a", "annas-pc", "pc1", "a" * 63):
+            validate.check_host_name(ok)
+        for bad in ("", "-a", "a-", "A", "a_b", "a.b", "a b", "a" * 64, "a\nb", "pc;reboot"):
+            with self.assertRaises(validate.InputError, msg=repr(bad)):
+                validate.check_host_name(bad)
+
+    def test_passwords(self):
+        validate.check_password("abcd")
+        validate.check_password("with space and : colon")
+        for bad in ("", "abc", "abcd\nefgh", "abcd\0"):
+            with self.assertRaises(validate.InputError):
+                validate.check_password(bad)
+
+    def test_other_inputs(self):
+        validate.check_time_zone("Europe/Berlin")
+        validate.check_time_zone("America/Argentina/Buenos_Aires")
+        for bad in ("../etc/passwd", "Europe/../x", "", "a b", "Europe/Berlin;x", "/etc/passwd"):
+            with self.assertRaises(validate.InputError, msg=bad):
+                validate.check_time_zone(bad)
+        validate.check_locale("de_DE.UTF-8")
+        for bad in ("de_DE", "de_DE.UTF-8; x", "../x"):
+            with self.assertRaises(validate.InputError):
+                validate.check_locale(bad)
+        for bad in ("-evil", "has space", "a;b", "", "UPPER/x:t", "ghcr.io/x/y:ta g"):
+            with self.assertRaises(validate.InputError, msg=bad):
+                validate.check_image_ref(bad)
+        validate.check_image_ref("ghcr.io/wasselnl77-hash/puzzleos:testing-6606754")
+
+    def test_every_keyboard_and_language_is_valid(self):
+        for label, km, xl, xv in data.KEYBOARDS:
+            validate.check_keymap(km)
+            validate.check_x11(xl, xv)
+        for label, loc, kb, tz in data.LANGUAGES:
+            validate.check_locale(loc)
+            validate.check_time_zone(tz)
+            self.assertLess(kb, len(data.KEYBOARDS))
+        self.assertEqual(data.KEYBOARDS[0][0], "German (QWERTZ)")  # easy pick: first in the list
+
+    def test_wifi_parse(self):
+        txt = "Home\\:Net:80:WPA2\nHome\\:Net:50:WPA2\n:30:\nCafe:90:--\n"
+        n = wifi.parse_networks(txt)
+        self.assertEqual([x["ssid"] for x in n], ["Cafe", "Home:Net"])
+        self.assertEqual(n[1]["signal"], 80)
+
+
+class PolicyTest(unittest.TestCase):
+    def test_policy_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "policy.json")
+            img = engine.OFFICIAL_IMAGE
+            json.dump({"default": [{"type": "reject"}]}, open(p, "w"))
+            self.assertFalse(cli.policy_requires_signature(img, p))
+            json.dump({"default": [{"type": "reject"}], "transports": {"docker": {
+                img: [{"type": "sigstoreSigned", "keyPath": "/k"}]}}}, open(p, "w"))
+            self.assertTrue(cli.policy_requires_signature(img, p))
+            json.dump({"transports": {"docker": {img: [{"type": "insecureAcceptAnything"}]}}}, open(p, "w"))
+            self.assertFalse(cli.policy_requires_signature(img, p))
+            self.assertFalse(cli.policy_requires_signature(img, os.path.join(d, "missing")))
+
+    @unittest.skipUnless(shutil.which("jq"), "jq not installed")
+    def test_repo_jq_rule_gives_a_policy_we_accept(self):
+        root = os.path.join(HERE, "..", "..")
+        with tempfile.TemporaryDirectory() as d:
+            base = os.path.join(d, "base.json")
+            json.dump({"default": [{"type": "reject"}], "transports": {"docker": {"": [{"type": "insecureAcceptAnything"}]}}}, open(base, "w"))
+            out = subprocess.run(["jq", "--arg", "s", "ghcr.io/wasselnl77-hash/puzzleos", "--arg", "k", "/k.pub", "-f",
+                                  os.path.join(root, "build_files", "signing-policy.jq"), base], stdout=subprocess.PIPE, check=True).stdout
+            p = os.path.join(d, "p.json")
+            open(p, "wb").write(out)
+            self.assertTrue(cli.policy_requires_signature(engine.OFFICIAL_IMAGE, p))
+
+    def test_post_install_script_syntax(self):
+        subprocess.run(["sh", "-n", os.path.join(LIB, "post-install.sh")], check=True)
+
+    def test_install_without_args_is_honest(self):
+        import io
+        import contextlib
+        b = io.StringIO()
+        with contextlib.redirect_stdout(b):
+            self.assertEqual(cli.cmd_install([]), 0)
+        self.assertIn("not ready yet", b.getvalue())
+        self.assertIn("puzzle install base", b.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

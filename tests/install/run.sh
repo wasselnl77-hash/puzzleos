@@ -1,0 +1,14 @@
+#!/bin/bash
+# Unit tests + negative control + syntax checks of the console installer. Safe: no disk is touched.
+set -u
+here=$(cd "$(dirname "$0")" && pwd); root=$here/../..
+fail=0
+python3 -B -W ignore "$here/test_install.py" || fail=1
+bash "$here/negative-control.sh" || fail=1
+for f in "$root"/console_files/build.sh "$root"/tests/install/*.sh; do bash -n "$f" || fail=1; done
+sh -n "$root/console_files/usr/lib/puzzle/post-install.sh" || fail=1
+sh -n "$root/console_files/system_files/etc/profile.d/puzzleos-console.sh" || fail=1
+python3 -m py_compile "$root"/console_files/usr/lib/puzzle/puzzlelib/*.py "$root"/console_files/usr/bin/puzzle || fail=1
+find "$root/console_files" -name __pycache__ -prune -exec rm -rf {} +
+[ $fail -eq 0 ] && echo "ALL OK" || echo "SOMETHING FAILED"
+exit $fail

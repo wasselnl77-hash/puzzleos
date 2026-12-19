@@ -1,0 +1,13 @@
+# PuzzleOS console image: a small text-only live system (like the Arch ISO) with the `puzzle` installer.
+# Build context = the repo root:  podman build -f console_files/Containerfile .
+# Built by .github/workflows/build-console.yml (needs --cap-add sys_admin for dracut); never pushed.
+# Base: Fedora's own minimal bootc image, same Fedora release as PuzzleOS (Fedora 45, see os-release of the image).
+ARG FEDORA=45
+FROM quay.io/fedora/fedora-bootc:${FEDORA}
+
+# What is reused from the repo (not copied twice): logo, signing key, policy rule and registry file
+COPY console_files /src/console_files
+COPY system_files/usr/share/puzzleos/fastfetch-logo.txt /src/repo/fastfetch-logo.txt
+COPY system_files/etc/pki/containers/puzzleos.pub /src/repo/puzzleos.pub
+COPY build_files/signing-policy.jq build_files/puzzleos-registry.yaml /src/repo/
+RUN --mount=type=cache,target=/var/cache/libdnf5 bash /src/console_files/build.sh

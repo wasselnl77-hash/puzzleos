@@ -1,0 +1,13 @@
+#!/bin/sh
+# check-image.sh IMAGE signed|any: can this image be installed? The FIRST step of every install, before the disk is touched:
+# without network, without the image or without its signature nothing may be erased. (The signature itself is verified
+# by podman when it downloads; this only makes sure there is one.)
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+d=$(skopeo inspect --no-tags --retry-times 3 --format '{{.Digest}}' "docker://$1") || {
+	echo "PuzzleOS could not be reached. Is the internet connection working? Nothing was changed on your disk."; exit 1; }
+case $d in sha256:*) ;; *) echo "unexpected answer from the server: $d. Nothing was changed on your disk."; exit 1 ;; esac
+[ "$2" = any ] && exit 0
+repo=${1%:*}
+skopeo inspect --raw --retry-times 3 "docker://$repo:sha256-${d#sha256:}.sig" > /dev/null || {
+	echo "The current PuzzleOS release is not signed, so it will not be installed. Nothing was changed on your disk."; exit 1; }

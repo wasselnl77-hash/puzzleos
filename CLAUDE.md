@@ -82,7 +82,11 @@ Keep the "State" and "Next" sections current after every round.
 - pry stage 1 (loose, hotfix, reset, diff, log, explain, gates, 20 code pages; docs from tools/gen-pry-docs.py): 161 mock
   checks + mutation control. NEVER RUN on a real system yet; hotfix after loose (lazy umount + replay) is the riskiest
   path, try it in a VM first. Not built: fork, graft; fastfetch/Help Center/put do not show the tainted marker yet.
-- In progress 2026-12-19 (Sonnet agent): console_files/ + `puzzle install base` + build-console.yml.
+- `puzzle install base` + console ISO: console_files/ (FROM fedora-bootc), .github/workflows/build-console.yml (dispatch
+  with ~/puzzleos-work/tools/dispatch.py build-console.yml). Engine (puzzlelib/engine.py) tested in a VM: installed
+  testing-6606754 to a virtual disk, booted with Secure Boot, /var/home own subvolume. check-image.sh runs before
+  anything is erased and refuses an unsigned :latest. Test with `--image REF` (hidden). Not tested: LUKS, Wi-Fi, real
+  disks, the ISO itself. VM tooling: QEMU in a podman container (localhost/puzzle-qemu:1), ~/puzzleos-work/vm-install.
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by

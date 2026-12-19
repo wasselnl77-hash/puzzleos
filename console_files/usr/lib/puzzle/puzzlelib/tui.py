@@ -1,0 +1,425 @@
+"""The guided installer screen by screen (curses). Arrow keys + Enter, Esc = one step back.
+Made for an 80x25 text console: ASCII text only, borders are drawn with curses' own line characters."""
+import curses
+import os
+import threading
+import time
+
+from . import data, disks, engine, validate, wifi
+
+
+class Back(Exception):
+    pass
+
+
+class UI:
+    def __init__(self, scr):
+        self.scr = scr
+        curses.curs_set(0)
+        self.color = False
+        if curses.has_colors():
+            curses.start_color()
+            try:
+                curses.use_default_colors()
+                bg = -1
+            except curses.error:
+                bg = curses.COLOR_BLACK
+            curses.init_pair(1, curses.COLOR_MAGENTA, bg)
+            curses.init_pair(2, curses.COLOR_WHITE, curses.COLOR_MAGENTA)
+            curses.init_pair(3, curses.COLOR_RED, bg)
+            self.color = True
+        self.scr.keypad(True)
+        self.step_text = ""
+
+    # ---- drawing helpers
+    def attr(self, kind):
+        if kind == "title":
+            return curses.color_pair(1) | curses.A_BOLD if self.color else curses.A_BOLD
+        if kind == "sel":
+            return curses.color_pair(2) if self.color else curses.A_REVERSE
+        if kind == "warn":
+            return curses.color_pair(3) | curses.A_BOLD if self.color else curses.A_BOLD
+        return curses.A_NORMAL
+
+    def frame(self, title, footer):
+        self.scr.erase()
+        rows, cols = self.scr.getmaxyx()
+        w = min(cols - 2, 76)
+        h = min(rows - 2, 22)
+        y0, x0 = max((rows - h) // 2 - 1, 0), (cols - w) // 2
+        win = self.scr.derwin(h, w, y0, x0)
+        win.border()
+        head = " PuzzleOS installer%s " % (("   " + self.step_text) if self.step_text else "")
+        self.scr.addstr(y0, x0 + 2, head[:w - 4], self.attr("title"))
+        win.addstr(2, 3, title[:w - 6], self.attr("title"))
+        foot = footer[:cols - 1]
+        self.scr.addstr(min(y0 + h, rows - 1), max(x0, 0), foot[:cols - x0 - 1])
+        return win, h, w
+
+    def key(self):
+        while True:
+            k = self.scr.getch()
+            if k == curses.KEY_RESIZE:
+                return k
+            if k != -1:
+                return k
+
+    @staticmethod
+    def wrap(text, width):
+        out = []
+        for para in text.split("\n"):
+            line = ""
+            for word in para.split(" "):
+                if len(line) + len(word) + (1 if line else 0) > width:
+                    out.append(line)
+                    line = word
+                else:
+                    line = (line + " " + word) if line else word
+            out.append(line)
+        return out
+
+    # ---- widgets
+    def menu(self, title, items, text="", selected=0, footer="Up/Down: choose   Enter: select   Esc: back",
+             back=True):
+        top = 0
+        while True:
+            win, h, w = self.frame(title, footer)
+            body = self.wrap(text, w - 8) if text else []
+            for i, line in enumerate(body[:6]):
+                win.addstr(4 + i, 3, line)
+            y = 4 + min(len(body), 6) + (1 if body else 0)
+            room = h - y - 2
+            if selected < top:
+                top = selected
+            if selected >= top + room:
+                top = selected - room + 1
+            for i in range(top, min(len(items), top + room)):
+                label = items[i][:w - 8]
+                win.addstr(y + i - top, 3, ("> " if i == selected else "  ") + label.ljust(w - 8),
+                           self.attr("sel") if i == selected else curses.A_NORMAL)
+            if len(items) > room:
+                win.addstr(h - 2, w - 12, "(%d/%d)" % (selected + 1, len(items)))
+            self.scr.refresh()
+            k = self.key()
+            if k in (curses.KEY_UP, ord("k")) and selected > 0:
+                selected -= 1
+            elif k in (curses.KEY_DOWN, ord("j")) and selected < len(items) - 1:
+                selected += 1
+            elif k == curses.KEY_PPAGE:
+                selected = max(0, selected - room)
+            elif k == curses.KEY_NPAGE:
+                selected = min(len(items) - 1, selected + room)
+            elif k == curses.KEY_HOME:
+                selected = 0
+            elif k == curses.KEY_END:
+                selected = len(items) - 1
+            elif k in (10, 13, curses.KEY_ENTER):
+                return selected
+            elif k == 27:
+                if back:
+                    raise Back()
+            elif 32 < k < 127:  # type-ahead: jump to the next entry starting with that letter
+                c = chr(k).lower()
+                for j in list(range(selected + 1, len(items))) + list(range(0, selected + 1)):
+                    if items[j].lower().startswith(c):
+                        selected = j
+                        break
+
+    def text(self, title, prompt, default="", secret=False, error="", footer="Enter: continue   Esc: back"):
+        buf = default
+        while True:
+            win, h, w = self.frame(title, footer)
+            for i, line in enumerate(self.wrap(prompt, w - 8)[:8]):
+                win.addstr(4 + i, 3, line)
+            yy = h - 6
+            shown = "*" * len(buf) if secret else buf
+            field = shown[-(w - 10):]
+            win.addstr(yy, 3, "> " + field + "_")
+            if error:
+                win.addstr(yy + 2, 3, error[:w - 6], self.attr("warn"))
+            self.scr.refresh()
+            k = self.key()
+            if k in (10, 13, curses.KEY_ENTER):
+                return buf
+            if k == 27:
+                raise Back()
+            if k in (curses.KEY_BACKSPACE, 127, 8):
+                buf = buf[:-1]
+            elif k == 21:  # ctrl-u
+                buf = ""
+            elif 32 <= k < 127:
+                buf += chr(k)
+                error = ""
+
+    def validated(self, title, prompt, check, default="", secret=False):
+        err = ""
+        val = default
+        while True:
+            val = self.text(title, prompt, val, secret, err)
+            try:
+                return check(val)
+            except validate.InputError as e:
+                err = str(e)
+
+    def message(self, title, text, footer="Enter: continue", back=False, warn=False):
+        win, h, w = self.frame(title, footer + ("   Esc: back" if back else ""))
+        for i, line in enumerate(self.wrap(text, w - 8)[:h - 7]):
+            win.addstr(4 + i, 3, line, self.attr("warn") if warn else curses.A_NORMAL)
+        self.scr.refresh()
+        while True:
+            k = self.key()
+            if k in (10, 13, curses.KEY_ENTER):
+                return
+            if k == 27 and back:
+                raise Back()
+
+    def progress(self, shared, worker):
+        self.scr.timeout(200)
+        spin = "|/-\\"
+        n = 0
+        while worker.is_alive() or shared.get("pending"):
+            win, h, w = self.frame("Installing PuzzleOS", "Please wait. This takes a while, do not turn the computer off.")
+            win.addstr(4, 3, shared.get("stage", "Starting")[:w - 6])
+            frac = shared.get("frac", 0.0)
+            bar = w - 10
+            filled = int(bar * frac)
+            win.addstr(6, 3, "[" + "#" * filled + "." * (bar - filled) + "] %3d%%" % int(frac * 100))
+            win.addstr(8, 3, (spin[n % 4] + " " + shared.get("line", ""))[:w - 6])
+            self.scr.refresh()
+            n += 1
+            self.scr.getch()
+            if not worker.is_alive():
+                break
+        self.scr.timeout(-1)
+
+
+def cmd_loadkeys(keymap):
+    import subprocess
+    try:
+        subprocess.run(["loadkeys", keymap], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    except Exception:
+        pass
+
+
+class Wizard:
+    def __init__(self, ui, image_info, runner_factory, lsblk=None, reboot=None):
+        self.ui = ui
+        self.image = image_info          # (ref, custom)
+        self.runner_factory = runner_factory
+        self.lsblk = lsblk or disks.lsblk_json
+        self.reboot = reboot
+        self.a = {"luks": False, "kb": 0, "lang": 0, "tz": "Europe/Berlin", "host": "puzzleos"}
+        self.zones = data.time_zones()
+
+    # each step returns normally (forward) or raises Back
+    def s_welcome(self):
+        ref, custom = self.image
+        text = ("Welcome! This installs PuzzleOS Base: the ready-made desktop with the PuzzleOS look.\n\n"
+                "I will ask a few questions. It takes about 10 minutes plus the download. "
+                "You need an internet connection (cable or Wi-Fi).\n\n"
+                "Use the arrow keys and Enter. Esc goes one step back.")
+        if custom:
+            text += "\n\nWARNING: test mode. Image %s is installed WITHOUT the signature check." % ref
+        self.ui.message("Hello", text, warn=custom)
+
+    def s_network(self):
+        ui = self.ui
+        if wifi.is_online():
+            return
+        while True:
+            i = ui.menu("Network", ["Connect to a Wi-Fi network", "I connected a cable: check again", "Skip (I know what I do)"],
+                        "You are not online. PuzzleOS is downloaded during the installation.")
+            if i == 2:
+                return
+            if i == 1:
+                if wifi.is_online():
+                    return
+                ui.message("Network", "Still no connection. Is the cable plugged in?")
+                continue
+            dev, nets = wifi.scan()
+            if not dev:
+                ui.message("Network", "No Wi-Fi card found. Plug in a network cable, then choose 'check again'.")
+                continue
+            if not nets:
+                ui.message("Network", "No Wi-Fi networks found. Move closer to the router and try again.")
+                continue
+            labels = ["%-30s %3d%%  %s" % (n["ssid"][:30], n["signal"], "open" if n["security"] in ("", "--") else "locked") for n in nets]
+            try:
+                j = ui.menu("Wi-Fi networks", labels, "Pick your network.")
+            except Back:
+                continue
+            n = nets[j]
+            pw = ""
+            if n["security"] not in ("", "--"):
+                try:
+                    pw = ui.text("Wi-Fi password", "Password for %s:" % n["ssid"], secret=True)
+                except Back:
+                    continue
+            ok, msg = wifi.connect(dev, n["ssid"], pw, n["security"])
+            if ok and wifi.is_online():
+                ui.message("Network", "Connected.")
+                return
+            ui.message("Network", msg if not ok else "Connected to Wi-Fi but no internet. Try another network.")
+
+    def s_disk(self):
+        ui = self.ui
+        ds = disks.installable_disks(self.lsblk())
+        if not ds:
+            ui.message("Disk", "I found no disk I may install to (needs at least %d GB, not the stick you booted from). "
+                       "Nothing was changed." % disks.MIN_DISK_GIB, back=True, footer="Esc: back")
+            raise Back()
+        while True:
+            i = ui.menu("Where should PuzzleOS go?", [disks.disk_label(d) for d in ds],
+                        "The stick you started from is not in this list. The disk you choose will be ERASED.",
+                        selected=min(self.a.get("disk_i", 0), len(ds) - 1))
+            d = ds[i]
+            self.a["disk_i"] = i
+            info = "%s  (%s, %s)\n\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n" % (
+                d["path"], disks.human(d["size"]), d["model"], "\n".join("  " + c for c in d["content"][:5]))
+            try:
+                while True:
+                    typed = ui.text("Erase this disk?", info + "To confirm, type its name: %s" % d["name"],
+                                    footer="Enter: confirm   Esc: pick another disk")
+                    if typed.strip() == d["name"]:
+                        self.a["disk"] = d
+                        return
+                    ui.message("Not erased", "That was not the name. Nothing was changed.", warn=True)
+            except Back:
+                continue
+
+    def s_encrypt(self):
+        ui = self.ui
+        i = ui.menu("Encrypt the disk?", ["No (default)", "Yes, lock the disk with a passphrase"],
+                    "With encryption nobody can read your files if the computer is lost. You type the passphrase at every start. "
+                    "If you forget it, the files are gone for good.", selected=1 if self.a["luks"] else 0)
+        if i == 0:
+            self.a["luks"] = False
+            return
+        while True:
+            p1 = ui.validated("Passphrase", "Choose a passphrase for the disk.", validate.check_password, secret=True)
+            p2 = ui.text("Passphrase", "Type it again to be sure.", secret=True)
+            if p1 == p2:
+                self.a["luks"], self.a["luks_pw"] = True, p1
+                return
+            ui.message("Passphrase", "The two did not match. Try again.", warn=True)
+
+    def s_keyboard(self):
+        i = self.ui.menu("Keyboard", [k[0] for k in data.KEYBOARDS], "Which keyboard do you have? You can type the first letter to jump.",
+                         selected=self.a["kb"])
+        self.a["kb"] = i
+        cmd_loadkeys(data.KEYBOARDS[i][1])
+
+    def s_tz(self):
+        ui = self.ui
+        regions = sorted(self.zones)
+        cur_r = self.a["tz"].partition("/")[0]
+        while True:
+            ri = ui.menu("Time zone: region", regions, "Where are you?", selected=regions.index(cur_r) if cur_r in regions else 0)
+            if regions[ri] == "UTC":
+                self.a["tz"] = "UTC"
+                return
+            cities = self.zones[regions[ri]]
+            try:
+                cur_c = self.a["tz"].partition("/")[2]
+                ci = ui.menu("Time zone: %s" % regions[ri], cities, "Pick the city next to you.",
+                             selected=cities.index(cur_c) if cur_c in cities else 0)
+            except Back:
+                continue
+            self.a["tz"] = "%s/%s" % (regions[ri], cities[ci])
+            return
+
+    def s_lang(self):
+        i = self.ui.menu("Language", [l[0] for l in data.LANGUAGES], "The language of the system.", selected=self.a["lang"])
+        self.a["lang"] = i
+
+    def s_account(self):
+        ui = self.ui
+        a = self.a
+        a["user"] = ui.validated("Your account", "Pick a user name. Small letters and digits only, for example: anna",
+                                 validate.check_user_name, default=a.get("user", ""))
+        while True:
+            p1 = ui.validated("Your password", "Choose a password for %s. You use it to log in and for administrator tasks." % a["user"],
+                              validate.check_password, secret=True)
+            p2 = ui.text("Your password", "Type the password again to be sure.", secret=True)
+            if p1 == p2:
+                a["pw"] = p1
+                break
+            ui.message("Your password", "The two did not match. Try again.", warn=True)
+        a["host"] = ui.validated("Computer name", "How should this computer be called on the network? Small letters, digits and - only.",
+                                 validate.check_host_name, default=a.get("host", "puzzleos"))
+
+    def config(self):
+        a = self.a
+        kb = data.KEYBOARDS[a["kb"]]
+        return engine.Config(disk=a["disk"]["path"], user=a["user"], password=a["pw"], hostname=a["host"], keymap=kb[1],
+                             x11_layout=kb[2], x11_variant=kb[3], timezone=a["tz"], locale=data.LANGUAGES[a["lang"]][1],
+                             luks=a["luks"], luks_passphrase=a.get("luks_pw", ""), image=self.image[0], custom_image=self.image[1])
+
+    def s_summary(self):
+        a = self.a
+        cfg = self.config()
+        lines = ["Disk:        %s  (%s) will be erased" % (a["disk"]["name"], disks.human(a["disk"]["size"])),
+                 "Encryption:  %s" % ("yes" if cfg.luks else "no"),
+                 "Keyboard:    %s" % data.KEYBOARDS[a["kb"]][0],
+                 "Time zone:   %s" % cfg.timezone,
+                 "Language:    %s" % data.LANGUAGES[a["lang"]][0],
+                 "User:        %s" % cfg.user,
+                 "Computer:    %s" % cfg.hostname]
+        i = self.ui.menu("Ready to install", ["Install PuzzleOS now", "Go back and change something"], "\n".join(lines))
+        if i == 1:
+            raise Back()
+
+    def s_install(self):
+        ui = self.ui
+        cfg = self.config()
+        plan = engine.build_plan(cfg)
+        shared = {"stage": "Starting", "frac": 0.0, "line": "", "err": None}
+
+        def work():
+            runner = self.runner_factory()
+            try:
+                engine.run_plan(plan, runner,
+                                on_progress=lambda s, f: shared.update(stage=s, frac=f),
+                                on_line=lambda l: shared.update(line=l[:200]))
+            except Exception as e:  # StepFailed or a bug: nothing may leave the user in the dark
+                engine.cleanup(cfg, runner)
+                shared["err"] = e
+        t = threading.Thread(target=work, daemon=True)
+        t.start()
+        ui.progress(shared, t)
+        t.join()
+        if shared["err"] is not None:
+            e = shared["err"]
+            tail = getattr(e, "tail", "")
+            ui.message("The installation stopped", "%s\n\n%s\n\nThe full log is in %s. Nothing is lost on other disks. "
+                       "You can try again with: puzzle install base" % (e, tail, engine.LOGFILE), warn=True,
+                       footer="Enter: leave the installer")
+            raise SystemExit(1)
+        ui.message("PuzzleOS is installed", "All done!\n\nRemove the USB stick now, then press Enter. The computer restarts into PuzzleOS.")
+        if self.reboot:
+            self.reboot()
+
+    def run(self):
+        steps = [("welcome", self.s_welcome), ("network", self.s_network), ("disk", self.s_disk), ("encrypt", self.s_encrypt),
+                 ("keyboard", self.s_keyboard), ("time zone", self.s_tz), ("language", self.s_lang),
+                 ("account", self.s_account), ("summary", self.s_summary)]
+        i = 0
+        while i < len(steps):
+            self.ui.step_text = "step %d of %d" % (i + 1, len(steps) + 1)
+            try:
+                steps[i][1]()
+                if steps[i][0] == "language":  # a little help: suggest keyboard/time zone for the language when untouched
+                    pass
+                i += 1
+            except Back:
+                i = max(0, i - 1)
+        self.ui.step_text = "last step"
+        self.s_install()
+
+
+def run(image_info, runner_factory, lsblk=None, reboot=None):
+    os.environ.setdefault("ESCDELAY", "25")
+
+    def main(scr):
+        Wizard(UI(scr), image_info, runner_factory, lsblk, reboot).run()
+    curses.wrapper(main)

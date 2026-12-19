@@ -3,7 +3,7 @@
 There is ONE PuzzleOS and one ISO. It boots into a bare root console (like the Arch ISO), with no desktop and no
 graphical installer. The system is downloaded during the install (Arch style: small ISO, network needed).
 
-Status: not built yet. The graphical live ISO (build-live.yml) stays only as a test tool for us.
+Status: the console ISO and `puzzle install base` are built (console_files/); the manual path is not. The graphical live ISO (build-live.yml) stays only as a test tool for us.
 
 ## The first screen
 
