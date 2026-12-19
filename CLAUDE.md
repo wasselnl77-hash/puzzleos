@@ -93,11 +93,12 @@ Keep the "State" and "Next" sections current after every round.
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by
   release.sh, not by hand. After the first signed release, installed systems must run once:
   `sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest`. tests/signing: 17 checks.
-- RAM (user: "we cant use bloated ones"): real idle on the HP = 1620 MB used (free -m, nothing open), programs 594 MB
-  anon, rest kernel/drivers/graphics/reserve. Measure with ~/puzzleos-work/ram/measure.sh (autostart once), never with
-  Mission Center open. plasmashell 235 MB, of which Quick Settings only ~6. Lean set in build.sh: power-profiles-daemon
-  instead of tuned, no xwaylandvideobridge, KDE Connect + Discover notifier not autostarted, baloo names only, no
-  on-screen keyboard. Not yet measured.
+- RAM: SETTLED 2026-12-19. Idle on the HP, nothing open (free -m "used"): 1620 MB before the lean set, 1313-1389 MB with it
+  (testing-6386a15). openSUSE Tumbleweed KDE live (20261216) on the same laptop: 1.38 GB (user's reading), so our base
+  is not bloated; the remembered "800 MB" was not reproduced. Measure with ~/puzzleos-work/ram/measure.sh, never with
+  Mission Center or Claude open. plasmashell 235 MB, Quick Settings only ~6. Lean set in build.sh: power-profiles-daemon
+  instead of tuned, no xwaylandvideobridge, Discover notifier not autostarted, baloo names only, no on-screen keyboard.
+  KDE Connect (15 MB) still starts through D-Bus activation although its autostart is hidden.
 - Secure Boot works on the HP (Fedora-signed shim/GRUB/kernel). Not tested: live ISO + Secure Boot, NVIDIA (needs MOK).
 
 
@@ -109,7 +110,7 @@ Keep the "State" and "Next" sections current after every round.
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
    `puzzle ask` (user idea, approved 2026-12-19): an optional AI agent on the ISO that writes the recipe, as an
    unprivileged user; disks, secrets and the last steps stay with the person. Build it with the manual path.
-1. Idle RAM: measure after a fresh login, then trim.
+1. KDE Connect: find what D-Bus-activates it at login (RAM itself is settled, see State).
 2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).
 4. NVIDIA variant, pieces + `puzzle` tool, Nix in flpkg.
