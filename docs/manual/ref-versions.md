@@ -147,9 +147,9 @@ The system then keeps updating from that tag. For `testing-SHA` that tag never c
 > change of channel never touches `/var`, so your home folder stays as it is. If the new system has a bug in
 > something you need, switch back, or roll back (below).
 
-For a system that has Fedora Atomic already and should become PuzzleOS, the command is the first one. After the first
-signed release, systems that were switched without `--enforce-container-sigpolicy` should run it once with the flag.
-This is described in [Updates and going back](updates.md).
+A system that has another Fedora Atomic desktop and should become PuzzleOS needs two steps: first without
+`--enforce-container-sigpolicy`, because it does not have our key yet, then once with it. See
+[Updates and going back](updates.md#switching-from-another-fedora-atomic-system).
 
 ## Updating by hand
 

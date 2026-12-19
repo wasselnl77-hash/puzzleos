@@ -66,10 +66,14 @@ Dolphin has **Older versions…** (files) and **Show deleted files here** (folde
 ### Switch an existing Fedora atomic system to PuzzleOS
 
 ```bash
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
+sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
 ```
 
-Restart afterwards.
+Restart. Then switch on the signature check (your old system did not know our key yet) and restart once more:
+
+```bash
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
+```
 
 ### Channels
 

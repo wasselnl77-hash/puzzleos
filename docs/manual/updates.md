@@ -108,16 +108,25 @@ without reinstalling. Your files and Flatpak apps stay.
 > part of PuzzleOS. This route was not tested here with each of those systems; the previous image stays as a
 > rollback.
 
-```
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
-```
+1. Switch, then restart:
 
-Restart afterwards. The option `--enforce-container-sigpolicy` makes the system check the signature from the start.
+   ```
+   sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
+   ```
+
+2. In PuzzleOS, switch on the signature check, then restart once more:
+
+   ```
+   sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
+   ```
+
+Two steps are needed because your old system does not know the PuzzleOS key. The key and the rule arrive with the first
+switch, so that first download is not checked against our signature.
 
 ### Systems installed before the signing rule
 
 If your PuzzleOS was installed before the signing rule existed, it follows `latest` without checking the signature.
-Run the command above once. After that, `rpm-ostree status` shows `ostree-image-signed:`.
+Run the second command above once. After that, `rpm-ostree status` shows `ostree-image-signed:`.
 
 ## The testing channel
 
