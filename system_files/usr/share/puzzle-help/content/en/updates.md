@@ -1,12 +1,24 @@
 # Updates and going back
 
-PuzzleOS updates the whole system at once. Discover tells you when an update is ready. Press Update, then restart
-when it suits you.
+PuzzleOS updates the whole system at once, and it does that by itself: the new version is downloaded in the background
+and starts the next time you restart the computer. Apps from Discover update in the background too. There is nothing to
+click, and nobody forces you to restart.
 
-If an update does not work well, you can go back:
+To get a new version right away, open the terminal, type this and then restart:
 
-- **From the boot menu:** restart, and in the menu that appears while the computer starts, choose the entry of the
-  previous version.
-- **From the terminal:** run `bootc rollback` and restart.
+`sudo bootc upgrade`
 
-Both bring back the system exactly as it was. Your files and your apps stay as they are.
+## If an update does not work well
+
+You can always go back to the version before:
+
+- **From the boot menu:** restart, and in the menu that appears while the computer starts, choose the older entry.
+  If no menu appears, press Esc a few times right after switching on.
+- **From the terminal:** `sudo bootc rollback`, then restart.
+
+Both bring back the system as it was. Your files and your apps stay as they are.
+
+## Is it really from us?
+
+Official releases are signed, and your system checks the signature before it accepts a new version. An update that
+somebody else made is refused.

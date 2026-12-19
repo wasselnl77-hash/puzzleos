@@ -10,7 +10,7 @@
 
 An atomic Linux desktop you can **build from pieces**: start from a finished desktop, or put your own system together.
 
-> **Early work.** Nothing here is ready for daily use yet.
+> **Early work.** One laptop uses it every day so far. Expect rough edges and keep backups.
 
 ## PuzzleOS Base
 
@@ -18,12 +18,12 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
 
 - Built on [Universal Blue](https://universal-blue.org/) (Fedora atomic with codecs and drivers included).
 - **Atomic updates:** the whole system is one image. An update swaps it for the newest one and keeps your files; if
-  something breaks, start the previous version from the boot menu or run `bootc rollback`.
+  something breaks, start the previous version from the boot menu or run `sudo bootc rollback`. Secure Boot works.
 - The desktop: a solid panel on the left edge with Help Center, Discover, Mission Center and the kitty terminal pinned
   in the middle, the network icon and clock at the bottom, and the PuzzleOS logo as the menu button in the bottom-left
   corner, on the purple "Facets" wallpaper. The arrow button at the top of the panel opens **Quick Settings** (volume
-  with one-click speaker/headphone switching, brightness, Wi-Fi, Bluetooth, Night Light, Do Not Disturb, battery and
-  power mode, media, notifications). A built-in Help Center explains the basics.
+  with one-click speaker/headphone switching, brightness, Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Keep
+  awake, battery and power mode, media, notifications). A built-in Help Center explains the basics.
 - Apps come from Flathub (Discover), so they never touch the system image.
 
 ### Animated wallpaper (optional)
@@ -57,8 +57,7 @@ Dolphin has **Older versions…** (files) and **Show deleted files here** (folde
   unpinned go first when less than 10 % of the disk is free.
 - Terminal: `put list`, `put status`, `put back FILE [--from N|yesterday|2h ago|before update]`, `put undo`,
   `put changed A [B]`, `put deleted [FOLDER]`, `put snap`, `put pin N`, `put unpin N`; every command takes `--json`.
-- Needs `/var/home` to be its own btrfs subvolume; otherwise `put status` and the window say so. Not tested on a real
-  install yet (tests: `tests/put/`, mock backend, plus `tests/put/vm-btrfs.sh` for a real btrfs in a VM).
+- Needs `/var/home` to be its own btrfs subvolume (the installers make one); otherwise `put status` and the window say so.
 - Put protects against mistakes. It is not a backup: it lives on the same disk.
 
 ### Switch an existing Fedora atomic system to PuzzleOS
@@ -66,6 +65,8 @@ Dolphin has **Older versions…** (files) and **Show deleted files here** (folde
 ```bash
 sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
 ```
+
+Restart afterwards.
 
 ### Channels
 
@@ -78,7 +79,15 @@ Try the testing channel with `sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos
 above. Maintainers sign and release a tested build with `tools/release.sh`. Systems accept `latest` only with the PuzzleOS
 signature; the signing key is not on GitHub, so access to this repository is not enough to ship an update.
 
-Restart afterwards.
+### Install it (console ISO)
+
+A small ISO (about 1.2 GB) that starts in a text console. Type `puzzle install base` and answer a few questions: disk,
+encryption, keyboard, time zone, language, your account. It downloads the current release (about 3.5 GB) straight onto
+the new disk. Before anything is erased it checks that the release can be downloaded and is signed.
+
+- Run the **Build console ISO** workflow and take the `puzzleos-console` artifact. `puzzle wifi` connects to Wi-Fi.
+- Tested in a virtual machine, with Secure Boot. Building your own system piece by piece (`puzzle install`) is planned.
+- Files: `console_files/`, tests in `tests/install/`.
 
 ### Try it without installing (live ISO)
 
@@ -88,14 +97,19 @@ Boot PuzzleOS from a USB stick without touching your disk, look around, and inst
   `puzzleos-live-x86_64.iso` plus a `.sha256` file. Check it with `sha256sum -c puzzleos-live-x86_64.iso.sha256`.
 - Write it to a USB stick (Fedora Media Writer, `dd`, or copy it onto a Ventoy stick) and boot it in UEFI mode.
   The first menu entry starts the desktop; "Safe Graphics Mode" helps if the screen stays black.
-- You are logged in as `liveuser` into the normal PuzzleOS desktop. **Install PuzzleOS** is the first icon in the
-  panel and on the desktop. Nothing is saved on the stick, everything you change in the live session is gone after
+- You are logged in as `liveuser` into the normal PuzzleOS desktop. **Install PuzzleOS** is on the
+  desktop. Nothing is saved on the stick, everything you change in the live session is gone after
   a restart.
 - The installer (Anaconda web interface) puts the PuzzleOS image that is already on the stick onto the disk, so the
   install itself needs no internet. Updates come from ghcr.io afterwards like on any PuzzleOS.
-- The ISO is large (about 6 to 8 GB) because it carries the whole system twice: once to run, once to install.
+- The ISO is large (about 4 GB) because it carries the whole system twice: once to run, once to install.
 - Built with [Titanoboa](https://github.com/ublue-os/titanoboa), the way Aurora builds its ISOs; the live-only parts
   are in `live_files/` and never end up in an installed system.
+
+### For people who take things apart (pry)
+
+The system is read-only on purpose. `pry` opens it anyway. It is meant to be hard, it explains nothing by itself, and
+everything it prints is documented. `man pry`.
 
 ## Plans
 

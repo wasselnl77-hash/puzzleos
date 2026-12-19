@@ -62,6 +62,15 @@ kwriteconfig6 --file /etc/xdg/kdeglobals --group General --key AccentColor 154,7
 kwriteconfig6 --file /etc/xdg/plasmarc --group Theme --key name puzzleos
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 
+### Login and lock screen: our wallpaper instead of Fedora's
+LOGIN=/usr/lib/plasmalogin/defaults.conf
+sed -i 's|file:///usr/share/wallpapers/[^ ]*|file:///usr/share/wallpapers/PuzzleOS-Facets/|' "$LOGIN"
+[ "$(grep -c '=file:///usr/share/wallpapers/PuzzleOS-Facets/$' "$LOGIN")" = 2 ]
+for k in Image PreviewImage; do
+    kwriteconfig6 --file /etc/xdg/kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General \
+        --key "$k" file:///usr/share/wallpapers/PuzzleOS-Facets/
+done
+
 ### Lean defaults
 # Not started at login; both still work when opened (KDE Connect is D-Bus activated). Updates do not need the
 # notifier: flatpak-{system,user}-update.timer and rpm-ostreed-automatic.timer do them.

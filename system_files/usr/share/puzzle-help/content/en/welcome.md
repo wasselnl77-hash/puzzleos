@@ -14,10 +14,13 @@ This is early work, so you may find rough edges. If you do, the "Getting help" p
 
 The panel sits on the left edge. At the very top is a small arrow button: click it and **Quick Settings** opens to the
 right. It holds the sound volume (with one-click buttons to switch between speakers and headphones), screen brightness,
-Wi-Fi, Bluetooth, Night Light, Do Not Disturb, airplane mode, battery and power mode, the song that is playing, and your
+Wi-Fi, Bluetooth, Night Light, Do Not Disturb, airplane mode, Keep awake, battery and power mode, the song that is playing, and your
 notifications. Right-click (or press and hold) a tile to open its full settings page. Your pinned apps are in the middle
 of the panel, the network icon, clock and the PuzzleOS menu are at the bottom. If you like, you can make Quick Settings
 open when you hover over the button: right-click the button and choose "Configure Quick Settings".
+
+**Keep awake** stops the computer from sleeping, switching the screen off or locking, for example during a long
+download or a film. Closing the lid does nothing then. A small icon shows that it is on; a restart always turns it off.
 
 ## Want a moving wallpaper?
 
