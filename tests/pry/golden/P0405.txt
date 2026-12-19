@@ -1,0 +1,9 @@
+pry: error[P0405]: unsatisfied precondition in instantiation of 'gate<level::loose, 5>'
+  --> /var/lib/pry/arm.json
+   |
+   | arm { armed: true, elapsed: 23 s }
+   |                    ^^^^^^^^^^^^^ expected `>= 60 s`
+   |
+   = note: required by 'level::loose' -> 'gate<5>' -> 'invariant<time_elapsed>'
+   = note: clock: CLOCK_BOOTTIME
+error: aborting; 3 gate(s) not evaluated (P0405 is fatal)

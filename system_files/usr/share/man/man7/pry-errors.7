@@ -1,0 +1,90 @@
+.TH "PRY-ERRORS" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-errors \- the diagnostics of pry
+.SH DESCRIPTION
+.PP
+Every diagnostic pry prints has this shape:
+.PP
+.nf
+.RS 4
+pry: error[CODE]: TITLE
+  \-\-> LOCATION
+   |
+   | THE STATE THAT WAS READ
+   |     ^^^^^^^^^ what was expected
+   |
+   = note: ...
+error: aborting; N gate(s) not evaluated (CODE is fatal)
+.RE
+.fi
+.PP
+The first line is the title; for a gate it names the instantiation \fBgate<level::LEVEL, N>\fR. The location is the file, the deployment or the command that was examined. The line under the bar is the state that was actually read, and the carets mark the value that does not satisfy the gate. The notes say which rule required it. There are no hints: the page for the code has the resolution.
+.PP
+\fBN gate(s) not evaluated\fR counts the gates after the one that failed. Diagnostics that do not belong to a gate end with \fBerror: aborting (CODE is fatal)\fR. A warning ends with \fBwarning: continuing (CODE is not fatal)\fR.
+.PP
+Exit status: 0 success, 1 a diagnostic, 2 a malformed invocation. With \fB\-\-json\fR, the diagnostic is a JSON object on standard output (\fB{"ok": false, "diagnostic": {...}}\fR) and nothing is printed to standard error.
+.PP
+Codes are grouped by area:
+.IP \(bu 3
+P00xx  invocation
+.IP \(bu 3
+P01xx  attestation
+.IP \(bu 3
+P02xx  system invariants
+.IP \(bu 3
+P03xx  data invariants
+.IP \(bu 3
+P04xx  timing
+.IP \(bu 3
+P05xx  identity
+.IP \(bu 3
+P06xx  power
+.IP \(bu 3
+P07xx  fork (reserved in this release)
+.IP \(bu 3
+P08xx  mechanism
+.IP \(bu 3
+P09xx  machine callers
+.SH CODES
+.IP \(bu 3
+\fBP0001\fR  malformed invocation (error)
+.IP \(bu 3
+\fBP0103\fR  attestation token absent or stale (error)
+.IP \(bu 3
+\fBP0108\fR  typed sentence or confirmation does not match (error)
+.IP \(bu 3
+\fBP0207\fR  booted deployment is not pinned (error)
+.IP \(bu 3
+\fBP0211\fR  an update is staged (error)
+.IP \(bu 3
+\fBP0215\fR  not enough free space for the overlay (error)
+.IP \(bu 3
+\fBP0302\fR  no pinned Put snapshot younger than 24 h (error)
+.IP \(bu 3
+\fBP0405\fR  cooldown after pry arm not over (error)
+.IP \(bu 3
+\fBP0417\fR  loose has not been active long enough for hotfix (error)
+.IP \(bu 3
+\fBP0430\fR  system has been open for more than 30 days (warning)
+.IP \(bu 3
+\fBP0501\fR  no valid invoking user (error)
+.IP \(bu 3
+\fBP0502\fR  not running as root (error)
+.IP \(bu 3
+\fBP0603\fR  battery low and no AC power (error)
+.IP \(bu 3
+\fBP0701\fR  level is not implemented (error)
+.IP \(bu 3
+\fBP0712\fR  unexplained files in pry diff (reserved)
+.IP \(bu 3
+\fBP0730\fR  test build failed (reserved)
+.IP \(bu 3
+\fBP0801\fR  the system mechanism refused (error)
+.IP \(bu 3
+\fBP0802\fR  state precondition of the command not met (error)
+.IP \(bu 3
+\fBP0901\fR  no usable nonce (error)
+.IP \(bu 3
+\fBP0904\fR  nonce expired (error)
+.PP
+The page of a code is \fBpry\-CODE\fR(7), for example \fBpry\-P0207\fR(7), and /usr/share/doc/pry/pry\-CODE.md.

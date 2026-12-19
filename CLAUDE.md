@@ -32,7 +32,7 @@ Keep the "State" and "Next" sections current after every round.
 - flpkg (name kept, "fits the lore"): one command over Flathub + Distrobox boxes (apt/pacman/dnf); Nix later.
 - Put: own file-snapshot tool (btrfs, read-only snapshots of /var/home), bare-bones GUI with hidden depth.
 - pry: making the read-only system writable, deliberately hard, cryptic compiler-like errors, deeply documented,
-  ends with "return while you can." Spec: docs/PRY-SPEC.md (approved, not built).
+  ends with "return while you can." Spec: docs/PRY-SPEC.md (approved).
 
 ## State (2026-12-19)
 - Built and pushed: look, Help Center, kitty, Mission Center preinstall, flpkg (28 mock checks), Put v1 (150 mock
@@ -79,7 +79,10 @@ Keep the "State" and "Next" sections current after every round.
   keep-awake (/usr/bin/keep-awake + user service + Quick Settings tile; tests/keep-awake), zram zstd + swappiness 180.
   The user's own Ctrl+: shortcut still starts their ~/.local/bin/sleep-mode; point it to `keep-awake toggle` once their
   system has it.
-- In progress 2026-12-19 (Sonnet agents): console_files/ + `puzzle install base` + build-console.yml; pry stage 1.
+- pry stage 1 (loose, hotfix, reset, diff, log, explain, gates, 20 code pages; docs from tools/gen-pry-docs.py): 161 mock
+  checks + mutation control. NEVER RUN on a real system yet; hotfix after loose (lazy umount + replay) is the riskiest
+  path, try it in a VM first. Not built: fork, graft; fastfetch/Help Center/put do not show the tainted marker yet.
+- In progress 2026-12-19 (Sonnet agent): console_files/ + `puzzle install base` + build-console.yml.
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by

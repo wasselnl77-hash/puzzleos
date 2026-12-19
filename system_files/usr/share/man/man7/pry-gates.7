@@ -1,0 +1,60 @@
+.TH "PRY-GATES" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-gates \- the gates of pry
+.SH DESCRIPTION
+.PP
+A level command (\fBloose\fR, \fBhotfix\fR) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.
+.PP
+Order for \fBloose\fR: 1 2 3 4 5 6 7 8 (8 gates).
+.PP
+Order for \fBhotfix\fR: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before gate 8 because gate 8 is the only one that asks a question.
+.SH THE GATES
+.IP \(bu 3
+1  attestation: \fB\-\-attest=\fR carries the value from \fBpry \-\-read\fR (P0103)
+.IP \(bu 3
+2  the booted deployment is pinned (P0207)
+.IP \(bu 3
+3  a pinned Put snapshot younger than 24 hours exists (P0302)
+.IP \(bu 3
+4  no staged update (P0211) and at least 1 GiB free (P0215)
+.IP \(bu 3
+5  at least 60 seconds since \fBpry arm\fR, measured with CLOCK_BOOTTIME (P0405)
+.IP \(bu 3
+6  run through sudo by a real user (P0501)
+.IP \(bu 3
+7  AC power, or battery of at least 30 % (P0603)
+.IP \(bu 3
+9  hotfix only: \fBloose\fR active for at least 10 minutes in this boot (P0417)
+.IP \(bu 3
+8  the typed sentence, or \fB\-\-machine NONCE\fR without a terminal (P0108, P0901, P0904)
+.PP
+Gates 1 and 3 need to know who the invoking user is. If that is not established, gate 1 fails with P0501 and says so in a note; gate 6 would have failed the same way.
+.SH SESSION
+.PP
+An attestation token and an arm record are valid for one session: this boot and this user. They cannot be used after a restart or by another account. A nonce from \fBpry explain\fR is valid for 600 seconds, one use.
+.SH FAILURE EXAMPLES
+.PP
+.nf
+.RS 4
+pry: error[P0207]: unsatisfied precondition in instantiation of \(aqgate<level::loose, 2>\(aq
+  \-\-> /sysroot/ostree/deploy/default/deploy/<checksum>.0
+   |
+   | deployment[0] { booted: true, pinned: false, staged: false }
+   |                               ^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by \(aqlevel::loose\(aq \-> \(aqgate<2>\(aq \-> \(aqinvariant<rollback_reachable>\(aq
+   = note: candidate deployments considered: 2 (0 pinned)
+error: aborting; 6 gate(s) not evaluated (P0207 is fatal)
+.RE
+.fi
+.SH AFTER SUCCESS
+.PP
+The level is applied by the system\(aqs own mechanism, a marker is written (see pry(8)), and the last line printed, alone, is:
+.PP
+.nf
+.RS 4
+return while you can.
+.RE
+.fi
+.PP
+It is printed after a successful \fBloose\fR, \fBhotfix\fR, and the reset of a hotfix, never after a failure.

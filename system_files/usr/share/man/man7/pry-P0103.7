@@ -1,0 +1,28 @@
+.TH "PRY-P0103" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0103 \- attestation token absent or stale
+.SH MEANING
+.PP
+Gate 1 failed. \fB\-\-attest=\fR is missing, or its value is not the one derived for this machine, this day, this boot and this user.
+.SH GATE
+.PP
+Gate 1, attestation (\fBinvariant<attested_session>\fR).
+.SH RATIONALE
+.PP
+The token proves that the notice printed by \fBpry \-\-read\fR was produced for this session. It is derived from the machine id, the local date, the SHA\-256 of the notice text, the boot id and the numeric user id, so it cannot be copied from another machine, another day, another boot or another account, and it changes when the notice text changes.
+.PP
+The value is printed inside a sentence of the notice, not on a line of its own.
+.SH STATE
+.PP
+pry reads: pry \-\-read (prints the notice); the token is derived locally, nothing is read from the system.
+.PP
+The token is the first 6 hex digits of SHA\-256 over the NUL\-joined strings \fBpry\-attest\-1\fR, the contents of /etc/machine\-id, the local date \fBYYYY\-MM\-DD\fR, the SHA\-256 of the notice template, the contents of /proc/sys/kernel/random/boot_id and the user id. Nothing is read from the deployment state.
+.SH RESOLUTION
+.PP
+Run \fBsudo pry \-\-read\fR, read the notice, find the reference value in it and pass it as \fB\-\-attest=VALUE\fR to the level command in the same boot, by the same user, on the same local date.
+.SH VERIFICATION
+.PP
+\fBsudo pry \-\-read\fR twice in a row prints the same value. After a restart, after midnight, or as another user, the value differs.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

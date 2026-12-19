@@ -1,0 +1,7 @@
+pry: error[P0108]: unsatisfied precondition in instantiation of 'gate<level::loose, 8>'
+   |
+   | sentence { matched: false, tokens: 2 }
+   |            ^^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by 'level::loose' -> 'gate<8>' -> 'invariant<consent_given>'
+error: aborting; 0 gate(s) not evaluated (P0108 is fatal)

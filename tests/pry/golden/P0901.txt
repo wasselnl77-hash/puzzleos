@@ -1,0 +1,7 @@
+pry: error[P0901]: unsatisfied precondition in instantiation of 'gate<level::loose, 8>'
+   |
+   | machine { nonce: absent, tty: false }
+   |           ^^^^^^^^^^^^^ expected `hex`
+   |
+   = note: required by 'level::loose' -> 'gate<8>' -> 'invariant<consent_given>'
+error: aborting; 0 gate(s) not evaluated (P0901 is fatal)

@@ -1,0 +1,26 @@
+.TH "PRY-P0801" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0801 \- the system mechanism refused
+.SH MEANING
+.PP
+A program that pry runs to read or change the system exited with an error, printed something unreadable, or the replay of a transition failed. The location line names the command; the last notes carry its first message line and the state pry believes the system is in.
+.SH GATE
+.PP
+No gate. This diagnostic is raised outside the gate sequence.
+.SH RATIONALE
+.PP
+pry does not hide failures of ostree or bootc, and does not guess what a failure left behind. It states the state it expects and leaves the check to you.
+.SH STATE
+.PP
+pry reads: exit status of bootc usr\-overlay, ostree admin unlock \-\-hotfix, bootc rollback.
+.PP
+Programs used: \fBrpm\-ostree status \-\-json\fR (read), \fBbootc usr\-overlay\fR (loose), \fBostree admin unlock \-\-hotfix\fR (hotfix), \fBumount /usr\fR and \fBmount \-t overlay\fR (hotfix after loose), \fBbootc rollback\fR (reset of a hotfix).
+.SH RESOLUTION
+.PP
+Read the note. Compare with \fBrpm\-ostree status\fR and \fBfindmnt /usr\fR. Reboot if in doubt: a loose overlay is gone after it, a hotfix is dropped by \fBpry reset\fR.
+.SH VERIFICATION
+.PP
+\fBrpm\-ostree status \-\-json\fR shows \fBunlocked\fR for the booted deployment.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-errors\fR(7).

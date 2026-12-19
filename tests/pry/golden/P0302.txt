@@ -1,0 +1,9 @@
+pry: error[P0302]: unsatisfied precondition in instantiation of 'gate<level::loose, 3>'
+  --> /usr/bin/put list --json (uid 1000)
+   |
+   | snapshots { total: 1, pinned: 1, pinned_within_24h: 0 }
+   |                                  ^^^^^^^^^^^^^^^^^^^^ expected `>= 1`
+   |
+   = note: required by 'level::loose' -> 'gate<3>' -> 'invariant<data_recoverable>'
+   = note: newest pinned snapshot: 30 h ago
+error: aborting; 5 gate(s) not evaluated (P0302 is fatal)

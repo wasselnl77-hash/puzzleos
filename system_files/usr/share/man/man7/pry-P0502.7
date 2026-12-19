@@ -1,0 +1,24 @@
+.TH "PRY-P0502" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0502 \- not running as root
+.SH MEANING
+.PP
+pry was started without root privileges. Only \fBpry log\fR works without them.
+.SH GATE
+.PP
+No gate. This diagnostic is raised outside the gate sequence.
+.SH RATIONALE
+.PP
+The state, the log and the overlay belong to root.
+.SH STATE
+.PP
+pry reads: geteuid(2).
+.SH RESOLUTION
+.PP
+Run it through sudo.
+.SH VERIFICATION
+.PP
+\fBid \-u\fR inside \fBsudo sh \-c \(aqid \-u\(aq\fR prints 0.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-errors\fR(7).

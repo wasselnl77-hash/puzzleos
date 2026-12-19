@@ -1,0 +1,9 @@
+pry: error[P0207]: unsatisfied precondition in instantiation of 'gate<level::loose, 2>'
+  --> /sysroot/ostree/deploy/default/deploy/967ec5ddad503c4516aff8005cd17713bca267409de392aba4ddf31bd152304c.0
+   |
+   | deployment[0] { booted: true, pinned: false, staged: false }
+   |                               ^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by 'level::loose' -> 'gate<2>' -> 'invariant<rollback_reachable>'
+   = note: candidate deployments considered: 2 (0 pinned)
+error: aborting; 6 gate(s) not evaluated (P0207 is fatal)

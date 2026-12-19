@@ -1,0 +1,96 @@
+.TH "PRY" "8" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry \- make the read\-only system writable, the hard way
+.SH SYNOPSIS
+.PP
+.nf
+.RS 4
+pry \-\-read
+pry arm
+pry [\-\-attest=HEX] [\-\-machine NONCE] loose
+pry [\-\-attest=HEX] [\-\-machine NONCE] hotfix
+pry [\-\-machine NONCE] reset
+pry diff | log | explain
+pry [\-\-json] COMMAND
+.RE
+.fi
+.PP
+Every command except \fBlog\fR runs as root, through sudo, by a real user.
+.SH DESCRIPTION
+.PP
+PuzzleOS runs from a read\-only image. \fBpry\fR is the deliberately difficult way to make \fB/usr\fR writable, for people who want to change the system itself. It is a terminal tool with no graphical interface. Every obstacle has a purpose, which \fBpry\-gates\fR(7) and the page of each code explain.
+.PP
+pry opens the system, it never closes it silently: the changes are made by the system\(aqs own mechanisms (bootc and ostree), and a marker says that the system is open.
+.SH LEVELS
+.IP \(bu 3
+\fBloose\fR  /usr becomes writable through an overlay over the image. It lasts until the next restart. Mechanism: \fBbootc usr\-overlay\fR, which asks libostree to unlock the booted deployment in the \fBdevelopment\fR state.
+.IP \(bu 3
+\fBhotfix\fR  the same, persistent. It lasts until the next system update. Mechanism: \fBostree admin unlock \-\-hotfix\fR. Because ostree refuses to unlock a deployment twice, \fBhotfix\fR after \fBloose\fR takes the loose overlay off, makes the hotfix overlay and replays the loose changes into it (see TRANSITION).
+.IP \(bu 3
+\fBfork\fR  not implemented in this release (P0701).
+.IP \(bu 3
+\fBreset\fR  drops all changes at the next restart.
+.PP
+What stays read\-only: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, Put snapshots (\fBput fork N\fR makes a writable copy).
+.SH COMMANDS
+.IP \(bu 3
+\fBpry \-\-read\fR  prints the notice. The attestation token is embedded in it, in a sentence.
+.IP \(bu 3
+\fBpry arm\fR  starts the 60 second cooldown (gate 5). Valid for this boot and this user.
+.IP \(bu 3
+\fBpry loose\fR, \fBpry hotfix\fR  run the gates, then apply the level. On success the last line is \fBreturn while you can.\fR
+.IP \(bu 3
+\fBpry reset\fR  for \fBloose\fR it only explains: a restart drops the overlay. For a \fBhotfix\fR it asks for confirmation (type \fBreset\fR) and runs \fBbootc rollback\fR, which queues the pristine deployment for the next restart. It also discards a staged update.
+.IP \(bu 3
+\fBpry diff\fR  every file under /usr that differs from the image: \fBA\fR added, \fBM\fR changed, \fBD\fR deleted, \fBR\fR renamed directory. See DIFF.
+.IP \(bu 3
+\fBpry log\fR  the log (/var/log/pry.log). Needs no privileges.
+.IP \(bu 3
+\fBpry explain\fR  the whole state in one block, and a one\-time nonce for machine callers.
+.IP \(bu 3
+\fB\-\-json\fR  everywhere. Success: \fB{"ok": true, "command": ..., "result": ...}\fR; for a level that was applied the object has \fB"closing": "return while you can."\fR.
+.SH MACHINE CALLERS
+.PP
+When standard input is not a terminal, gate 8 cannot ask. Run \fBpry explain \-\-json\fR, read the state, take the \fBnonce\fR and pass it as \fB\-\-machine NONCE\fR within 600 seconds. A nonce works once, only for the user and the boot that asked for it. \fB\-\-machine\fR with a terminal is refused.
+.SH DIFF
+.PP
+pry does not compare the file systems. It reads the overlay\(aqs upper directory, which contains exactly what was added or changed, and checks each entry against the pristine tree underneath.
+.IP \(bu 3
+Upper directory for \fBloose\fR: \fB/sysroot/ostree/deploy/OS/backing/CHECKSUM.SERIAL/usr\-transient/upper\fR.
+.IP \(bu 3
+Upper directory for \fBhotfix\fR: \fB/sysroot/ostree/deploy/OS/deploy/CHECKSUM.SERIAL/.usr\-ovl\-upper\fR.
+.IP \(bu 3
+Pristine tree: \fB/sysroot/ostree/deploy/OS/deploy/CHECKSUM.SERIAL/usr\fR.
+.IP \(bu 3
+A character device 0/0 in the upper directory is an overlayfs whiteout: the file was deleted (\fBD\fR). A whiteout of a name that does not exist underneath is ignored.
+.IP \(bu 3
+A directory with the extended attribute \fBtrusted.overlay.opaque\fR = \fBy\fR replaces the directory underneath: it is \fBM\fR, and everything underneath that it hides is \fBD\fR.
+.IP \(bu 3
+A directory with \fBtrusted.overlay.redirect\fR was renamed (\fBR\fR).
+.IP \(bu 3
+Other entries: \fBM\fR if the same path exists in the pristine tree, else \fBA\fR.
+.PP
+Sources: libostree \fBostree_sysroot_deployment_unlock()\fR in src/libostree/ostree\-sysroot.c (mount options \fBlowerdir=usr,upperdir=.usr\-ovl\-upper,workdir=.usr\-ovl\-work\fR for hotfix; \fBupperdir=.../usr\-transient/upper\fR for development) and bootc 1.17 \fBusroverlay()\fR in crates/lib/src/cli.rs; overlayfs whiteouts and xattrs: Documentation/filesystems/overlayfs.rst in the Linux kernel.
+.SH TRANSITION
+.PP
+\fBhotfix\fR after \fBloose\fR: pry reads the diff of the loose overlay, runs \fBumount /usr\fR (the overlay on top, nothing else), removes the runtime flag \fB/run/ostree/deployment\-state/CHECKSUM.SERIAL/unlocked\-development\fR, runs \fBostree admin unlock \-\-hotfix\fR, and replays the recorded changes through the new mount, so that they land in the persistent upper directory. If the unlock fails, pry mounts the loose overlay again. If the replay fails, the state is stated in the diagnostic (P0801).
+.SH STATE AND MARKER
+.IP \(bu 3
+/var/lib/pry/arm.json  the arm record (root, 0600)
+.IP \(bu 3
+/var/lib/pry/nonces.json  hashes of the nonces issued (root, 0600)
+.IP \(bu 3
+/var/lib/pry/tainted  the marker, world\-readable, \fBkey=value\fR lines: \fBlevel\fR (loose or hotfix), \fBsince\fR (epoch seconds), \fBsince_boottime\fR, \fBboot_id\fR, \fBdeployment\fR (CHECKSUM.SERIAL), \fBreset_pending\fR. A \fBloose\fR marker is valid only while \fBboot_id\fR is the current boot; a \fBhotfix\fR marker only while \fBdeployment\fR is the booted deployment.
+.IP \(bu 3
+/var/log/pry.log  one line per command: time, user id, user name, the command (nonces and tokens removed) and the result (\fBok\fR or a code). Opened for appending, world\-readable.
+.PP
+The authoritative sign that the system is open is an overlay mounted on /usr (\fBfindmnt /usr\fR). New interactive terminals print one line while it is (/etc/profile.d/puzzleos\-pry.sh); they read the mount table only and are silent otherwise. After 30 days open every pry command prints the warning P0430.
+.SH SECURITY
+.PP
+pry is written for root: all paths and programs are compiled in; the environment is cleared (only SUDO_USER and SUDO_UID are read, and checked against the passwd database); arguments never become paths; the state directory must be a plain directory owned by root; test hooks are ignored for root.
+.SH FILES
+.PP
+/usr/bin/pry, /usr/lib/pry/prylib.py, /var/lib/pry/, /var/log/pry.log, /etc/profile.d/puzzleos\-pry.sh, /usr/share/doc/pry/.
+.SH SEE ALSO
+.PP
+\fBpry\-gates\fR(7), \fBpry\-errors\fR(7), \fBbootc\-usr\-overlay\fR(8), \fBostree\-admin\-unlock\fR(1), \fBostree\-admin\-pin\fR(1), \fBput\fR(1).

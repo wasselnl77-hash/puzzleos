@@ -1,0 +1,24 @@
+.TH "PRY-P0701" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0701 \- level is not implemented
+.SH MEANING
+.PP
+The level \fBfork\fR (or \fBgraft\fR) is not implemented in this release.
+.SH GATE
+.PP
+No gate. This diagnostic is raised outside the gate sequence.
+.SH RATIONALE
+.PP
+\fBpry fork\fR turns the changes into the user\(aqs own image. It is specified (docs/PRY\-SPEC.md, codes P0712 and P0730) and not built yet.
+.SH STATE
+.PP
+pry reads: argument vector of the pry process.
+.SH RESOLUTION
+.PP
+Use \fBloose\fR or \fBhotfix\fR.
+.SH VERIFICATION
+.PP
+\fBpry explain\fR lists the state that a future \fBfork\fR would start from.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-errors\fR(7).

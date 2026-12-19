@@ -1,0 +1,26 @@
+.TH "PRY-P0603" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0603 \- battery low and no AC power
+.SH MEANING
+.PP
+Gate 7 failed. No AC supply is online and the lowest battery is below 30 %.
+.SH GATE
+.PP
+Gate 7, AC power, or battery of at least 30 % (\fBinvariant<power_stable>\fR).
+.SH RATIONALE
+.PP
+A power loss in the middle of a write to /usr is the one failure that no snapshot and no rollback entry repairs cleanly.
+.SH STATE
+.PP
+pry reads: /sys/class/power_supply/*/{type,online,capacity}.
+.PP
+Every directory in /sys/class/power_supply is read: \fBtype\fR is \fBBattery\fR (then \fBcapacity\fR) or any other supply with \fBonline\fR of 1. A machine without a battery passes.
+.SH RESOLUTION
+.PP
+Connect the charger, or charge the battery to 30 % or more.
+.SH VERIFICATION
+.PP
+\fBcat /sys/class/power_supply/*/online\fR shows a 1, or \fBcat /sys/class/power_supply/BAT*/capacity\fR shows 30 or more.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

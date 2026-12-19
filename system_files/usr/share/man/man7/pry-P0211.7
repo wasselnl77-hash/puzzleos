@@ -1,0 +1,24 @@
+.TH "PRY-P0211" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0211 \- an update is staged
+.SH MEANING
+.PP
+Gate 4 failed. A deployment has \fBstaged: true\fR: an update is waiting for the next restart.
+.SH GATE
+.PP
+Gate 4, the image is quiescent: no staged update and enough free space (\fBinvariant<image_quiescent>\fR).
+.SH RATIONALE
+.PP
+A staged update is applied at shutdown and replaces the base of the overlay. Opening the system while one is pending would mix a modified /usr with an update that knows nothing about the modification.
+.SH STATE
+.PP
+pry reads: rpm\-ostree status \-\-json (field deployments[].staged).
+.SH RESOLUTION
+.PP
+Restart so that the update is applied (\fBsystemctl reboot\fR), or discard it with \fBsudo rpm\-ostree cleanup \-\-pending\fR.
+.SH VERIFICATION
+.PP
+\fBrpm\-ostree status \-\-json\fR shows no deployment with \fB"staged": true\fR.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

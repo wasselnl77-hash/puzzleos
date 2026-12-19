@@ -1,0 +1,8 @@
+pry: error[P0501]: unsatisfied precondition in instantiation of 'gate<level::loose, 1>'
+   |
+   | session { user: absent }
+   |           ^^^^^^^^^^^^ expected `real user`
+   |
+   = note: required by 'level::loose' -> 'gate<1>' -> 'invariant<attested_session>'
+   = note: identity is a precondition of 'gate<1>' (see gate<6>)
+error: aborting; 7 gate(s) not evaluated (P0501 is fatal)

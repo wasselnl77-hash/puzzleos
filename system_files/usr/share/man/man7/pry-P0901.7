@@ -1,0 +1,26 @@
+.TH "PRY-P0901" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0901 \- no usable nonce
+.SH MEANING
+.PP
+Gate 8 failed for a caller without a terminal. \fB\-\-machine NONCE\fR is missing, or the nonce is unknown: never issued to this user in this boot, or already used.
+.SH GATE
+.PP
+Gate 8, the typed sentence, or a nonce for callers without a terminal (\fBinvariant<consent_given>\fR).
+.SH RATIONALE
+.PP
+A program, including an AI, cannot type the sentence. It must instead have asked for a nonce first, which proves that it looked at the whole state. A nonce works once.
+.SH STATE
+.PP
+pry reads: /var/lib/pry/nonces.json (written by pry explain).
+.PP
+\fBpry explain\fR stores the SHA\-256 of each nonce with the user id, the boot id and CLOCK_BOOTTIME in /var/lib/pry/nonces.json (mode 0600). A nonce is removed the moment it is presented.
+.SH RESOLUTION
+.PP
+\fBsudo pry explain \-\-json\fR, take \fBnonce\fR, then \fBsudo pry loose \-\-attest=HEX \-\-machine NONCE\fR within 600 seconds.
+.SH VERIFICATION
+.PP
+\fBsudo pry explain\fR prints a \fBnonce:\fR line.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

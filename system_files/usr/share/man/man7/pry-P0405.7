@@ -1,0 +1,26 @@
+.TH "PRY-P0405" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0405 \- cooldown after pry arm not over
+.SH MEANING
+.PP
+Gate 5 failed. \fBpry arm\fR was not run in this boot by this user, or it was run less than 60 seconds ago.
+.SH GATE
+.PP
+Gate 5, at least 60 seconds since \fBpry arm\fR (\fBinvariant<time_elapsed>\fR).
+.SH RATIONALE
+.PP
+A deliberate pause between deciding and doing. The measurement uses CLOCK_BOOTTIME, which no one can set, so changing the date does not shorten the wait. The arm record is bound to the boot id and the user, so it does not carry over a restart.
+.SH STATE
+.PP
+pry reads: CLOCK_BOOTTIME against /var/lib/pry/arm.json (written by pry arm).
+.PP
+\fBpry arm\fR stores the boot id, the user id and CLOCK_BOOTTIME in /var/lib/pry/arm.json. The elapsed time is the current CLOCK_BOOTTIME minus the stored value. Time spent suspended counts.
+.SH RESOLUTION
+.PP
+Run \fBsudo pry arm\fR, wait at least 60 seconds, run the level command. Arming again restarts the wait.
+.SH VERIFICATION
+.PP
+\fBsudo pry explain\fR shows \fBarmed_s:\fR counting up.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

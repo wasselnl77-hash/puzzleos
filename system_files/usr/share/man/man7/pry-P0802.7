@@ -1,0 +1,26 @@
+.TH "PRY-P0802" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0802 \- state precondition of the command not met
+.SH MEANING
+.PP
+The command does not apply to the current state: \fBloose\fR or \fBhotfix\fR while the system is already open (or open read\-only), \fBreset\fR or \fBdiff\fR while nothing is open, \fBreset\fR of a hotfix without a pristine rollback deployment, or the state directory is not a plain root\-owned directory.
+.SH GATE
+.PP
+No gate. This diagnostic is raised outside the gate sequence.
+.SH RATIONALE
+.PP
+Each command starts from one known state. Applying a level on top of another one that pry did not create would leave a state nobody has documented.
+.SH STATE
+.PP
+pry reads: rpm\-ostree status \-\-json (field deployments[].unlocked).
+.PP
+\fBunlocked\fR of the booted deployment is one of \fBnone\fR, \fBdevelopment\fR (loose), \fBhotfix\fR, \fBtransient\fR (a read\-only overlay made by \fBbootc usr\-overlay \-\-read\-only\fR; pry does not manage it).
+.SH RESOLUTION
+.PP
+Check \fBsudo pry explain\fR. A loose overlay ends with a restart; a hotfix ends with \fBsudo pry reset\fR and a restart.
+.SH VERIFICATION
+.PP
+\fBsudo pry explain\fR shows \fBunlocked:\fR.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-errors\fR(7).

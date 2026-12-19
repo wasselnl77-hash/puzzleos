@@ -1,0 +1,26 @@
+.TH "PRY-P0207" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0207 \- booted deployment is not pinned
+.SH MEANING
+.PP
+Gate 2 failed. The booted deployment has \fBpinned: false\fR.
+.SH GATE
+.PP
+Gate 2, the booted deployment is pinned (\fBinvariant<rollback_reachable>\fR).
+.SH RATIONALE
+.PP
+A pinned deployment is never garbage\-collected. The update that eventually follows will push the current deployment into the rollback slot, and pinning guarantees that this slot is still the known\-good system and not something ostree has already deleted. The overlay never touches the deployment underneath it; the way back is a pinned, unmodified boot entry.
+.SH STATE
+.PP
+pry reads: rpm\-ostree status \-\-json (field deployments[].pinned).
+.PP
+Index 0 is the first entry of both \fBostree admin status\fR and the \fBdeployments\fR array.
+.SH RESOLUTION
+.PP
+\fBsudo ostree admin pin 0\fR pins deployment 0. If deployment 0 is not the booted one (for instance a staged update is first), pin the booted one: \fBsudo ostree admin pin booted\fR.
+.SH VERIFICATION
+.PP
+\fBrpm\-ostree status \-\-json\fR shows \fB"pinned": true\fR on the deployment with \fB"booted": true\fR; \fBostree admin status\fR shows \fB(pinned)\fR.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

@@ -1,0 +1,8 @@
+pry: error[P0603]: unsatisfied precondition in instantiation of 'gate<level::loose, 7>'
+  --> /sys/class/power_supply
+   |
+   | power_supply { ac: offline, battery.capacity: 12 }
+   |                                     ^^^^^^^^^^^^ expected `>= 30`
+   |
+   = note: required by 'level::loose' -> 'gate<7>' -> 'invariant<power_stable>'
+error: aborting; 1 gate(s) not evaluated (P0603 is fatal)

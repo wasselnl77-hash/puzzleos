@@ -1,0 +1,26 @@
+.TH "PRY-P0215" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0215 \- not enough free space for the overlay
+.SH MEANING
+.PP
+Gate 4 failed. The file system that holds /sysroot has less than 1 GiB free.
+.SH GATE
+.PP
+Gate 4, the image is quiescent: no staged update and enough free space (\fBinvariant<image_quiescent>\fR).
+.SH RATIONALE
+.PP
+The overlay\(aqs upper directory lives on the root file system (\fB<sysroot>/ostree/deploy/<os>/backing/<csum>.<n>/usr\-transient/upper\fR for loose, \fB<deployment>/.usr\-ovl\-upper\fR for hotfix). A full disk during a write to /usr leaves half\-written files in the system.
+.SH STATE
+.PP
+pry reads: statvfs(2) of /sysroot.
+.PP
+Free space is \fBf_bavail * f_frsize\fR of /sysroot.
+.SH RESOLUTION
+.PP
+Free space on the root file system, for example \fBsudo btrfs filesystem usage /sysroot\fR to see where it went, and \fBflatpak uninstall \-\-unused\fR.
+.SH VERIFICATION
+.PP
+\fBdf \-h /sysroot\fR shows at least 1 GiB available.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

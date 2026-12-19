@@ -1,0 +1,8 @@
+pry: error[P0211]: unsatisfied precondition in instantiation of 'gate<level::loose, 4>'
+  --> /sysroot/ostree/deploy/default/deploy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.0
+   |
+   | deployment[0] { booted: false, pinned: true, staged: true }
+   |                                              ^^^^^^^^^^^^ expected `false`
+   |
+   = note: required by 'level::loose' -> 'gate<4>' -> 'invariant<image_quiescent>'
+error: aborting; 4 gate(s) not evaluated (P0211 is fatal)

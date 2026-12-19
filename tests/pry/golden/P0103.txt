@@ -1,0 +1,7 @@
+pry: error[P0103]: unsatisfied precondition in instantiation of 'gate<level::loose, 1>'
+   |
+   | attest { token: absent, session: b98cf58d:1000 }
+   |          ^^^^^^^^^^^^^ expected `6 hex`
+   |
+   = note: required by 'level::loose' -> 'gate<1>' -> 'invariant<attested_session>'
+error: aborting; 7 gate(s) not evaluated (P0103 is fatal)

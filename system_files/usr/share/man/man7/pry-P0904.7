@@ -1,0 +1,26 @@
+.TH "PRY-P0904" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0904 \- nonce expired
+.SH MEANING
+.PP
+Gate 8 failed for a caller without a terminal. The nonce is older than 600 seconds.
+.SH GATE
+.PP
+Gate 8, the typed sentence, or a nonce for callers without a terminal (\fBinvariant<consent_given>\fR).
+.SH RATIONALE
+.PP
+The state that the nonce vouches for is the state at the time it was issued.
+.SH STATE
+.PP
+pry reads: CLOCK_BOOTTIME against /var/lib/pry/nonces.json.
+.PP
+The age is CLOCK_BOOTTIME now minus CLOCK_BOOTTIME at issue, so changing the date does not extend it.
+.SH RESOLUTION
+.PP
+Run \fBsudo pry explain \-\-json\fR again and use the new nonce.
+.SH VERIFICATION
+.PP
+The new \fBnonce_ttl_s\fR is 600.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

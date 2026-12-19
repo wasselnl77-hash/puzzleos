@@ -1,0 +1,28 @@
+.TH "PRY-P0108" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0108 \- typed sentence or confirmation does not match
+.SH MEANING
+.PP
+Gate 8 failed, or \fBpry reset\fR was not confirmed: the line read from standard input is not the required line.
+.SH GATE
+.PP
+Gate 8, the typed sentence, or a nonce for callers without a terminal (\fBinvariant<consent_given>\fR).
+.SH RATIONALE
+.PP
+Typing a sentence that contains the host name and today\(aqs date cannot be done by accident, by a paste from a previous session, or by a script that does not know which machine it is on.
+.PP
+For \fBpry reset\fR the line is the word \fBreset\fR.
+.SH STATE
+.PP
+pry reads: the line read from standard input.
+.PP
+Level commands: the line must be exactly \fBI accept that HOSTNAME may break on YYYY\-MM\-DD\fR, where HOSTNAME is the kernel node name and the date is the local date. \fBpry reset\fR: the line must be exactly \fBreset\fR.
+.SH RESOLUTION
+.PP
+Run the command again from a terminal and type the sentence that pry prints, character for character. Callers without a terminal use gate 8 through \fB\-\-machine\fR (see P0901).
+.SH VERIFICATION
+.PP
+\fBhostname\fR and \fBdate +%F\fR show the two variable parts.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

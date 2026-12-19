@@ -1,0 +1,7 @@
+pry: warning[P0430]: system has been open for more than 30 days
+  --> /var/lib/pry/tainted
+   |
+   | tainted { level: hotfix, open: 40 days }
+   |                          ^^^^^^^^^^^^^ expected `<= 30 days`
+   |
+warning: continuing (P0430 is not fatal)

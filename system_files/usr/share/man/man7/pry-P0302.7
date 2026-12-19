@@ -1,0 +1,26 @@
+.TH "PRY-P0302" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0302 \- no pinned Put snapshot younger than 24 h
+.SH MEANING
+.PP
+Gate 3 failed. \fBput list \-\-json\fR, run as the invoking user, lists no snapshot with \fBpinned: true\fR that is younger than 24 hours, or Put itself failed.
+.SH GATE
+.PP
+Gate 3, a pinned Put snapshot younger than 24 hours exists (\fBinvariant<data_recoverable>\fR).
+.SH RATIONALE
+.PP
+Put snapshots are the only copy of your files that /usr work cannot damage. A pinned one is exempt from automatic pruning, and a young one reflects the state of your files from the same day.
+.SH STATE
+.PP
+pry reads: put list \-\-json, run as the invoking user (fields pinned, epoch).
+.PP
+Put runs as the user, not as root: pry drops to the invoking user\(aqs uid and gid (no supplementary groups) before running it. The fields read are \fBpinned\fR (bool) and \fBepoch\fR (UTC seconds); the age is the wall clock minus \fBepoch\fR.
+.SH RESOLUTION
+.PP
+As the user: \fBput snap "before pry"\fR, then \fBput pin N\fR with the number it prints.
+.SH VERIFICATION
+.PP
+\fBput list \-\-json\fR shows the snapshot with \fB"pinned": true\fR and an \fBepoch\fR of the last 24 hours.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

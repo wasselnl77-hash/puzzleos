@@ -1,0 +1,8 @@
+pry: error[P0701]: level is not implemented
+  --> level::fork
+   |
+   | level<fork> { implemented: false }
+   |               ^^^^^^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by 'command::fork'
+error: aborting (P0701 is fatal)

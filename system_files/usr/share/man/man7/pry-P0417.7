@@ -1,0 +1,26 @@
+.TH "PRY-P0417" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0417 \- loose has not been active long enough for hotfix
+.SH MEANING
+.PP
+Gate 9 (hotfix only) failed. \fBloose\fR is not active in this boot, or has been active less than 10 minutes.
+.SH GATE
+.PP
+Gate 9, extra for \fBhotfix\fR: \fBloose\fR has been active for at least 10 minutes in this boot (\fBinvariant<level_precedent>\fR).
+.SH RATIONALE
+.PP
+A persistent change is allowed only to someone who already lived with the temporary one. Ten minutes of \fBloose\fR is a short, safe trial that disappears with the next restart.
+.SH STATE
+.PP
+pry reads: rpm\-ostree status \-\-json (field deployments[].unlocked) and /var/lib/pry/tainted.
+.PP
+The booted deployment must report \fBunlocked: development\fR, and /var/lib/pry/tainted must say \fBlevel=loose\fR for this boot id; the age is CLOCK_BOOTTIME minus its \fBsince_boottime\fR.
+.SH RESOLUTION
+.PP
+Run \fBpry loose\fR (all its gates apply), wait ten minutes, run \fBpry hotfix\fR.
+.SH VERIFICATION
+.PP
+\fBsudo pry explain\fR shows \fBunlocked: development\fR and \fBmarker_level: loose\fR.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

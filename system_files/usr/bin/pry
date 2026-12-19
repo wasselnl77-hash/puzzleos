@@ -1,0 +1,15 @@
+#!/usr/bin/python3 -I
+"""pry: see `man 8 pry`. Runs as root through sudo; everything lives in /usr/lib/pry/prylib.py.
+SPDX-License-Identifier: Apache-2.0"""
+import os
+import sys
+
+_lib = "/usr/lib/pry"
+if os.geteuid() != 0 and os.environ.get("PRY_LIB"):
+    _lib = os.environ["PRY_LIB"]  # test builds only; never honoured for root
+sys.dont_write_bytecode = True
+sys.path.insert(0, _lib)
+import prylib  # noqa: E402
+
+prylib.harden()
+sys.exit(prylib.main(sys.argv[1:]))
