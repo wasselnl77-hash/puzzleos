@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{ "Name": "PuzzleOS" }],
+        "Category": "",
+        "Description": "The PuzzleOS Facets wallpaper with a slow, smooth colour wave",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.puzzleos.facets.animated",
+        "License": "Apache-2.0",
+        "Name": "PuzzleOS Facets (animated)",
+        "Website": "https://github.com/wasselnl77-hash/puzzleos"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

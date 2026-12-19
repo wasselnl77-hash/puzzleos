@@ -24,6 +24,16 @@ The ready-made system: you boot it and get a full KDE Plasma desktop with its ow
   "Facets" wallpaper. A built-in Help Center explains the basics.
 - Apps come from Flathub (Discover), so they never touch the system image.
 
+### Animated wallpaper (optional)
+
+There is an animated version of the Facets wallpaper: the same low-poly mesh, with a colour wave that slowly
+sweeps left to right, then top to bottom, in a calm loop. It is off by default. To turn it on, right-click the
+desktop, choose Desktop and Wallpaper, set Wallpaper type to "PuzzleOS Facets (animated)" and press Apply. There you can
+also set the seconds per loop (default 90) and whether it pauses while a maximized or full-screen window covers
+it. It is drawn by the GPU (shaders in
+`system_files/usr/share/plasma/wallpapers/org.puzzleos.facets.animated/`; recompile them after editing with
+`tools/compile-shaders.sh`).
+
 ### Installing software
 
 - **Apps:** open Discover and press Install (Flathub).
