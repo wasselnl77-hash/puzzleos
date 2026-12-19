@@ -74,7 +74,7 @@ Keep the "State" and "Next" sections current after every round.
   user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
 - TEST AND RELEASE THE SAME TAG: have the user switch to testing-<sha> and release that tag (tools/release.sh
-  testing-<sha>), because :testing moves with every push. First candidate: testing-629d9b7.
+  testing-<sha>), because :testing moves with every push. Release candidate: see "Next".
 - In the image since e97695d: fastfetch with the ASCII P> logo (user approved "perfect"; no block characters),
   keep-awake (/usr/bin/keep-awake + user service + Quick Settings tile; tests/keep-awake), zram zstd + swappiness 180.
   The user's own Ctrl+: shortcut still starts their ~/.local/bin/sleep-mode; point it to `keep-awake toggle` once their
@@ -86,7 +86,8 @@ Keep the "State" and "Next" sections current after every round.
   with ~/puzzleos-work/tools/dispatch.py build-console.yml). Engine (puzzlelib/engine.py) tested in a VM: installed
   testing-6606754 to a virtual disk, booted with Secure Boot, /var/home own subvolume. check-image.sh runs before
   anything is erased and refuses an unsigned :latest. Test with `--image REF` (hidden). The ISO boots with Secure Boot to our first screen (classic getty; kmscon broke the
-  autologin) and the screens were walked through with LUKS. Not tested: Wi-Fi, real disks. VM tooling: QEMU in a podman container (localhost/puzzle-qemu:1), ~/puzzleos-work/vm-install.
+  autologin) and a full LUKS install through its screens works, also with y/z in the passphrase (needs the
+  vconsole.* kargs). Not tested: Wi-Fi, real disks, a signed :latest. VM tooling: QEMU in a podman container (localhost/puzzle-qemu:1), ~/puzzleos-work/vm-install.
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by
@@ -101,6 +102,8 @@ Keep the "State" and "Next" sections current after every round.
 
 
 ## Next
+- RELEASE CANDIDATE: the image of the commit "Keyboard layout at startup" (testing-<its sha>). The user switches to it,
+  measures RAM (autostart entry is armed), tries Wi-Fi/sound/sleep, then runs tools/release.sh testing-<sha>.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.

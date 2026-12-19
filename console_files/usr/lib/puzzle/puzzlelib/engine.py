@@ -127,6 +127,11 @@ def build_plan(cfg):
     # bootc does not add the subvolume to the kernel command line by itself: without it the initramfs mounts the top
     # level of the btrfs, finds no /ostree there and drops to an emergency shell (seen in the first VM boot).
     install += ["--skip-finalize", "--root-mount-spec", "UUID=@FS_UUID@", "--karg", "rootflags=subvol=root,compress=zstd:1"]
+    # The initramfs does not know /etc/vconsole.conf. Without these the disk passphrase is read with a US keyboard at every
+    # start, although it was set with the chosen one (y/z swapped: locked out; seen in a VM). First for text, then for the splash.
+    install += ["--karg", "vconsole.keymap=" + cfg.keymap, "--karg", "vconsole.xkb_layout=" + cfg.x11_layout]
+    if cfg.x11_variant:
+        install += ["--karg", "vconsole.xkb_variant=" + cfg.x11_variant]
     if cfg.luks:
         install += ["--karg", "rd.luks.uuid=@LUKS_UUID@"]
     install.append("/target")

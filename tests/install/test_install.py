@@ -76,7 +76,7 @@ class PlanTest(unittest.TestCase):
                   "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
                   "ghcr.io/wasselnl77-hash/puzzleos:latest", "bootc", "install", "to-filesystem", "--target-imgref",
                   "ghcr.io/wasselnl77-hash/puzzleos:latest", "--enforce-container-sigpolicy", "--skip-finalize", "--root-mount-spec",
-                  "UUID=FSUUID-1", "--karg", "rootflags=subvol=root,compress=zstd:1", "/target"],
+                  "UUID=FSUUID-1", "--karg", "rootflags=subvol=root,compress=zstd:1", "--karg", "vconsole.keymap=de", "--karg", "vconsole.xkb_layout=de", "/target"],
             ["mkdir", "-p", T + "/ostree/deploy/default/var/home"],
             ["mount", "-o", "subvol=home,compress=zstd:1", "/dev/vda3", T + "/ostree/deploy/default/var/home"],
             ["openssl", "passwd", "-6", "-stdin"],

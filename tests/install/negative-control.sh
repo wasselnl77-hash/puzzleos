@@ -8,6 +8,7 @@ bad=0
 # name | file | python expression on s (the file text) giving the broken text
 mutations=(
 "disk erased before the image is checked|puzzlelib/engine.py|s.replace('add(Step(\"Checking that PuzzleOS can be downloaded\"','(lambda x: None)(Step(\"Checking that PuzzleOS can be downloaded\"')"
+"startup ignores the keyboard layout|puzzlelib/engine.py|s.replace('install += [\"--karg\", \"vconsole.keymap=\" + cfg.keymap, \"--karg\", \"vconsole.xkb_layout=\" + cfg.x11_layout]','pass')"
 "password in argv of openssl|puzzlelib/engine.py|s.replace('[\"openssl\", \"passwd\", \"-6\", \"-stdin\"], stdin=cfg.password','[\"openssl\", \"passwd\", \"-6\", cfg.password], stdin=cfg.password')"
 "luks passphrase in argv|puzzlelib/engine.py|s.replace('\"--key-file\", \"-\", root], stdin=cfg.luks_passphrase','\"--key-file\", \"-\", root, cfg.luks_passphrase], stdin=cfg.luks_passphrase')"
 "plain password instead of hash|puzzlelib/engine.py|s.replace('stdin=\"%s:@PWHASH@\\\\n\" % cfg.user','stdin=\"%s:%s\\\\n\" % (cfg.user, cfg.password)')"

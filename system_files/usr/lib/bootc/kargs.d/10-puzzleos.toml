@@ -1,0 +1,2 @@
+# The boot splash instead of scrolling text (and a proper window for a disk passphrase). Esc shows the messages.
+kargs = ["rhgb", "quiet"]
