@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the approved P> logo (branding/logo.svg geometry) as terminal art for fastfetch, with quadrant blocks.
+"""Draw the approved P> logo (branding/logo.svg geometry) as terminal art for fastfetch, in plain ASCII (letters as corners, like old figlet fonts).
 fastfetch-logo.py [ROWS] > system_files/usr/share/puzzleos/fastfetch-logo.txt   ($1 = P, $2 = chevron)
 SPDX-License-Identifier: Apache-2.0"""
 import math
@@ -31,7 +31,8 @@ def in_c(x, y):  # M36.5 14.5L53.5 32 36.5 49.5 minus the socket
 
 s = (Y1 - Y0) / (rows * 2)  # a quadrant is s tall and s/2 wide (terminal cells are about 1:2)
 cols = math.ceil((X1 - X0) / s)
-QUAD = " ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█"  # bit 1 top left, 2 top right, 4 bottom left, 8 bottom right
+# index = filled quadrants: 1 top left, 2 top right, 4 bottom left, 8 bottom right
+QUAD = " ''\".88P.88Yobd8"
 
 
 def pixel(f, c, r):  # majority of 6x6 samples in half-column c, half-row r
