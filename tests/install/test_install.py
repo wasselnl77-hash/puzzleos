@@ -225,6 +225,14 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(engine.Download(0, 0, 0).state(2_000_000_000, 60), (0.0, "2.0 GB so far"))
 
 
+class OrderTest(unittest.TestCase):
+    def test_keyboard_comes_before_every_password(self):
+        src = open(os.path.join(LIB, "puzzlelib", "tui.py")).read()
+        steps = src[src.index("steps = ["):]
+        pos = {n: steps.index('("%s"' % n) for n in ("keyboard", "network", "encrypt", "account")}
+        self.assertEqual(min(pos, key=pos.get), "keyboard")
+
+
 class FailureTest(unittest.TestCase):
     def test_nothing_is_erased_if_the_image_cannot_be_installed(self):
         class Offline(Fake):

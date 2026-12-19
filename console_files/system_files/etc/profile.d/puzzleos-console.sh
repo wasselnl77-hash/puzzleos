@@ -7,8 +7,8 @@ case "$(tty 2>/dev/null)" in /dev/tty1|/dev/ttyS0) ;; *) return 0 ;; esac
 export PUZZLE_SHOWN=1
 LOGO=/usr/share/puzzleos/fastfetch-logo.txt
 if [ -r "$LOGO" ]; then
-    # $1 and $2 in the logo file are colour markers (fastfetch): two purples
-    sed -e "s/\\\$1/$(printf '\033[35m')/g" -e "s/\\\$2/$(printf '\033[95m')/g" "$LOGO"
+    # $1 and $2 in the logo file are colour markers (fastfetch): P white, chevron purple
+    sed -e "s/\\\$1/$(printf '\033[97m')/g" -e "s/\\\$2/$(printf '\033[95m')/g" "$LOGO"
     printf '\033[0m'
 fi
 cat <<'TXT'
@@ -17,6 +17,7 @@ PuzzleOS
 
   puzzle install base     the ready-made desktop: a few questions, done in about 10 minutes
   puzzle install          build your own system, piece by piece (not ready yet)
+  puzzle wifi             connect to Wi-Fi (the installer asks too)
   puzzle help             the handbook
 
 TXT

@@ -259,7 +259,7 @@ def run_plan(plan, runner, on_progress=None, on_line=None):
         real = Step(step.name, argv, fill(step.stdin, values), step.secret, step.capture, step.fatal, step.weight, step.env)
         rc, out = runner.run(real, on_line)
         if rc != 0 and step.fatal:
-            raise StepFailed(step, rc, "\n".join(out.splitlines()[-8:]) if not step.secret else "")
+            raise StepFailed(step, rc, "\n".join([x for x in out.splitlines() if not x.startswith("download-size ")][-8:]) if not step.secret else "")
         if step.capture:
             values[step.capture] = out.strip()
         done += step.weight

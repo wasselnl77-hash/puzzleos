@@ -69,7 +69,7 @@ class UI:
         out = []
         for para in text.split("\n"):
             line = ""
-            for word in para.split(" "):
+            for word in (w[i:i + width] for w in para.split(" ") for i in range(0, max(1, len(w)), width)):  # cut long words
                 if len(line) + len(word) + (1 if line else 0) > width:
                     out.append(line)
                     line = word
@@ -85,9 +85,9 @@ class UI:
         while True:
             win, h, w = self.frame(title, footer)
             body = self.wrap(text, w - 8) if text else []
-            for i, line in enumerate(body[:6]):
+            for i, line in enumerate(body[:8]):
                 win.addstr(4 + i, 3, line)
-            y = 4 + min(len(body), 6) + (1 if body else 0)
+            y = 4 + min(len(body), 8) + (1 if body else 0)
             room = h - y - 2
             if selected < top:
                 top = selected
@@ -187,7 +187,7 @@ class UI:
                 part, line = dl.state(now, time.monotonic())
                 frac += part * shared.get("download_share", 0.0)
             win.addstr(4, 3, stage[:w - 6])
-            bar = w - 10
+            bar = w - 14
             filled = int(bar * frac)
             win.addstr(6, 3, "[" + "#" * filled + "." * (bar - filled) + "] %3d%%" % int(frac * 100))
             win.addstr(8, 3, (spin[n % 4] + " " + line)[:w - 6])
@@ -404,6 +404,10 @@ class Wizard:
         if shared["err"] is not None:
             e = shared["err"]
             tail = getattr(e, "tail", "")
+            if isinstance(e, engine.StepFailed) and e.step.argv[0] == engine.CHECK_IMAGE:  # plain words, disk untouched
+                ui.message("Nothing was installed", "%s\n\nYou can try again with: puzzle install base" % tail.strip(),
+                           warn=True, footer="Enter: leave the installer")
+                raise SystemExit(1)
             ui.message("The installation stopped", "%s\n\n%s\n\nThe full log is in %s. Nothing is lost on other disks. "
                        "You can try again with: puzzle install base" % (e, tail, engine.LOGFILE), warn=True,
                        footer="Enter: leave the installer")
@@ -413,8 +417,9 @@ class Wizard:
             self.reboot()
 
     def run(self):
-        steps = [("welcome", self.s_welcome), ("network", self.s_network), ("disk", self.s_disk), ("encrypt", self.s_encrypt),
-                 ("keyboard", self.s_keyboard), ("time zone", self.s_tz), ("language", self.s_lang),
+        # keyboard first: every password (Wi-Fi, disk, account) must be typed with the layout the system will use
+        steps = [("welcome", self.s_welcome), ("keyboard", self.s_keyboard), ("network", self.s_network),
+                 ("disk", self.s_disk), ("encrypt", self.s_encrypt), ("time zone", self.s_tz), ("language", self.s_lang),
                  ("account", self.s_account), ("summary", self.s_summary)]
         i = 0
         while i < len(steps):

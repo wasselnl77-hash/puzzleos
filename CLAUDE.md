@@ -74,19 +74,19 @@ Keep the "State" and "Next" sections current after every round.
   user until promoted. Promoting needs the user's OK. :latest also gets Fedora's security fixes only when promoted,
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
 - TEST AND RELEASE THE SAME TAG: have the user switch to testing-<sha> and release that tag (tools/release.sh
-  testing-<sha>), because :testing moves with every push. First candidate: testing-6606754 (lean set + signature policy).
+  testing-<sha>), because :testing moves with every push. First candidate: testing-629d9b7.
 - In the image since e97695d: fastfetch with the ASCII P> logo (user approved "perfect"; no block characters),
   keep-awake (/usr/bin/keep-awake + user service + Quick Settings tile; tests/keep-awake), zram zstd + swappiness 180.
   The user's own Ctrl+: shortcut still starts their ~/.local/bin/sleep-mode; point it to `keep-awake toggle` once their
   system has it.
 - pry stage 1 (loose, hotfix, reset, diff, log, explain, gates, 20 code pages; docs from tools/gen-pry-docs.py): 161 mock
-  checks + mutation control. NEVER RUN on a real system yet; hotfix after loose (lazy umount + replay) is the riskiest
-  path, try it in a VM first. Not built: fork, graft; fastfetch/Help Center/put do not show the tainted marker yet.
+  checks + mutation control. Ran for real in a VM on 2026-12-19: all gates in order, loose, diff, hotfix
+  after loose, restart, reset, restart: all correct. Not yet on a laptop. Not built: fork, graft; fastfetch/Help Center/put do not show the tainted marker yet.
 - `puzzle install base` + console ISO: console_files/ (FROM fedora-bootc), .github/workflows/build-console.yml (dispatch
   with ~/puzzleos-work/tools/dispatch.py build-console.yml). Engine (puzzlelib/engine.py) tested in a VM: installed
   testing-6606754 to a virtual disk, booted with Secure Boot, /var/home own subvolume. check-image.sh runs before
-  anything is erased and refuses an unsigned :latest. Test with `--image REF` (hidden). Not tested: LUKS, Wi-Fi, real
-  disks, the ISO itself. VM tooling: QEMU in a podman container (localhost/puzzle-qemu:1), ~/puzzleos-work/vm-install.
+  anything is erased and refuses an unsigned :latest. Test with `--image REF` (hidden). The ISO boots with Secure Boot to our first screen (classic getty; kmscon broke the
+  autologin) and the screens were walked through with LUKS. Not tested: Wi-Fi, real disks. VM tooling: QEMU in a podman container (localhost/puzzle-qemu:1), ~/puzzleos-work/vm-install.
 - SIGNING (2026-12-19): tools/release.sh (keygen | TAG | check) runs ON THE HOST, by the user, who types the key password;
   never ask for it, never run keygen or a release for them. Key in ~/.config/puzzleos-signing, public half in
   system_files/etc/pki/containers/puzzleos.pub; build.sh enforces it for :latest only. promote.yml is started by

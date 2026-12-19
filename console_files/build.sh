@@ -43,6 +43,7 @@ jq -e '.default[0].type == "reject" or .default[0].type == "insecureAcceptAnythi
 jq -e '.transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"][0].type == "sigstoreSigned"' /tmp/policy.json > /dev/null
 cat /tmp/policy.json > /etc/containers/policy.json
 echo puzzleos > /etc/hostname
+rm -f /etc/issue /etc/issue.d/*; : > /etc/issue   # no "Fedora Linux 45" above our first screen
 
 ### The classic text console
 # Fedora 45 puts kmscon on the virtual terminals instead of getty. With it there is no automatic login (the ISO stopped at
