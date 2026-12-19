@@ -43,6 +43,13 @@ jq -e '.default[0].type == "reject" or .default[0].type == "insecureAcceptAnythi
 jq -e '.transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"][0].type == "sigstoreSigned"' /tmp/policy.json > /dev/null
 cat /tmp/policy.json > /etc/containers/policy.json
 echo puzzleos > /etc/hostname
+
+### The classic text console
+# Fedora 45 puts kmscon on the virtual terminals instead of getty. With it there is no automatic login (the ISO stopped at
+# "login:") and loadkeys, which the installer uses for the chosen keyboard, has no effect. Plain getty does both.
+rm -f /etc/systemd/system/autovt@.service /etc/systemd/system/getty.target.wants/kmsconvt@*.service
+if rpm -q kmscon > /dev/null; then dnf remove -y --no-autoremove $(rpm -qa 'kmscon*'); fi
+systemctl enable getty@tty1.service
 passwd -d root
 rm -rf /mnt; mkdir -p -m 0755 /mnt /var/log
 systemctl set-default multi-user.target
@@ -81,3 +88,6 @@ test -x /usr/lib/puzzle/post-install.sh
 test -x /usr/lib/puzzle/check-image.sh
 test -s "/usr/lib/modules/${kernel}/vmlinuz" -a -s "/usr/lib/modules/${kernel}/initramfs.img"
 stat /usr/lib/bootc-image-builder/iso.yaml /etc/systemd/system/getty@tty1.service.d/autologin.conf
+# the first screen must come up by itself
+test -L /etc/systemd/system/getty.target.wants/getty@tty1.service
+test ! -e /usr/lib/systemd/system/kmsconvt@.service
