@@ -107,6 +107,8 @@ Keep the "State" and "Next" sections current after every round.
 0. NEW DIRECTION (user, 2026-12-19): ONE PuzzleOS, one console ISO (Arch style, downloads during install):
    `puzzle install base` (friendly TUI) or `puzzle install` (manual, old-Unix commands, nasty last steps, ends with
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
+   `puzzle ask` (user idea, approved 2026-12-19): an optional AI agent on the ISO that writes the recipe, as an
+   unprivileged user; disks, secrets and the last steps stay with the person. Build it with the manual path.
 1. Idle RAM: measure after a fresh login, then trim.
 2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).
