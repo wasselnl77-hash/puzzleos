@@ -76,7 +76,7 @@ FocusScope {
     function openKcm(name) { if (launcher) launcher.open(name) }
 
     implicitWidth: Style.popupWidth
-    implicitHeight: Math.max(mainCol.implicitHeight + 2 * Style.margin, 380)
+    implicitHeight: mainCol.implicitHeight + 2 * Style.margin   // no 380 px floor: it left empty space under short content
     Layout.minimumWidth: implicitWidth
     Layout.maximumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth

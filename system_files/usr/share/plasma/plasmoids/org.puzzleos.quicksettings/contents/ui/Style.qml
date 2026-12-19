@@ -26,7 +26,7 @@ QtObject {
     readonly property int pill: 22
     readonly property int gap: 8
     readonly property int margin: 12
-    readonly property int popupWidth: 344
+    readonly property int popupWidth: 372   // 344 cut "Do Not Disturb" with the real Plasma font (VM test 2026-12-19)
 
     // Timing (ms), all scaled by the global animation speed.
     readonly property int openDuration: Math.round(220 * speed)

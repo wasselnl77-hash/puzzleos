@@ -18,6 +18,10 @@ PlasmoidItem {
     id: root
 
     preferredRepresentation: compactRepresentation
+    // A PlasmoidItem only instantiates its compactRepresentation when it also has a fullRepresentation (otherwise the
+    // panel slot stays empty and gets no events). The real content lives in our own popup, so this is a stub that is
+    // never shown (activationTogglesExpanded is false and nothing sets expanded).
+    fullRepresentation: Item {}
     activationTogglesExpanded: false
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
     toolTipMainText: Style.t("Quick Settings")
@@ -105,7 +109,7 @@ PlasmoidItem {
         animated: !root.ownAnim
         hideOnWindowDeactivate: true
         removeBorderStrategy: PlasmaCore.AppletPopup.AtScreenEdges | PlasmaCore.AppletPopup.AtPanelEdges
-        backgroundHints: PlasmaCore.AppletPopup.StandardBackground
+        backgroundHints: PlasmaCore.AppletPopup.SolidBackground   // opaque like the panel (the standard one is see-through without blur)
 
         // Closed from outside (focus moved away) or by close(): leave a clean state.
         onVisibleChanged: if (!visible) driver.windowHidden()
