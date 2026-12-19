@@ -51,6 +51,7 @@ rm -f /etc/issue /etc/issue.d/*; : > /etc/issue   # no "Fedora Linux 45" above o
 rm -f /etc/systemd/system/autovt@.service /etc/systemd/system/getty.target.wants/kmsconvt@*.service
 if rpm -q kmscon > /dev/null; then dnf remove -y --no-autoremove $(rpm -qa 'kmscon*'); fi
 systemctl enable getty@tty1.service
+ln -sf /usr/lib/systemd/system/getty@.service /etc/systemd/system/autovt@.service   # Ctrl+Alt+F2 and on: a login (root, no password)
 passwd -d root
 rm -rf /mnt; mkdir -p -m 0755 /mnt /var/log
 systemctl set-default multi-user.target

@@ -225,7 +225,46 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(engine.Download(0, 0, 0).state(2_000_000_000, 60), (0.0, "2.0 GB so far"))
 
 
+class StallTest(unittest.TestCase):
+    def runner(self, act):
+        r = engine.RealRunner()
+        r.activity, r.pause, r.poll = act, 0, 0.02
+        return r
+
+    def test_stalled_download_is_started_again_and_finishes(self):
+        d = tempfile.mkdtemp()
+        seen = []
+        sh = "echo x >> %s/n; [ $(wc -l < %s/n) -ge 3 ] && echo done || exec sleep 30" % (d, d)
+        rc, out = self.runner(lambda: 5).run(engine.Step("p", ["sh", "-c", sh], tries=6, stall=0.1), seen.append)
+        self.assertEqual((rc, out), (0, "done"))
+        self.assertEqual([s for s in seen if s.startswith("try-again")], ["try-again 2 6", "try-again 3 6"])
+
+    def test_slow_but_moving_is_left_alone(self):
+        n = iter(range(0, 10**12, 3_000_000))
+        rc, out = self.runner(lambda: next(n)).run(engine.Step("p", ["sh", "-c", "sleep 0.6; echo ok"], tries=2, stall=0.1), None)
+        self.assertEqual((rc, out), (0, "ok"))
+
+    def test_gives_up_after_the_last_try(self):
+        rc, _ = self.runner(lambda: 5).run(engine.Step("p", ["false"], tries=3, stall=5), None)
+        self.assertNotEqual(rc, 0)
+
+    def test_only_the_download_is_repeated(self):
+        self.assertEqual([s.argv[1] for s in engine.build_plan(cfg()) if s.tries > 1 or s.stall], ["pull"])
+
+
 class OrderTest(unittest.TestCase):
+    def test_language_suggests_but_never_overrides(self):
+        for lab, loc, kb, tz in data.LANGUAGES:
+            self.assertLess(kb, len(data.KEYBOARDS))
+            region, _, city = tz.partition("/")
+            self.assertIn(city, data.time_zones().get(region, [city]))
+
+    def test_offered_disks_are_accepted_by_the_engine(self):
+        for n in ("sda", "nvme0n1", "pmem0", "nbd0", "mmcblk0boot0"):
+            d = {"name": n, "path": "/dev/" + n, "type": "disk", "size": 99 << 30}
+            if disks.refusal(d) is None:
+                validate.check_disk_path(d["path"])
+
     def test_keyboard_comes_before_every_password(self):
         src = open(os.path.join(LIB, "puzzlelib", "tui.py")).read()
         steps = src[src.index("steps = ["):]

@@ -1,8 +1,10 @@
 """Finding the disks that may be erased. Pure functions on lsblk's JSON, so they can be tested without hardware."""
 import json
+import re
 import subprocess
 
 GIB = 1024 ** 3
+DISK_NAME = re.compile(r"vd[a-z]+|sd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+")  # the same as validate.check_disk_path
 MIN_DISK_GIB = 24
 LIVE_MOUNTS = ("/run/initramfs/live", "/run/initramfs/squashfs", "/run/initramfs/isoscan", "/run/rootfsbase")
 ISO_LABEL = "PuzzleOS-Console"
@@ -44,6 +46,8 @@ def refusal(disk, min_bytes=None):
             return "this is the stick PuzzleOS is running from"
         if n.get("fstype") in ("iso9660", "squashfs") or n.get("label") == ISO_LABEL:
             return "this is the stick PuzzleOS is running from"
+    if not DISK_NAME.fullmatch(name):
+        return "a kind of disk the installer does not know"
     for n in _walk(disk):
         if _mounts(n):
             return "in use (mounted at %s)" % _mounts(n)[0]
@@ -87,4 +91,4 @@ def human(n):
 
 
 def disk_label(d):
-    return "%-14s %9s  %s" % (d["name"], human(d["size"]), d["model"])
+    return "%-14s %9s  %s%s" % (d["name"], human(d["size"]), d["model"], "  (USB)" if d.get("tran") == "usb" else "")

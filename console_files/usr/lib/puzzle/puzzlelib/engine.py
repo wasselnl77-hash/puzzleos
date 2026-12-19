@@ -7,6 +7,7 @@ environment, never in the log.
 import os
 import re
 import subprocess
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import List, Optional
@@ -55,6 +56,8 @@ class Step:
     fatal: bool = True
     weight: int = 1                 # share of the progress bar
     env: Optional[dict] = None      # extra NON-secret environment, e.g. TMPDIR
+    tries: int = 1                  # a failed or stalled command is started again up to this often
+    stall: int = 0                  # seconds without any progress after which it counts as stalled (0 = never)
 
 
 def part(dev, n):
@@ -118,7 +121,7 @@ def build_plan(cfg):
     add(Step("Mounting the new system", ["mount", "--bind", CSTORE, LIBCONT]))
     # The image goes to the new disk, never to RAM: podman's storage lives in the scratch subvolume.
     add(Step("Downloading PuzzleOS", pm + ["pull", "docker://" + cfg.image], weight=40,
-             env={"TMPDIR": PULLTMP}))
+             env={"TMPDIR": PULLTMP}, tries=10, stall=120))
     install = ["bootc", "install", "to-filesystem", "--target-imgref", cfg.image if cfg.custom_image else OFFICIAL_IMAGE]
     if not cfg.custom_image:
         install.append("--enforce-container-sigpolicy")
@@ -216,8 +219,24 @@ class StepFailed(Exception):
         self.step, self.rc, self.tail = step, rc, tail
 
 
+def activity():
+    """A number that grows while anything is downloaded or written to a disk."""
+    with open("/proc/net/dev") as f:
+        total = received_bytes(f.read())
+    with open("/proc/diskstats") as f:
+        for line in f:
+            p = line.split()
+            if len(p) > 9 and not p[2].startswith(("loop", "ram", "zram", "dm-")):
+                total += int(p[9]) * 512
+    return total
+
+
 class RealRunner:
     """Runs a step. Writes what it runs to the log (argv and output, never stdin, never secret output)."""
+    activity = staticmethod(activity)
+    pause = 20           # seconds before another try
+    poll = 5             # seconds between two looks at the activity
+    enough = 2_000_000   # bytes within `stall` seconds that count as progress (background noise is far less)
 
     def __init__(self, logfile=None):
         self.log = open(logfile, "a", buffering=1) if logfile else None
@@ -229,6 +248,34 @@ class RealRunner:
             self.log.write(text + "\n")
 
     def run(self, step, on_line=None):
+        """podman waits forever when a connection goes quiet (seen in a VM), so steps with `stall` are watched. Trying again
+        is cheap: podman keeps the parts it already has."""
+        for n in range(1, step.tries + 1):
+            rc, out = self._once(step, on_line)
+            if rc == 0 or n == step.tries:
+                return rc, out
+            self._w("-> try %d of %d" % (n + 1, step.tries))
+            if on_line:
+                on_line("try-again %d %d" % (n + 1, step.tries))
+            time.sleep(self.pause)
+
+    def _watch(self, p, stall):
+        last, since = self.activity(), time.monotonic()
+        while p.poll() is None:
+            time.sleep(self.poll)
+            now = self.activity()
+            if now - last >= self.enough:
+                last, since = now, time.monotonic()
+            elif time.monotonic() - since >= stall:
+                self._w("-> no progress for %d s, stopping it" % stall)
+                p.terminate()
+                try:
+                    p.wait(20)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                return
+
+    def _once(self, step, on_line=None):
         # a clean environment: nothing of ours (and nothing secret) is handed down
         env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C", "HOME": "/root"}
         env.update(step.env or {})
@@ -238,6 +285,8 @@ class RealRunner:
         if step.stdin is not None:
             p.stdin.write(step.stdin)
             p.stdin.close()
+        if step.stall:
+            threading.Thread(target=self._watch, args=(p, step.stall), daemon=True).start()
         out = []
         for line in p.stdout:
             line = line.rstrip("\n")
@@ -261,7 +310,8 @@ def run_plan(plan, runner, on_progress=None, on_line=None):
         if on_progress:
             on_progress(step.name, done / total)
         argv = [fill(a, values) for a in step.argv]
-        real = Step(step.name, argv, fill(step.stdin, values), step.secret, step.capture, step.fatal, step.weight, step.env)
+        real = Step(step.name, argv, fill(step.stdin, values), step.secret, step.capture, step.fatal, step.weight, step.env,
+                    step.tries, step.stall)
         rc, out = runner.run(real, on_line)
         if rc != 0 and step.fatal:
             raise StepFailed(step, rc, "\n".join([x for x in out.splitlines() if not x.startswith("download-size ")][-8:]) if not step.secret else "")

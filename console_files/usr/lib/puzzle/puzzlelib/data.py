@@ -44,10 +44,10 @@ LANGUAGES = [
 
 
 def time_zones(root="/usr/share/zoneinfo"):
-    """{region: [city, ...]} from zone1970.tab (the list timedatectl shows)."""
+    """{region: [city, ...]} from zone.tab (zone1970.tab leaves out cities such as Amsterdam, Stockholm and Oslo)."""
     zones = set()
     try:
-        with open(os.path.join(root, "zone1970.tab")) as f:
+        with open(os.path.join(root, "zone.tab")) as f:
             for line in f:
                 if line.startswith("#") or not line.strip():
                     continue

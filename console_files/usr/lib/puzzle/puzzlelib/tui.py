@@ -129,7 +129,7 @@ class UI:
         buf = default
         while True:
             win, h, w = self.frame(title, footer)
-            for i, line in enumerate(self.wrap(prompt, w - 8)[:8]):
+            for i, line in enumerate(self.wrap(prompt, w - 8)[:h - 11]):
                 win.addstr(4 + i, 3, line)
             yy = h - 6
             shown = "*" * len(buf) if secret else buf
@@ -150,6 +150,9 @@ class UI:
             elif 32 <= k < 127:
                 buf += chr(k)
                 error = ""
+            elif 160 <= k <= 255:  # a letter like a-umlaut arrives as bytes; never swallow it silently, least of all in a password
+                curses.flushinp()
+                error = "Only letters without accents, digits and signs work here. That key was not added."
 
     def validated(self, title, prompt, check, default="", secret=False):
         err = ""
@@ -186,6 +189,7 @@ class UI:
                 dl = dl or engine.Download(shared.get("size", 0), now, time.monotonic())
                 part, line = dl.state(now, time.monotonic())
                 frac += part * shared.get("download_share", 0.0)
+                line = shared.get("note", "") + line
             win.addstr(4, 3, stage[:w - 6])
             bar = w - 14
             filled = int(bar * frac)
@@ -221,7 +225,7 @@ class Wizard:
     def s_welcome(self):
         ref, custom = self.image
         text = ("Welcome! This installs PuzzleOS Base: the ready-made desktop with the PuzzleOS look.\n\n"
-                "I will ask a few questions. It takes about 10 minutes plus the download. "
+                "I will ask a few questions. It takes 15 to 40 minutes, most of it for the download (3.5 GB). "
                 "You need an internet connection (cable or Wi-Fi).\n\n"
                 "Use the arrow keys and Enter. Esc goes one step back.")
         if custom:
@@ -280,8 +284,11 @@ class Wizard:
                         selected=min(self.a.get("disk_i", 0), len(ds) - 1))
             d = ds[i]
             self.a["disk_i"] = i
-            info = "%s  (%s, %s)\n\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n" % (
-                d["path"], disks.human(d["size"]), d["model"], "\n".join("  " + c for c in d["content"][:5]))
+            some = [("  " + c)[:68] for c in d["content"][:4]]
+            if len(d["content"]) > 4:
+                some[3] = "  ... and %d more" % (len(d["content"]) - 3)
+            info = "%s  (%s, %s)\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n" % (
+                d["path"], disks.human(d["size"]), d["model"][:30], "\n".join(some))
             try:
                 while True:
                     typed = ui.text("Erase this disk?", info + "To confirm, type its name: %s" % d["name"],
@@ -313,6 +320,7 @@ class Wizard:
         i = self.ui.menu("Keyboard", [k[0] for k in data.KEYBOARDS], "Which keyboard do you have? You can type the first letter to jump.",
                          selected=self.a["kb"])
         self.a["kb"] = i
+        self.a["chosen"] = True
         cmd_loadkeys(data.KEYBOARDS[i][1])
 
     def s_tz(self):
@@ -337,6 +345,8 @@ class Wizard:
     def s_lang(self):
         i = self.ui.menu("Language", [l[0] for l in data.LANGUAGES], "The language of the system.", selected=self.a["lang"])
         self.a["lang"] = i
+        if not self.a.get("chosen"):  # only a suggestion, as long as the person has not chosen for themselves
+            self.a["kb"], self.a["tz"] = data.LANGUAGES[i][2], data.LANGUAGES[i][3]
 
     def s_account(self):
         ui = self.ui
@@ -385,6 +395,8 @@ class Wizard:
         def seen(line):
             if line.startswith("download-size "):   # from check-image.sh, not for people
                 shared["size"] = int(line.split()[1])
+            elif line.startswith("try-again "):
+                shared["note"] = "Connection lost, try %s of %s: " % tuple(line.split()[1:])
             else:
                 shared["line"] = line[:200]
 
@@ -418,16 +430,14 @@ class Wizard:
 
     def run(self):
         # keyboard first: every password (Wi-Fi, disk, account) must be typed with the layout the system will use
-        steps = [("welcome", self.s_welcome), ("keyboard", self.s_keyboard), ("network", self.s_network),
-                 ("disk", self.s_disk), ("encrypt", self.s_encrypt), ("time zone", self.s_tz), ("language", self.s_lang),
+        steps = [("welcome", self.s_welcome), ("language", self.s_lang), ("keyboard", self.s_keyboard), ("network", self.s_network),
+                 ("disk", self.s_disk), ("encrypt", self.s_encrypt), ("time zone", self.s_tz),
                  ("account", self.s_account), ("summary", self.s_summary)]
         i = 0
         while i < len(steps):
             self.ui.step_text = "step %d of %d" % (i + 1, len(steps) + 1)
             try:
                 steps[i][1]()
-                if steps[i][0] == "language":  # a little help: suggest keyboard/time zone for the language when untouched
-                    pass
                 i += 1
             except Back:
                 i = max(0, i - 1)
