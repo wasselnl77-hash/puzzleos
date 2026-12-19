@@ -81,7 +81,7 @@ Keep the "State" and "Next" sections current after every round.
   system has it.
 - pry stage 1 (loose, hotfix, reset, diff, log, explain, gates, 20 code pages; docs from tools/gen-pry-docs.py): 161 mock
   checks + mutation control. Ran for real in a VM on 2026-12-19: all gates in order, loose, diff, hotfix
-  after loose, restart, reset, restart: all correct. Not yet on a laptop. Not built: fork, graft; fastfetch/Help Center/put do not show the tainted marker yet.
+  after loose, restart, reset, restart: all correct. Not yet on a laptop. Not built: fork, graft; fastfetch shows the tainted marker, Help Center and put do not yet.
 - `puzzle install base` + console ISO: console_files/ (FROM fedora-bootc), .github/workflows/build-console.yml (dispatch
   with ~/puzzleos-work/tools/dispatch.py build-console.yml). Engine (puzzlelib/engine.py) tested in a VM: installed
   testing-6606754 to a virtual disk, booted with Secure Boot, /var/home own subvolume. check-image.sh runs before

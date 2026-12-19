@@ -1,0 +1,39 @@
+<!-- Download PuzzleOS -->
+<h1>Download PuzzleOS 0.1</h1>
+<p><a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.1/puzzleos-0.1-x86_64.iso"><strong>puzzleos-0.1-x86_64.iso</strong></a> (1.2 GB)
+&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.1/puzzleos-0.1-x86_64.iso.sha256">checksum</a>
+&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/tag/v0.1">release notes</a></p>
+
+<div class="warn">
+  <p><strong>The installer erases the whole disk you choose.</strong> Everything on it is gone: Windows, photos, everything. Copy
+  what you need to another disk first. This is an early version, so do not put it on a computer you need tomorrow.</p>
+</div>
+
+<h2>What you need</h2>
+<table>
+  <tr><th>Computer</th><td>64-bit Intel or AMD, with UEFI (nearly every PC since 2013)</td></tr>
+  <tr><th>Memory</th><td>4 GB or more. It started in a virtual machine with 2.4 GB, but a browser needs room too</td></tr>
+  <tr><th>Disk</th><td>at least 24 GB, better 64 GB or more</td></tr>
+  <tr><th>Internet</th><td>needed while installing: the system is downloaded then, about 3.5 GB</td></tr>
+  <tr><th>USB stick</th><td>2 GB or more, it will be erased</td></tr>
+</table>
+
+<h2>1. Check the file</h2>
+<p>Put both files in the same folder. On Linux:</p>
+<pre><code>sha256sum -c puzzleos-0.1-x86_64.iso.sha256</code></pre>
+<p>On Windows, compare the result with the number in the checksum file:</p>
+<pre><code>certutil -hashfile puzzleos-0.1-x86_64.iso SHA256</code></pre>
+
+<h2>2. Put it on a stick</h2>
+<p>Use <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a> (Windows, macOS, Linux) and choose the
+custom image option. With <a href="https://www.ventoy.net/">Ventoy</a> you copy the file onto the stick, but then Secure Boot
+must be off while you install.</p>
+
+<h2>3. Start from it</h2>
+<p>When the text console appears, type this and answer the questions:</p>
+<pre><code>puzzle install base</code></pre>
+<p>Every screen is explained in <a href="docs/install.html">Install PuzzleOS, screen by screen</a>. Before that, read
+<a href="docs/before-you-install.html">Before you install</a>.</p>
+
+<h2>Already on a Fedora Atomic desktop?</h2>
+<p>You can switch without installing again. Your files stay. Read <a href="docs/ref-versions.html">Versions and channels</a> first.</p>

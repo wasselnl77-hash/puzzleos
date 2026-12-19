@@ -1,0 +1,130 @@
+# Updates and going back
+
+This page explains how the system updates, how to update at once, how to go back to the previous version, and how
+PuzzleOS decides whether an update is genuine.
+
+## How updates work
+
+The system is one image. An update does not change files in place. It downloads the new image next to the current one,
+and at the next restart the computer starts from the new one. The old one stays on the disk.
+
+On PuzzleOS this happens in three parts:
+
+| | What | When |
+|---|---|---|
+| **System** | `rpm-ostreed-automatic.timer` downloads and prepares the new image ("stages" it) | daily around 04:00 (up to 10 minutes random delay), and also about 1 hour after a start. A missed run is made up. |
+| **Flatpak apps (system-wide)** | `flatpak-system-update.timer` | 2 minutes after boot, and daily around 04:00 |
+| **Flatpak apps (your account)** | `flatpak-user-update.timer` | the same times |
+
+- The automatic policy is `stage`: it downloads and prepares the update, and does **not** restart for you. The new
+  version starts the next time you restart or shut down and start again. Nobody forces a restart.
+- Nothing needs to be clicked. Discover's update notifier is turned off on purpose.
+- `flpkg` containers (Ubuntu, Arch, Fedora) update only when you run `flpkg upgrade`.
+- As soon as an update is staged, Put takes a snapshot of your home folder called "before update to VERSION" and keeps
+  it for 14 days. See [Getting files back with Put](put.md).
+
+The system, apps and your files are separate. An update never touches your home folder or your Flatpak apps.
+
+## Update at once
+
+To check whether a new image exists, without downloading it:
+
+```
+sudo bootc upgrade --check
+```
+
+To download and prepare it now:
+
+```
+sudo bootc upgrade
+```
+
+Then restart. The option `--apply` of the same command restarts for you if a new image was staged.
+
+To see the state of things:
+
+```
+rpm-ostree status
+```
+
+A shortened result looks like this:
+
+```
+State: idle
+AutomaticUpdates: stage; rpm-ostreed-automatic.timer: no runs since boot
+Deployments:
+● ostree-image-signed:docker://ghcr.io/wasselnl77-hash/puzzleos:latest
+                   Digest: sha256:...
+                  Version: ... (...)
+```
+
+The dot marks the version you are running. A second block above it, if present, is a staged update that starts at
+the next restart. A block below it is the previous version.
+
+## Going back
+
+> **Careful:** Going back changes the system only. Your files and apps stay as they are. If the new version changed
+> something in your home folder (a program upgraded its settings), going back does not undo that. Put can.
+
+Two ways, both bring the previous system back:
+
+**From the terminal**
+
+```
+sudo bootc rollback
+```
+
+Then restart. The command makes the previous version the one that starts next. If an update was staged and not yet
+started, `rollback` discards it. To undo a rollback, run the same command again.
+
+**From the boot menu**
+
+1. Restart.
+2. The boot menu is normally hidden. If it does not appear, press Esc a few times right after switching on (this advice
+   is from the Help Center and was not tested separately).
+3. Choose the older entry.
+
+This works even when the new version does not reach the desktop. It lasts for that start only; run
+`sudo bootc rollback` afterwards if you want to keep the older version.
+
+If there is only one version on the disk, there is nothing to go back to.
+
+## Is an update genuine?
+
+Installed systems take updates from `ghcr.io/wasselnl77-hash/puzzleos:latest` and accept that image only if it carries
+the maintainer's signature. A different image with the same name is refused. In `rpm-ostree status` the line starts
+with `ostree-image-signed:` when the signature is checked, and with `ostree-unverified-registry:` when it is not.
+
+The `testing` image, which is built from every change and is not tested, has no such rule. The channels are explained
+in [Versions and channels](ref-versions.md), and the signature in
+[Security, signatures and who you trust](security.md).
+
+## Switching from another Fedora atomic system
+
+If you already run a Fedora atomic desktop (Silverblue, Kinoite or a Universal Blue image), you can switch to PuzzleOS
+without reinstalling. Your files and Flatpak apps stay.
+
+> **Careful:** Switching replaces the system image. The layered packages you added with `rpm-ostree install` are not
+> part of PuzzleOS. This route was not tested here with each of those systems; the previous image stays as a
+> rollback.
+
+```
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
+```
+
+Restart afterwards. The option `--enforce-container-sigpolicy` makes the system check the signature from the start.
+
+### Systems installed before the signing rule
+
+If your PuzzleOS was installed before the signing rule existed, it follows `latest` without checking the signature.
+Run the command above once. After that, `rpm-ostree status` shows `ostree-image-signed:`.
+
+## The testing channel
+
+`sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing` follows the untested builds. Go back with the command
+above. See [Versions and channels](ref-versions.md) before you do this.
+
+## Related
+
+- [Troubleshooting](troubleshooting.md#after-an-update-something-is-wrong)
+- [Security, signatures and who you trust](security.md)

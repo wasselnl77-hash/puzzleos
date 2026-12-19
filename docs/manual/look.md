@@ -1,0 +1,102 @@
+# Wallpaper, colours and the terminal
+
+This page covers the wallpaper (static and animated), the colours, and the kitty terminal: its defaults and its
+shortcuts. For the panel, see [The desktop](desktop.md).
+
+## Wallpaper
+
+The default is **PuzzleOS Facets**: a low-poly mesh of triangles from purple to magenta. It is a PNG of 3840 by 2160
+pixels, used for the desktop, the login screen and the lock screen.
+
+To change it: right-click the desktop, choose **Configure Desktop and Wallpaper**, pick another picture.
+
+### The animated wallpaper
+
+There is an animated version of the same mesh: a colour wave slowly sweeps from left to right, then from top to bottom,
+in a calm loop. It is off by default.
+
+1. Right-click the desktop and choose **Configure Desktop and Wallpaper**.
+2. Set **Wallpaper type** to `PuzzleOS Facets (animated)`.
+3. Press **Apply**.
+
+Two settings appear:
+
+| Setting | Default | Range |
+|---|---|---|
+| Seconds per full loop | 90 | 20 to 600 |
+| Pause while a window is maximized or full screen | on | on or off |
+
+It is drawn by the GPU with a shader, so it costs power on a laptop; the pause option lets it rest when a full-screen
+window hides it. It was developed and checked on one laptop; its effect on battery was not measured.
+
+## Colours
+
+PuzzleOS sets these defaults for new users:
+
+- colour scheme **Breeze Dark**, icons Breeze Dark, window decoration Breeze, cursor Breeze;
+- the accent colour **`#9a4fcf`** (154, 79, 207): the purple used for lit tiles, selections and the active tab in kitty;
+- the Plasma theme `puzzleos`: Breeze Dark colours with a flat panel without outline or shadow.
+
+The design has no accent picker of its own. System Settings still has its usual colour pages; whether changing the
+accent
+there looks right with the PuzzleOS theme was not tested. Quick Settings uses a fixed purple, so it does not follow
+a changed accent.
+
+## The terminal: kitty
+
+The **kitty** terminal is pinned in the panel. Konsole is installed too. Open kitty from the panel or the menu.
+
+kitty reads `/etc/xdg/kitty/kitty.conf` (the PuzzleOS defaults). **Your own `~/.config/kitty/kitty.conf` replaces it
+completely**, it does not add to it. To start from the PuzzleOS defaults and change them:
+
+```
+mkdir -p ~/.config/kitty && cp /etc/xdg/kitty/kitty.conf ~/.config/kitty/
+```
+
+### What the PuzzleOS config sets
+
+| | Setting |
+|---|---|
+| **Font** | JetBrains Mono, size 11; ligatures turn off at the cursor |
+| **Window** | padding 10 by 12 pixels, starts 100 columns by 30 rows and remembers the size, closing never asks for confirmation |
+| **Bell** | no sound, no visual flash |
+| **Cursor** | thin beam, blinks every 0.6 s and stops blinking after 15 s |
+| **Tabs** | bar at the top, slanted "powerline" style, titles like `1: title`, the active tab in bold |
+| **Colours** | dark background `#1b1d20`, text `#e6e4ea`, selection and active tab in the accent purple |
+
+The config contains no key mappings. So **every shortcut is a kitty default**. In kitty the default modifier
+("kitty_mod")
+is Ctrl+Shift. These were read from the installed kitty 0.48.2:
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+Shift+T | new tab |
+| Ctrl+Shift+Q | close tab |
+| Ctrl+Shift+Right, Ctrl+Shift+Left | next, previous tab |
+| Ctrl+Shift+Enter | new window (a split inside the tab) |
+| Ctrl+Shift+W | close window |
+| Ctrl+Shift+N | new OS window |
+| Ctrl+Shift+L | next layout |
+| Ctrl+Shift+C, Ctrl+Shift+V | copy, paste |
+| Ctrl+Shift+S | paste the selection |
+| Ctrl+Shift+Up, Ctrl+Shift+Down | scroll one line (also K and J) |
+| Ctrl+Shift+Page Up, Ctrl+Shift+Page Down | scroll one page |
+| Ctrl+Shift+H | show the scrollback in a pager |
+| Ctrl+Shift++ , Ctrl+Shift+- | bigger, smaller text |
+| Ctrl+Shift+Backspace | reset the text size |
+| Ctrl+Shift+E | open a URL with hints |
+| Ctrl+Shift+F11 | full screen |
+| Ctrl+Shift+F2 | edit `kitty.conf` |
+| Ctrl+Shift+F5 | reload `kitty.conf` |
+| Ctrl+Shift+Delete | reset the terminal |
+
+Ctrl+C and Ctrl+V are not copy and paste in kitty. They go to the program, as in any terminal. The full list is in the
+kitty documentation: https://sw.kovidgoyal.net/kitty/.
+
+## fastfetch
+
+`fastfetch` prints the system data next to the P> logo, in the purple colours. Its config
+(`/etc/xdg/fastfetch/config.jsonc`) lists system, kernel, desktop, the number of Flathub apps, shell, CPU, GPU, memory,
+disk use of `/var/home` and uptime. It does not run by itself. Your own `~/.config/fastfetch/config.jsonc` replaces it.
+
+If the system is open for changes with `pry`, an extra line `pried` shows `open: /usr is writable`. See [pry](pry.md).

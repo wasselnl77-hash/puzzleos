@@ -1,0 +1,85 @@
+# What it has, and what it does not have
+
+The complete list for PuzzleOS 0.1. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
+machine only. "Untested" means it is in the system, but nobody has tried it yet.
+
+## The system
+
+| Has | State |
+|---|---|
+| The whole system is one image, built on Fedora 45 (through Universal Blue) | Works |
+| Read-only system files: nothing can change them by accident | Works |
+| Updates are prepared in the background and start at the next restart | Works |
+| Going back: start the previous version from the boot menu | Works |
+| Signed releases: the system refuses a `latest` without the PuzzleOS signature | Works |
+| Secure Boot | Works on one HP laptop |
+| Disk encryption (LUKS2), chosen in the installer | VM |
+| Compressed swap in memory (zram with zstd), tuned for machines with little memory | Works |
+| Video and audio codecs, from Universal Blue | Works |
+| SELinux on, firewall on (Fedora's defaults) | Works |
+
+## The desktop
+
+| Has | State |
+|---|---|
+| KDE Plasma 6 on Wayland, with its own look: solid panel on the left, purple "Facets" wallpaper, own logo | Works |
+| [Quick Settings](quick-settings.md): volume, brightness, Wi-Fi, Bluetooth, Night Light, power mode, media, notifications | Works; not every tile was checked one by one |
+| [Keep awake](keep-awake.md): no sleep, no screen-off, no lock until you turn it off | Works |
+| Animated wallpaper, off by default | Untested on real hardware |
+| Login and lock screen in the same look | Login works, lock screen untested |
+| Help Center with the basics, in English | Works |
+| kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
+| Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
+| Mission Center (system monitor), installed from Flathub at the first start with internet | Works |
+
+## Its own tools
+
+| Has | State |
+|---|---|
+| [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window and the Dolphin menus are not tested on real hardware |
+| [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
+| A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
+| [pry](pry.md): opens the read-only system, for people who take things apart | VM |
+
+## Installing
+
+| Has | State |
+|---|---|
+| A small console ISO (1.2 GB) with a guided installer: [`puzzle install base`](install.md) | VM |
+| Keyboard, time zone and language choices; 19 keyboard layouts | VM |
+| Checks that the release can be downloaded and is signed before anything is erased | VM |
+| Wi-Fi in the installer | Untested on real hardware |
+
+## What it does not have
+
+Nothing in this list works today. Some of it is planned, none of it has a date.
+
+| Does not have | Planned? |
+|---|---|
+| `puzzle install`: building your own system piece by piece | Yes, it is the main goal |
+| Ready-made pieces: other desktops, gaming, office, a "tiny" system | Yes |
+| `puzzle ask`: an optional AI agent on the ISO that helps you choose | Yes, after the pieces |
+| NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora, which is slower in games | Yes |
+| Nix packages in flpkg | Yes |
+| `pry fork`, the deepest level of pry | Yes |
+| Its own boot logo: you see the logo of your computer's maker or Fedora's | Yes |
+| Installing next to Windows or another Linux. The installer always uses a whole disk | Not decided |
+| Choosing partitions yourself in the installer | With `puzzle install` |
+| An offline installer. The system is downloaded during the installation | Not decided |
+| Old computers without UEFI, 32-bit computers, ARM computers | No |
+| A web browser on a fresh system. Install one from Discover, it takes a minute | Not decided |
+| A PDF viewer, a photo viewer, an office suite, a mail program, games | Install them from Discover |
+| Help Center and installer in other languages than English. KDE itself speaks yours | Yes |
+| A graphical button for system updates. They install themselves | Not decided |
+| Backups. Put keeps old versions on the same disk, that is [not a backup](backups.md) | No, use a backup program |
+| A support team. This is a hobby project | No |
+
+## Numbers
+
+| What | Value | Measured |
+|---|---|---|
+| Memory in use after login, nothing open | 1.3 to 1.4 GB | HP laptop with 7 GB usable memory, `free -m` |
+| The same on openSUSE Tumbleweed with KDE | 1.38 GB | same laptop, live system |
+| Download during the installation | 3.5 GB | |
+| Time to install | about 15 minutes | virtual machine, fast internet |
+| Disk space needed | at least 24 GB | the installer refuses smaller disks |

@@ -81,6 +81,7 @@ U
 
 # ---- arguments ---------------------------------------------------------------------------
 CMD=${1:-help}
+case $CMD in -h | --help) CMD=help ;; esac
 [ $# -eq 0 ] || shift
 FROM=
 YES=

@@ -489,8 +489,10 @@ def before_update():
     reason = "before update to %s" % (ver or "a new version")
     ensure_put_dir()
     snaps = load_snaps()
-    if snaps and snaps[-1]["kind"] == "update" and snaps[-1]["reason"] == reason:
-        return {"snapshot": snaps[-1], "skipped": "already taken"}
+    # the path unit can fire more than once for one update (seen on the HP, with an hourly snapshot in between)
+    for s in reversed(snaps):
+        if s["kind"] == "update" and s["reason"] == reason and now() - s["epoch"] < 86400:
+            return {"snapshot": s, "skipped": "already taken"}
     meta = create_snapshot("update", reason, keep_until=int(now()) + UPDATE_KEEP_DAYS * 86400)
     return {"snapshot": meta}
 

@@ -27,7 +27,7 @@ pry opens the system, it never closes it silently: the changes are made by the s
 - `fork`  not implemented in this release (P0701).
 - `reset`  drops all changes at the next restart.
 
-What stays read-only: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, Put snapshots (`put fork N` makes a writable copy).
+What stays read-only: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, Put snapshots.
 
 ## COMMANDS
 

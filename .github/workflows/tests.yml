@@ -45,6 +45,11 @@ jobs:
         run: python3 tests/pry/test-pry.py
       - name: pry documentation is complete and up to date
         run: python3 tools/gen-pry-docs.py --check
+      - name: Handbook and website
+        run: |
+          python3 tests/docs/check-docs.py --self-test
+          python3 tests/docs/check-docs.py
+          python3 tools/build-site.py /tmp/site
       - name: Installer
         run: |
           python3 -W ignore tests/install/test_install.py

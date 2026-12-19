@@ -1,0 +1,47 @@
+# The handbook, in reading order. FILE|Title   (a line starting with ## opens a section). tools/build-site.py reads this.
+## Start here
+what-is-puzzleos.md|What PuzzleOS is
+features.md|What it has, and what it does not have
+before-you-install.md|Before you install
+install.md|Install PuzzleOS, screen by screen
+first-hour.md|Your first hour
+## Everyday use
+desktop.md|The desktop
+quick-settings.md|Quick Settings
+installing-software.md|Installing software
+updates.md|Updates and going back
+put.md|Getting files back with Put
+backups.md|Backups
+keep-awake.md|Keep awake
+look.md|Wallpaper, colours and the terminal
+gaming.md|Games
+development.md|Programming on PuzzleOS
+memory-and-battery.md|Memory, swap and battery
+## Understanding it
+how-it-works.md|How the system works
+security.md|Security, signatures and who you trust
+privacy.md|What talks to the internet
+compared.md|Compared with other systems
+## When something is wrong
+troubleshooting.md|Troubleshooting
+known-problems.md|Known problems
+faq.md|Questions and answers
+## Reference
+ref-flpkg.md|flpkg
+ref-put.md|put
+ref-keep-awake.md|keep-awake
+ref-puzzle.md|puzzle (the console ISO)
+ref-files.md|Files, settings and where they live
+ref-services.md|Services and timers
+ref-image.md|What is in the image
+ref-versions.md|Versions and channels
+glossary.md|Glossary
+## Taking it apart
+pry.md|pry: opening the read-only system
+## Building PuzzleOS
+repo-tour.md|A tour of the repository
+build.md|Building the image and the ISOs
+testing.md|Testing
+releasing.md|Releasing
+make-your-own.md|Make your own version
+contributing.md|Contributing

@@ -889,7 +889,7 @@ def _mech(argv, rc, err, state):
 def _hotfix_transition(h, dep, booted):
     """ostree refuses `unlock --hotfix` on a deployment that is already unlocked (libostree: "Deployment is already in
     unlocked state"). So the development overlay is taken off, the hotfix overlay is made, and the old upper directory
-    is replayed through it. NOT verified on a real system (see the report)."""
+    is replayed through it. Tried in a virtual machine (2026-12-19), not yet on a laptop."""
     upper, lower, _ = overlay_paths(h, dep)
     entries = diff_overlay(h, upper, lower)
     base = dep.path(booted)

@@ -1,0 +1,52 @@
+<!-- PuzzleOS: a Linux desktop you cannot break by accident -->
+<h1>PuzzleOS</h1>
+<p>A Linux desktop for people who want their computer to keep working, and for people who want to take it apart. The system is
+one finished image: an update swaps it for a new one, and if you do not like the new one, you start the old one again.</p>
+<p><a href="download.html"><strong>Download PuzzleOS 0.1</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
+<a href="docs/index.html">The handbook</a></p>
+
+<figure>
+  <img src="img/desktop.png" alt="The PuzzleOS desktop: a solid panel on the left edge and a purple wallpaper made of triangles" width="1280" height="800">
+  <figcaption>The desktop after the first login.</figcaption>
+</figure>
+
+<div class="warn">
+  <p><strong>This is an early version.</strong> It runs every day on one laptop. The installer has only been tested in virtual
+  machines, and it erases the whole disk you choose. Try it on a spare computer or in a virtual machine, and keep backups.</p>
+</div>
+
+<h2>What is different here</h2>
+<ul>
+  <li><strong>Updates you can take back.</strong> They install in the background and start at the next restart. The version before
+  stays in the boot menu. <a href="docs/updates.html">How updates work</a></li>
+  <li><strong>Old versions of your files.</strong> Put saves your home folder every hour and before every update. Pick a time, put
+  the file back. <a href="docs/put.html">Put</a></li>
+  <li><strong>One command for software.</strong> <code>flpkg install NAME</code> looks on Flathub first, then in Ubuntu, Arch and
+  Fedora containers. The system itself stays clean. <a href="docs/installing-software.html">Installing software</a></li>
+  <li><strong>Signed releases.</strong> Your computer refuses an update that was not signed with our key, and that key is not on
+  GitHub. <a href="docs/security.html">Who you trust</a></li>
+  <li><strong>Read-only, unless you insist.</strong> <code>pry</code> opens the system. It does not want you to.
+  <a href="docs/pry.html">pry</a></li>
+</ul>
+
+<figure>
+  <img src="img/quick-settings.png" alt="Quick Settings open next to the panel" width="1280" height="800" loading="lazy">
+  <figcaption>Quick Settings, behind the arrow at the top of the panel.</figcaption>
+</figure>
+<figure>
+  <img src="img/put.png" alt="The Put window with its time slider" width="1280" height="800" loading="lazy">
+  <figcaption>Put: drag the slider back in time.</figcaption>
+</figure>
+<figure>
+  <img src="img/terminal.png" alt="The kitty terminal showing fastfetch with the PuzzleOS logo" width="1280" height="800" loading="lazy">
+  <figcaption>The terminal, with the logo in plain characters.</figcaption>
+</figure>
+<figure>
+  <img src="img/installer.png" alt="The text installer on its summary page" width="1280" height="800" loading="lazy">
+  <figcaption>The installer. No mouse needed.</figcaption>
+</figure>
+
+<h2>The puzzle part is still missing</h2>
+<p>The name comes from the goal: pick a desktop, a package manager, a shell and the rest as pieces, and get your own system with
+the same updates and the same way back. That part does not exist yet. What you can install today is the finished desktop we
+call Base. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>
