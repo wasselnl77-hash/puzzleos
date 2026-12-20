@@ -244,9 +244,32 @@ base is named by digest. People who outgrow the tool can take this file and go o
 | `pzmenu` | lists puzzles: name, default, running, age; `--json` | no |
 | `pzmenu --default NAME` | the puzzle that starts by itself (`ostree admin set-default`); refused while an update is staged | yes |
 | `pzmenu --ask SECONDS`, `--no-ask` | show the menu for 1 to 3600 seconds, or hide it (writes a marked block in `/boot/grub2/custom.cfg`, own lines stay) | yes |
-| `pzdrop NAME [--yes]` | unpins and removes a puzzle, its images and its files; never the running or the last one | yes |
+| `pzmenu --rename OLD NEW` | the title in the boot menu (1 to 24 characters: letters, digits, spaces and `. _ ( ) + -`); the name stays | yes |
+| `pzdrop NAME [--yes] [--json]` | unpins and removes a puzzle, its images and its files; never the running or the last one | yes |
+| `pznew NAME` | the recipe of a puzzle that is not running: `--recipe FILE`, or `--desktop`, `--shell`, `--piece`, or the questions; `--yes`, `--json`. Refuses before building when `/boot` or the disk is too full, 6 systems exist, an update waits for a restart or the name is kept | yes |
+| `pzui` | the puzzle screens (curses, 80x25); asks for the password through `sudo` (or `pkexec`); `--boot --screen new\|manage` is used by the boot menu | yes |
 | `pzsync [--save] [--quick]` | carries accounts and settings; runs by itself from `puzzle-sync.service` and `.path` | yes |
 | `pzmk`, `pzsw`, `pzup`, `pzback` | `--puzzle NAME` (pzmk, pzsw): files and image of that puzzle (`/var/lib/puzzle/puzzles/NAME`, `localhost/puzzleos-custom-NAME`) | yes |
+| `pzsw --keep-default` | with `--puzzle NAME`: stages it, finalizes it (`ostree admin finalize-staged`), pins it and keeps the old default first | yes |
+| `pzkeep`, `pzsw`, `pzup`, `pzdrop`, `pznew` | `--json`: one JSON object (`ok`, and the facts); an error is `{"ok": false, "error": ..., "exit": N}` | per command |
+
+A puzzle made with `pznew` has its own recipe, `/var/lib/puzzle/puzzles/NAME/recipe` (`"own_recipe": true` in
+`puzzle.json`); `pzmk`, `pzsw` and `pzadd` use it instead of `/etc/puzzle/recipe`. `pzup --check` remembers its answer
+in the state file (`update_check`); `pzmenu --json` shows `update_ready` only for the running puzzle and only if that
+answer is newer than the last build. A rename is `title` in `puzzle.json`.
+
+Boot menu: with a kept puzzle, the marked block in `/boot/grub2/custom.cfg` also has two entries, `New puzzle`
+(`puzzle-new`) and `Manage puzzles` (`puzzle-manage`). Each is the boot entry of the system that starts by default
+(its `linux`, `initrd` and `options` lines, read from `/boot/loader/entries`, without `rhgb`, `quiet` and `splash`)
+plus `plymouth.enable=0 systemd.unit=puzzle-menu.target puzzle.screen=new` (or `manage`). Only plain characters are
+copied; if the lines hold anything else (a variable, a quote, a semicolon) no entries are written. They are written
+again whenever the default or the puzzles change (`pzmenu`, `pzkeep`, `pzdrop`, `pzsw --keep-default` and `pzsync` at
+startup), so after an update they can be wrong until the next start. A GRUB `configfile` that loads the menu again was
+tried first: the second load shows no system entries (`blscfg` adds none there), so it cannot be used.
+`puzzle-menu.target` (multi-user, no graphical session) starts `puzzle-menu.service`, which runs
+`/usr/lib/puzzle/menu-login` on tty1: name and password through PAM (only members of `wheel`, never root), then
+`pzui`, then a restart. Long work runs as `pzui --job NAME KIND` with a status file and a log in
+`/var/lib/puzzle/jobs/`; a failed job takes back what it changed.
 
 Limits: at most 6 puzzles; `pzsw` needs 350 MB free in `/boot`. `pzup --puzzle NAME` works only for the running puzzle.
 Carried: human users (ids 1000 to 59999) with hash, groups, `wheel`-like memberships, `subuid`, `subgid`,

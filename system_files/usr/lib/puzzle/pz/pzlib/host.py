@@ -48,6 +48,8 @@ class RealRunner:
                 return Result(p.wait(), "", "")
             r = subprocess.run(argv, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env(), cwd="/",
                                text=True, errors="replace", timeout=timeout)
+            if log:
+                log.write(r.stdout + r.stderr)
             return Result(r.returncode, r.stdout, r.stderr)
         except (OSError, subprocess.SubprocessError) as e:
             return Result(127, "", str(e))
@@ -57,6 +59,7 @@ class Host:
     def __init__(self, runner=None, root="", is_root=None, rootless=False, interactive=None, free=None, out=None, inp=None):
         self.root = root
         self.puzzle = None
+        self.recipe_path = None
         self.rootless = rootless
         self.is_root = (os.geteuid() == 0) if is_root is None else is_root
         self.runner = runner or RealRunner(rootless)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Puzzles
+GenericName=Your PuzzleOS systems
+Comment=Make, change and remove puzzles (the systems in the boot menu)
+Exec=kitty --title Puzzles /usr/bin/pzui
+Icon=puzzleos
+Terminal=false
+Categories=System;Settings;
+Keywords=puzzle;boot;system;desktop;install;

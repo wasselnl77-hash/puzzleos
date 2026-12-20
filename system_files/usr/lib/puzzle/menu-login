@@ -1,0 +1,113 @@
+#!/usr/bin/python3 -I
+"""Boot into the puzzle screens: asks an administrator for name and password (PAM), runs pzui, then restarts the computer."""
+import ctypes
+import ctypes.util
+import getpass
+import grp
+import os
+import pwd
+import re
+import subprocess
+import sys
+import time
+
+SCREEN = "manage"
+for w in open("/proc/cmdline").read().split():
+    if w.startswith("puzzle.screen=") and w[14:] in ("new", "manage"):
+        SCREEN = w[14:]
+
+
+class Msg(ctypes.Structure):
+    _fields_ = [("style", ctypes.c_int), ("msg", ctypes.c_char_p)]
+
+
+class Resp(ctypes.Structure):
+    _fields_ = [("resp", ctypes.c_void_p), ("code", ctypes.c_int)]
+
+
+CONV = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.POINTER(Msg)), ctypes.POINTER(ctypes.POINTER(Resp)), ctypes.c_void_p)
+
+
+class Conv(ctypes.Structure):
+    _fields_ = [("conv", CONV), ("data", ctypes.c_void_p)]
+
+
+libc = ctypes.CDLL(ctypes.util.find_library("c"))
+libc.calloc.restype = ctypes.c_void_p
+libc.calloc.argtypes = [ctypes.c_size_t, ctypes.c_size_t]
+libc.strdup.restype = ctypes.c_void_p
+libc.strdup.argtypes = [ctypes.c_char_p]
+pam = ctypes.CDLL(ctypes.util.find_library("pam") or "libpam.so.0")
+pam.pam_start.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(Conv), ctypes.POINTER(ctypes.c_void_p)]
+pam.pam_end.argtypes = [ctypes.c_void_p, ctypes.c_int]
+pam.pam_authenticate.argtypes = [ctypes.c_void_p, ctypes.c_int]
+pam.pam_acct_mgmt.argtypes = [ctypes.c_void_p, ctypes.c_int]
+
+
+def check(user, password):
+    pw = password.encode()
+
+    def talk(n, msgs, resp, _):
+        arr = libc.calloc(n, ctypes.sizeof(Resp))
+        resp[0] = ctypes.cast(arr, ctypes.POINTER(Resp))
+        for i in range(n):
+            if msgs[i].contents.style in (1, 2):
+                resp[0][i].resp = libc.strdup(pw)
+        return 0
+    conv = Conv(CONV(talk), None)
+    h = ctypes.c_void_p()
+    if pam.pam_start(b"sudo", user.encode(), ctypes.byref(conv), ctypes.byref(h)) != 0:
+        return False
+    rc = pam.pam_authenticate(h, 0)
+    if rc == 0:
+        rc = pam.pam_acct_mgmt(h, 0)
+    pam.pam_end(h, rc)
+    return rc == 0
+
+
+def admin(user):
+    try:
+        p = pwd.getpwnam(user)
+        return p.pw_uid != 0 and (user in grp.getgrnam("wheel").gr_mem or p.pw_gid == grp.getgrnam("wheel").gr_gid)
+    except KeyError:
+        return False
+
+
+def restart():
+    print("\nRestarting into the normal boot menu...")
+    subprocess.run(["/usr/bin/systemctl", "--no-block", "reboot"])
+    time.sleep(60)
+
+
+def main():
+    os.environ["TERM"] = "linux"
+    subprocess.run(["/usr/bin/dmesg", "-n", "1"])
+    print("\n  PuzzleOS puzzle screens\n  Log in with the name and password of an administrator account.\n")
+    tries = 0
+    while tries < 5:
+        try:
+            user = input("  Name (just press Enter to restart): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            user = ""
+        if not user:
+            return restart()
+        if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", user):
+            print("  That is not a valid account name.")
+            tries += 1
+            continue
+        pw = getpass.getpass("  Password: ")
+        if admin(user) and check(user, pw):
+            env = {"PATH": "/usr/sbin:/usr/bin", "TERM": "linux", "SUDO_USER": user}
+            if subprocess.run(["/usr/bin/pzui", "--boot", "--screen", SCREEN], env=env).returncode != 0:
+                try:
+                    input("\n  Press Enter to restart. ")
+                except (EOFError, KeyboardInterrupt):
+                    pass
+            return restart()
+        time.sleep(2)
+        print("  Wrong name or password, or this account is not an administrator.\n")
+        tries += 1
+    restart()
+
+
+main()

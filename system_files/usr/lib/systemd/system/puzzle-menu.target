@@ -1,0 +1,6 @@
+[Unit]
+Description=PuzzleOS puzzle screens (text mode)
+Requires=multi-user.target
+After=multi-user.target
+Wants=puzzle-menu.service
+AllowIsolate=yes

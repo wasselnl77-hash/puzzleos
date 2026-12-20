@@ -167,8 +167,9 @@ system, settings in `/etc`) belongs to the puzzle.
 ```
 $ sudo pzkeep base          # in the system that runs now
 kept the running system as the puzzle 'base'. It stays in the boot menu as 'PuzzleOS base'.
-$ sudo pzmk --puzzle tiny   # build a second one from your recipe (a new name = a new puzzle)
-$ sudo pzsw --puzzle tiny   # it starts after the next restart
+$ sudo pznew tiny --recipe tiny.recipe   # the recipe of a second puzzle (or answer the questions)
+$ sudo pzmk --puzzle tiny   # build it
+$ sudo pzsw --puzzle tiny --keep-default   # into the boot menu now, behind the first one
 $ pzmenu
 puzzle  state    age     note
 base    default, running  0 days
@@ -187,6 +188,30 @@ menu: shown for 120 seconds, then the default starts
   there and not given to new ones, but stays in the others until you delete it there too. Admin rights you take away
   and Wi-Fi networks you delete are gone in all of them.
 - `pzsw` warns when the running system is not kept: after the next update it would disappear from the menu.
+
+### The puzzle screens
+
+You do not have to type commands. `Puzzles` in the application menu opens the same screens as the boot menu does.
+It asks for your password in the terminal, because making or changing a puzzle needs an administrator. Starting a
+puzzle needs no password: choose it in the boot menu.
+
+- **Your puzzles** lists every puzzle with its state (running, starts first, starts next), its age and, only when it
+  is known, "update ready". Enter opens one puzzle, `n` makes a new one, the last line sets how long the boot menu
+  waits.
+- **New puzzle** asks for a name, the desktop, the shell and the extras (tick boxes), then shows what it will cost
+  (download and disk space) and builds it. The build runs apart from the screen: you can leave and come back, and the
+  list shows "being built". At the end it says "It is in the boot menu now". The puzzle that started before still
+  starts first. If the build fails, nothing is changed and the screen says so.
+- **A puzzle** can be started by default, renamed (only the title in the boot menu changes), changed (pieces, then a
+  rebuild), updated (only the running puzzle: a puzzle is updated while it runs), exported to a recipe file, given a
+  recipe from a file, or removed (it asks first; never the running or the last one).
+- There is no "move up or down": GRUB cannot reorder the entries. The puzzle that starts by default is always
+  the first.
+
+The boot menu gets two more entries, **New puzzle** and **Manage puzzles**, as soon as one puzzle is kept. They start
+the first puzzle in text mode (no desktop), ask for the name and password of an administrator on the first console and
+open the screens. When you leave them the computer restarts into the normal boot menu. This does not depend on how GRUB
+looks or on Secure Boot. In text mode you need a cable or a Wi-Fi network that was saved before.
 
 ## Understanding it
 

@@ -1,6 +1,7 @@
 """Entry point of the launchers: main('pzls', argv)."""
 import json
 import os
+import re
 import sys
 
 from . import cmds
@@ -11,7 +12,9 @@ from .host import Host
 def harden():
     """Root only: throw the environment away and fix PATH and umask. Nothing the caller controls becomes a path or a command."""
     if os.geteuid() == 0:
+        keep = {k: os.environ[k] for k in ("TERM", "SUDO_USER") if re.fullmatch(r"[A-Za-z0-9._+-]{1,40}", os.environ.get(k, ""))}
         os.environ.clear()
+        os.environ.update(keep)
         os.environ["PATH"] = "/usr/sbin:/usr/bin"
         os.umask(0o022)
 

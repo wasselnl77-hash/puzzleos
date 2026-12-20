@@ -29,13 +29,13 @@ def write_atomic(path, data, mode=0o644):
 
 
 def read_recipe_bytes(host):
-    p = host.path(C.RECIPE_PATH)
+    p = host.path(host.recipe_path or C.RECIPE_PATH)
     try:
         st = os.lstat(p)
     except FileNotFoundError:
         return None
     if not stat.S_ISREG(st.st_mode):
-        raise PzError("%s is not a plain file (symbolic links are not followed)" % C.RECIPE_PATH)
+        raise PzError("%s is not a plain file (symbolic links are not followed)" % (host.recipe_path or C.RECIPE_PATH))
     if st.st_size > C.MAX_RECIPE_BYTES:
         raise PzError("recipe: the file is larger than %d bytes" % C.MAX_RECIPE_BYTES)
     if host.is_root and (st.st_uid != 0 or st.st_mode & 0o022):
@@ -54,7 +54,7 @@ def load_recipe(host, required=True):
 
 
 def save_recipe(host, recipe):
-    write_atomic(host.path(C.RECIPE_PATH), R.dump(recipe))
+    write_atomic(host.path(host.recipe_path or C.RECIPE_PATH), R.dump(recipe))
 
 
 def load_json(host, path):

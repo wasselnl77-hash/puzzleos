@@ -48,7 +48,7 @@ for try in 1 2 3; do
 done
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
-chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back} /usr/bin/puzzle-help /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall
+chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back,keep,menu,drop,sync,new,ui} /usr/lib/puzzle/menu-login /usr/bin/puzzle-help /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall
 # Put: the commands, the root helper, and the Dolphin service menus (Plasma 6 only shows service menus that are executable).
 chmod +x /usr/bin/put /usr/bin/put-gui /usr/libexec/put/put-helper /usr/share/kio/servicemenus/put.desktop /usr/share/kio/servicemenus/put-folder.desktop
 

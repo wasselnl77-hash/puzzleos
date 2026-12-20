@@ -1,0 +1,445 @@
+"""pzui: the puzzle screens. Plain words, same look as the installer. Everything it changes goes through the pz commands."""
+import curses
+import io
+import os
+import pwd
+import sys
+
+from . import build as B
+from . import cmds
+from . import consts as C
+from . import jobs
+from . import pieces as P
+from . import puzzles as Z
+from . import recipe as R
+from . import resolve
+from . import store
+from .errors import PzError
+from .tui import UI, Back
+
+WAITS = [("Hidden: the first puzzle starts at once (hold Esc at startup to see the menu)", None), ("5 seconds", 5), ("10 seconds", 10),
+         ("30 seconds", 30), ("1 minute", 60)]
+GiB = 1 << 30
+
+
+def one_line(e, n=300):
+    return " ".join(str(e).split())[:n]
+
+
+def age_text(d):
+    return "?" if d is None else "today" if d == 0 else "1 day" if d == 1 else "%d days" % d
+
+
+class App:
+    def __init__(self, ui, host, boot=False, spawn=None):
+        self.ui, self.host, self.boot, self.spawn = ui, host, boot, spawn
+        host._interactive = False
+        self.user = os.environ.get("SUDO_USER", "")
+
+    def call(self, name, args):
+        old = self.host.out
+        self.host.out = io.StringIO()
+        self.host.puzzle = self.host.recipe_path = None
+        try:
+            cmds.COMMANDS[name](self.host, args)
+            return True, self.host.out.getvalue()
+        except PzError as e:
+            return False, one_line(e)
+        finally:
+            self.host.out = old
+            self.host.puzzle = self.host.recipe_path = None
+
+    def tell(self, title, text, warn=False):
+        self.ui.message(title, text, warn=warn)
+
+    def data(self):
+        rows, menu = cmds._menu_rows(self.host)
+        return [r for r in rows if r["name"]], menu, Z.load_all(self.host)
+
+    def home(self):
+        try:
+            return pwd.getpwnam(self.user).pw_dir if self.user else "/root"
+        except KeyError:
+            return "/root"
+
+    # ------------------------------------------------------------ main list
+    def main(self, first=None):
+        ui = self.ui
+        sel = 0
+        if first == "new":
+            self.new_puzzle()
+        while True:
+            rows, menu, infos = self.data()
+            jb = jobs.all_jobs(self.host)
+            ui.step_text = ""
+            items = []
+            for r in rows:
+                st = [t for t, on in (("running", r["running"]), ("starts first", r["default"]), ("starts next", r["staged"]),
+                                      ("update ready", r["update_ready"])) if on]
+                if r["name"] in jb and jb[r["name"]]["state"] == "running":
+                    st = ["being built"]
+                items.append("%-18.18s %-30.30s %s" % (r["title"], ", ".join(st), age_text(r["age_days"])))
+            for n, d in sorted(jb.items()):
+                if not any(r["name"] == n for r in rows) or d["state"] == "failed":
+                    items.append("%-18.18s %-30.30s" % (Z.title_of(infos, n), "being built" if d["state"] == "running" else
+                                                         "did not work: press Enter" if d["state"] == "failed" else "done: press Enter"))
+            nrows = len(items)
+            items += ["New puzzle", "Boot menu: " + ("waits %d seconds" % menu["ask"] if menu["ask"] else "starts the first puzzle at once")]
+            names = [r["name"] for r in rows] + [n for n in sorted(jb) if not any(r["name"] == n for r in rows) or jb[n]["state"] == "failed"]
+            text = ("These are the puzzles on this computer. Pick one to change it, or make a new one. The first puzzle starts by "
+                    "itself when you turn the computer on.") if rows else "No puzzles are kept yet."
+            try:
+                i = ui.menu("Your puzzles", items, text, selected=sel, hotkeys="n",
+                            footer="Enter: open   n: new puzzle   Esc: leave")
+            except Back:
+                if self.boot and any(d["state"] == "running" for d in jobs.all_jobs(self.host).values()):
+                    if ui.menu("Work is going on", ["Keep waiting", "Restart anyway (this stops the work)"],
+                               "A puzzle is still being built. Restarting now stops it and nothing is kept.", back=False) == 0:
+                        continue
+                return
+            if i == -ord("n"):
+                i = nrows
+            sel = i
+            try:
+                if i < nrows:
+                    n = names[i]
+                    if n in jb:
+                        self.watch(n)
+                    else:
+                        self.manage(next(r for r in rows if r["name"] == n), rows, infos)
+                elif i == nrows:
+                    self.new_puzzle()
+                else:
+                    self.waiting_time(menu)
+            except Back:
+                pass
+            except PzError as e:
+                self.tell("That did not work", one_line(e), warn=True)
+
+    # ------------------------------------------------------------ watch a job
+    def watch(self, name):
+        ui, host = self.ui, self.host
+
+        def poll():
+            d = jobs.read(host, name) or {"state": "failed", "error": "The record of this work is gone."}
+            try:
+                text = open(host.path(jobs.log_path(name)), errors="replace").read()[-20000:]
+            except OSError:
+                text = ""
+            stage, frac, line = jobs.progress_of(text)
+            return stage, frac, line, d["state"] != "running"
+        title = "Working on '%s'" % name
+        if not ui.progress(title, poll):
+            return
+        d = jobs.read(host, name) or {}
+        if os.path.exists(host.path(jobs.status_path(name))):
+            os.remove(host.path(jobs.status_path(name)))
+        if d.get("state") == "done":
+            if d.get("kind") in ("new", "change") and d.get("in_menu"):
+                self.tell("Done", "It is in the boot menu now. The puzzle that started before still starts first; change that under "
+                          "Your puzzles > the puzzle > Start it by default.")
+            elif d.get("kind") == "update":
+                self.tell("Done", "The update is ready. It starts the next time you restart the computer.")
+            else:
+                self.tell("Done", "It is ready and starts after the next restart of the computer.")
+        else:
+            self.tell("It did not work", d.get("error") or "Something went wrong. Nothing was changed.", warn=True)
+
+    # ------------------------------------------------------------ new puzzle
+    def pick(self, rec, pieces, name=None):
+        """Desktop, shell and extras. rec: what is chosen now (or None). Returns a Recipe."""
+        ui = self.ui
+        desk = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "desktop"], (rec.desktop if rec else "plasma"))
+        shell = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "shell"], (rec.shell if rec else "bash"))
+        extra = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra")
+        if not desk or not shell:
+            raise PzError("this system has no desktop or shell pieces (%s is empty or damaged), so nothing can be chosen" % C.SYSTEM_PIECES)
+        st = {"d": 0, "s": 0, "e": {i for i, x in enumerate(extra) if rec and x[0] in rec.pieces}}
+        steps = ["desktop", "shell", "extras"]
+        i = 0
+        while i < 3:
+            ui.step_text = "step %d of %d" % (i + 2 if name is not None else i + 1, 5 if name is not None else 4)
+            try:
+                if i == 0:
+                    st["d"] = ui.menu("Which desktop?", ["%-10s %s" % (n, s) for n, s in desk], "The desktop is what you see after you log in.",
+                                      selected=st["d"])
+                elif i == 1:
+                    st["s"] = ui.menu("Which shell?", ["%-10s %s" % (n, s) for n, s in shell],
+                                      "The shell is the command line in the terminal.", selected=st["s"])
+                else:
+                    st["e"] = ui.checks("Extras", ["%-10s %s" % (n, s) for n, s in extra], st["e"],
+                                        "Tick what you want in this puzzle. You can skip all of them." if extra else "There are no extras.")
+                i += 1
+            except Back:
+                if i == 0:
+                    raise
+                i -= 1
+        return R.Recipe(desk[st["d"]][0], shell[st["s"]][0], [extra[k][0] for k in sorted(st["e"])])
+
+    def describe(self, rec, est=None):
+        L = ["Desktop:  %s" % rec.desktop, "Shell:    %s" % rec.shell, "Extras:   %s" % (", ".join(rec.pieces) or "none")]
+        if est:
+            L += ["", "Download: about %.1f GiB    Disk space: about %.1f GiB" % (est["download"] / GiB, est["space"] / GiB),
+                  "It takes 15 to 40 minutes. You can leave this screen: the work goes on. If it fails, nothing is changed."]
+        return L
+
+    def new_puzzle(self):
+        ui, host = self.ui, self.host
+        try:
+            cmds.room_check(host)
+        except PzError as e:
+            return self.tell("No room for another puzzle", one_line(e), warn=True)
+        pieces, errors = P.load_all(host)
+        name, rec, err = "", None, ""
+        i = 0
+        while True:
+            try:
+                if i == 0:
+                    ui.step_text = "step 1 of 5"
+                    name = ui.text("Name of the new puzzle", "Pick a short name: small letters, digits and - (for example: games). "
+                                   "You can give it a nicer title later.", name, err)
+                    err = ""
+                    if not C.RE_NAME.fullmatch(name):
+                        err = "Small letters, digits and - only, starting with a letter, up to 24 characters."
+                        continue
+                    if name in Z.load_all(host) or name in jobs.all_jobs(host):
+                        err = "There is already a puzzle with that name."
+                        continue
+                    i = 1
+                elif i == 1:
+                    rec = self.pick(rec, pieces, name)
+                    i = 2
+                else:
+                    ui.step_text = "step 5 of 5"
+                    try:
+                        resolve.resolve(rec, pieces, errors)
+                        plan, est, free = cmds.new_check(host, name, rec)
+                    except PzError as e:
+                        self.tell("This cannot be made", one_line(e), warn=True)
+                        i = 1
+                        continue
+                    k = ui.menu("Ready to make '%s'" % name, ["Build it now", "Go back and change something"], "\n".join(self.describe(rec, est)))
+                    if k == 1:
+                        i = 1
+                        continue
+                    break
+            except Back:
+                if i == 0:
+                    return
+                i -= 1
+        ui.step_text = ""
+        try:
+            cmds.make_puzzle(host, name, rec)
+            jobs.start(host, name, "new", self.spawn)
+        except PzError as e:
+            return self.tell("This cannot be made", one_line(e), warn=True)
+        self.watch(name)
+
+    # ------------------------------------------------------------ manage one
+    def manage(self, row, rows, infos):
+        ui, host = self.ui, self.host
+        name = row["name"]
+        sel = 0
+        while True:
+            acts = ["Start it by default", "Rename", "Change pieces", "Update", "Export its recipe", "Import a recipe", "Remove"]
+            if row["default"] and not row["staged"]:
+                acts[0] = "Start it by default (it already is)"
+            try:
+                i = ui.menu("%s" % row["title"], acts, "%s%s. Everything here changes only this puzzle; your files in the home folder "
+                            "are shared by all puzzles." % (name, ", running now" if row["running"] else ""), selected=sel)
+            except Back:
+                return
+            sel = i
+            ok, out = True, ""
+            if i == 0:
+                ok, out = self.call("pzmenu", ["--default", name])
+            elif i == 1:
+                try:
+                    t = ui.validated("Rename", "A new title for the boot menu (the name %s stays inside). Letters, digits, spaces and . _ ( ) + - "
+                                     "are fine, up to 24 characters." % name, self.title_check, row["title"])
+                except Back:
+                    continue
+                ok, out = self.call("pzmenu", ["--rename", name, t])
+            elif i == 2:
+                self.change(row, None)
+                continue
+            elif i == 3:
+                if not row["running"]:
+                    self.tell("Update this puzzle while it runs", "A puzzle is updated while it is running: start '%s' from the boot menu, "
+                              "then open Puzzles there. (Updating it from here would give it the settings of the puzzle that is running.)" % name)
+                    continue
+                jobs.start(host, name, "update", self.spawn)
+                self.watch(name)
+                continue
+            elif i == 4:
+                self.export(name, row)
+                continue
+            elif i == 5:
+                self.change(row, "import")
+                continue
+            else:
+                if row["running"]:
+                    self.tell("Cannot remove it", "'%s' is running. Start another puzzle first, then remove this one." % name)
+                    continue
+                if len([r for r in rows if not r["staged"]]) < 2:
+                    self.tell("Cannot remove it", "'%s' is the only puzzle on this computer, so it cannot be removed." % name)
+                    continue
+                if ui.menu("Remove '%s'?" % row["title"], ["No, keep it", "Yes, remove it"],
+                           "This takes the system of '%s' off this computer. Your files in the home folder stay." % name, back=False) != 1:
+                    continue
+                ok, out = self.call("pzdrop", [name, "--yes"])
+                if ok:
+                    self.tell("Removed", "'%s' is removed." % name)
+                    return
+            if not ok:
+                self.tell("That did not work", out, warn=True)
+            else:
+                rows2, _, _ = self.data()
+                row = next((r for r in rows2 if r["name"] == name), row)
+
+    @staticmethod
+    def title_check(t):
+        if not C.RE_TITLE.fullmatch(t):
+            raise ValueError("1 to 24 characters: letters, digits, spaces and . _ ( ) + -")
+        return t
+
+    def recipe_source(self, row):
+        """The recipe file of a puzzle, or None for /etc/puzzle/recipe. Raises PzError if the puzzle has none."""
+        host, name = self.host, row["name"]
+        own = Z.own_recipe(host, name)
+        if own:
+            return own
+        if row["running"]:
+            host.recipe_path = None
+            if store.read_recipe_bytes(host) is None:
+                raise PzError("'%s' has no recipe: it is the plain PuzzleOS Base. To get a custom system, make a New puzzle." % name)
+            return None
+        if os.path.isfile(host.path(Z.pdir(name) + "/recipe")):
+            return Z.pdir(name) + "/recipe"
+        raise PzError("'%s' has no recipe on this computer, so its pieces cannot be changed. Make a New puzzle instead." % name)
+
+    def change(self, row, how):
+        ui, host, name = self.ui, self.host, row["name"]
+        try:
+            src = self.recipe_source(row)
+            host.recipe_path = src
+            old = store.read_recipe_bytes(host).decode()
+            cur = R.parse(old)
+        except PzError as e:
+            host.recipe_path = None
+            return self.tell("Cannot change it", one_line(e), warn=True)
+        host.recipe_path = None
+        pieces, errors = P.load_all(host)
+        try:
+            if how == "import":
+                path = ui.text("Import a recipe", "Where is the recipe file? It replaces the pieces of '%s'; the system is rebuilt." % name,
+                               self.home() + "/")
+                rec = cmds.read_recipe_file(path.strip())
+            else:
+                rec = self.pick(cur, pieces)
+            resolve.resolve(rec, pieces, errors)
+            host.recipe_path = src
+            _, plan = B.make_plan(host, rec)
+            est = B.estimate(host, plan, B.pull_refs(plan, None))
+        except Back:
+            host.recipe_path = None
+            return
+        except PzError as e:
+            host.recipe_path = None
+            return self.tell("This cannot be used", one_line(e), warn=True)
+        host.recipe_path = None
+        if rec == cur:
+            return self.tell("Nothing to change", "That is the same as the pieces '%s' has now." % name)
+        text = "\n".join(self.describe(rec, est)) + ("\n\nIt starts after the next restart of the computer." if row["running"] else "")
+        if ui.menu("Rebuild '%s'?" % name, ["Rebuild it now", "Cancel"], text, back=False) != 0:
+            return
+        try:
+            host.recipe_path = src
+            store.save_recipe(host, rec)
+            info = Z.load_info(host, name)
+            if src and info and not info.get("own_recipe"):
+                info["own_recipe"] = True
+                Z.save_info(host, info)
+            host.recipe_path = None
+            jobs.start(host, name, "change-running" if row["running"] else "change", self.spawn, old_recipe=old,
+                       recipe_path=src or C.RECIPE_PATH)
+        except PzError as e:
+            host.recipe_path = None
+            return self.tell("This cannot be made", one_line(e), warn=True)
+        self.watch(name)
+
+    def export(self, name, row):
+        ui, host = self.ui, self.host
+        try:
+            src = self.recipe_source(row)
+            host.recipe_path = src
+            data = store.read_recipe_bytes(host).decode()
+        except PzError as e:
+            return self.tell("Cannot export it", one_line(e), warn=True)
+        finally:
+            host.recipe_path = None
+        try:
+            path = ui.text("Export the recipe", "Where should the recipe of '%s' be saved? You can take the file to another computer "
+                           "and use 'Import a recipe' or 'New puzzle' there." % name, "%s/%s.recipe" % (self.home(), name)).strip()
+        except Back:
+            return
+        if not path.startswith("/") or os.path.exists(host.path(path)):
+            return self.tell("Not saved", "Give a full path (starting with /) of a file that does not exist yet. Nothing was written.", warn=True)
+        try:
+            store.write_atomic(host.path(path), data)
+            try:
+                pw = pwd.getpwnam(self.user)
+                os.chown(host.path(path), pw.pw_uid, pw.pw_gid)
+            except (KeyError, OSError):
+                pass
+        except OSError as e:
+            return self.tell("Not saved", "The file could not be written (%s)." % e.strerror, warn=True)
+        self.tell("Saved", "The recipe is saved as %s" % path)
+
+    def waiting_time(self, menu):
+        cur = next((i for i, w in enumerate(WAITS) if w[1] == menu["ask"]), 0)
+        try:
+            i = self.ui.menu("Boot menu", [w[0] for w in WAITS], "How long should the boot menu wait before the first puzzle starts?", selected=cur)
+        except Back:
+            return
+        ok, out = self.call("pzmenu", ["--no-ask"] if WAITS[i][1] is None else ["--ask", str(WAITS[i][1])])
+        if not ok:
+            self.tell("That did not work", out, warn=True)
+
+
+def main(host, argv):
+    boot, screen, job = False, None, None
+    a = list(argv)
+    while a:
+        x = a.pop(0)
+        if x == "--boot":
+            boot = True
+        elif x == "--screen" and a:
+            screen = a.pop(0)
+        elif x == "--job" and len(a) >= 2:
+            job = (a.pop(0), a.pop(0))
+        else:
+            raise PzError("pzui takes no arguments (it opens the puzzle screens)", 2)
+    if job:
+        host.need_root("pzui")
+        if job[1] not in jobs.STEPS:
+            raise PzError("unknown work", 2)
+        return jobs.work(host, Z.check_name(job[0]), job[1])
+    if not host.is_root and not host.rootless:
+        prog = "sudo" if sys.stdin.isatty() else "pkexec"
+        full = [prog] + (["-p", "Password for %p to manage puzzles: "] if prog == "sudo" else []) + ["/usr/bin/pzui"] + list(argv)
+        try:
+            os.execvp(prog, full)
+        except OSError:
+            raise PzError("pzui changes the system, so it needs an administrator: run 'sudo pzui'", 3)
+    os.environ.setdefault("ESCDELAY", "25")
+
+    def run(scr):
+        App(UI(scr), host, boot).main(screen)
+    try:
+        curses.wrapper(run)
+    except Exception as e:
+        sys.stderr.write("\nThe puzzle screens stopped because of a mistake in the program (%s: %s).\nNothing was changed by that.\n"
+                         % (type(e).__name__, one_line(e, 120)))
+        return 1
+    return 0

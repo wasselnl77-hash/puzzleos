@@ -93,7 +93,7 @@ class FakeRunner:
             return H.Result(0)
         if argv[0] == C.BOOTC and a[:1] == ["status"]:
             img = {"image": self.spec, "transport": "containers-storage"} if self.spec else None
-            return H.Result(0, json.dumps({"spec": {"image": img}, "status": {"staged": {"image": {"imageDigest": self.staged}}}}))
+            return H.Result(0, json.dumps({"spec": {"image": img}, "status": {"staged": {"image": {"imageDigest": self.staged}} if self.staged else None}}))
         if argv[0] == C.BOOTC and self.switch_rc == 0:
             name = a[-1] if a[0] == "switch" else self.spec
             if a[0] == "upgrade" or name != self.spec:
@@ -869,7 +869,8 @@ class MSys(Sys):
             os.makedirs(os.path.dirname(link))
             os.symlink("../../../deploy/default/deploy/%s.0" % d["cs"], link)
             open("%s/ostree-%d.conf" % (self.root + C.BLS_DIR, len(deps) - i), "w").write(
-                "title PuzzleOS Custom 45 (ostree:%d)\nversion 1\noptions root=UUID=x ostree=/ostree/boot.1/default/%s/0\n" % (i, bc))
+                "title PuzzleOS Custom 45 (ostree:%d)\nversion 1\nlinux /boot/ostree/default-%s/vmlinuz-1\ninitrd /boot/ostree/default-%s/initramfs-1.img\n"
+                "options root=UUID=x rw rhgb quiet ostree=/ostree/boot.1/default/%s/0\n" % (i, d["cs"], d["cs"], bc))
 
     def titles(self):
         out = {}
@@ -1254,6 +1255,247 @@ wr(X, "/etc/passwd", rd(X, "/etc/passwd") + BOB)
 wr(X, "/etc/shadow", rd(X, "/etc/shadow") + sh("bob", "$y$new", 400))
 A.sync(X.host)
 check("accounts: a user made again is shared again", any(l.startswith("bob:") for l in json.loads(rd(X, C.ACCOUNTS_FILE))["passwd"]))
+
+# ---- pznew, titles, boot menu entries, jobs
+from pzlib import jobs, tui, ui as PZUI  # noqa: E402
+RF = os.path.join(tmp, "games.recipe")
+open(RF, "w").write(TINY)
+pn = Sys(PLASMA)
+rc, out = pn.run("pznew", "games", "--recipe", RF)
+check("pznew: makes the own recipe of a puzzle that is not running", rc == 0 and open(pn.root + Z.pdir("games") + "/recipe").read() == R.dump(R.parse(TINY))
+      and Z.load_info(pn.host, "games")["own_recipe"] and not Z.load_info(pn.host, "games")["kept"], out)
+check("pznew: the recipe of the running system is not touched", open(pn.root + C.RECIPE_PATH).read() == PLASMA)
+rc, out = mk(pn, "--yes", "--tools-image", "localhost/tools:1", "--puzzle", "games")
+bp = json.load(open(pn.root + Z.pdir("games") + "/state.json"))["built"]["plan"]
+check("pzmk --puzzle: builds the own recipe of the puzzle, not /etc/puzzle/recipe", rc == 0 and bp["desktop"] == "tiny" and "gaming" in [p["name"] for p in bp["pieces"]], out)
+rc, out = pn.run("pznew", "games2", "--desktop", "tiny", "--shell", "zsh", "--piece", "gaming", "--json")
+j = json.loads(out)
+check("pznew --json: flags make the recipe, cost is told", rc == 0 and j["ok"] and j["recipe"]["desktop"] == "tiny" and j["download"] > 0 and j["space"] > j["download"], out)
+check("pznew: no recipe and no terminal is a usage error", pn.run("pznew", "x1")[0] == 2)
+check("pznew: bad name", pn.run("pznew", "../x", "--recipe", RF)[0] == 2)
+open(RF + ".tab", "w").write("recipe 1\ndesktop\ttiny\nshell bash\n")
+check("pznew: a bad recipe file is refused with the line", pn.run("pznew", "bad1", "--recipe", RF + ".tab")[0] == 1 and not os.path.exists(pn.root + Z.pdir("bad1")))
+os.symlink(RF, RF + ".link")
+check("pznew: a link is not followed", pn.run("pznew", "bad2", "--recipe", RF + ".link")[0] == 1)
+check("pznew: a missing file", pn.run("pznew", "bad3", "--recipe", RF + ".none")[0] == 1)
+open(RF + ".big", "w").write("recipe 1\n" + "# x\n" * 5000)
+check("pznew: a huge file", pn.run("pznew", "bad4", "--recipe", RF + ".big")[0] == 1)
+check("pznew: a recipe that cannot work is refused before anything is written",
+      pn.run("pznew", "bad5", "--desktop", "tiny", "--shell", "nope")[0] == 1 and not os.path.exists(pn.root + Z.pdir("bad5")))
+pk = two()
+Z.save_info(pk.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(pk.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+check("pznew: a name that is kept is refused", pk.run("pznew", "tiny", "--desktop", "tiny")[0] == 1)
+pk.free = 10 << 20
+pk.host._free = lambda p: (100 << 20) if p == C.BOOT else 100 * GiB
+rc, out = pk.run("pznew", "more", "--desktop", "tiny")
+check("pznew: /boot too full is refused before building", rc == 1 and "/boot" in out and not os.path.exists(pk.root + Z.pdir("more")), out)
+pk.host._free = lambda p: 100 * GiB
+pk.runner.deps.append(dep("9", "r/9:1", staged=True))
+check("pznew: refused while an update waits for a restart", pk.run("pznew", "more", "--desktop", "tiny")[0] == 1)
+pk.runner.deps.pop()
+pk.host._free = lambda p: (1 << 30) if p != C.BOOT else 100 << 30
+rc, out = pk.run("pznew", "more", "--desktop", "tiny")
+check("pznew: too little disk is refused before building", rc == 1 and "disk space" in out and not os.path.exists(pk.root + Z.pdir("more")), out)
+pk.host._free = lambda p: 100 * GiB
+pk.runner.deps += [dep(str(i), "r/%d:1" % i, pinned=True) for i in range(2, C.MAX_PUZZLES + 2)]
+check("pznew: not more than %d systems" % C.MAX_PUZZLES, pk.run("pznew", "more", "--desktop", "tiny")[0] == 1)
+
+# titles
+tr = two()
+Z.save_info(tr.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(tr.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+rc, out = tr.run("pzmenu", "--rename", "tiny", "Light (work)")
+check("pzmenu --rename: the boot entry shows the new title, the name stays", rc == 0 and "title PuzzleOS Light (work)" in tr.titles().values()
+      and "tiny" in tr.infos() and Z.load_info(tr.host, "tiny")["title"] == "Light (work)", (out, tr.titles()))
+check("pzmenu --rename: the list shows both", "Light (work) (tiny)" in tr.run("pzmenu")[1])
+j = json.loads(tr.run("pzmenu", "--json")[1])
+check("pzmenu --json: title and update_ready are there", [p["title"] for p in j["puzzles"]] == ["base", "Light (work)"] and all("update_ready" in p for p in j["puzzles"]))
+for bad in ("", " x", "x ", "a;b", "x" * 25, "a\nb", "\u00e9", "a\"b"):
+    check("pzmenu --rename: bad title %r" % bad, tr.run("pzmenu", "--rename", "tiny", bad)[0] == 2)
+check("pzmenu --rename: unknown puzzle", tr.run("pzmenu", "--rename", "nope", "x")[0] == 1)
+check("pzmenu --rename: another puzzle's title is refused", tr.run("pzmenu", "--rename", "tiny", "BASE")[0] == 1)
+check("pzmenu --rename: needs a name and a title", tr.run("pzmenu", "--rename", "tiny")[0] == 2)
+check("pzmenu --rename: a bad internal name", tr.run("pzmenu", "--rename", "../x", "y")[0] == 2)
+
+# GRUB entries
+tg = MSys([dep("1", BASE_REF, booted=True)])
+open(tg.root + C.CUSTOM_CFG, "w").write("set foo=1\n")
+tg.run("pzmenu", "--ask", "7")
+check("grub: no entries while no puzzle is kept", "New puzzle" not in open(tg.root + C.CUSTOM_CFG).read())
+tg.run("pzkeep", "base")
+txt = open(tg.root + C.CUSTOM_CFG).read()
+check("grub: keeping a puzzle adds both entries, once, own lines kept",
+      txt.count('menuentry "New puzzle"') == 1 and txt.count('menuentry "Manage puzzles"') == 1 and "set foo=1" in txt and txt.count(Z.MARK_A) == 1, txt)
+check("grub: the entries boot the default system's own kernel and initrd in text mode, into the screens",
+      "  linux /boot/ostree/default-%s/vmlinuz-1 " % ("1" * 64) in txt and "  initrd /boot/ostree/default-%s/initramfs-1.img\n" % ("1" * 64) in txt, txt)
+check("grub: both entries carry the unit and the screen, and no graphical words",
+      "systemd.unit=puzzle-menu.target puzzle.screen=new" in txt and "systemd.unit=puzzle-menu.target puzzle.screen=manage" in txt
+      and "initrd /boot/ostree/default-" in txt and "rhgb" not in txt and "plymouth.enable=0" in txt and "ostree=/ostree/boot.1/default/b0/0" in txt, txt)
+check("grub: nothing from a title or a recipe reaches the entries", "$(" not in txt and "`" not in txt and ";" not in txt.split(Z.MARK_A)[1])
+mt = [c for c in tg.runner.calls if c[0] == C.MOUNT]
+check("grub: /boot is made writable for the change only", mt[-2:] == [[C.MOUNT, "-o", "remount,rw", C.BOOT], [C.MOUNT, "-o", "remount,ro", C.BOOT]], mt)
+tg.runner.calls.clear()
+tg.run("pzkeep", "base")
+check("grub: nothing is written again when nothing changed", not [c for c in tg.runner.calls if c[0] == C.MOUNT])
+tg.run("pzmenu", "--no-ask")
+check("grub: --no-ask keeps the entries", "New puzzle" in open(tg.root + C.CUSTOM_CFG).read() and "timeout_style=hidden" in open(tg.root + C.CUSTOM_CFG).read())
+tz = two()
+Z.save_info(tz.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(tz.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+os.makedirs(tz.root + "/var/lib/containers", exist_ok=True)
+tz.run("pzmenu", "--ask", "5")
+check("grub: two kept puzzles show the entries", "Manage puzzles" in open(tz.root + C.CUSTOM_CFG).read())
+tz.run("pzdrop", "tiny", "--yes")
+check("grub: removing a puzzle keeps the entries while one is kept", "Manage puzzles" in open(tz.root + C.CUSTOM_CFG).read())
+shutil.rmtree(tz.root + Z.pdir("base"))
+check("grub: no kept puzzle, no entries", Z.sync_grub(tz.host) and "Manage puzzles" not in open(tz.root + C.CUSTOM_CFG).read())
+check("grub: no GRUB directory is not an error here", Z.sync_grub(Sys(TINY).host) is False)
+tb = MSys([dep("1", BASE_REF, booted=True)])
+Z.save_info(tb.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+open(tb.root + "/boot/loader/entries/ostree-1.conf", "w").write("title x\nlinux /boot/a\ninitrd /boot/b\noptions root=x $tuned_params ostree=/ostree/boot.1/default/b0/0\n")
+check("grub: boot options with a variable or a quote make no entries (nothing unsafe is copied)", Z.screen_entries(tb.host) == [])
+open(tb.root + "/boot/loader/entries/ostree-1.conf", "w").write("title x\nlinux /boot/a;b\ninitrd /boot/b\noptions root=x ostree=/ostree/boot.1/default/b0/0\n")
+check("grub: a kernel path with a ; makes no entries", Z.screen_entries(tb.host) == [])
+open(tb.root + "/boot/loader/entries/ostree-1.conf", "w").write("title x\nlinux /boot/a\ninitrd /boot/b\noptions root=x systemd.unit=evil.target ostree=/ostree/boot.1/default/b0/0\n")
+check("grub: a unit in the options is replaced by ours", "evil" not in " ".join(Z.screen_entries(tb.host)) and any("puzzle-menu.target" in l for l in Z.screen_entries(tb.host)))
+tf = two()
+Z.save_info(tf.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+check("grub: the entries follow the default system", "default-%s/vmlinuz-1" % ("1" * 64) in " ".join(Z.screen_entries(tf.host)))
+tf.runner.deps.insert(0, tf.runner.deps.pop(1))
+check("grub: when another system is first, the entries are about that one", "default-%s/vmlinuz-1" % ("2" * 64) in " ".join(Z.screen_entries(tf.host)))
+
+# --json of the other commands
+tj = two()
+Z.save_info(tj.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(tj.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+rc, out = tj.run("pzdrop", "tiny", "--yes", "--json")
+check("pzdrop --json", rc == 0 and json.loads(out) == {"ok": True, "removed": "tiny"}, out)
+rc, out = tj.run("pzdrop", "base", "--yes", "--json")
+check("pzdrop --json: an error is json too", rc == 1 and json.loads(out)["ok"] is False, out)
+rc, out = MSys([dep("1", BASE_REF, booted=True)]).run("pzkeep", "base", "--json")
+check("pzkeep --json", rc == 0 and json.loads(out) == {"ok": True, "name": "base"}, out)
+
+# pzsw --keep-default and pzup --check record
+class SwRunner(MenuRunner):
+    streams = []
+
+    def run(self, argv, **kw):
+        r = super().run(argv, **kw)
+        a = argv[1:]
+        if argv[0] == C.BOOTC and a[:1] in (["switch"], ["upgrade"]):
+            self.streams.append(kw.get("stream"))
+        if argv[0] == C.BOOTC and a[:1] in (["switch"], ["upgrade"]) and r.rc == 0:
+            self.deps.insert(0, dep("d" * 64, TINY_REF, tr="containers-storage", staged=True))
+        if argv[0] == C.OSTREE and a[:2] == ["admin", "finalize-staged"]:
+            if self.no_finalize:
+                return H.Result(1, "", "no")
+            for d in self.deps:
+                d.pop("staged", None)
+        return r
+    no_finalize = False
+
+
+def swsys(no_finalize=False):
+    s = MSys([dep("1", BASE_REF, booted=True, pinned=True)])
+    s.runner = SwRunner(s.runner.deps)
+    s.runner.no_finalize = no_finalize
+    s.host.runner = s.runner
+    Z.save_info(s.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+    pz = Sys(PLASMA)
+    open(s.root + C.RECIPE_PATH, "w").write(PLASMA)
+    s.run("pznew", "tiny", "--desktop", "tiny", "--shell", "zsh")
+    s.run("pzmk", "--yes", "--tools-image", "localhost/tools:1", "--puzzle", "tiny")
+    s.runner.images.add(C.IMAGE + "-tiny:current")
+    return s
+
+
+sk = swsys()
+rc, out = sk.run("pzsw", "--puzzle", "tiny", "--keep-default")
+d0 = sk.runner.deps
+check("pzsw --keep-default: the new puzzle is in the boot menu, pinned, and the old default still starts first",
+      rc == 0 and len(d0) == 2 and d0[0].get("booted") and d0[1]["ref"] == TINY_REF and d0[1]["pinned"] and not d0[1].get("staged")
+      and "is in the boot menu now" in out, (out, d0))
+check("pzsw --keep-default: it is marked kept", Z.load_info(sk.host, "tiny")["kept"])
+sk2 = swsys(no_finalize=True)
+rc, out = sk2.run("pzsw", "--puzzle", "tiny", "--keep-default")
+check("pzsw --keep-default: if it cannot be put in the menu now it says it starts after the restart", rc == 0 and "after the next restart" in out, out)
+check("pzsw --keep-default: needs a puzzle name", sk2.run("pzsw", "--keep-default")[0] == 2)
+sk3 = swsys()
+rc, out = sk3.run("pzsw", "--puzzle", "tiny", "--keep-default", "--json")
+check("pzsw --json: clean json, bootc output is not streamed", rc == 0 and json.loads(out)["in_boot_menu"] is True and sk3.runner.streams[-1] is False, out)
+
+tu = Sys(TINY)
+mk(tu, "--yes", "--tools-image", "localhost/tools:1")
+tu.run("pzsw")
+os.makedirs(tu.root + "/etc/puzzle", exist_ok=True)
+rc, out = tu.run("pzup", "--check", "--tools-image", "localhost/tools:1", "--json")
+check("pzup --check --json: nothing to do", rc == 0 and json.loads(out) == {"ok": True, "needed": False, "updated": False}, out)
+check("pzup: the check is remembered, not an update", Z.update_ready(tu.state()) is False and tu.state()["update_check"]["needed"] is False)
+st = tu.state()
+st["update_check"] = {"time": int(time.time()), "needed": True}
+check("update_ready: a newer check that says yes", Z.update_ready(st))
+st["update_check"]["time"] = 1
+st["built"]["time"] = 5
+check("update_ready: a check older than the last build says nothing", not Z.update_ready(st))
+check("update_ready: no check, no claim", not Z.update_ready({}))
+
+# jobs
+check("jobs: progress goes forward with the output", [round(jobs.progress_of(t)[1], 2) for t in
+      ("", "pulling x", "pulling x\nbuilding y", "building y\nSTEP 5/10: RUN", "checking the built image", "staging a")] == [0.02, 0.1, 0.3, 0.55, 0.85, 0.92])
+check("jobs: a line with control characters is shown safely", jobs.progress_of("pulling\n\x1b[2Jx\x07")[2] == "?[2Jx?")
+jw = Sys(PLASMA)
+jw.runner.build_rc = 1
+jw.run("pznew", "games", "--recipe", RF)
+jw.runner.images.add("x")
+jobs.start(jw.host, "games", "new", spawn=lambda n, k: None)
+so = sys.stdout
+sys.stdout = io.StringIO()
+try:
+    rcj = jobs.work(jw.host, "games", "new")
+finally:
+    sys.stdout = so
+jd = jobs.read(jw.host, "games")
+check("jobs: a failed build says so, in plain words, and changes nothing", rcj == 1 and jd["state"] == "failed" and "Nothing was changed" in jd["error"] and "build failed" in jd["error"], jd)
+check("jobs: a failed new puzzle leaves no trace", not os.path.exists(jw.root + Z.pdir("games")) and C.IMAGE + "-games:next" not in jw.runner.images)
+jc = Sys(TINY)
+jc.run("pznew", "games", "--recipe", RF)
+Z.save_info(jc.host, dict(Z.load_info(jc.host, "games"), kept=True))
+jc.host.recipe_path = Z.pdir("games") + "/recipe"
+old = open(jc.root + Z.pdir("games") + "/recipe").read()
+store.save_recipe(jc.host, R.parse(PLASMA))
+jc.host.recipe_path = None
+jc.runner.build_rc = 1
+jobs.start(jc.host, "games", "change", spawn=lambda n, k: None, old_recipe=old, recipe_path=Z.pdir("games") + "/recipe")
+sys.stdout = io.StringIO()
+try:
+    rcj = jobs.work(jc.host, "games", "change")
+finally:
+    sys.stdout = so
+check("jobs: a failed change gives the old recipe back", rcj == 1 and open(jc.root + Z.pdir("games") + "/recipe").read() == old and os.path.exists(jc.root + Z.pdir("games")))
+check("jobs: a dead worker is reported as failed", (lambda: (jobs.write(jc.host, "ghost", {"name": "ghost", "kind": "update", "state": "running", "pid": 99999999}),
+      setattr(jc.host, "rootless", False), jobs.all_jobs(jc.host)["ghost"]["state"], setattr(jc.host, "rootless", True))[2])() == "failed")
+check("jobs: only known kinds are run", raises(lambda: PZUI.main(jc.host, ["--job", "x", "rm -rf"]), PzError, "unknown"))
+check("pzui: no other arguments", raises(lambda: PZUI.main(jc.host, ["--foo"]), PzError, "no arguments"))
+
+# files of the screens
+for c in ("pznew", "pzui"):
+    t = open(os.path.join(SF, "usr/bin", c)).read()
+    check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t
+          and 'cli.main("%s")' % c in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
+SD = os.path.join(SF, "usr/lib/systemd/system")
+mt, ms = open(SD + "/puzzle-menu.target").read(), open(SD + "/puzzle-menu.service").read()
+check("unit puzzle-menu.target: needs multi-user (network, tty), no graphical session", "Requires=multi-user.target" in mt and "graphical" not in mt and "Wants=puzzle-menu.service" in mt)
+check("unit puzzle-menu.service: owns tty1 and asks for a login", "Conflicts=getty@tty1.service" in ms and "TTYPath=/dev/tty1" in ms and "ExecStart=/usr/lib/puzzle/menu-login" in ms
+      and "WantedBy=puzzle-menu.target" in ms and "network-online.target" in ms)
+ml = open(os.path.join(SF, "usr/lib/puzzle/menu-login")).read()
+check("menu-login: PAM, wheel only, never root, restarts afterwards", 'pam_authenticate' in ml and '"wheel"' in ml and "p.pw_uid != 0" in ml and "reboot" in ml and ml.startswith("#!/usr/bin/python3 -I"))
+subprocess.run([sys.executable, "-c", "import ast,sys;ast.parse(open(sys.argv[1]).read())", os.path.join(SF, "usr/lib/puzzle/menu-login")], check=True)
+de = open(os.path.join(SF, "usr/share/applications/puzzles.desktop")).read()
+check("desktop entry Puzzles: opens pzui in kitty, icon puzzleos", "Name=Puzzles" in de and "Exec=kitty --title Puzzles /usr/bin/pzui" in de and "Icon=puzzleos\n" in de
+      and os.path.exists(os.path.join(SF, "usr/share/icons/hicolor/scalable/apps/puzzleos.svg")))
+check("every new file of the screens is in the tools list", all(p in C.TOOLS for p in ("/usr/bin/pznew", "/usr/bin/pzui", "/usr/lib/systemd/system/puzzle-menu.target",
+      "/usr/lib/systemd/system/puzzle-menu.service", "/usr/share/applications/puzzles.desktop", "/usr/lib/puzzle")))
 
 # ---- files of the feature
 for c in ("pzkeep", "pzmenu", "pzdrop", "pzsync"):

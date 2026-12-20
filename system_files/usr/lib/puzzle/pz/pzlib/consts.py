@@ -35,7 +35,7 @@ TOOLS = [
     "/usr/bin/flpkg", "/usr/bin/put", "/usr/bin/pry",
     "/usr/bin/pzinit", "/usr/bin/pzls", "/usr/bin/pzcat", "/usr/bin/pzadd", "/usr/bin/pzrm", "/usr/bin/pzdump",
     "/usr/bin/pzmk", "/usr/bin/pzsw", "/usr/bin/pzup", "/usr/bin/pzback",
-    "/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync",
+    "/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync", "/usr/bin/pznew", "/usr/bin/pzui",
     "/usr/lib/pry", "/usr/lib/put", "/usr/lib/puzzle", "/usr/libexec/put", "/usr/libexec/puzzleos-flatpak-preinstall",
     "/usr/lib/sysctl.d", "/usr/lib/bootc",
     "/usr/lib/systemd/system/put-auto.service", "/usr/lib/systemd/system/put-auto.timer",
@@ -44,6 +44,8 @@ TOOLS = [
     "/usr/lib/systemd/system/puzzleos-flatpak-preinstall.service",
     "/usr/lib/systemd/system/puzzle-sync.service", "/usr/lib/systemd/system/puzzle-sync.path",
     "/usr/lib/systemd/system/puzzle-sync-save.service",
+    "/usr/lib/systemd/system/puzzle-menu.target", "/usr/lib/systemd/system/puzzle-menu.service",
+    "/usr/share/applications/puzzles.desktop",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.service",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.path",
     "/usr/share/puzzleos", "/usr/share/put", "/usr/share/puzzle", "/usr/share/doc/pry", "/usr/share/man/man7",
@@ -60,6 +62,7 @@ CUSTOM_CFG = "/boot/grub2/custom.cfg"
 OSTREE_BOOT = "/ostree"
 MAX_PUZZLES = 6
 BOOT_NEED = 350 << 20
+DOWNLOAD_PER_PACKAGE = 40 << 20
 STALE_DAYS = 14
 ASK_MAX = 3600
 CARRY_FILES = ["/etc/hostname", "/etc/locale.conf", "/etc/vconsole.conf", "/etc/X11/xorg.conf.d/00-keyboard.conf"]
@@ -81,6 +84,7 @@ MAX_PATH_DEPTH = 12
 
 # ---- patterns (fullmatch only)
 RE_NAME = re.compile(r"[a-z]([a-z0-9-]{0,22}[a-z0-9])?")
+RE_TITLE = re.compile(r"[A-Za-z0-9]([ A-Za-z0-9._()+-]{0,22}[A-Za-z0-9.)])?")
 RE_OPT_KEY = re.compile(r"[a-z]([a-z0-9-]{0,22}[a-z0-9])?")
 RE_OPT_VALUE = re.compile(r"[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?")
 RE_PACKAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,99}")

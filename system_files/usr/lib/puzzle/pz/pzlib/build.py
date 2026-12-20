@@ -80,6 +80,15 @@ def space_needed(host, plan, refs):
     return need
 
 
+def estimate(host, plan, refs):
+    """What a build will cost, before anything is pulled: bytes to download and bytes of disk."""
+    down = C.DOWNLOAD_PER_PACKAGE * len(plan.packages)
+    for what, ref in sorted(refs.items()):
+        if not image_exists(host, ref):
+            down += PULL_ESTIMATE[what]
+    return {"download": down, "space": space_needed(host, plan, refs) + SYSROOT_EXTRA}
+
+
 def check_space(host, plan, refs):
     need = space_needed(host, plan, refs)
     free = host.free_bytes(storage_dir(host))
@@ -143,7 +152,7 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     say("building %s (this takes a while; the log is %s)" % (tag(host, C.TAG_NEXT), Z.log_file(host)))
     with open(logp, "w") as log:
         r = host.run([C.PODMAN, "build", "--pull=never", "--tag", tag(host, C.TAG_NEXT), "--file", bdir + "/Containerfile",
-                      bdir], stream=True, log=log)
+                      bdir], stream=stream, log=log)
         if r.rc != 0:
             host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_NEXT)])
             raise PzError("the build failed (podman exit %d). Your last good image is unchanged. Log: %s" % (r.rc, Z.log_file(host)), 4)
