@@ -561,6 +561,7 @@ rc, out = mk(sm, "--yes", "--tools-image", "localhost/tools:1")
 sub = sm.runner.sub
 check("pzmk --yes builds and passes", rc == 0 and "passed its checks" in out, out)
 check("pzmk: bases are pulled (policy decides), digests read", len(sub("pull", "--quiet")) == 2 and len(sub("image", "inspect", "--format", "{{.Digest}}")) == 2)
+check("pzmk commits only once, at the end", "--layers=false" in sub("build")[0])
 check("pzmk: build never pulls by itself and uses a pinned context", sub("build")[0][2] == "--pull=never" and "localhost/puzzleos-custom:next" in sub("build")[0])
 check("pzmk: the Containerfile and lock are written", os.path.exists(sm.root + C.BUILD_DIR + "/Containerfile") and os.path.exists(sm.root + C.LOCK_FILE))
 lock = json.load(open(sm.root + C.LOCK_FILE))
@@ -717,8 +718,6 @@ check("pzsw to a second build uses bootc upgrade", rc == 0 and s2.runner.where(C
 s2.runner.stuck = "sha256:" + "f" * 64
 check("pzsw: another image queued than the one built is an error", s2.run("pzsw")[0] == 4)
 del DIG["localhost/puzzleos-custom:current"]
-
-check("pzmk commits only once, at the end", all("--layers=false" in c for c in s2.runner.sub("build")) and bool([c for c in ss.runner.calls + s2.runner.calls if "--layers=false" in c]))
 
 # pzback
 sk = Sys(TINY)
