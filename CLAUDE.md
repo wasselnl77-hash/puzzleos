@@ -109,7 +109,7 @@ Keep the "State" and "Next" sections current after every round.
 - PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
   second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
   gaming/dev/office/zsh/fish builds, the timer. Since 2026-12-20 also gnome, cinnamon, cosmic, xfce, sway, none (proven in the VM), niri (compositor starts, picture never seen: no GPU in the VM), bluetooth, printing (built only), and `package`/`flatpak` recipe lines. Next: `puzzle install` on the ISO + last steps.
-  Passwords: cinnamon and xfce use oo7 (unlocked by lightdm, proven in the VM), sway, tiny and niri have no secret service yet. First second puzzle on a real laptop: cinnamon, 2026-12-20, worked.
+  Passwords: cinnamon and xfce use oo7 (unlocked by lightdm, proven in the VM), sway, tiny, niri, cosmic and none have no secret service ON PURPOSE (user, 2026-12-20: adding it by hand is the point); the handbook says how. First second puzzle on a real laptop: cinnamon, 2026-12-20, worked.
 - USER RULE: usage is tight. Few or no code comments, short output, read parts of files (also in agent briefs).
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh

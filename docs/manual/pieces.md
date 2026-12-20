@@ -211,6 +211,13 @@ menu: shown for 120 seconds, then the default starts
   there and not given to new ones, but stays in the others until you delete it there too. Admin rights you take away
   and Wi-Fi networks you delete are gone in all of them.
 - `pzsw` warns when the running system is not kept: after the next update it would disappear from the menu.
+- Password storage: plasma, gnome, cinnamon and xfce bring a service that keeps passwords for programs. tiny, sway,
+  niri, cosmic and none do not, on purpose: adding one is your part. The packages are `oo7-daemon` (the service) and
+  `pam_oo7` (unlocks it with your login password), so `package oo7-daemon` and `package pam_oo7` in the recipe. Then
+  start `oo7-daemon.service` as a user service at login, and add `pam_oo7.so` to the `auth` and `session` lines of
+  your login's file in `/etc/pam.d` (`greetd` for tiny, sway and niri, `login` for none). We have tested oo7 in
+  cinnamon and xfce only. Keep a text console open while you edit PAM
+  files: a mistake there can lock you out.
 - Browsers: the home folder is shared, but desktops keep saved passwords in different services (KWallet in Plasma,
   another one elsewhere). A browser that finds no key for its saved logins may make a new one and log you out of
   websites, in the other puzzle too. To be safe, use a browser profile of its own in each puzzle with a different
