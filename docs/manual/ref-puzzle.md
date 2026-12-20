@@ -23,7 +23,7 @@ puzzle install base [--dry-run] [--image REF]
 |---|---|
 | `puzzle`, `puzzle help`, `puzzle -h`, `puzzle --help` | Print the help text. Exit code 0. |
 | `puzzle install base` | The guided installer (screens, below). |
-| `puzzle install` | Says that building your own system is not ready yet. Exit code 0. Installs nothing. |
+| `puzzle install` | Prints the steps of the manual installation, in order. Exit code 0. Installs nothing. The steps are the programs of [Install by hand](ref-install-by-hand.md). |
 | `puzzle wifi` | Connect to a Wi-Fi network without the installer. |
 
 ### Options of `puzzle install base`
@@ -333,7 +333,7 @@ with the network cut in the middle. Not tested: Wi-Fi, real disks. See [Known pr
 
 | Code | Meaning |
 |---|---|
-| 0 | Help, the "not ready" text, a made Wi-Fi connection, or a normal end of the installer. |
+| 0 | Help, the list of manual steps, a made Wi-Fi connection, or a normal end of the installer. |
 | 1 | Not root; no signature rule; `puzzle wifi` failed or was cancelled; the installer stopped with an error. |
 | 2 | Unknown command, subcommand or option. |
 | 130 | Ctrl-C. |

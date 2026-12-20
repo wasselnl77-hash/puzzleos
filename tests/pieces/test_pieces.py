@@ -84,6 +84,9 @@ class FakeRunner:
             if stream and log:
                 log.write("fake build output\n")
             return H.Result(self.build_rc)
+        if argv[0] == C.FINDMNT:
+            fs = getattr(self, "findmnt_fs", None)
+            return H.Result(1 if fs is None else 0, "" if fs is None else fs + "\n")
         if argv[0] == C.DNF5:
             return H.Result(0, "".join(x + "\n" for x in a[a.index("--queryformat") + 2:] if x not in self.unknown))
         if argv[0] == C.FLATPAK:
@@ -892,7 +895,7 @@ finally:
 check("hardening: and honoured for an ordinary user (so tests work)", hn.root == "/tmp/evil" and hn.rootless is True)
 del os.environ["PZ_ROOT"], os.environ["PZ_ROOTLESS"]
 check("hardening: the runner refuses programs that are not compiled in", raises(lambda: H.RealRunner().run(["/bin/sh", "-c", "id"]), PzError))
-check("hardening: the runner only knows podman, bootc, systemctl, ostree, mount, dnf5 and flatpak", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount", "/usr/bin/dnf5", "/usr/bin/flatpak"})
+check("hardening: the runner only knows podman, bootc, systemctl, ostree, mount, dnf5, flatpak and findmnt", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount", "/usr/bin/dnf5", "/usr/bin/flatpak", "/usr/bin/findmnt"})
 for c in ("pzinit", "pzls", "pzcat", "pzadd", "pzrm", "pzdump", "pzmk", "pzsw", "pzup", "pzback"):
     t = open(os.path.join(SF, "usr/bin", c)).read()
     check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t and "cli.main(" in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
@@ -1651,6 +1654,35 @@ for u in ("puzzle-sync.service", "puzzle-sync.path"):
     check("unit %s is enabled by a link in the image" % u, os.readlink(SD + "/multi-user.target.wants/" + u) == "../" + u)
 check("every new file is in the tools list for other bases", all(p in C.TOOLS for p in ("/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync",
       "/usr/lib/systemd/system/puzzle-sync.service", "/usr/lib/systemd/system/puzzle-sync.path", "/usr/lib/systemd/system/puzzle-sync-save.service")))
+
+# the console ISO: the build must go to a disk, not to memory
+def live_sys(fs):
+    sl = Sys(TINY)
+    os.makedirs(sl.root + "/etc/puzzle", exist_ok=True)
+    open(sl.root + "/etc/puzzle/live", "w").write("console\n")
+    sl.runner.findmnt_fs = fs
+    return sl
+
+
+for what, fs in (("is not a mount point", None), ("is in memory (tmpfs)", "tmpfs"), ("is an overlay", "overlay")):
+    sl = live_sys(fs)
+    rc, out = sl.run("pzmk", "--yes", "--tools-image", "localhost/tools:1")
+    check("pzmk on the console refuses when /var/lib/containers %s" % what, rc == 1 and "error[I0118]" in out and not sl.runner.sub("pull") and not sl.runner.sub("build"), out)
+sl = live_sys("btrfs")
+rc, out = sl.run("pzmk", "--yes", "--tools-image", "localhost/tools:1")
+check("pzmk on the console builds when /var/lib/containers is a btrfs mount", rc == 0 and "passed its checks" in out, out)
+check("pzmk on the console makes the temporary directory on that disk", os.path.isdir(sl.root + "/var/lib/containers/pz-tmp"))
+sl = live_sys("tmpfs")
+rc, out = sl.run("pzmk", "--plan")
+check("pzmk --plan on the console needs no disk", rc == 0 and "plan:" in out, out)
+sn = Sys(TINY)
+sn.runner.findmnt_fs = "tmpfs"
+check("pzmk on an installed system does not look at the storage mount", sn.run("pzmk", "--yes", "--tools-image", "localhost/tools:1")[0] == 0)
+check("the real runner gives podman a temporary directory on the disk, on the console only",
+      H.RealRunner(tmpdir="/var/lib/containers/pz-tmp").env()["TMPDIR"] == "/var/lib/containers/pz-tmp" and "TMPDIR" not in H.RealRunner().env())
+pi = Sys(None, interactive=True, answers="8\n\n\n")
+rc, out = pi.run("pzinit")
+check("pzinit: the extras list leaves out the internal pieces", rc == 0 and "lean" not in out.split("extra pieces:")[1] and "xlogin" not in out.split("extra pieces:")[1], out)
 
 shutil.rmtree(tmp, ignore_errors=True)
 from pzlib import jobs as JB  # noqa: E402

@@ -37,7 +37,7 @@ each screen a line names the keys that work there.
 PuzzleOS
 
   puzzle install base     the ready-made desktop: a few questions, done in 15 to 40 minutes
-  puzzle install          build your own system, piece by piece (not ready yet)
+  puzzle install          build your own system by hand, piece by piece
   puzzle wifi             connect to Wi-Fi (the installer asks too)
   puzzle help             all commands
 
@@ -54,7 +54,8 @@ puzzle install base
 
 Notes on that screen:
 
-- `puzzle install` without `base` prints that the manual installation is not ready and does nothing else.
+- `puzzle install` without `base` prints the steps of the manual installation and does nothing else. They are on the
+  page [Install by hand](install-by-hand.md).
 - `puzzle help` prints a short list of the commands. This handbook is not on the stick.
 - Ctrl+Alt+F2 to F6 open more consoles: log in as `root`, there is no password on the stick.
 - Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it

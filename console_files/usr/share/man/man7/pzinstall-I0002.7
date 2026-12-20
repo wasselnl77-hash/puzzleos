@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0002" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0002 \- not running as root
+.SH MEANING
+.PP
+The program was not started by root.
+.SH STEP
+.PP
+\fBany\fR.
+.SH RATIONALE
+.PP
+Every step writes to disks, mounts or the new system\(aqs files.
+.SH STATE
+.PP
+The program reads: geteuid(2).
+.SH RESOLUTION
+.PP
+Run it as root. The console logs in as root by itself.
+.SH VERIFICATION
+.PP
+\fBid \-u\fR prints 0.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

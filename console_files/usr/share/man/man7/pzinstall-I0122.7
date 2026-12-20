@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0122" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0122 \- /boot of the target is not a separate ext4 file system
+.SH MEANING
+.PP
+/boot of the target is not a mount of a separate ext4 file system.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+The boot loader reads the kernel and the boot entries from there; PuzzleOS keeps them on ext4, apart from the root.
+.SH STATE
+.PP
+The program reads: findmnt \-M TARGET/boot.
+.SH RESOLUTION
+.PP
+\fBmkfs.ext4\fR on a 2 GiB partition and \fBmount \-\-mkdir DEVICE /mnt/boot\fR.
+.SH VERIFICATION
+.PP
+\fBfindmnt \-no FSTYPE \-M /mnt/boot\fR prints ext4.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

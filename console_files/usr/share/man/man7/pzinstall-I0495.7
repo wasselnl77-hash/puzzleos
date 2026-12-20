@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0495" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0495 \- target could not be released
+.SH MEANING
+.PP
+\fBumount\fR or \fBcryptsetup close\fR failed after the seal was written. The note names the command.
+.SH STEP
+.PP
+\fBpzseal\fR.
+.SH RATIONALE
+.PP
+The disk must be released before the computer restarts, or the last writes may not have reached it.
+.SH STATE
+.PP
+The program reads: exit status of umount and cryptsetup close.
+.SH RESOLUTION
+.PP
+Leave \fBpzroot\fR, then \fBumount \-R /mnt\fR, \fBumount /var/lib/containers\fR, \fBcryptsetup close NAME\fR. \fBfuser \-vm /mnt\fR shows who holds it.
+.SH VERIFICATION
+.PP
+\fBfindmnt /mnt\fR prints nothing.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

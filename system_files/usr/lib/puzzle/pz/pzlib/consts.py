@@ -24,6 +24,7 @@ OSTREE = "/usr/bin/ostree"
 DNF5 = "/usr/bin/dnf5"
 FLATPAK = "/usr/bin/flatpak"
 MOUNT = "/usr/bin/mount"
+FINDMNT = "/usr/bin/findmnt"
 SAFE_PATH = "/usr/sbin:/usr/bin"
 
 OFFICIAL = "ghcr.io/wasselnl77-hash/puzzleos:latest"

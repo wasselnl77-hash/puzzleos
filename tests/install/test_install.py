@@ -447,13 +447,14 @@ class PolicyTest(unittest.TestCase):
     def test_post_install_script_syntax(self):
         subprocess.run(["sh", "-n", os.path.join(LIB, "post-install.sh")], check=True)
 
-    def test_install_without_args_is_honest(self):
+    def test_install_without_args_lists_the_manual_steps(self):
         import io
         import contextlib
         b = io.StringIO()
         with contextlib.redirect_stdout(b):
             self.assertEqual(cli.cmd_install([]), 0)
-        self.assertIn("not ready yet", b.getvalue())
+        self.assertIn("nothing is done for you", b.getvalue())
+        self.assertIn("pzseal", b.getvalue())
         self.assertIn("puzzle install base", b.getvalue())
 
 

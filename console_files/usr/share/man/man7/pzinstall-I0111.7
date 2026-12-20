@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0111" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0111 \- target is not a mount point
+.SH MEANING
+.PP
+The path is not a mount point.
+.SH STEP
+.PP
+\fBpzdd\fR, \fBpzroot\fR, \fBpzarg\fR, \fBpzck\fR, \fBpzseal\fR.
+.SH RATIONALE
+.PP
+Every step works on the file systems you mounted. A directory that only looks like one would be written to the memory of the console.
+.SH STATE
+.PP
+The program reads: findmnt \-M TARGET.
+.SH RESOLUTION
+.PP
+Mount the target (see \fBpzinstall\fR(7)).
+.SH VERIFICATION
+.PP
+\fBfindmnt \-M /mnt\fR prints one line.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

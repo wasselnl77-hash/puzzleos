@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0124" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0124 \- target is not empty
+.SH MEANING
+.PP
+The target holds something else than the empty mount points.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+\fBbootc install to\-filesystem\fR expects an empty file system. What is there would be mixed into the new system.
+.SH STATE
+.PP
+The program reads: directory listing of TARGET.
+.PP
+Allowed: lost+found, boot, and below boot only lost+found and efi.
+.SH RESOLUTION
+.PP
+Mount the right subvolume, or empty it.
+.SH VERIFICATION
+.PP
+\fBls \-A /mnt\fR prints only \fBboot\fR (and lost+found).
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

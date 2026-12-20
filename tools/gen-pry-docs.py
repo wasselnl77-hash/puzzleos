@@ -369,8 +369,8 @@ def man_line(s):
     return ("\\&" + s) if s[:1] in (".", "'") else s
 
 
-def to_man(name, section, title, intro, body_blocks):
-    out = ['.TH "%s" "%s" "%s" "PuzzleOS" "pry"' % (name.upper(), section, DATE), ".SH NAME",
+def to_man(name, section, title, intro, body_blocks, manual="pry"):
+    out = ['.TH "%s" "%s" "%s" "PuzzleOS" "%s"' % (name.upper(), section, DATE, manual), ".SH NAME",
            "%s \\- %s" % (man_esc(name), man_esc(title))]
     for kind, val in intro + body_blocks:
         if kind == "h":

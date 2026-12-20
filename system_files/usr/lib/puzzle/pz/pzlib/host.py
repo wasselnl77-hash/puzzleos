@@ -9,7 +9,7 @@ import sys
 from . import consts as C
 from .errors import PzError
 
-ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT, C.DNF5, C.FLATPAK)
+ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT, C.DNF5, C.FLATPAK, C.FINDMNT)
 
 
 class Result:
@@ -20,8 +20,9 @@ class Result:
 class RealRunner:
     """The only place where programs are started. argv[0] must be one of the compiled-in absolute paths; no shell."""
 
-    def __init__(self, rootless=False):
+    def __init__(self, rootless=False, tmpdir=None):
         self.rootless = rootless
+        self.tmpdir = tmpdir
 
     def env(self):
         env = {"PATH": C.SAFE_PATH, "LC_ALL": "C"}
@@ -31,6 +32,8 @@ class RealRunner:
                     env[k] = os.environ[k]
         else:
             env["HOME"] = "/root"
+        if self.tmpdir:
+            env["TMPDIR"] = self.tmpdir
         return env
 
     def run(self, argv, stream=False, log=None, stdin=None, timeout=None):
@@ -74,7 +77,8 @@ class Host:
             root = os.environ.get("PZ_ROOT", "")
             rootless = os.environ.get("PZ_ROOTLESS") == "1"
             return cls(root=root, rootless=rootless or bool(root))
-        return cls()
+        live = os.path.exists("/etc/puzzle/live")
+        return cls(runner=RealRunner(tmpdir="/var/lib/containers/pz-tmp") if live else None)
 
     def path(self, p):
         assert p.startswith("/")

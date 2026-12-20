@@ -5,8 +5,12 @@ here=$(cd "$(dirname "$0")" && pwd); root=$here/../..
 fail=0
 python3 -B -W ignore "$here/test_install.py" || fail=1
 bash "$here/negative-control.sh" || fail=1
+python3 -B -W ignore "$here/test_manual.py" || fail=1
+bash "$here/negative-control-manual.sh" || fail=1
+python3 "$root/tools/gen-install-docs.py" --check || fail=1
 for f in "$root"/console_files/build.sh "$root"/tests/install/*.sh; do bash -n "$f" || fail=1; done
 sh -n "$root/console_files/usr/lib/puzzle/post-install.sh" || fail=1
+for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl; do python3 -m py_compile "$root/console_files/usr/bin/$c" || fail=1; done
 sh -n "$root/console_files/system_files/etc/profile.d/puzzleos-console.sh" || fail=1
 python3 -m py_compile "$root"/console_files/usr/lib/puzzle/puzzlelib/*.py "$root"/console_files/usr/bin/puzzle || fail=1
 find "$root/console_files" -name __pycache__ -prune -exec rm -rf {} +

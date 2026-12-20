@@ -1,0 +1,68 @@
+.TH "PZINSTALL-ERRORS" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-errors \- the diagnostics of the manual installation
+.SH DESCRIPTION
+.PP
+Every diagnostic of the manual installation has a code, a page and a place in the sequence of steps.
+.IP \(bu 3
+\fBI0001\fR  malformed invocation (any)
+.IP \(bu 3
+\fBI0002\fR  not running as root (any)
+.IP \(bu 3
+\fBI0010\fR  no wireless device (wlctl)
+.IP \(bu 3
+\fBI0011\fR  network not in the scan results (wlctl)
+.IP \(bu 3
+\fBI0012\fR  association failed (wlctl)
+.IP \(bu 3
+\fBI0104\fR  trust anchor not established (pzkey)
+.IP \(bu 3
+\fBI0106\fR  signing key of the console differs from the key of the new system (pzkey)
+.IP \(bu 3
+\fBI0111\fR  target is not a mount point (pzdd, pzroot, pzarg, pzck, pzseal)
+.IP \(bu 3
+\fBI0112\fR  no built image (pzdd)
+.IP \(bu 3
+\fBI0113\fR  recipe changed since the build (pzdd)
+.IP \(bu 3
+\fBI0118\fR  build storage is not on a disk file system (pzmk, pzdd)
+.IP \(bu 3
+\fBI0119\fR  build storage and target are on different file systems (pzdd)
+.IP \(bu 3
+\fBI0121\fR  root file system of the target is not btrfs (pzdd)
+.IP \(bu 3
+\fBI0122\fR  /boot of the target is not a separate ext4 file system (pzdd)
+.IP \(bu 3
+\fBI0123\fR  /boot/efi of the target is not a FAT file system (pzdd)
+.IP \(bu 3
+\fBI0124\fR  target is not empty (pzdd)
+.IP \(bu 3
+\fBI0130\fR  bootc install failed (pzdd)
+.IP \(bu 3
+\fBI0140\fR  no deployment found at the target (pzroot, pzarg, pzck)
+.IP \(bu 3
+\fBI0151\fR  recipe of the new system differs from the recipe that was built (pzck)
+.IP \(bu 3
+\fBI0217\fR  kernel command line does not resolve a root (pzarg, pzck)
+.IP \(bu 3
+\fBI0223\fR  no bootable entry references the deployed kernel (pzck)
+.IP \(bu 3
+\fBI0226\fR  no firmware boot entry loads the boot loader (pzck)
+.IP \(bu 3
+\fBI0331\fR  no principal can elevate (pzck)
+.IP \(bu 3
+\fBI0332\fR  no account has a usable password (pzck)
+.IP \(bu 3
+\fBI0351\fR  fstab entry does not resolve (pzck)
+.IP \(bu 3
+\fBI0360\fR  put is in the recipe, /var/home is not a subvolume (pzck)
+.IP \(bu 3
+\fBI0490\fR  verification stale (seal window elapsed) (pzseal)
+.IP \(bu 3
+\fBI0491\fR  no passing verification (pzseal)
+.IP \(bu 3
+\fBI0492\fR  state changed since verification (pzseal)
+.IP \(bu 3
+\fBI0495\fR  target could not be released (pzseal)
+.PP
+The page of a code is \fBpzinstall\-CODE\fR(7), for example \fBpzinstall\-I0217\fR(7), and /usr/share/doc/puzzle/pzinstall\-CODE.md.

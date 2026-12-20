@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0331" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0331 \- no principal can elevate
+.SH MEANING
+.PP
+Nobody on the new system can become administrator.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A user you create has no rights beyond their own files. If nobody can elevate, nothing on the system can be changed afterwards, updates included.
+.SH STATE
+.PP
+The program reads: passwd, shadow, group and sudoers of the new system.
+.PP
+Satisfied when root has a password hash, or a member of the group wheel (or a user named in sudoers) has one and sudoers has an active rule for it. \fB%wheel ALL=(ALL) ALL\fR is active in the image.
+.SH RESOLUTION
+.PP
+Inside \fBpzroot\fR: \fBusermod \-aG wheel NAME\fR and \fBpasswd NAME\fR; \fBvisudo\fR shows the rules.
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0331.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

@@ -11,13 +11,26 @@ from . import engine, validate, wifi
 HELP = """puzzle - the PuzzleOS console tools
 
   puzzle install base     the ready-made desktop: a few questions, done in about 10 minutes
-  puzzle install          build your own system, piece by piece (not ready yet)
+  puzzle install          build your own system by hand, piece by piece
   puzzle wifi             connect to a Wi-Fi network
   puzzle help             this text
 
 Start with `puzzle install base`. It asks everything it needs and erases nothing
 before you typed the name of the disk.
 """
+MANUAL = """\
+puzzle install: nothing is done for you. The steps, in order (man pzinstall has them with their reasons):
+
+  network       wlctl  ping
+  disk          lsdk  fdisk  cryptsetup  mkfs.fat  mkfs.ext4  mkfs.btrfs  btrfs  mount
+  recipe        pzinit  pzls  pzcat  pzadd  pzrm  pzdump
+  build         pzmk
+  write         pzdd
+  inside        pzroot
+  last steps    pzkey  pzarg  efibootmgr  useradd  passwd  usermod  visudo  systemctl  systemd-firstboot  pzck  pzseal
+
+Every diagnostic has a page: man pzinstall-I0217 (and so on).
+The ready-made desktop with a few questions instead: puzzle install base"""
 LOGO = "/usr/share/puzzleos/fastfetch-logo.txt"
 
 
@@ -51,8 +64,7 @@ class FakeRunner:
 
 def cmd_install(args):
     if not args:
-        print("The manual installation (build your own system piece by piece) is not ready yet.\n"
-              "Use `puzzle install base` for the guided installer.")
+        print(MANUAL)
         return 0
     if args[0] != "base":
         print("Unknown: puzzle install %s\nTry `puzzle install base`." % args[0], file=sys.stderr)

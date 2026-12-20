@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0112" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0112 \- no built image
+.SH MEANING
+.PP
+There is no image that \fBpzmk\fR built and checked, or it is not in the image storage any more.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+\fBpzdd\fR writes the image that \fBpzmk\fR built, never an image from anywhere else.
+.SH STATE
+.PP
+The program reads: /var/lib/puzzle/state.json and podman image exists.
+.SH RESOLUTION
+.PP
+Run \fBpzmk\fR again.
+.SH VERIFICATION
+.PP
+\fBpodman image exists localhost/puzzleos\-custom:current\fR exits with 0.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0140" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0140 \- no deployment found at the target
+.SH MEANING
+.PP
+The target holds no deployment, or more than one.
+.SH STEP
+.PP
+\fBpzroot\fR, \fBpzarg\fR, \fBpzck\fR.
+.SH RATIONALE
+.PP
+Everything after \fBpzdd\fR works on the one deployment that \fBpzdd\fR wrote.
+.SH STATE
+.PP
+The program reads: TARGET/ostree/deploy/default/deploy/*.0.
+.PP
+A deployment is a directory /mnt/ostree/deploy/default/deploy/CHECKSUM.N.
+.SH RESOLUTION
+.PP
+Run \fBpzdd /mnt\fR.
+.SH VERIFICATION
+.PP
+\fBls /mnt/ostree/deploy/default/deploy\fR lists one directory.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

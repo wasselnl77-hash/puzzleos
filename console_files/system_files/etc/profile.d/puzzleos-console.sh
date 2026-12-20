@@ -16,7 +16,7 @@ cat <<'TXT'
 PuzzleOS
 
   puzzle install base     the ready-made desktop: a few questions, done in 15 to 40 minutes
-  puzzle install          build your own system, piece by piece (not ready yet)
+  puzzle install          build your own system by hand, piece by piece
   puzzle wifi             connect to Wi-Fi (the installer asks too)
   puzzle help             all commands
 

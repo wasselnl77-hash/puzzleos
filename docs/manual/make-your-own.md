@@ -8,8 +8,9 @@ for this: the image is built from a few plain files that you can change.
 > The steps come from reading the files of the repository, and each one says which file to open. If one does not work,
 > please report it (see [Contributing](contributing.md)).
 
-The `puzzle install` command that would build your own system "piece by piece" with a recipe is not built (see
-[Features](features.md)). Today, making your own version means editing the repository.
+Building your own system "piece by piece" with a recipe is possible without editing the repository: see
+[Pieces](pieces.md) on a running system and [Install by hand](install-by-hand.md) from the stick. Making your own
+*version* of PuzzleOS, with your own image and key, still means editing the repository.
 
 ## What you need
 

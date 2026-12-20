@@ -13,8 +13,8 @@ dnf install -y \
     NetworkManager NetworkManager-wifi NetworkManager-tui wpa_supplicant iw wireless-regdb \
     btrfs-progs cryptsetup dosfstools e2fsprogs gdisk util-linux parted \
     skopeo podman bootc efibootmgr openssl jq \
-    policycoreutils kbd nano vim-minimal \
-    python3 ncurses \
+    policycoreutils kbd nano vim-minimal ostree dnf5 \
+    python3 ncurses man-db \
     xorriso isomd5sum grub2-efi-x64-cdboot
 # Wi-Fi firmware for the common cards, not the whole of linux-firmware (GPU blobs are several hundred MB).
 # Names differ a little between Fedora releases, so missing ones are skipped (the list is printed in the build log).
@@ -28,6 +28,13 @@ rpm -qa | grep -i firmware | sort
 cp -av "$SRC"/usr/. /usr/
 cp -av "$SRC"/system_files/. /
 chmod 755 /usr/bin/puzzle /usr/lib/puzzle/post-install.sh /usr/lib/puzzle/check-image.sh
+for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl; do chmod 755 /usr/bin/$c; done
+# the pieces tools of the manual installation (the same files as in the PuzzleOS image, copied once)
+install -d /usr/lib/puzzle/pz /usr/share/puzzle
+cp -a /src/repo/pz/lib/. /usr/lib/puzzle/pz/
+cp -a /src/repo/pz/pieces /usr/share/puzzle/pieces
+install -m 755 /src/repo/pz/bin/* /usr/bin/
+mandb -q || true
 install -D -m 644 /src/repo/fastfetch-logo.txt /usr/share/puzzleos/fastfetch-logo.txt
 install -D -m 644 /src/repo/puzzleos.pub /etc/pki/containers/puzzleos.pub
 install -D -m 644 /src/repo/puzzleos-registry.yaml /etc/containers/registries.d/puzzleos.yaml
@@ -41,6 +48,10 @@ jq --arg s ghcr.io/wasselnl77-hash/puzzleos --arg k /etc/pki/containers/puzzleos
     -f /src/repo/signing-policy.jq "$BASE_POLICY" > /tmp/policy.json
 jq -e '.default[0].type == "reject" or .default[0].type == "insecureAcceptAnything"' /tmp/policy.json > /dev/null
 jq -e '.transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"][0].type == "sigstoreSigned"' /tmp/policy.json > /dev/null
+# pieces built on Universal Blue's base-main are pulled under THEIR signature too (same rule as in the PuzzleOS image)
+jq '.transports.docker["ghcr.io/ublue-os"] = [{type: "sigstoreSigned", keyPaths: ["/etc/pki/containers/ublue-os.pub", "/etc/pki/containers/ublue-os-backup.pub"], signedIdentity: {type: "matchRepository"}}]' \
+    /tmp/policy.json > /tmp/policy2.json && mv /tmp/policy2.json /tmp/policy.json
+jq -e '.transports.docker["ghcr.io/ublue-os"][0].type == "sigstoreSigned"' /tmp/policy.json > /dev/null
 cat /tmp/policy.json > /etc/containers/policy.json
 echo puzzleos > /etc/hostname
 rm -f /etc/issue /etc/issue.d/*; : > /etc/issue   # no "Fedora Linux 45" above our first screen
@@ -88,6 +99,11 @@ rpm -q NetworkManager-wifi wpa_supplicant
 test -s /usr/share/puzzleos/fastfetch-logo.txt
 test -x /usr/lib/puzzle/post-install.sh
 test -x /usr/lib/puzzle/check-image.sh
+for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzinit pzls pzcat pzadd pzrm pzdump pzmk efibootmgr findmnt blkid ostree; do command -v "$c"; done
+test -f /etc/puzzle/live
+python3 -m py_compile /usr/lib/puzzle/pz/pzlib/*.py
+pzls > /dev/null
+test -s /usr/share/man/man7/pzinstall-I0217.7
 test -s "/usr/lib/modules/${kernel}/vmlinuz" -a -s "/usr/lib/modules/${kernel}/initramfs.img"
 stat /usr/lib/bootc-image-builder/iso.yaml /etc/systemd/system/getty@tty1.service.d/autologin.conf
 # the first screen must come up by itself

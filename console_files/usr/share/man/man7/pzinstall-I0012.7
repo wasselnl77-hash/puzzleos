@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0012" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0012 \- association failed
+.SH MEANING
+.PP
+NetworkManager did not bring the connection up. Usually the passphrase is wrong.
+.SH STEP
+.PP
+\fBwlctl\fR.
+.SH RATIONALE
+.PP
+The connection file is removed again, so a wrong passphrase leaves nothing behind.
+.SH STATE
+.PP
+The program reads: nmcli connection up.
+.SH RESOLUTION
+.PP
+Run \fBwlctl assoc DEVICE SSID\fR again.
+.SH VERIFICATION
+.PP
+\fBping \-c 3 ghcr.io\fR answers.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

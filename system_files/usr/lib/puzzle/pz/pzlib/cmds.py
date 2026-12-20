@@ -9,6 +9,7 @@ import sys
 import time
 
 from . import accounts as A
+from . import live as L
 from . import build as B
 from . import consts as C
 from . import pieces as P
@@ -199,7 +200,7 @@ def pzinit(host, argv):
         host.say("Answer with a number. The first choice is the recommended one.\n")
         desktop = _menu(host, "desktop:", _first(by("desktop"), "plasma"))
         shell = _menu(host, "\nshell:", _first(by("shell"), "bash"))
-        extras = _menu(host, "\nextra pieces:", sorted(set(by("extra")) - P.internal(pieces)), multi=True)
+        extras = _menu(host, "\nextra pieces:", sorted(x for x in by("extra") if x[0] not in P.internal(pieces)), multi=True)
     else:
         raise PzError("pzinit asks questions and there is no terminal; give --desktop NAME, --shell NAME and --piece NAME instead", 2)
     rec = R.Recipe(desktop, shell, extras)
@@ -347,6 +348,8 @@ def pzmk(host, argv):
     o = a.parse_args(argv)
     if not o.plan:
         host.need_root("pzmk")
+    if L.is_live(host) and not o.plan:
+        L.check_storage(host)
     _pick(host, o.puzzle)
     rec, plan = B.make_plan(host)
     refs = B.pull_refs(plan, o.tools_image or B.own_ref(host))
@@ -401,7 +404,8 @@ def pzmk(host, argv):
     if o.json:
         emit(host, {"ok": True, "image": built["image"], "plan": plan.to_data(), "changes": changes, "checks": built["checks"]})
     else:
-        host.say("\nbuilt %s and it passed its checks. The running system was not changed.\nnext: sudo pzsw" % built["image"])
+        host.say("\nbuilt %s and it passed its checks. The running system was not changed.\nnext: %s"
+                 % (built["image"], "pzdd /mnt" if L.is_live(host) else "sudo pzsw"))
     return 0
 
 

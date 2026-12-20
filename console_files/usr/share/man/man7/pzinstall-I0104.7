@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0104" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0104 \- trust anchor not established
+.SH MEANING
+.PP
+The fingerprint you typed is not the fingerprint of the signing key that the new system\(aqs signature policy demands for the PuzzleOS image, or the new system names no such key, or \fBpzck\fR finds that \fBpzkey\fR has not passed for this key file.
+.SH STEP
+.PP
+\fBpzkey\fR.
+.SH RATIONALE
+.PP
+The signature check protects updates only if the key is the right one. The key file travels in the image, so the image cannot vouch for it. You compare it with a value published somewhere else (the PuzzleOS web site and the handbook).
+.SH STATE
+.PP
+The program reads: the key file named by the sigstoreSigned rule of the new system\(aqs policy.json, and /run/puzzle/key.json.
+.PP
+The fingerprint is the first 40 hexadecimal digits of the SHA\-256 of the DER form of the public key. The key file is found through \fBtransports.docker["ghcr.io/wasselnl77\-hash/puzzleos:latest"][0].keyPath\fR in /etc/containers/policy.json of the new system. A pass is recorded in /run/puzzle/key.json together with the SHA\-256 of the file.
+.SH RESOLUTION
+.PP
+Type the published fingerprint again: \fBpzkey \-f\fR. If it does not match, the image is not the one you meant: stop.
+.SH VERIFICATION
+.PP
+\fBpzkey \-f\fR prints the fingerprint and the file name.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

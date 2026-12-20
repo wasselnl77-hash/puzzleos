@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0151" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0151 \- recipe of the new system differs from the recipe that was built
+.SH MEANING
+.PP
+The recipe in the new system is not the recipe the image was built from.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A system whose recipe disagrees with its image would be rebuilt into something else at the next \fBpzup\fR.
+.SH STATE
+.PP
+The program reads: sha256 of TARGET deployment /etc/puzzle/recipe against /var/lib/puzzle/state.json.
+.SH RESOLUTION
+.PP
+Do not edit /etc/puzzle/recipe in the new system. Run \fBpzmk\fR and \fBpzdd\fR again.
+.SH VERIFICATION
+.PP
+\fBcmp /etc/puzzle/recipe /mnt/ostree/deploy/default/deploy/*/etc/puzzle/recipe\fR prints nothing.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

@@ -9,5 +9,8 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA}
 COPY console_files /src/console_files
 COPY system_files/usr/share/puzzleos/fastfetch-logo.txt /src/repo/fastfetch-logo.txt
 COPY system_files/etc/pki/containers/puzzleos.pub /src/repo/puzzleos.pub
+COPY system_files/usr/lib/puzzle/pz /src/repo/pz/lib
+COPY system_files/usr/share/puzzle/pieces /src/repo/pz/pieces
+COPY system_files/usr/bin/pzinit system_files/usr/bin/pzls system_files/usr/bin/pzcat system_files/usr/bin/pzadd system_files/usr/bin/pzrm system_files/usr/bin/pzdump system_files/usr/bin/pzmk /src/repo/pz/bin/
 COPY build_files/signing-policy.jq build_files/puzzleos-registry.yaml /src/repo/
 RUN --mount=type=cache,target=/var/cache/libdnf5 bash /src/console_files/build.sh

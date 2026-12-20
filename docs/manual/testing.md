@@ -130,6 +130,39 @@ runs the installer's tests, its negative control and a syntax check of its scrip
 - **Does not prove:** a real install. The install was run in a virtual machine (with Secure Boot and with encryption),
   not on a physical disk, and Wi-Fi was never tested.
 
+### Install by hand: `test_manual.py`, `negative-control-manual.sh`
+
+- **How:** `python3 -B -W ignore tests/install/test_manual.py` and `bash tests/install/negative-control-manual.sh`
+  (both also run by `tests/install/run.sh`).
+- **Needs:** Python 3. A fake machine answers `findmnt`, `blkid`, `efibootmgr`, `cryptsetup` and `podman`. No disk is
+  touched.
+- **Covers:** every diagnostic with a case that raises it and a case that does not, the key fingerprint, the
+  kernel command line checks, `pzarg` rewriting only the `options` line, the checks of `pzck` (boot entry, firmware
+  entry in both spellings of `efibootmgr`, accounts, sudoers, fstab, Put's subvolume), the 5 minute window and the
+  changed-state check of `pzseal`, release of the disk before `gg.`, what `pzdd` refuses and the exact `bootc` command,
+  what it writes into the new system, `pzroot` mounting in a private namespace and unmounting in reverse order,
+  `lsdk` and `wlctl` against fake tools, and that every code has a man page and a Markdown page.
+- **Result when run for this handbook:** 73 tests, all pass. Negative control: every mutation caught
+  (`tests/install/negative-control-manual.sh`).
+- **Also:** the pieces tests (`tests/pieces/test_pieces.py`) check the disk rule of `pzmk` on the console.
+
+#### The virtual machine run
+
+An install by hand was done in a virtual machine (Secure Boot on, an encrypted disk, the `tiny` desktop, a 60 GB
+disk, 2 GB of memory), with the commands of [Install by hand](install-by-hand.md), on the old console image with the new
+programs copied in over HTTP. What happened:
+
+- `pzmk` built the image on the disk (about 19 GB of downloads and layers).
+- `pzdd` installed it with `bootc`; `pzck` listed `I0104`, `I0217`, `I0331` before the fixes and passed after them.
+- `pzseal` after more than 5 minutes refused with `I0490`; a new `pzck` and `pzseal` ended with `gg.` and the disk was
+  closed.
+- The system started with Secure Boot, asked for the disk passphrase, the user logged in, `sudo` worked for a member of
+  `wheel`, `bootc status` showed the local image with the signature policy and `bootc upgrade --check` said no changes.
+- The test also found that a boot entry file written by hand is not kept by ostree, and that a new deployment keeps the
+  kernel arguments of the booted entry.
+- Not tested: the new console image itself (it needs a build on GitHub from a pushed commit), Wi-Fi with `wlctl`, real
+  hardware, a desktop other than `tiny`, an unencrypted disk, and a real update after the install.
+
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 
 - **How:** from a terminal **inside a running Plasma session on the real system, not in a box**. Turn your own
@@ -183,7 +216,7 @@ Plain words, so that nobody assumes:
 - The animated wallpaper on real hardware, and the lock screen.
 - An update from a real signed `latest` that is refused for a bad signature.
 - `pry` on a laptop.
-- The console installer on a real disk, and with Wi-Fi.
+- The console installer on a real disk, and with Wi-Fi. The same for the install by hand.
 
 See [Known problems](known-problems.md) for what is known to be wrong.
 

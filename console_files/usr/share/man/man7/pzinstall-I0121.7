@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0121" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0121 \- root file system of the target is not btrfs
+.SH MEANING
+.PP
+The root of the target is not btrfs.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+PuzzleOS is installed to btrfs: Put needs it and the image declares it. ext4 and xfs are not offered because they have not been installed and booted by anyone here.
+.SH STATE
+.PP
+The program reads: findmnt \-M TARGET.
+.SH RESOLUTION
+.PP
+\fBmkfs.btrfs\fR on the root partition (or on /dev/mapper/NAME).
+.SH VERIFICATION
+.PP
+\fBfindmnt \-no FSTYPE \-M /mnt\fR prints btrfs.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

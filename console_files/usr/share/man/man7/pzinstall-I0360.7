@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0360" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0360 \- put is in the recipe, /var/home is not a subvolume
+.SH MEANING
+.PP
+The recipe has the piece put, and /var/home is not a btrfs subvolume of its own.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+Put makes read\-only snapshots of /var/home. It can only do that to a subvolume.
+.SH STATE
+.PP
+The program reads: recipe and fstab of the new system.
+.SH RESOLUTION
+.PP
+Create a subvolume \fBhome\fR next to \fBroot\fR and \fBscratch\fR, and add a line \fBUUID=... /var/home btrfs subvol=home,compress=zstd:1 0 0\fR to the new system\(aqs /etc/fstab. Or remove the piece with \fBpzrm put\fR and build again.
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0360.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

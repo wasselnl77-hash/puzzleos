@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0490" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0490 \- verification stale (seal window elapsed)
+.SH MEANING
+.PP
+More than 5 minutes have passed since the last passing \fBpzck\fR.
+.SH STEP
+.PP
+\fBpzseal\fR.
+.SH RATIONALE
+.PP
+A seal says: this state was checked and is the state that goes live. Minutes later nobody knows what changed in between.
+.SH STATE
+.PP
+The program reads: CLOCK_BOOTTIME against /run/puzzle/ck.json.
+.PP
+The age is CLOCK_BOOTTIME now minus the value \fBpzck\fR stored in /run/puzzle/ck.json. The wall clock plays no part.
+.SH RESOLUTION
+.PP
+Run \fBpzck\fR, then \fBpzseal\fR within 5 minutes.
+.SH VERIFICATION
+.PP
+\fBpzseal\fR ends with \fBgg.\fR
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

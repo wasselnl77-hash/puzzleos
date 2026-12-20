@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0332" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0332 \- no account has a usable password
+.SH MEANING
+.PP
+No account of the new system has a usable password.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+Without one, nobody can log in at the console.
+.SH STATE
+.PP
+The program reads: passwd and shadow of the new system.
+.SH RESOLUTION
+.PP
+Inside \fBpzroot\fR: \fBuseradd \-m NAME\fR and \fBpasswd NAME\fR.
+.SH VERIFICATION
+.PP
+The second field of the line in /etc/shadow starts with \fB$\fR.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

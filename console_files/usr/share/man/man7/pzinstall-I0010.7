@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0010" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0010 \- no wireless device
+.SH MEANING
+.PP
+\fBwlctl\fR found no Wi\-Fi device, or NetworkManager did not accept the device name.
+.SH STEP
+.PP
+\fBwlctl\fR.
+.SH RATIONALE
+.PP
+No device, no scan. The console ships firmware for common cards only.
+.SH STATE
+.PP
+The program reads: nmcli \-t \-f DEVICE,TYPE device.
+.SH RESOLUTION
+.PP
+Check that the card is supported (\fBdmesg\fR, \fBip link\fR). A cable needs no Wi\-Fi.
+.SH VERIFICATION
+.PP
+\fBnmcli device\fR lists a device of type wifi.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

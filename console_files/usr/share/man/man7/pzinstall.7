@@ -1,0 +1,63 @@
+.TH "PZINSTALL" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall \- install PuzzleOS by hand
+.SH DESCRIPTION
+.PP
+\fBpuzzle install\fR installs PuzzleOS by hand, in the way Arch and Gentoo are installed. Nothing is done for you: you partition, format and mount the disk with the ordinary tools, write a recipe with the pz commands, build the system from it, write it to the disk, step into it, and finish it. Every step is a program with one job and a real reason.
+.PP
+The system that results is the same kind of system as the one \fBpuzzle install base\fR makes: a bootc and ostree system that updates from its image. The differences are that you chose every piece and that nothing runs that you did not turn on.
+.SH STEPS
+.IP \(bu 3
+Network: \fBwlctl dev\fR, \fBwlctl scan DEVICE\fR, \fBwlctl ls DEVICE\fR, \fBwlctl assoc DEVICE SSID\fR, then \fBping \-c 3 ghcr.io\fR. A cable needs nothing.
+.IP \(bu 3
+Disk: \fBlsdk\fR, \fBfdisk\fR, optionally \fBcryptsetup luksFormat\fR and \fBcryptsetup open\fR, \fBmkfs.fat\fR, \fBmkfs.ext4\fR, \fBmkfs.btrfs\fR.
+.IP \(bu 3
+Mount, in this order:
+.PP
+.nf
+.RS 4
+mount /dev/mapper/root /mnt
+btrfs subvolume create /mnt/root /mnt/scratch
+umount /mnt
+mount \-o subvol=root,compress=zstd:1 /dev/mapper/root /mnt
+mount \-\-mkdir /dev/vda2 /mnt/boot
+mount \-\-mkdir /dev/vda1 /mnt/boot/efi
+mount \-\-mkdir \-o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/containers
+.RE
+.fi
+.IP \(bu 3
+Recipe: \fBpzinit\fR, \fBpzls\fR, \fBpzcat NAME\fR, \fBpzadd NAME\fR, \fBpzrm NAME\fR, \fBpzdump\fR.
+.IP \(bu 3
+Build: \fBpzmk\fR. It builds into /var/lib/containers, which is the disk, because the console runs from memory.
+.IP \(bu 3
+Write: \fBpzdd /mnt\fR.
+.IP \(bu 3
+Inside: \fBpzroot /mnt\fR.
+.IP \(bu 3
+Last steps, each with its own diagnostic when it is wrong: \fBpzkey \-f\fR, \fBpzarg "ARGUMENTS"\fR, \fBefibootmgr\fR, \fBuseradd\fR, \fBpasswd\fR, \fBusermod \-aG wheel\fR, \fBvisudo\fR, \fBsystemctl enable\fR, \fBsystemd\-firstboot\fR, \fBpzck\fR, \fBpzseal\fR.
+.SH THE LAST STEPS
+.IP \(bu 3
+\fBpzkey \-f\fR asks for the fingerprint of the PuzzleOS signing key, which is published outside the image. It is compared with the key that the new system\(aqs signature policy demands. Purpose: the image is the one you meant.
+.IP \(bu 3
+\fBpzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1"\fR sets the kernel command line of the new system. Purpose: you know how the system finds its root. \fBpzdd\fR leaves out exactly what it cannot know. \fBpzarg\fR edits the \fBoptions\fR line of the boot entry that ostree wrote.
+.IP \(bu 3
+\fBefibootmgr \-v\fR shows the firmware boot entries. \fBbootc\fR has already created one (named Fedora, it starts the shim on the EFI partition); \fBefibootmgr \-\-create ...\fR is for a firmware that lost it. Purpose: you know what the firmware starts.
+.IP \(bu 3
+\fBuseradd\fR, \fBpasswd\fR, \fBusermod \-aG wheel\fR, \fBvisudo\fR inside \fBpzroot\fR. A new user has no administrator rights. Purpose: nothing has rights you did not give.
+.IP \(bu 3
+\fBsystemctl enable\fR inside \fBpzroot\fR. After \fBpzdd\fR every service is off, the network included. Purpose: only what you chose runs.
+.IP \(bu 3
+\fBsystemd\-firstboot\fR inside \fBpzroot\fR sets language, keyboard and time zone. Purpose: nothing is decided for you.
+.IP \(bu 3
+\fBpzck\fR runs every check and lists every failed diagnostic. \fBpzseal\fR works only within 5 minutes after a passing \fBpzck\fR, only if nothing changed since, and then releases the disk.
+.PP
+The very last output line of \fBpzseal\fR is \fBgg.\fR
+.SH THE BOOT ENTRY
+.PP
+ostree writes the boot entries again at every update, from the deployments it knows. A file written by hand in /boot/loader/entries is not one of them: ostree takes it for a deployment, and /boot is read\-only on a running system. What lasts is the kernel command line (ostree keeps the arguments of the booted deployment for the next one: \fBpzarg\fR) and the firmware entry (\fBefibootmgr\fR), which no update touches. In the test, a file copied by hand into /boot/loader/entries was counted by ostree as a second deployment of the same system and renamed with the next update, and a new deployment carried the arguments of the booted entry. \fBpzck\fR therefore checks the entry that ostree wrote (I0223) and the firmware entry (I0226).
+.SH DIAGNOSTICS
+.PP
+Style: dry, compiler\-like, no hints. One page per code: \fBman pzinstall\-I0217\fR, and /usr/share/doc/puzzle/pzinstall\-I0217.md. The list is in \fBpzinstall\-errors\fR(7).
+.SH SEE ALSO
+.PP
+\fBpzinstall\-errors\fR(7), \fBbootc\-install\-to\-filesystem\fR(8), \fBostree\-admin\-kargs\fR(1), \fBefibootmgr\fR(8), \fBcryptsetup\fR(8), \fBfdisk\fR(8).

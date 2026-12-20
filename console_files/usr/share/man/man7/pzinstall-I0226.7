@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0226" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0226 \- no firmware boot entry loads the boot loader
+.SH MEANING
+.PP
+The firmware has no boot entry that starts a file which exists on the EFI system partition of the target.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+\fBbootc\fR installs the boot loader and writes a firmware entry named Fedora. A firmware may have lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.
+.SH STATE
+.PP
+The program reads: efibootmgr \-v and TARGET/boot/efi.
+.PP
+\fBefibootmgr \-v\fR is read. An entry counts if its file path (\fBFile(...)\fR or the path after the device) exists on the ESP (case\-insensitive) and, when the entry carries a partition UUID, that UUID is the ESP\(aqs.
+.SH RESOLUTION
+.PP
+\fBefibootmgr \-v\fR shows what the firmware has. \fBefibootmgr \-\-create \-\-disk /dev/vda \-\-part 1 \-\-label PuzzleOS \-\-loader \(aq\eEFI\efedora\eshimx64.efi\(aq\fR with your disk and partition. \fBls /mnt/boot/efi/EFI\fR shows what is there.
+.SH VERIFICATION
+.PP
+\fBefibootmgr \-v\fR lists the entry and \fBpzck\fR prints no I0226.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

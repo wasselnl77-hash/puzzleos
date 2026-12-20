@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0351" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0351 \- fstab entry does not resolve
+.SH MEANING
+.PP
+A UUID= line of the new system\(aqs fstab names a file system that does not exist.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The system would wait for it at every start and then fall into emergency mode.
+.SH STATE
+.PP
+The program reads: fstab of the new system and blkid.
+.SH RESOLUTION
+.PP
+Correct the UUID (see \fBblkid\fR) with \fBvi\fR on /mnt/ostree/deploy/default/deploy/*/etc/fstab, or inside \fBpzroot\fR.
+.SH VERIFICATION
+.PP
+\fBblkid \-U UUID\fR prints a device.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

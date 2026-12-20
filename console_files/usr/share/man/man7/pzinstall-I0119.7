@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0119" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0119 \- build storage and target are on different file systems
+.SH MEANING
+.PP
+/var/lib/containers and the target are on different file systems.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+After the install the system mounts that subvolume again at /var/lib/containers and finds the image it follows for updates there. That works only if it is on the file system of the system.
+.SH STATE
+.PP
+The program reads: findmnt \-M /var/lib/containers and TARGET.
+.SH RESOLUTION
+.PP
+Mount a subvolume of the target\(aqs btrfs at /var/lib/containers.
+.SH VERIFICATION
+.PP
+\fBfindmnt \-o UUID \-M /var/lib/containers\fR and \fBfindmnt \-o UUID \-M /mnt\fR print the same UUID.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

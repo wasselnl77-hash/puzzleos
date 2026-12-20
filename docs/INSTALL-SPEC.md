@@ -3,7 +3,7 @@
 There is ONE PuzzleOS and one ISO. It boots into a bare root console (like the Arch ISO), with no desktop and no
 graphical installer. The system is downloaded during the install (Arch style: small ISO, network needed).
 
-Status: the console ISO and `puzzle install base` are built (console_files/); the manual path is not. The graphical live ISO (build-live.yml) stays only as a test tool for us.
+Status: the console ISO, `puzzle install base` and the manual path are built (console_files/). The graphical live ISO (build-live.yml) stays only as a test tool for us.
 
 ## The first screen
 
@@ -25,8 +25,11 @@ the stick, press Enter". Result: PuzzleOS Base (the look, Help Center, kitty, fl
 
 ## `puzzle install` (manual, Arch/Gentoo style)
 
+Built 2026-12-20; see "Decisions made while building it" below for where the spec above changed.
+
 Command names are old-Unix terse on purpose (user: "less modern", "what does this mean?"). Real Linux tools are
-used wherever they exist; the handbook (`puzzle help`, `man`) explains everything.
+used wherever they exist; the handbook (`puzzle help`, `man pzinstall`) explains everything. `puzzle install` prints
+the list of steps and nothing else.
 
 ### Network (several steps, like iwctl)
 | Step | Command |
@@ -41,10 +44,17 @@ used wherever they exist; the handbook (`puzzle help`, `man`) explains everythin
 | Step | Command |
 |---|---|
 | list disks | `lsdk` |
-| partition | `fdisk /dev/nvme0n1` (ESP 1 GiB + root) |
-| encrypt (optional) | `cryptsetup luksFormat /dev/nvme0n1p2`, `cryptsetup open /dev/nvme0n1p2 root` |
-| format | `mkfs.fat -F32 /dev/nvme0n1p1`, `mkfs.btrfs /dev/mapper/root` |
-| mount | `mount /dev/mapper/root /mnt`, `mount --mkdir /dev/nvme0n1p1 /mnt/boot/efi` |
+| partition: ESP 600 MiB, /boot 2 GiB, the rest root | `fdisk /dev/nvme0n1` |
+| encrypt (optional) | `cryptsetup luksFormat /dev/nvme0n1p3`, `cryptsetup open /dev/nvme0n1p3 root` |
+| format | `mkfs.fat -F32 /dev/nvme0n1p1`, `mkfs.ext4 /dev/nvme0n1p2`, `mkfs.btrfs /dev/mapper/root` |
+| subvolumes `root` and `scratch` | `mount /dev/mapper/root /mnt`, `btrfs subvolume create /mnt/root /mnt/scratch`, `umount /mnt` |
+| mount | `mount -o subvol=root,compress=zstd:1 /dev/mapper/root /mnt`, `mount --mkdir /dev/nvme0n1p2 /mnt/boot`, `mount --mkdir /dev/nvme0n1p1 /mnt/boot/efi` |
+| build storage on the target disk | `mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/containers` |
+
+The last line is the answer to "pzmk needs disk space": the console runs from memory, so the build (several GB) goes to
+a subvolume of the disk that is being installed to. The new system mounts the same subvolume at /var/lib/containers
+(`pzdd` writes the fstab line), so the image it follows for updates is already there. `pzmk` on the console refuses
+(I0118) if /var/lib/containers is not a disk mount; `pzdd` refuses (I0119) if it is on another file system.
 
 ### Pieces and the recipe
 | Step | Command |
@@ -54,43 +64,68 @@ used wherever they exist; the handbook (`puzzle help`, `man`) explains everythin
 | show what a piece contains | `pzcat gaming` |
 | add / remove a piece | `pzadd gaming`, `pzrm gaming` |
 | show the recipe | `pzdump` |
-| build the image from the recipe | `pzmk` |
+| build the image from the recipe, into /var/lib/containers | `pzmk` |
 | write the image to the mounted target | `pzdd /mnt` |
 | enter the installed system | `pzroot /mnt` (like arch-chroot) |
 
-Choices `pzinit` shows (number = order, first = recommended):
+Choices `pzinit` shows are read from the pieces that exist, recommended first; nothing else is offered:
 ```
-package manager:  1. flpkg (recommended)   2. flatpak only   3. none
-desktop:          1. plasma (recommended: the PuzzleOS look)   2. gnome   3. hyprland   4. sway   5. none
-file system:      1. btrfs (recommended: needed for put)   2. xfs   3. ext4
-encryption:       1. luks (recommended on laptops)   2. none
-kernel:           1. fedora (recommended)   2. lts
-terminal:         1. kitty (recommended)   2. konsole   3. foot
-shell:            1. bash (recommended)   2. zsh   3. fish
-snapshots:        1. put (recommended)   2. none
-browser:          1. firefox (recommended)   2. none
+desktop:  plasma (recommended: the PuzzleOS look), cinnamon, cosmic, gnome, niri, none, sway, tiny, xfce
+shell:    bash (recommended), fish, zsh
+extras:   bluetooth, dev, flpkg, gaming, office, printing, put      (pieces that exist only for a desktop are not listed)
 ```
+`pzadd --package NAME` and `--flatpak ID` add single programs. There is no choice of file system, kernel, terminal,
+browser or snapshot tool: the first was removed (below), the others have no pieces.
 
 ### The last steps (deliberately hateful; each has a real purpose)
 | Step | Command | Error if wrong | Purpose |
 |---|---|---|---|
 | verify the image signing key by typing its 40-hex fingerprint | `pzkey -f` | `error[I0104]: trust anchor not established` | the image really is ours |
-| write the kernel command line yourself (root=UUID=… from `blkid`, rootflags, rw) | `pzarg "root=UUID=… rw"` | `error[I0217]: cmdline does not resolve a root` | know how the system finds its root |
-| write the boot entry by hand in the editor | `vi /boot/loader/entries/puzzleos.conf` | `error[I0223]: no bootable entry references the deployed kernel` | know what boots |
-| create the user; no admin rights by default | `useradd -m alex`, `passwd alex`, `usermod -aG wheel alex`, `visudo` | `error[I0331]: no principal can elevate` | nothing has rights you did not give |
-| services are all OFF, network included | `systemctl enable NetworkManager` (no error: you just boot without internet; the handbook says so in an unexpected place) | | only what you chose runs |
-| keyboard, language, time zone (default: English, US keyboard) | `localectl set-keymap de`, `localectl set-locale de_DE.UTF-8`, `timedatectl set-timezone Europe/Berlin` | | nothing decided for you |
+| write the kernel command line yourself (root=UUID=... from `blkid`, rootflags, rw, the LUKS device) | `pzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1 rd.luks.uuid=..."` | `error[I0217]: kernel command line does not resolve a root` | know how the system finds its root |
+| look at the firmware boot entry (bootc wrote one; create it by hand if the firmware lost it) | `efibootmgr -v`, `efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'` | `error[I0226]` (from `pzck`) | know what the firmware starts |
+| create the user; no admin rights by default | in `pzroot`: `useradd -m alex`, `passwd alex`, `usermod -aG wheel alex`, `visudo` | `error[I0331]: no principal can elevate`, `error[I0332]` | nothing has rights you did not give |
+| services are all OFF, network included | in `pzroot`: `systemctl enable NetworkManager` (no error: you just boot without internet) | | only what you chose runs |
+| keyboard, language, time zone (default: English, US keyboard, UTC) | in `pzroot`: `systemd-firstboot --locale=de_DE.UTF-8 --keymap=de --timezone=Europe/Berlin` | | nothing decided for you |
 | check everything | `pzck` | lists every failed I-code | |
-| seal: only within 5 minutes after a passing `pzck` | `pzseal` | `error[I0490]: verification stale (seal window elapsed)` | sealed against the current state |
+| seal: only within 5 minutes after a passing `pzck` | `pzseal` | `error[I0490]: verification stale (seal window elapsed)` | sealed against the current state; releases the disk |
 
 Error style: dry, compiler-like, no hints (same as docs/PRY-SPEC.md). Every I-code has a man page
 (`man pzinstall-I0217`) with MEANING, STEP, RATIONALE, STATE, RESOLUTION, VERIFICATION, SEE ALSO, plus Markdown copies
-in /usr/share/doc/puzzle/.
+in /usr/share/doc/puzzle/. Both are generated from the catalog in `puzzlelib/icodes.py` by `tools/gen-install-docs.py`
+(the machinery of `tools/gen-pry-docs.py`).
 
 After a successful `pzseal`, the very last output is one line:
 ```
 gg.
 ```
+
+### Decisions made while building it (2026-12-20)
+- **Only what exists.** Hyprland (not packaged by Fedora), the lts kernel (no piece, no second kernel), the terminal,
+  browser and snapshot choices (no pieces) are gone from `pzinit`. xfs and ext4 as the root file system are gone: Put needs
+  btrfs, the image declares btrfs, and nobody here has installed and booted the others. (ext4 is used for /boot, as in
+  `puzzle install base`.) Encryption is not a recipe choice: it is `cryptsetup`, done by hand.
+- **Partitions** are ESP 600 MiB, /boot 2 GiB ext4, root: the same as `puzzle install base`, not "ESP 1 GiB + root".
+- **The system is a real bootc/ostree system.** `pzdd` runs `bootc install to-filesystem` from the image `pzmk` built
+  (the same podman command as engine.py: `--privileged ... bootc install to-filesystem --enforce-container-sigpolicy
+  --skip-finalize`, but without the root arguments), with `--target-transport containers-storage --target-imgref localhost/puzzleos-custom:current` so that
+  `bootc upgrade` and `pzup` follow the local build, exactly as after `pzsw`. The signature policy is the one of the image
+  (`ostree-image-signed:`). `pzdd` also writes the recipe, the build state (so `pzup` works), the fstab line and, with LUKS,
+  the crypttab line, and turns off every enabled service except those a system cannot start or be logged in to without
+  (systemd-*, dbus, getty, ostree-*, ...); what is still enabled afterwards because the image links it under /usr is masked.
+- **The boot entry.** ostree writes /boot/loader/entries/ostree-N.conf from its deployments, and /boot is read-only on a
+  running system. Tested in the VM: a copy of an entry put there by hand was counted by ostree as a second deployment
+  and renamed at the next `ostree admin deploy`; a new deployment took the `options` line (root, rootflags, rd.luks.uuid)
+  from the booted entry. So the hand-written parts are `pzarg`, which rewrites the `options` line of the entry that
+  ostree wrote (ostree's own `kargs edit-in-place` can only append in this version), and the firmware entry. bootc
+  writes a firmware entry named Fedora itself, so `efibootmgr -v` is how the person looks at it, `--create` is for a
+  firmware that lost it. `--generic-image` was tried and dropped: it also installs the BIOS boot loader, which fails on
+  a GPT disk without a BIOS boot partition. bootc passes only `root=UUID=`, so the system does not boot until `pzarg` adds
+  `rootflags=subvol=root,...` (and `rd.luks.uuid=`). `pzck` checks the entry ostree wrote (I0223, I0217) and the
+  firmware (I0226).
+- **pzseal** re-reads everything `pzck` hashed and refuses (I0492) if anything differs, writes /etc/puzzle/sealed in the
+  new system, syncs, unmounts the target and the build storage, closes the LUKS device, and only then prints `gg.`.
+- **Signature policy on the console.** The console's policy now also requires Universal Blue's signature for
+  ghcr.io/ublue-os, so `pzmk` pulls base-main under a signature check like the PuzzleOS image does.
 
 ## An AI agent that installs it for you (user idea 2026-12-19, not built)
 

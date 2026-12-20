@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0491" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0491 \- no passing verification
+.SH MEANING
+.PP
+There is no record of a passing \fBpzck\fR in this boot.
+.SH STEP
+.PP
+\fBpzseal\fR.
+.SH RATIONALE
+.PP
+Sealing without a check would seal an unknown state.
+.SH STATE
+.PP
+The program reads: /run/puzzle/ck.json (written by pzck).
+.SH RESOLUTION
+.PP
+Run \fBpzck\fR until it prints \fBpzck: 0 diagnostics\fR.
+.SH VERIFICATION
+.PP
+/run/puzzle/ck.json exists.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

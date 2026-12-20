@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0217" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0217 \- kernel command line does not resolve a root
+.SH MEANING
+.PP
+The kernel command line of the boot entry does not lead to the root file system of the target. The snippet shows the line and the part that is wrong.
+.SH STEP
+.PP
+\fBpzarg\fR, \fBpzck\fR.
+.SH RATIONALE
+.PP
+The kernel has no idea where the root is until the command line says so. \fBpzdd\fR writes the entry from what bootc knows and leaves the rest to you, because the rest is the part that differs between disks: the subvolume that is the root, the encrypted device that must be opened first, the keyboard that types the passphrase.
+.SH STATE
+.PP
+The program reads: the options line of the boot entry, blkid, findmnt \-M TARGET, cryptsetup status.
+.PP
+Checked against the target: exactly one \fBroot=\fR, which is \fBUUID=\fR of the file system of /mnt (or its /dev path); \fBrw\fR; if /mnt is a btrfs subvolume, \fBrootflags=\fR with \fBsubvol=NAME\fR; if /mnt is on an encrypted device, \fBrd.luks.uuid=\fR with the UUID of the device underneath (blkid). \fBpzarg\fR replaces the arguments of the same name and keeps the rest, then rewrites the \fBoptions\fR line of the entry that ostree wrote. ostree copies that line to the next deployment. \fBostree admin kargs edit\-in\-place\fR in this version can only append, so it cannot replace an argument.
+.SH RESOLUTION
+.PP
+Read the UUIDs with \fBblkid\fR, the subvolume with \fBfindmnt /mnt\fR, then run \fBpzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1 rd.luks.uuid=..."\fR.
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0217. After the first update, \fBcat /proc/cmdline\fR of the new system shows the same arguments.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

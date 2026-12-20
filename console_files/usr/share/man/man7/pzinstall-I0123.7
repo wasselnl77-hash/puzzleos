@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0123" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0123 \- /boot/efi of the target is not a FAT file system
+.SH MEANING
+.PP
+/boot/efi of the target is not a mount of a FAT file system.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+UEFI reads its boot loader from a FAT partition, the EFI system partition.
+.SH STATE
+.PP
+The program reads: findmnt \-M TARGET/boot/efi.
+.SH RESOLUTION
+.PP
+\fBmkfs.fat \-F32\fR on a partition of type EFI System and \fBmount \-\-mkdir DEVICE /mnt/boot/efi\fR.
+.SH VERIFICATION
+.PP
+\fBfindmnt \-no FSTYPE \-M /mnt/boot/efi\fR prints vfat.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

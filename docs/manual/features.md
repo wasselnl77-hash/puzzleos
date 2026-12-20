@@ -54,6 +54,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Checks that the release can be downloaded and is signed before anything is erased | VM |
 | Continues by itself after a lost connection | VM |
 | Wi-Fi in the installer | Untested on real hardware |
+| Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
 
 ## What it does not have
 

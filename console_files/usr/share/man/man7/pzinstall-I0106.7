@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0106" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0106 \- signing key of the console differs from the key of the new system
+.SH MEANING
+.PP
+The key the console used to verify the download is not the key the new system trusts.
+.SH STEP
+.PP
+\fBpzkey\fR.
+.SH RATIONALE
+.PP
+The signature of the download was checked with the console\(aqs key. If the new system trusts another one, its first update would be judged by a different anchor than the install was.
+.SH STATE
+.PP
+The program reads: /etc/pki/containers/puzzleos.pub of the console and of the new system.
+.SH RESOLUTION
+.PP
+Use a console and an image of the same release.
+.SH VERIFICATION
+.PP
+Both fingerprints in the note are equal.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

@@ -59,3 +59,8 @@ jobs:
         run: |
           python3 -W ignore tests/install/test_install.py
           bash tests/install/negative-control.sh
+      - name: Manual installation
+        run: |
+          python3 -B -W ignore tests/install/test_manual.py
+          bash tests/install/negative-control-manual.sh
+          python3 tools/gen-install-docs.py --check

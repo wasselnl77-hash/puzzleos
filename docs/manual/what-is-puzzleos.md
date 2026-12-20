@@ -55,8 +55,8 @@ The full list, including what is missing, is in [What it has, and what it does n
 - It is not a new kernel or a new desktop. Almost everything is Fedora and KDE software.
 - It does not come with an office suite or a media player application. You install them yourself
   (see [Your first hour](first-hour.md)).
-- The "build your own system from pieces" idea in the project plan is not built yet. `puzzle install` without `base`
-  only prints that it is not ready.
+- Building your own system from pieces exists ([Pieces](pieces.md), [Install by hand](install-by-hand.md)). It has been
+  tried in virtual machines only.
 - There is no NVIDIA variant yet. NVIDIA graphics with Secure Boot have not been tested.
 
 ## Where it comes from

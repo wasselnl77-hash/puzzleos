@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0223" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0223 \- no bootable entry references the deployed kernel
+.SH MEANING
+.PP
+No boot entry that ostree wrote names the deployment, or the kernel or initramfs it names is missing from /boot.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+An entry that points nowhere starts nothing. The entry is checked, not written, because ostree writes it again at every update and drops entries it did not write.
+.SH STATE
+.PP
+The program reads: TARGET/boot/loader/entries/*.conf and the files they name.
+.PP
+Entries are /mnt/boot/loader/entries/*.conf. The one that counts has \fBostree=\fR in its options and that path resolves to the deployment directory. Its \fBlinux\fR and \fBinitrd\fR files must exist below /mnt/boot.
+.SH RESOLUTION
+.PP
+Run \fBpzdd /mnt\fR again on a clean target.
+.SH VERIFICATION
+.PP
+\fBcat /mnt/boot/loader/entries/*.conf\fR shows \fBlinux\fR and \fBinitrd\fR, and \fBls /mnt/boot\fR shows those files.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).
