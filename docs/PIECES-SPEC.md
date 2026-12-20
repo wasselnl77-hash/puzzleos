@@ -80,3 +80,14 @@ of `puzzle install` and to `pry`.
 Desktops: `plasma` (Base), `tiny` (labwc with a solid bar on the left in the PuzzleOS look, for weak computers), `niri`.
 Shells: `bash`, `zsh`, `fish`. Extras: `gaming`, `dev`, `office`, `put`, `flpkg`, `bluetooth`, `printing`.
 Hyprland is not packaged by Fedora, so it is not offered.
+
+## Real choice (user, 2026-12-20: "only tiny and plasma, which sucks")
+
+- **Desktops:** plasma, gnome, cinnamon, cosmic, xfce, sway, niri, tiny, and `none` (text console only). Offered only after it was
+  built, started and logged in to in a VM. Each keeps its own look; ours is only for plasma and tiny. PuzzleOS wallpaper where
+  that is one setting.
+- **Your own programs:** `package NAME` (Fedora) and `flatpak ID` (Flathub) lines in the recipe. Names only, checked against the
+  repositories before the build, never options, paths or URLs.
+- **More extras:** bluetooth, printing, a terminal, browser and file manager of your choice.
+- **Screens:** desktops with one honest line and measured memory; "Anything else?" to type package names, with a search.
+- Hyprland is not in Fedora. Third-party repositories are not offered: nobody here could vouch for them.

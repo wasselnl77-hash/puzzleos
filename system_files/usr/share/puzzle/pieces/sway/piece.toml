@@ -1,0 +1,7 @@
+name = "sway"
+summary = "Sway: tiling windows, keyboard first, light"
+kind = "desktop"
+memory = { mb = 583, date = "2026-12-20" }
+session = "puzzle-sway"
+needs = ["lean"]
+packages = ["sway", "xorg-x11-server-Xwayland"]

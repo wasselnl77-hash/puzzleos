@@ -21,11 +21,14 @@ PODMAN = "/usr/bin/podman"
 BOOTC = "/usr/bin/bootc"
 SYSTEMCTL = "/usr/bin/systemctl"
 OSTREE = "/usr/bin/ostree"
+DNF5 = "/usr/bin/dnf5"
+FLATPAK = "/usr/bin/flatpak"
 MOUNT = "/usr/bin/mount"
 SAFE_PATH = "/usr/sbin:/usr/bin"
 
 OFFICIAL = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 UBLUE_BASE = "ghcr.io/ublue-os/base-main:latest"
+UBLUE_BASES = (UBLUE_BASE, "ghcr.io/ublue-os/silverblue-main:latest")   # the only images a piece may ask for
 IMAGE = "localhost/puzzleos-custom"          # tags: next (being built), current, previous
 TAG_NEXT, TAG_CURRENT, TAG_PREVIOUS = "next", "current", "previous"
 RECIPE_VERSION = 1

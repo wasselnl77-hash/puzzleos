@@ -1,0 +1,6 @@
+name = "niri"
+summary = "Niri: scrolling windows (untested: VM has no GPU)"
+kind = "desktop"
+session = "puzzle-niri"
+needs = ["lean"]
+packages = ["niri", "xwayland-satellite"]

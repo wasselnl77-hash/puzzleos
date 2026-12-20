@@ -30,12 +30,38 @@ CHECK_SCRIPTS = [
      "assert d['default'][0]['type']=='reject';"
      "assert 'ghcr.io/wasselnl77-hash/puzzleos:latest' in d['transports']['docker']\""),
     ("NetworkManager is installed and enabled", "test -x /usr/sbin/NetworkManager && systemctl is-enabled NetworkManager.service"),
-    ("a desktop session is there", "ls /usr/share/wayland-sessions/*.desktop /usr/share/xsessions/*.desktop 2>&1 | head -3 | grep -q desktop"),
-    ("a login screen is enabled",
-     "systemctl list-unit-files --state=enabled --no-legend | grep -E '^(greetd|sddm|plasmalogin|gdm|lightdm)' || "
-     "{ echo 'no display manager is enabled'; exit 1; }"),
     ("the pz commands are there, so you can go on", "test -x /usr/bin/pzmk && test -x /usr/bin/pzback && test -x /usr/bin/pzsw"),
 ]
+
+
+SESSION_CHECK = r"""s=$1
+for d in /usr/share/wayland-sessions /usr/share/xsessions; do
+    f=$d/$s.desktop
+    if [ -f "$f" ]; then
+        c=$(sed -n 's/^Exec=//p' "$f" | head -1 | cut -d' ' -f1)
+        command -v "$c" >/dev/null && exit 0
+        echo "the session $s starts $c, which is not installed"; exit 1
+    fi
+done
+if grep -qx -- "$s" /etc/greetd/environments 2>/dev/null && command -v "$s" >/dev/null; then exit 0; fi
+echo "there is no login session called $s"; exit 1"""
+ANY_SESSION = "ls /usr/share/wayland-sessions/*.desktop /usr/share/xsessions/*.desktop 2>/dev/null | head -1 | grep -q desktop"
+LOGIN_SCREEN = ("systemctl list-unit-files --state=enabled --no-legend | grep -E '^(greetd|sddm|plasmalogin|gdm|lightdm|cosmic-greeter)' || "
+                "{ echo 'no display manager is enabled'; exit 1; }")
+TEXT_LOGIN = r"""test "$(readlink /etc/systemd/system/default.target)" = /usr/lib/systemd/system/multi-user.target || { echo "the system does not start in text mode"; exit 1; }
+if systemctl list-unit-files --state=enabled --no-legend | grep -E '^(greetd|sddm|plasmalogin|gdm|lightdm|cosmic-greeter)'; then echo "a display manager is enabled"; exit 1; fi
+test -x /usr/sbin/agetty || test -x /usr/bin/agetty || { echo "agetty is missing"; exit 1; }
+systemctl cat getty@.service >/dev/null && test -x /usr/bin/fastfetch && test -x /usr/bin/nmtui && test -f /etc/profile.d/pz-none.sh"""
+
+
+def session_checks(plan):
+    if plan.session == "tty":
+        return [("a text login exists on the console, with fastfetch and nmtui", ["/bin/bash", "-c", TEXT_LOGIN])]
+    if plan.session:
+        return [("the login session '%s' exists and starts a program that is installed" % plan.session,
+                 ["/bin/bash", "-c", SESSION_CHECK, "pz", plan.session]),
+                ("a login screen is enabled", ["/bin/bash", "-c", LOGIN_SCREEN])]
+    return [("a desktop session is there", ["/bin/bash", "-c", ANY_SESSION]), ("a login screen is enabled", ["/bin/bash", "-c", LOGIN_SCREEN])]
 
 
 def storage_dir(host):
@@ -68,7 +94,7 @@ def own_ref(host):
 
 
 def pull_refs(plan, tools_image):
-    refs = {"base": C.OFFICIAL if plan.base == C.BASE_PUZZLEOS else C.UBLUE_BASE}
+    refs = {"base": plan.base_ref}
     if plan.base == C.BASE_UBLUE:
         refs["tools"] = tools_image or C.OFFICIAL
     return refs
@@ -134,16 +160,58 @@ def pull_and_lock(host, plan, refs, say):
     return lock
 
 
+def missing_names(host, rec):
+    """Names of the recipe's own packages and Flatpak apps that the enabled repositories / Flathub do not have."""
+    return lookup(host, rec.packages, rec.flatpaks)
+
+
+def lookup(host, packages, flatpaks):
+    out = []
+    if packages:
+        r = host.run([C.DNF5, "repoquery", "--available", "--queryformat", "%{name}\\n"] + list(packages), timeout=600)
+        if r.rc != 0:
+            raise PzError("could not look the packages up in the repositories, so nothing was built: %s" % (r.err.strip()[-200:] or "no answer"), 4)
+        have = set(r.out.split())
+        out += ["package " + x for x in packages if x not in have]
+    for f in flatpaks:
+        r = host.run([C.FLATPAK, "remote-info", "--system", "flathub", f], timeout=120)
+        if r.rc != 0:
+            if "Nothing matches" in r.err or "not found" in r.err.lower():
+                out.append("flatpak " + f)
+            else:
+                raise PzError("could not look %s up on Flathub, so nothing was built: %s" % (f, r.err.strip()[-200:] or "no answer"), 4)
+    return out
+
+
+RE_TERM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{1,39}")
+
+
+def search(host, term, limit=8):
+    """A short search for the 'Anything else?' screen. Returns lines 'package NAME  summary' / 'flatpak ID  name'; may be empty."""
+    if not RE_TERM.fullmatch(term):
+        raise PzError("search words are letters, digits and . _ + - (at least 2)")
+    out = []
+    r = host.run([C.DNF5, "repoquery", "--available", "--latest-limit=1", "--queryformat", "%{name}\\t%{summary}\\n", "*%s*" % term], timeout=120)
+    if r.rc == 0:
+        rows = sorted({tuple(x.split("\t", 1)) for x in r.out.splitlines() if "\t" in x}, key=lambda t: (t[0] != term, len(t[0]), t[0]))
+        out += ["package %s  %s" % t for t in rows[:limit]]
+    r = host.run([C.FLATPAK, "search", "--columns=application,name", term], timeout=60)
+    if r.rc == 0:
+        for line in r.out.splitlines()[:4]:
+            if "\t" in line and C.RE_FLATPAK.fullmatch(line.split("\t")[0]):
+                out.append("flatpak %s  %s" % tuple(line.split("\t", 1)))
+    return out
+
+
 def run_checks(host, plan, say):
     """Runs the checks inside the built image. Returns [(name, ok, detail)]."""
     results = []
     img = tag(host, C.TAG_NEXT)
-    checks = list(CHECK_SCRIPTS)
+    checks = [(n, ["/bin/bash", "-c", s]) for n, s in CHECK_SCRIPTS] + session_checks(plan)
     if plan.services:
-        checks.append(("the services of the pieces are enabled",
-                       "systemctl is-enabled " + " ".join(plan.services)))
-    for name, script in checks:
-        r = host.run([C.PODMAN, "run", "--rm", "--network=none", img, "/bin/bash", "-c", script])
+        checks.append(("the services of the pieces are enabled", ["/bin/bash", "-c", "systemctl is-enabled " + " ".join(plan.services)]))
+    for name, argv in checks:
+        r = host.run([C.PODMAN, "run", "--rm", "--network=none", img] + argv)
         results.append((name, r.rc == 0, (r.out + r.err).strip()[-200:]))
     r = host.run([C.PODMAN, "run", "--rm", "--network=none", img, "/usr/bin/bootc", "container", "lint"])
     results.append(("bootc container lint passes", r.rc == 0, (r.out + r.err).strip()[-300:]))

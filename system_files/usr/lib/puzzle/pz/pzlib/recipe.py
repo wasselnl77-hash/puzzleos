@@ -5,6 +5,8 @@
     shell zsh
     piece gaming
     option dev editor helix        (only options a piece declares)
+    package htop                   (a Fedora package name)
+    flatpak org.gimp.GIMP          (a Flathub application id)
 
 Strict on purpose: printable ASCII and LF only (no tabs, no CR, no NUL, no look-alike letters), one space between
 words, known keys, every name checked against a pattern, no duplicates. Comments: '#' at the start of a line.
@@ -14,27 +16,31 @@ import hashlib
 from . import consts as C
 from .errors import RecipeError
 
-KEYS = ("recipe", "desktop", "shell", "piece", "option")
+KEYS = ("recipe", "desktop", "shell", "piece", "option", "package", "flatpak")
 
 
 class Recipe:
-    def __init__(self, desktop=None, shell=None, pieces=(), options=None, header=()):
+    def __init__(self, desktop=None, shell=None, pieces=(), options=None, header=(), packages=(), flatpaks=()):
         self.desktop = desktop
         self.shell = shell
         self.pieces = sorted(set(pieces))
         self.options = dict(options or {})     # (piece, key) -> value
+        self.packages = sorted(set(packages))
+        self.flatpaks = sorted(set(flatpaks))
         self.header = list(header)             # comment lines before 'recipe 1' survive a rewrite
         self.line_of = {}                      # name -> line number, for error messages (not part of equality)
 
     def key(self):
-        return (self.desktop, self.shell, tuple(self.pieces), tuple(sorted(self.options.items())))
+        return (self.desktop, self.shell, tuple(self.pieces), tuple(sorted(self.options.items())), tuple(self.packages),
+                tuple(self.flatpaks))
 
     def __eq__(self, o):
         return isinstance(o, Recipe) and self.key() == o.key()
 
     def to_data(self):
         return {"desktop": self.desktop, "shell": self.shell, "pieces": list(self.pieces),
-                "options": ["%s %s %s" % (p, k, v) for (p, k), v in sorted(self.options.items())]}
+                "options": ["%s %s %s" % (p, k, v) for (p, k), v in sorted(self.options.items())],
+                "packages": list(self.packages), "flatpaks": list(self.flatpaks)}
 
 
 def _check_text(text):
@@ -75,7 +81,7 @@ def parse(data):
     lines = _check_text(text)
     r = Recipe()
     seen_version = False
-    pieces, options = [], {}
+    pieces, options, packages, flatpaks = [], {}, [], []
     for n, line in enumerate(lines, 1):
         if line.strip() == "":
             continue
@@ -98,6 +104,17 @@ def parse(data):
             continue
         if not seen_version:
             raise RecipeError("the first line must be 'recipe %d'" % C.RECIPE_VERSION, n)
+        if key in ("package", "flatpak"):
+            if len(w) != 2:
+                raise RecipeError("'%s' takes exactly one name" % key, n)
+            rx, what, lst = (C.RE_PACKAGE, "Fedora package name", packages) if key == "package" else (C.RE_FLATPAK, "Flathub application id", flatpaks)
+            if not rx.fullmatch(w[1]):
+                raise RecipeError("'%s' is not a valid %s (names only: letters, digits and . _ + - ; no options, paths, URLs or *)"
+                                  % (w[1][:40], what), n)
+            if w[1] in lst:
+                raise RecipeError("%s '%s' is listed twice" % (key, w[1]), n)
+            lst.append(w[1])
+            continue
         if key in ("desktop", "shell", "piece"):
             if len(w) != 2:
                 raise RecipeError("'%s' takes exactly one name" % key, n)
@@ -127,6 +144,7 @@ def parse(data):
         raise RecipeError("the first line must be 'recipe %d'" % C.RECIPE_VERSION)
     r.pieces = sorted(pieces)
     r.options = options
+    r.packages, r.flatpaks = sorted(packages), sorted(flatpaks)
     return r
 
 
@@ -140,8 +158,10 @@ def dump(r):
         out.append("shell " + r.shell)
     out += ["piece " + p for p in sorted(r.pieces)]
     out += ["option %s %s %s" % (p, k, v) for (p, k), v in sorted(r.options.items())]
+    out += ["package " + x for x in sorted(r.packages)]
+    out += ["flatpak " + x for x in sorted(r.flatpaks)]
     return "\n".join(out) + "\n"
 
 
 def digest(r):
-    return hashlib.sha256(dump(Recipe(r.desktop, r.shell, r.pieces, r.options)).encode()).hexdigest()
+    return hashlib.sha256(dump(Recipe(r.desktop, r.shell, r.pieces, r.options, (), r.packages, r.flatpaks)).encode()).hexdigest()

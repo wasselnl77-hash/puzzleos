@@ -1,0 +1,10 @@
+name = "xfce"
+summary = "Xfce: light and traditional, with panel and menu"
+kind = "desktop"
+memory = { mb = 610, date = "2026-12-20" }
+session = "xfce"
+needs = ["xlogin"]
+packages = [
+    "xfce4-session", "xfce4-panel", "xfwm4", "xfdesktop", "xfce4-settings", "xfce4-terminal", "Thunar", "xfce4-appfinder",
+    "xfce4-power-manager", "xfce4-pulseaudio-plugin", "xfce4-notifyd", "tumbler", "xfconf", "thunar-volman", "mousepad",
+]

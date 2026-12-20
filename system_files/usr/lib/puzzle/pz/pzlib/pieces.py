@@ -8,7 +8,7 @@ from . import consts as C
 from .errors import PzError
 
 FIELDS = {"name": str, "summary": str, "kind": str, "needs": list, "conflicts": list, "packages": list, "remove": list,
-          "flatpaks": list, "services": list, "memory": dict, "options": dict}
+          "flatpaks": list, "services": list, "memory": dict, "options": dict, "base": str, "session": str}
 REQUIRED = ("name", "summary", "kind")
 
 
@@ -25,6 +25,8 @@ class Piece:
         self.services = d.get("services", [])
         self.memory = d.get("memory")                 # {"mb": int, "date": "YYYY-MM-DD"} or None
         self.options = d.get("options", {})           # key -> {"default": v, "packages": {v: [pkg]}}
+        self.base = d.get("base")                     # a signed Universal Blue image other than base-main, or None
+        self.session = d.get("session")               # login session this desktop must have ("tty" = text login)
         self.path = path
         self.origin = origin                          # "image" or "yours"
         self.has_files = False
@@ -38,7 +40,7 @@ class Piece:
     def to_data(self):
         return {"name": self.name, "summary": self.summary, "kind": self.kind, "origin": self.origin,
                 "needs": self.needs, "conflicts": self.conflicts, "packages": self.packages, "remove": self.remove,
-                "flatpaks": self.flatpaks, "services": self.services, "memory": self.memory,
+                "flatpaks": self.flatpaks, "services": self.services, "memory": self.memory, "base": self.base, "session": self.session,
                 "options": {k: {"default": v["default"], "values": sorted(v["packages"])} for k, v in self.options.items()},
                 "has_files": self.has_files, "has_build_sh": self.has_build, "sha256": self.sha256}
 
@@ -91,6 +93,10 @@ def validate(d, dirname):
         _fail(dirname, "a piece cannot need or fight with itself")
     if set(d.get("packages", [])) & set(d.get("remove", [])):
         _fail(dirname, "a package is both installed and removed")
+    if "base" in d and (d["kind"] != "desktop" or d["base"] not in C.UBLUE_BASES):
+        _fail(dirname, "'base' is only for desktops and must be one of: %s" % ", ".join(C.UBLUE_BASES))
+    if "session" in d and (d["kind"] != "desktop" or not C.RE_NAME.fullmatch(d["session"])):
+        _fail(dirname, "'session' is only for desktops and must be a short name")
     m = d.get("memory")
     if m is not None:
         if set(m) != {"mb", "date"} or not isinstance(m["mb"], int) or isinstance(m["mb"], bool) or not 1 <= m["mb"] <= 65536 \

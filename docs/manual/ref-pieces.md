@@ -18,8 +18,8 @@ The ten commands are small launchers in `/usr/bin`. All code is Python (standard
 pzinit [--desktop NAME] [--shell NAME] [--piece NAME]... [--force]
 pzls [--json]
 pzcat NAME [--json]
-pzadd NAME
-pzrm NAME
+pzadd NAME | --package NAME | --flatpak ID
+pzrm NAME | --package NAME | --flatpak ID
 pzdump [--json]
 pzmk [--yes] [--plan] [--json] [--tools-image REF]
 pzsw
@@ -36,6 +36,7 @@ Every command also takes `-h` and `--help`.
 | `pzcat NAME` | Shows everything a piece contains: fields, files, and the text of `build.sh`. | no | yes |
 | `pzadd NAME` | Adds a piece to the recipe. A desktop or shell replaces the current one. | yes | no |
 | `pzrm NAME` | Removes a piece from the recipe. | yes | no |
+| `pzadd --package NAME`, `pzadd --flatpak ID` | Adds a Fedora package or a Flathub app to the recipe. `pzrm` takes the same options. | yes | no |
 | `pzdump` | Shows the recipe and what it leads to: base, pieces, packages, services. | no | yes |
 | `pzmk` | Shows the plan and what changed, asks, then builds and checks the image. | yes (not for `--plan`) | yes |
 | `pzsw` | Makes the built image the next system (`bootc switch`). | yes | no |
@@ -71,6 +72,8 @@ shell zsh
 piece gaming
 piece put
 option dev editor helix
+package htop
+flatpak org.gimp.GIMP
 ```
 
 | Line | Meaning |
@@ -80,6 +83,8 @@ option dev editor helix
 | `shell NAME` | The login shell for new users. Exactly one. |
 | `piece NAME` | An extra piece. Any number, each at most once. |
 | `option PIECE KEY VALUE` | A choice the piece declares (see [options](#options-of-a-piece)). |
+| `package NAME` | A Fedora package of your own choice. Any number (at most 200 lines in all), each at most once. |
+| `flatpak ID` | A Flathub app of your own choice (`org.example.App`). Installed after the first boot. |
 | `# text` | A comment, only at the start of a line. |
 
 Rules, all checked:
@@ -92,11 +97,17 @@ Rules, all checked:
 - At most 16 KiB and 200 lines.
 - Known keys only. A name must be a piece that exists, of the right kind: `desktop` names a desktop, `shell` a shell,
   `piece` an extra.
+- `package` and `flatpak` take names only: a package is letters, digits and `. _ + -` (not starting with a dash), a
+  Flatpak id has three or more parts separated by dots. No options, paths, URLs, `@groups`, versions or `*`.
+- `pzmk` looks every `package` up in the enabled repositories (`dnf5 repoquery`) and every `flatpak` on Flathub
+  (`flatpak remote-info`) before it pulls or builds anything, and names the ones that do not exist. If the lookup itself
+  fails (no network), it stops and says so. `pzmk --plan` does not look anything up.
 - No duplicates. The order of the lines does not matter.
 
 `pzinit`, `pzadd` and `pzrm` write the file in one fixed order (version, desktop, shell, pieces sorted, options
-sorted), so the same choices give the same bytes. Comment lines above `recipe 1` are kept. Other comments are dropped
-when a command rewrites the file. The file is written with mode 0644 by replacing it atomically.
+sorted, packages sorted, Flatpak apps sorted), so the same choices give the same bytes. Comment lines above
+`recipe 1` are kept. Other comments are dropped when a command rewrites the file.
+The file is written with mode 0644 by replacing it atomically.
 
 Without a recipe a system is plain Base and none of this does anything.
 
@@ -132,6 +143,8 @@ Unknown fields are errors.
 | `remove` | list of text | no | Packages to remove. Same rule. A package cannot be both installed and removed. |
 | `flatpaks` | list of text | no | Flatpak application ids (`org.example.App`). Installed after the first boot by `flatpak preinstall`. |
 | `services` | list of text | no | systemd units to enable (`name.service`, `.socket`, `.timer`, `.path` or `.target`). |
+| `base` | text | no | Desktops only: start from this Universal Blue image instead of `base-main`. Only `ghcr.io/ublue-os/silverblue-main:latest` is allowed. |
+| `session` | text | no | Desktops only: the login session the built image must have (the name of a `.desktop` file, a command in `/etc/greetd/environments`, or `tty` for a text login). `pzmk` checks it. |
 | `memory` | table | no | `{ mb = NUMBER, date = "YYYY-MM-DD" }`: memory in use after login, measured, with the date. Left out when not measured. |
 | `options` | tables | no | See below. |
 
@@ -158,31 +171,42 @@ An option has a `default` and a table `packages` that maps each allowed value to
 3. If two pieces in the result conflict, it stops and names both.
 4. The result must hold exactly one desktop and one shell.
 5. Packages, removed packages, Flatpak apps and services of all pieces are joined, sorted, without duplicates.
-6. The base is the signed PuzzleOS image if the desktop is `plasma`. Every other desktop is built on Universal Blue's
-   `base-main`, plus the PuzzleOS tools.
+6. The base is the signed PuzzleOS image if the desktop is `plasma`. `gnome` is built on Universal Blue's
+   `silverblue-main` (GNOME already set up and tested by them; the signature rule for `ghcr.io/ublue-os` covers it).
+   Every other desktop is built on `base-main`. Both get the PuzzleOS tools copied in.
+7. Your own `package` and `flatpak` lines are added to the packages and Flatpak apps of the pieces.
 
 ## The pieces in the image
 
 | Piece | Kind | What it is |
 |---|---|---|
 | `plasma` | desktop | KDE Plasma in the PuzzleOS look: the desktop of Base. Adds nothing. |
+| `gnome` | desktop | GNOME on Universal Blue's `silverblue-main` (gdm, wallpaper set). |
+| `cinnamon`, `xfce` | desktop | Cinnamon, Xfce. They need `xlogin` (lightdm, X server). Wallpaper set. |
+| `cosmic` | desktop | COSMIC with its own login screen (cosmic-greeter). Default wallpaper. |
+| `sway` | desktop | Sway with the PuzzleOS bar, colours and wallpaper. Needs `lean`. |
+| `niri` | desktop | Niri with the same bar and colours. Needs `lean`. Not run in a VM yet (see the guide). |
 | `tiny` | desktop | labwc with a solid 48 px bar on the left edge. Needs `lean`. |
+| `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`. |
 | `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. |
-| `lean` | extra | The bar, launcher, notifications, lock screen, login screen, file manager and fonts used by `tiny`. Conflicts with `plasma`. |
+| `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |
+| `xlogin` | extra | lightdm, the X server, sound and network tools for `xfce` and `cinnamon`. |
+| `bluetooth` | extra | bluez, blueman; enables `bluetooth.service`. |
+| `printing` | extra | CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units. |
 | `gaming` | extra | Steam, Gamescope, MangoHud, GameMode. |
 | `dev` | extra | Compilers, build tools, debuggers, git, tmux. Option `editor`: `neovim` (default), `helix`, `vim`, `emacs`. |
 | `office` | extra | LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer. |
 | `put` | extra | Put: hourly snapshots of your home folders (enables its timers; the tool itself is in every system). |
 | `flpkg` | extra | Flatpak and Distrobox, the parts `flpkg` needs. |
 
-Hyprland is not packaged by Fedora, so it is not offered. `niri`, `bluetooth` and `printing` are planned and not built
-yet.
+Hyprland is not packaged by Fedora, so it is not offered. Third-party repositories are not offered either.
 
 ## What `pzmk` does, step by step
 
 1. Reads the recipe and every piece. Stops at the first error.
 2. Prints the recipe, the plan, the disk space and "changed since the last build".
-3. Checks the disk space (below). Not enough: stops, nothing is changed.
+3. Looks up your own `package` and `flatpak` names (see the recipe) and checks the disk space (below).
+   Not enough: stops, nothing is changed.
 4. Asks `Build this now? [y/N]`. Only `y` or `yes` builds. Without a terminal and without `--yes` it refuses.
 5. Pulls the base (and the tools image) with `podman pull`. The signature policy of the system decides. An unsigned
    image stops the build.
@@ -211,8 +235,9 @@ Each runs in a container of the built image, with no network.
 | SELinux policy and labels are there | `SELINUX=enforcing` in `/etc/selinux/config` and a non-empty `file_contexts` |
 | the signature policy rejects unsigned images and knows the PuzzleOS key | `policy.json` has a default `reject` and a rule for `ghcr.io/wasselnl77-hash/puzzleos:latest` |
 | NetworkManager is installed and enabled | the program exists and `systemctl is-enabled` says yes |
-| a desktop session is there | a `.desktop` file in `wayland-sessions` or `xsessions` |
-| a login screen is enabled | `greetd`, `sddm`, `plasmalogin`, `gdm` or `lightdm` is enabled |
+| the login session exists | the desktop's `session`: a `.desktop` file (or a command in `/etc/greetd/environments`) whose program is installed. Without a `session` field: any `.desktop` file |
+| a login screen is enabled | `greetd`, `sddm`, `plasmalogin`, `gdm`, `lightdm` or `cosmic-greeter` is enabled |
+| a text login exists (`none` only) | the system starts in `multi-user.target`, no display manager is enabled, `getty`, `fastfetch` and `nmtui` are there; replaces the two checks above |
 | the pz commands are there | `pzmk`, `pzsw`, `pzback` exist |
 | the services of the pieces are enabled | only if a piece lists services |
 | `bootc container lint` passes | run in the image |

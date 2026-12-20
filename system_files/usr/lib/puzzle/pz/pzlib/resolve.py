@@ -8,6 +8,8 @@ from .errors import PzError
 class Plan:
     def __init__(self):
         self.base = None            # "puzzleos" or "ublue"
+        self.base_ref = None        # the image the build starts from
+        self.session = None         # what the built image must offer at login ("tty" = text login)
         self.desktop = None
         self.shell = None
         self.order = []             # Piece objects, build order
@@ -31,7 +33,7 @@ class Plan:
         return [p.name for p in self.order if p.has_build]
 
     def to_data(self):
-        return {"base": self.base, "desktop": self.desktop, "shell": self.shell,
+        return {"base": self.base, "base_ref": self.base_ref, "session": self.session, "desktop": self.desktop, "shell": self.shell,
                 "pieces": [{"name": p.name, "kind": p.kind, "origin": p.origin, "why": self.reasons[p.name],
                             "runs_build_sh": p.has_build, "sha256": p.sha256} for p in self.order],
                 "options": ["%s %s %s" % (p, k, v) for (p, k), v in sorted(self.options.items())],
@@ -119,6 +121,8 @@ def resolve(recipe, pieces, errors=None):
         emit(n)
     plan = Plan()
     plan.base = C.BASE_PUZZLEOS if recipe.desktop == "plasma" else C.BASE_UBLUE
+    plan.base_ref = d.base or (C.OFFICIAL if plan.base == C.BASE_PUZZLEOS else C.UBLUE_BASE)
+    plan.session = d.session
     plan.desktop, plan.shell, plan.order, plan.reasons, plan.options = recipe.desktop, recipe.shell, out, why, opts
     pk, rm = set(), set()
     for p in out:
@@ -132,6 +136,10 @@ def resolve(recipe, pieces, errors=None):
         for sv in p.services:
             if sv not in plan.services:
                 plan.services.append(sv)
+    pk.update(recipe.packages)
+    for f in recipe.flatpaks:
+        if f not in plan.flatpaks:
+            plan.flatpaks.append(f)
     both = pk & rm
     if both:
         raise PzError("one piece installs and another removes: %s" % ", ".join(sorted(both)))
@@ -144,7 +152,7 @@ def diff_summary(old, new):
     if not old:
         return ["first build from this recipe"]
     out = []
-    if old.get("base") != new["base"]:
+    if old.get("base") != new["base"] or (old.get("base_ref") or new["base_ref"]) != new["base_ref"]:
         out.append("base changes: %s -> %s" % (old.get("base"), new["base"]))
     on, nn = {p["name"] for p in old["pieces"]}, {p["name"] for p in new["pieces"]}
     for label, a, b in (("pieces added", nn - on, None), ("pieces removed", on - nn, None)):

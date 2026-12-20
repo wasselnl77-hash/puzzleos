@@ -105,15 +105,15 @@ Keep the "State" and "Next" sections current after every round.
 ## Next
 - PUZZLE MENU AND SCREENS: done and proven in a VM end to end (boot menu > New puzzle > 19 min > started "weasel" = tiny + zsh, same
   account; Secure Boot on: same look). Limits: only the running puzzle updates; GRUB orders only the default first; ~6 puzzles
-  in /boot. Not proven: the desktop entry with its sudo prompt in kitty, a real laptop. RELEASE 0.3 is next: user tests and signs.
+  in /boot. Not proven: the desktop entry with its sudo prompt in kitty, a real laptop. Released in 0.3.
 - PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
   second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
-  gaming/dev/office/zsh/fish builds, the timer. Next: niri, bluetooth, printing, then `puzzle install` on the ISO + last steps.
+  gaming/dev/office/zsh/fish builds, the timer. Since 2026-12-20 also gnome, cinnamon, cosmic, xfce, sway, none (proven in the VM), niri (compositor starts, picture never seen: no GPU in the VM), bluetooth, printing (built only), and `package`/`flatpak` recipe lines. Next: `puzzle install` on the ISO + last steps.
 - USER RULE: usage is tight. Few or no code comments, short output, read parts of files (also in agent briefs).
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
-- RELEASED: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
+- RELEASED: 0.3 on 2026-12-20 (signed by the user; a daily rebuild of 2b2418d, not the digest that was tested, see release.sh). Before: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
   release: edit ~/puzzleos-work/release-X/notes.md and tools/release-page.py, user signs, then release page and site-push.sh.
 - The user's Brave is a Flatpak: unpacked extensions need `flatpak override --user --filesystem=DIR:ro` (done for 4 OpenFront dirs).
 - RELEASE CANDIDATE: the image of the commit "Keyboard layout at startup" (testing-<its sha>). The user switches to it,

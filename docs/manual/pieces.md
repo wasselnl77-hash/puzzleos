@@ -60,6 +60,25 @@ The recipe is a plain text file. It holds only names of pieces that exist. A lin
 everything and names the line number. `sudo pzadd gaming` and `sudo pzrm gaming` change it. `pzadd` tells you what a
 piece needs and refuses pieces that cannot live together.
 
+### More desktops, and your own programs
+
+`pzls` lists `plasma`, `gnome`, `cinnamon`, `xfce`, `cosmic`, `sway`, `niri`, `tiny` and `none` (no desktop, a text
+login). The `MEMORY` column is what each uses two minutes after login, measured in a virtual machine with 2 GB.
+Each desktop keeps its own look; only `plasma`, `tiny`, `sway` and `niri` use the PuzzleOS bar and colours. The
+PuzzleOS wallpaper is set in all of them except `cosmic`. The keyboard layout of the installed system is used in all.
+
+Programs that are not pieces go into the recipe by name:
+
+```
+sudo pzadd --package htop
+sudo pzadd --flatpak org.gimp.GIMP
+sudo pzrm --package htop
+```
+
+`pzmk` looks the names up (Fedora repositories, Flathub) before it builds anything and names the ones that do not
+exist. Only names are accepted, never options, paths, URLs or `*`. In the puzzle screens the step "Anything else?"
+takes the same names, separated by spaces; a name that does not exist is shown and asked again, and `?gimp` searches.
+
 ## 3. See the plan, then build
 
 ```
@@ -202,7 +221,8 @@ puzzle needs no password: choose it in the boot menu.
 - **Your puzzles** lists every puzzle with its state (running, starts first, starts next), its age and, only when it
   is known, "update ready". Enter opens one puzzle, `n` makes a new one, the last line sets how long the boot menu
   waits.
-- **New puzzle** asks for a name, the desktop, the shell and the extras (tick boxes), then shows what it will cost
+- **New puzzle** asks for a name, the desktop (with its memory use), the shell, the extras (tick boxes) and "Anything
+  else?" (names of programs), then shows what it will cost
   (download and disk space) and builds it. The build runs apart from the screen: you can leave and come back, and the
   list shows "being built". At the end it says "It is in the boot menu now". The puzzle that started before still
   starts first. If the build fails, nothing is changed and the screen says so.
@@ -230,14 +250,25 @@ looks or on Secure Boot. In text mode you need a cable or a Wi-Fi network that w
 
 ## What was and was not tested
 
-In a virtual machine with 2 GB of memory, on 2026-12-19: switching to `tiny` with `pzsw`, its login screen, bar,
-launcher, terminal and file manager, a second build, and `pzback` to the signed official system. Two minutes after
-login, with nothing open, `free -m` showed **503 MB** in use with `tiny` and **909 MB** with Plasma (PuzzleOS Base) in
-the same machine.
+In a virtual machine with 2 GB of memory and no graphics chip, on 2026-12-20: one PuzzleOS system was switched from
+desktop to desktop with `bootc switch` (images built by `pzmk` and served from a local registry). Memory is `free -m`
+two minutes after login, with one terminal open.
+
+| Desktop | Login screen | Desktop | Terminal | Keyboard `de` | MB in use |
+|---|---|---|---|---|---|
+| `sway` | yes | yes | yes | yes | 583 |
+| `xfce` | yes | yes | yes | yes | 610 |
+| `cinnamon` | yes | yes | yes | yes | 846 |
+| `cosmic` | yes | yes | yes | yes | 1186 |
+| `gnome` | yes | yes | yes | layout set; typing not shown | 1155 |
+| `none` | yes | text | yes | yes | 414 |
+| `niri` | yes | black screen | not seen | not seen | not measured |
+
+`niri` starts but shows nothing in a machine without a graphics chip, so it is marked untested; it may work on real
+hardware. On 2026-12-19: `tiny` (503 MB) and Plasma (909 MB), and `pzback` to the signed official system.
 
 Making a puzzle from the boot menu ("New puzzle", tiny with zsh) took 19 minutes there, downloads included, and it
 started with the same account. The menu and the screens look the same with Secure Boot on.
 
-Not tested: a real computer, Wi-Fi, sound, battery and sleep in `tiny`, the pieces `gaming`, `dev`, `office`, `zsh`
-and `fish` (they resolve and their packages exist), and the weekly update by timer. `niri`, `bluetooth` and `printing`
-are not built yet.
+Not tested: a real computer, Wi-Fi, sound, battery and sleep, starting `gaming`, `office`, `bluetooth` and `printing`
+(they build and pass the checks, they were not run), and the weekly update by timer.

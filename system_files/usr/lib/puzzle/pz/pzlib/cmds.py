@@ -136,10 +136,12 @@ def pzdump(host, argv):
     host.say("recipe:")
     for line in R.dump(rec).splitlines():
         host.say("  " + line)
-    host.say("base: " + ("the PuzzleOS image (ghcr.io/wasselnl77-hash/puzzleos:latest)" if plan.base == C.BASE_PUZZLEOS
-                         else "Universal Blue base-main, plus the PuzzleOS tools"))
+    host.say("base: " + ("the PuzzleOS image (%s)" % plan.base_ref if plan.base == C.BASE_PUZZLEOS
+                         else "Universal Blue %s, plus the PuzzleOS tools" % plan.base_ref.rsplit("/", 1)[1].split(":")[0]))
     host.say("pieces: " + ", ".join("%s%s" % (p.name, " (yours)" if p.yours else "") +
                                     ("" if plan.reasons[p.name] == "recipe" else " [%s]" % plan.reasons[p.name]) for p in plan.order))
+    host.say("your own packages: " + (" ".join(rec.packages) or "-"))
+    host.say("your own Flatpak apps: " + (" ".join(rec.flatpaks) or "-"))
     host.say("packages (%d): %s" % (len(plan.packages), " ".join(plan.packages) or "-"))
     host.say("removed packages: " + (" ".join(plan.remove) or "-"))
     host.say("Flatpak apps: " + (" ".join(plan.flatpaks) or "-"))
@@ -210,13 +212,42 @@ def pzinit(host, argv):
     return 0
 
 
+def _edit_names(host, cmd, add, o):
+    kind, rx, val = ("package", C.RE_PACKAGE, o.package) if o.package else ("flatpak", C.RE_FLATPAK, o.flatpak)
+    if not rx.fullmatch(val):
+        raise PzError("%s: '%s' is not a valid %s name (names only, no options, paths, URLs or *)" % (cmd, val[:40], kind), 2)
+    rec = store.load_recipe(host)
+    new = R.Recipe(rec.desktop, rec.shell, rec.pieces, rec.options, rec.header, rec.packages, rec.flatpaks)
+    new.line_of = rec.line_of
+    lst = list(getattr(new, kind + "s"))
+    if add == (val in lst):
+        raise PzError("%s '%s' is %s the recipe" % (kind, val, "already in" if add else "not in"))
+    lst = sorted(lst + [val]) if add else [x for x in lst if x != val]
+    setattr(new, kind + "s", lst)
+    pieces, errors = P.load_all(host)
+    if len(R.dump(new).splitlines()) > C.MAX_RECIPE_LINES:
+        raise PzError("the recipe would have more than %d lines" % C.MAX_RECIPE_LINES)
+    resolve.resolve(new, pieces, errors)
+    store.save_recipe(host, new)
+    host.say("%s %s %s; 'sudo pzmk' checks that it exists and builds it." % ("added" if add else "removed", kind, val))
+    return 0
+
+
 def _edit(host, name, argv, add):
     cmd = "pzadd" if add else "pzrm"
     host.need_root(cmd)
     a = Args(cmd, description="Add a piece to the recipe." if add else "Remove a piece from the recipe.")
-    a.add_argument("name")
+    a.add_argument("name", nargs="?")
+    a.add_argument("--package", metavar="NAME", help="a Fedora package")
+    a.add_argument("--flatpak", metavar="ID", help="a Flathub application")
     o = a.parse_args(argv)
     _pick(host, None)
+    if o.package or o.flatpak:
+        if o.name or (o.package and o.flatpak):
+            raise PzError("%s: give a piece name, or one --package, or one --flatpak" % cmd, 2)
+        return _edit_names(host, cmd, add, o)
+    if not o.name:
+        raise PzError("%s: give a piece name, --package NAME or --flatpak ID" % cmd, 2)
     if not C.RE_NAME.fullmatch(o.name):
         raise PzError("%s: '%s' is not a piece name" % (cmd, o.name[:40]), 2)
     rec = store.load_recipe(host)
@@ -226,7 +257,7 @@ def _edit(host, name, argv, add):
     p = pieces.get(o.name)
     if add and not p:
         raise PzError("there is no piece '%s' (pzls lists them)" % o.name)
-    new = R.Recipe(rec.desktop, rec.shell, rec.pieces, rec.options, rec.header)
+    new = R.Recipe(rec.desktop, rec.shell, rec.pieces, rec.options, rec.header, rec.packages, rec.flatpaks)
     new.line_of = rec.line_of
     msgs = []
     if add:
@@ -351,6 +382,10 @@ def pzmk(host, argv):
             host.say("  - " + c)
         if o.plan:
             return 0
+    miss = B.missing_names(host, rec)
+    if miss:
+        raise PzError("not found in the repositories: %s. Nothing was built. Fix the name ('pzrm --package NAME' / '--flatpak ID') "
+                      "or check the spelling." % ", ".join(miss), 1)
     B.check_space(host, plan, refs)
     if host.puzzle:
         _ensure_info(host)

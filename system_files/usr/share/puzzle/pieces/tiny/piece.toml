@@ -4,3 +4,4 @@ kind = "desktop"
 memory = { mb = 503, date = "2026-12-19" }
 needs = ["lean"]
 packages = ["labwc"]
+session = "puzzle-tiny"

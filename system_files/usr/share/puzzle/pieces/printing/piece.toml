@@ -1,0 +1,5 @@
+name = "printing"
+summary = "Printers and scanners that connect by cable or network"
+kind = "extra"
+packages = ["cups", "cups-filters", "cups-browsed", "system-config-printer", "avahi", "nss-mdns", "sane-backends-drivers-scanners", "simple-scan"]
+services = ["cups.socket", "cups.path", "cups-browsed.service", "avahi-daemon.service"]

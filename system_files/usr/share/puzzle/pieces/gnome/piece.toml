@@ -1,0 +1,7 @@
+name = "gnome"
+summary = "GNOME: calm and complete, the Fedora classic"
+kind = "desktop"
+base = "ghcr.io/ublue-os/silverblue-main:latest"
+memory = { mb = 1155, date = "2026-12-20" }
+session = "gnome"
+services = ["gdm.service"]

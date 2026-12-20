@@ -1,0 +1,7 @@
+name = "none"
+summary = "No desktop: text login only, for servers"
+kind = "desktop"
+memory = { mb = 414, date = "2026-12-20" }
+session = "tty"
+conflicts = ["gaming", "office", "lean"]
+packages = ["fastfetch", "NetworkManager-tui", "kbd", "less", "nano"]

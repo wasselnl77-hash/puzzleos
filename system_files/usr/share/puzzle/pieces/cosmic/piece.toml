@@ -1,0 +1,13 @@
+name = "cosmic"
+summary = "COSMIC: System76's new desktop, still young"
+kind = "desktop"
+memory = { mb = 1186, date = "2026-12-20" }
+session = "cosmic"
+conflicts = ["lean", "xlogin"]
+packages = [
+    "cosmic-session", "cosmic-comp", "cosmic-greeter", "cosmic-panel", "cosmic-launcher", "cosmic-applets", "cosmic-app-library",
+    "cosmic-bg", "cosmic-notifications", "cosmic-osd", "cosmic-settings", "cosmic-settings-daemon", "cosmic-term", "cosmic-files",
+    "cosmic-workspaces", "cosmic-idle", "cosmic-icon-theme", "cosmic-randr", "xdg-desktop-portal-cosmic", "NetworkManager-tui",
+    "pipewire-pulseaudio", "fastfetch",
+]
+services = ["cosmic-greeter.service"]

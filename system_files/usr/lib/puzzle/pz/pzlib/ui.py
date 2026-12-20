@@ -150,37 +150,87 @@ class App:
 
     # ------------------------------------------------------------ new puzzle
     def pick(self, rec, pieces, name=None):
-        """Desktop, shell and extras. rec: what is chosen now (or None). Returns a Recipe."""
+        """Desktop, shell, extras, anything else. rec: what is chosen now (or None). Returns a Recipe."""
         ui = self.ui
-        desk = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "desktop"], (rec.desktop if rec else "plasma"))
+        desk = cmds._first([(n, p) for n, p in pieces.items() if p.kind == "desktop"], (rec.desktop if rec else "plasma"))
         shell = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "shell"], (rec.shell if rec else "bash"))
         extra = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra" and n not in P.internal(pieces))
         if not desk or not shell:
             raise PzError("this system has no desktop or shell pieces (%s is empty or damaged), so nothing can be chosen" % C.SYSTEM_PIECES)
-        st = {"d": 0, "s": 0, "e": {i for i, x in enumerate(extra) if rec and x[0] in rec.pieces}}
-        steps = ["desktop", "shell", "extras"]
+        if rec:
+            st = {"d": next((i for i, x in enumerate(desk) if x[0] == rec.desktop), 0), "s": 0,
+                  "e": {i for i, x in enumerate(extra) if x[0] in rec.pieces}, "x": " ".join(rec.packages + rec.flatpaks)}
+        else:
+            st = {"d": 0, "s": 0, "e": set(), "x": ""}
+        total = 6 if name is not None else 5
         i = 0
-        while i < 3:
-            ui.step_text = "step %d of %d" % (i + 2 if name is not None else i + 1, 5 if name is not None else 4)
+        while i < 4:
+            ui.step_text = "step %d of %d" % (i + (2 if name is not None else 1), total)
             try:
                 if i == 0:
-                    st["d"] = ui.menu("Which desktop?", ["%-10s %s" % (n, s) for n, s in desk], "The desktop is what you see after you log in.",
+                    st["d"] = ui.menu("Which desktop?", [self.desktop_line(n, p) for n, p in desk],
+                                      "The desktop is what you see after you log in. MB is what it uses 2 minutes after login (measured).",
                                       selected=st["d"])
                 elif i == 1:
                     st["s"] = ui.menu("Which shell?", ["%-10s %s" % (n, s) for n, s in shell],
                                       "The shell is the command line in the terminal.", selected=st["s"])
-                else:
+                elif i == 2:
                     st["e"] = ui.checks("Extras", ["%-10s %s" % (n, s) for n, s in extra], st["e"],
                                         "Tick what you want in this puzzle. You can skip all of them." if extra else "There are no extras.")
+                else:
+                    st["x"] = self.anything_else(st["x"])
                 i += 1
             except Back:
                 if i == 0:
                     raise
                 i -= 1
-        return R.Recipe(desk[st["d"]][0], shell[st["s"]][0], [extra[k][0] for k in sorted(st["e"])])
+        pk, fp = self.split_names(st["x"])
+        return R.Recipe(desk[st["d"]][0], shell[st["s"]][0], [extra[k][0] for k in sorted(st["e"])], packages=pk, flatpaks=fp)
+
+    @staticmethod
+    def desktop_line(n, p):
+        mb = ("%d MB" % p.memory["mb"]) if p.memory else "untested"
+        return "%-9s %8s  %s" % (n, mb, p.summary)
+
+    @staticmethod
+    def split_names(text):
+        words = text.split()
+        return ([w for w in words if not C.RE_FLATPAK.fullmatch(w)], [w for w in words if C.RE_FLATPAK.fullmatch(w)])
+
+    def anything_else(self, text):
+        """Package names (Fedora) and Flatpak ids, separated by spaces. Unknown ones are named and asked again."""
+        ui, err = self.ui, ""
+        prompt = ("Type names of programs, separated by spaces: Fedora packages (htop) and Flathub apps "
+                  "(org.gimp.GIMP). Start with ? to search (?gimp). Leave it empty for nothing.")
+        while True:
+            text = ui.text("Anything else?", prompt, text, err)
+            err = ""
+            if text.strip().startswith("?"):
+                term = text.strip()[1:].strip()
+                try:
+                    found = B.search(self.host, term)
+                    self.tell("Search: %s" % term, "\n".join(found) if found else "Nothing found (or not online). Names are checked again when you build.")
+                except PzError as e:
+                    err = one_line(e, 70)
+                text = ""
+                continue
+            pk, fp = self.split_names(text)
+            bad = [w for w in text.split() if w in pk and not C.RE_PACKAGE.fullmatch(w)]
+            if bad or len(set(pk)) != len(pk) or len(set(fp)) != len(fp) or len(pk) + len(fp) > 150:
+                err = "Not a name: %s" % (", ".join(b[:20] for b in bad[:3]) or "a name twice or too many names")
+                continue
+            try:
+                miss = B.lookup(self.host, pk, fp)
+            except PzError:
+                return text.strip()
+            if miss:
+                err = "Not found: %s. Fix or delete them." % ", ".join(m.split(" ", 1)[1] for m in miss[:4])
+                continue
+            return text.strip()
 
     def describe(self, rec, est=None):
-        L = ["Desktop:  %s" % rec.desktop, "Shell:    %s" % rec.shell, "Extras:   %s" % (", ".join(rec.pieces) or "none")]
+        L = ["Desktop:  %s" % rec.desktop, "Shell:    %s" % rec.shell, "Extras:   %s" % (", ".join(rec.pieces) or "none"),
+             "Programs: %s" % (" ".join(rec.packages + rec.flatpaks) or "none")]
         if est:
             L += ["", "Download: about %.1f GiB    Disk space: about %.1f GiB" % (est["download"] / GiB, est["space"] / GiB),
                   "It takes 15 to 40 minutes. You can leave this screen: the work goes on. If it fails, nothing is changed."]
@@ -198,7 +248,7 @@ class App:
         while True:
             try:
                 if i == 0:
-                    ui.step_text = "step 1 of 5"
+                    ui.step_text = "step 1 of 6"
                     name = ui.text("Name of the new puzzle", "Pick a short name: small letters, digits and - (for example: games). "
                                    "You can give it a nicer title later.", name, err)
                     err = ""
@@ -213,7 +263,7 @@ class App:
                     rec = self.pick(rec, pieces, name)
                     i = 2
                 else:
-                    ui.step_text = "step 5 of 5"
+                    ui.step_text = "step 6 of 6"
                     try:
                         resolve.resolve(rec, pieces, errors)
                         plan, est, free = cmds.new_check(host, name, rec)

@@ -1,0 +1,37 @@
+// PuzzleOS niri: a small config in the PuzzleOS look. A copy in ~/.config/niri/config.kdl replaces this file.
+input {
+    keyboard { numlock; }
+    touchpad { tap; natural-scroll; }
+}
+layout {
+    gaps 8
+    focus-ring { width 2; active-color "#9a4fcf"; inactive-color "#3a3d44"; }
+    border { off; }
+    default-column-width { proportion 0.5; }
+}
+prefer-no-csd
+spawn-at-startup "swaybg" "-i" "/usr/share/wallpapers/PuzzleOS-Facets/contents/images/3840x2160.png" "-m" "fill"
+spawn-at-startup "waybar" "-c" "/usr/share/puzzle/lean/waybar.jsonc" "-s" "/usr/share/puzzle/lean/waybar.css"
+spawn-at-startup "mako"
+spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock -f" "before-sleep" "swaylock -f"
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Space { spawn "fuzzel"; }
+    Mod+E { spawn "pcmanfm"; }
+    Mod+L { spawn "swaylock" "-f"; }
+    Mod+Q { close-window; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Up { focus-window-up; }
+    Mod+Down { focus-window-down; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Shift+E { quit; }
+    XF86AudioRaiseVolume { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+}

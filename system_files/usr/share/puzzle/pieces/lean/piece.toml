@@ -1,7 +1,7 @@
 name = "lean"
 summary = "Bar, menu, login and files for tiny (internal)"
 kind = "extra"
-conflicts = ["plasma"]
+conflicts = ["plasma", "gnome", "cinnamon", "xfce", "cosmic", "xlogin", "none"]
 packages = [
     "waybar", "fuzzel", "mako", "swaylock", "swayidle", "swaybg",
     "greetd", "greetd-selinux", "gtkgreet", "cage",

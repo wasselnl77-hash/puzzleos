@@ -1,0 +1,5 @@
+name = "bluetooth"
+summary = "Bluetooth for headphones, mice and keyboards"
+kind = "extra"
+packages = ["bluez", "bluez-tools", "blueman"]
+services = ["bluetooth.service"]

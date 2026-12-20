@@ -1,0 +1,10 @@
+name = "cinnamon"
+summary = "Cinnamon: a familiar desktop with a bottom panel"
+kind = "desktop"
+memory = { mb = 846, date = "2026-12-20" }
+session = "cinnamon"
+needs = ["xlogin"]
+packages = [
+    "cinnamon", "cinnamon-session", "cinnamon-control-center", "cinnamon-screensaver", "nemo", "gnome-terminal", "nautilus-python",
+    "cinnamon-settings-daemon", "xdg-user-dirs-gtk", "mint-y-theme", "gnome-keyring",
+]

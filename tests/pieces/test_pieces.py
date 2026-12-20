@@ -10,6 +10,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,6 +62,7 @@ class FakeRunner:
         self.switch_rc = 0
         self.spec = self.staged = self.stuck = None
         self.size = 4 * GiB
+        self.unknown = set()          # package names and Flatpak ids the repositories do not have
 
     def run(self, argv, stream=False, log=None, stdin=None, timeout=None):
         assert argv[0] in H.ALLOWED, argv
@@ -82,8 +84,12 @@ class FakeRunner:
             if stream and log:
                 log.write("fake build output\n")
             return H.Result(self.build_rc)
+        if argv[0] == C.DNF5:
+            return H.Result(0, "".join(x + "\n" for x in a[a.index("--queryformat") + 2:] if x not in self.unknown))
+        if argv[0] == C.FLATPAK:
+            return H.Result(1, "", "error: Nothing matches %s in remote flathub" % a[-1]) if a[-1] in self.unknown else H.Result(0, "ID: x\n")
         if a[:1] == ["run"]:
-            script = a[-1]
+            script = " ".join(a)
             return H.Result(1 if self.check_fail and self.check_fail in script else 0, "", "boom" if self.check_fail and self.check_fail in script else "")
         if a[:1] == ["tag"]:
             self.images.add(a[2])
@@ -206,12 +212,41 @@ attacks = {
     "no final line break": "recipe 1\ndesktop tiny\nshell bash",
     "option with 3 words": "recipe 1\ndesktop tiny\nshell bash\noption dev editor\n",
     "option with a shell value": "recipe 1\ndesktop tiny\nshell bash\noption dev editor $(id)\n",
+    "package with an option": "recipe 1\ndesktop tiny\nshell bash\npackage --installroot=/x\n",
+    "package with a path": "recipe 1\ndesktop tiny\nshell bash\npackage /usr/bin/id\n",
+    "package with a URL": "recipe 1\ndesktop tiny\nshell bash\npackage https://evil.example/x.rpm\n",
+    "package with a glob": "recipe 1\ndesktop tiny\nshell bash\npackage lib*\n",
+    "package with a group sign": "recipe 1\ndesktop tiny\nshell bash\npackage @core\n",
+    "package with a comma": "recipe 1\ndesktop tiny\nshell bash\npackage a,b\n",
+    "package with a shell command": "recipe 1\ndesktop tiny\nshell bash\npackage $(id)\n",
+    "package with a semicolon": "recipe 1\ndesktop tiny\nshell bash\npackage htop;id\n",
+    "package with a version": "recipe 1\ndesktop tiny\nshell bash\npackage htop=1.0\n",
+    "package with a lookalike letter": "recipe 1\ndesktop tiny\nshell bash\npackage h\u0442op\n",
+    "package twice": "recipe 1\ndesktop tiny\nshell bash\npackage htop\npackage htop\n",
+    "package with two names": "recipe 1\ndesktop tiny\nshell bash\npackage htop btop\n",
+    "package without a name": "recipe 1\ndesktop tiny\nshell bash\npackage\n",
+    "package name too long": "recipe 1\ndesktop tiny\nshell bash\npackage " + "a" * 101 + "\n",
+    "package with a leading dash": "recipe 1\ndesktop tiny\nshell bash\npackage -y\n",
+    "flatpak with a URL": "recipe 1\ndesktop tiny\nshell bash\nflatpak https://x.example/a.flatpakref\n",
+    "flatpak with a path": "recipe 1\ndesktop tiny\nshell bash\nflatpak /tmp/x.flatpak\n",
+    "flatpak with a branch option": "recipe 1\ndesktop tiny\nshell bash\nflatpak --user\n",
+    "flatpak with a remote": "recipe 1\ndesktop tiny\nshell bash\nflatpak evil:org.gimp.GIMP\n",
+    "flatpak with a branch": "recipe 1\ndesktop tiny\nshell bash\nflatpak org.gimp.GIMP//beta\n",
+    "flatpak not an id": "recipe 1\ndesktop tiny\nshell bash\nflatpak gimp\n",
+    "flatpak with a glob": "recipe 1\ndesktop tiny\nshell bash\nflatpak org.*.GIMP\n",
+    "flatpak twice": "recipe 1\ndesktop tiny\nshell bash\nflatpak org.gimp.GIMP\nflatpak org.gimp.GIMP\n",
+    "201 lines": "recipe 1\ndesktop tiny\nshell bash\n" + "".join("package p%d\n" % i for i in range(198)),
     "option twice": "recipe 1\ndesktop tiny\nshell bash\noption dev editor vim\noption dev editor helix\n",
 }
 WHY = {"carriage return": "carriage return", "tab": "tab", "unknown key": "unknown key", "key in capitals": "unknown key",
        "double space": "extra spaces", "trailing space": "extra spaces", "leading space": "extra spaces"}
 for name, text in attacks.items():
     check("recipe attack refused: " + name, raises(lambda t=text: R.parse(t), RecipeError, WHY.get(name)))
+pk = R.parse("recipe 1\nflatpak org.gimp.GIMP\ndesktop tiny\nshell bash\npackage htop\npackage btop\n")
+check("recipe: package and flatpak lines are read and written sorted", pk.packages == ["btop", "htop"] and pk.flatpaks == ["org.gimp.GIMP"]
+      and R.dump(pk).endswith("package btop\npackage htop\nflatpak org.gimp.GIMP\n") and R.dump(R.parse(R.dump(pk))) == R.dump(pk))
+check("recipe: 200 lines are fine", len(R.parse("recipe 1\ndesktop tiny\nshell bash\n" + "".join("package p%d\n" % i for i in range(197))).packages) == 197)
+check("recipe: other packages change the digest", R.digest(pk) != R.digest(R.parse(PLASMA)) and R.digest(pk) != R.digest(R.parse(R.dump(pk).replace("btop", "bmon"))))
 check("recipe attack: an error names the line", raises(lambda: R.parse("recipe 1\ndesktop tiny\nrun x\n"), RecipeError, "line 3"))
 check("recipe attack: invalid UTF-8", raises(lambda: R.parse(b"recipe 1\ndesktop tiny\n\xff\xfe\n"), RecipeError))
 check("recipe attack: a huge file", raises(lambda: R.parse("recipe 1\n" + "# " + "x" * 20000 + "\n"), RecipeError, "larger"))
@@ -344,13 +379,16 @@ check("piece refused: yours may not replace one from the image", raises(lambda: 
 
 # every shipped piece loads, is consistent and resolves in a minimal recipe
 allp, errs = P.load_all(Sys().host)
-check("shipped pieces: all load", not errs and len(allp) >= 11, errs)
+check("shipped pieces: all load", not errs and len(allp) >= 20, errs)
+DESKTOPS = {"plasma", "gnome", "cinnamon", "cosmic", "xfce", "sway", "niri", "tiny", "none"}
 check("shipped pieces: the list of the spec is complete", set(allp) >= {"plasma", "tiny", "bash", "zsh", "fish", "gaming", "dev", "office", "put", "flpkg"})
 for n, p in sorted(allp.items()):
     check("shipped piece %s: needs and conflicts name real pieces" % n, all(x in allp for x in p.needs + p.conflicts))
-check("shipped pieces: three desktops", {n for n, p in allp.items() if p.kind == "desktop"} == {"plasma", "tiny"})
+check("shipped pieces: the desktops of the spec", {n for n, p in allp.items() if p.kind == "desktop"} == DESKTOPS)
+check("shipped pieces: every desktop names its login session", all(allp[d].session for d in DESKTOPS))
+check("shipped pieces: only gnome asks for another base, and it is Universal Blue's", {n for n, p in allp.items() if p.base} == {"gnome"})
 check("shipped pieces: three shells", {n for n, p in allp.items() if p.kind == "shell"} == {"bash", "zsh", "fish"})
-for d in ("tiny", "plasma"):
+for d in sorted(DESKTOPS):
     for s in ("bash", "zsh", "fish"):
         try:
             resolve.resolve(R.Recipe(d, s, []), allp)
@@ -358,7 +396,7 @@ for d in ("tiny", "plasma"):
         except PzError as e:
             okr = str(e)
         check("shipped pieces: %s + %s resolve" % (d, s), okr is True, okr)
-every = R.Recipe("tiny", "fish", [n for n, p in allp.items() if p.kind == "extra" and n != "lean"])
+every = R.Recipe("tiny", "fish", [n for n, p in allp.items() if p.kind == "extra" and n not in P.internal(allp)])
 check("shipped pieces: tiny with every extra resolves", bool(resolve.resolve(every, allp)))
 check("shipped pieces: plasma cannot take lean", raises(lambda: resolve.resolve(R.Recipe("plasma", "bash", ["lean"]), allp), PzError, "cannot be in the same system"))
 a = allp["tiny"]
@@ -420,7 +458,7 @@ check("resolver: option for a piece that is not in the recipe", raises(lambda: r
 
 # ================================================================== generator
 def lock_for(plan):
-    lk = {"base": {"ref": C.OFFICIAL if plan.base == C.BASE_PUZZLEOS else C.UBLUE_BASE, "digest": DIG[C.OFFICIAL if plan.base == C.BASE_PUZZLEOS else C.UBLUE_BASE]}, "tools": None}
+    lk = {"base": {"ref": plan.base_ref, "digest": DIG.get(plan.base_ref, "sha256:" + "e" * 64)}, "tools": None}
     if plan.base == C.BASE_UBLUE:
         lk["tools"] = {"ref": C.OFFICIAL, "digest": DIG[C.OFFICIAL]}
     return lk
@@ -437,7 +475,9 @@ def golden(name, text):
 
 
 for gname, rtext in (("tiny", "recipe 1\ndesktop tiny\nshell zsh\npiece gaming\npiece put\n"), ("dev", "recipe 1\ndesktop tiny\nshell fish\npiece dev\noption dev editor helix\npiece flpkg\n"),
-                     ("plasma", "recipe 1\ndesktop plasma\nshell bash\npiece office\npiece flpkg\n")):
+                     ("plasma", "recipe 1\ndesktop plasma\nshell bash\npiece office\npiece flpkg\n"),
+                     ("gnome", "recipe 1\ndesktop gnome\nshell bash\npackage htop\nflatpak org.gimp.GIMP\npiece bluetooth\npiece printing\n"),
+                     ("none", "recipe 1\ndesktop none\nshell fish\npiece dev\n")):
     rc = R.parse(rtext)
     pl = resolve.resolve(rc, pcs)
     txt = gen.containerfile(pl, lock_for(pl), R.digest(rc))
@@ -463,6 +503,41 @@ check("generator: plasma has no COPY --from", "--from" not in gen.containerfile(
 check("generator: a bad digest is refused", raises(lambda: gen.containerfile(plan, {"base": {"ref": C.UBLUE_BASE, "digest": "sha256:x; rm"}, "tools": lock_for(plan)["tools"]}, "0" * 64)))
 check("generator: repo_of strips the tag", gen.repo_of("ghcr.io/ublue-os/base-main:latest") == "ghcr.io/ublue-os/base-main" and gen.repo_of("localhost:5000/x/y:1") == "localhost:5000/x/y")
 
+pg = resolve.resolve(R.parse("recipe 1\ndesktop gnome\nshell bash\n"), pcs)
+check("generator: gnome starts from silverblue-main, pulled by digest, with the tools", pg.base_ref == "ghcr.io/ublue-os/silverblue-main:latest" and pg.session == "gnome"
+      and "FROM ghcr.io/ublue-os/silverblue-main@sha256:" in gen.containerfile(pg, lock_for(pg), "0" * 64) and "puzzleos-tools" in gen.containerfile(pg, lock_for(pg), "0" * 64))
+check("generator: pull refs follow the desktop's base", B.pull_refs(pg, "localhost/tools:1") == {"base": "ghcr.io/ublue-os/silverblue-main:latest", "tools": "localhost/tools:1"}
+      and B.pull_refs(resolve.resolve(R.parse(TINY), pcs), None)["base"] == C.UBLUE_BASE and B.pull_refs(resolve.resolve(R.parse(PLASMA), pcs), None) == {"base": C.OFFICIAL})
+for bad in ('base = "ghcr.io/evil/x:latest"', 'base = "ghcr.io/ublue-os/silverblue-main:latest\\nRUN x"', 'session = "a b"', 'session = "../x"'):
+    check("piece attack refused: " + bad[:30], raises(lambda b=bad: P.validate(tomllib.loads(GOOD.replace('kind = "extra"', 'kind = "desktop"') + "\n" + b), "t"), PzError))
+check("piece attack refused: base on an extra", raises(lambda: P.validate(tomllib.loads(GOOD + '\nbase = "ghcr.io/ublue-os/silverblue-main:latest"\n'), "t"), PzError))
+check("piece attack refused: session on an extra", raises(lambda: P.validate(tomllib.loads(GOOD + '\nsession = "gnome"\n'), "t"), PzError))
+check("shipped pieces: lean fights with every desktop that has its own login", all(d in allp["lean"].conflicts for d in ("plasma", "gnome", "cinnamon", "xfce", "cosmic", "none")))
+check("shipped pieces: sway and niri share the lean bar and colours", all(d in resolve.resolve(R.parse("recipe 1\ndesktop %s\nshell bash\n" % d), allp).names for d in ("sway", "niri") for d in [d]) and
+      all("lean/waybar" in open(os.path.join(SF, "usr/share/puzzle/pieces", d, "files", f)).read() for d, f in (("sway", "etc/sway/config"), ("niri", "etc/niri/config.kdl")))
+      and "#9a4fcf" in open(os.path.join(SF, "usr/share/puzzle/pieces/sway/files/etc/sway/config")).read())
+for d in ("gnome", "cinnamon", "xfce", "cosmic", "sway", "niri", "none", "tiny", "plasma"):
+    pl_ = resolve.resolve(R.parse("recipe 1\ndesktop %s\nshell bash\npiece bluetooth\npiece printing\npiece gaming\npiece office\npiece dev\n" % d), allp) if d != "none" else resolve.resolve(R.parse("recipe 1\ndesktop none\nshell bash\npiece bluetooth\npiece printing\npiece dev\n"), allp)
+    check("shipped pieces: %s + bluetooth, printing, dev (and more) resolve" % d, bool(pl_.names) and "bluetooth.service" in pl_.services)
+check("shipped pieces: none cannot take gaming or office", all(raises(lambda x=x: resolve.resolve(R.parse("recipe 1\ndesktop none\nshell bash\npiece %s\n" % x), allp), PzError, "cannot be in") for x in ("gaming", "office")))
+check("shipped pieces: xfce and cinnamon take their own login, not lean's", "xlogin" in resolve.resolve(R.parse("recipe 1\ndesktop xfce\nshell bash\n"), allp).names and "lean" not in resolve.resolve(R.parse("recipe 1\ndesktop cinnamon\nshell bash\n"), allp).names)
+check("shipped pieces: gnome and cosmic need no helper piece", resolve.resolve(R.parse("recipe 1\ndesktop cosmic\nshell bash\n"), allp).names == ["cosmic", "bash"])
+check("shipped pieces: every file a greetd desktop ships is executable where it must be", all(os.access(os.path.join(SF, "usr/share/puzzle/pieces", d, "files/usr/bin/puzzle-" + d), os.X_OK) for d in ("tiny", "sway", "niri")))
+
+# the session check runs the real script against a fake tree
+def session_ok(sess, tree):
+    root = os.path.join(tmp, "sess%d" % len(os.listdir(tmp)))
+    for rel, body in tree.items():
+        os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+        open(os.path.join(root, rel), "w").write(body)
+    script = B.SESSION_CHECK.replace("/usr/share", root + "/usr/share").replace("/etc/greetd", root + "/etc/greetd")
+    return subprocess.run(["/bin/bash", "-c", script, "pz", sess], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"}).returncode == 0
+check("session check: a .desktop whose program exists passes", session_ok("gn", {"usr/share/wayland-sessions/gn.desktop": "[Desktop Entry]\nExec=/bin/sh --x\n"}))
+check("session check: a .desktop whose program is missing fails", not session_ok("gn", {"usr/share/xsessions/gn.desktop": "[Desktop Entry]\nExec=/nonexistent/gnome-session\n"}))
+check("session check: no session fails", not session_ok("gn", {"usr/share/xsessions/other.desktop": "Exec=/bin/sh\n"}))
+check("session check: a greetd environment whose command exists passes", session_ok("sh", {"etc/greetd/environments": "sh\n"}))
+check("session check: a greetd environment whose command is missing fails", not session_ok("nosuchcmd", {"etc/greetd/environments": "nosuchcmd\n"}))
+check("session check: a name that is only a prefix of an environment fails", not session_ok("s", {"etc/greetd/environments": "sh\n"}))
 # a hostile but valid-looking piece cannot break out of the Containerfile
 evil = synth(evil={"packages": ["a-b.c+d_e"], "services": ["x@y.service"]})
 pe = resolve.resolve(R.parse(PLASMA + "piece evil\n"), evil)
@@ -524,9 +599,9 @@ check("pzinit: the recipe is world readable and not writable", stat.S_IMODE(os.s
 check("pzinit refuses to replace a recipe", si.run("pzinit", "--desktop", "tiny")[0] == 1)
 check("pzinit --force replaces", si.run("pzinit", "--force", "--desktop", "tiny", "--shell", "bash")[0] == 0 and "desktop tiny" in open(si.root + "/etc/puzzle/recipe").read())
 check("pzinit refuses an impossible recipe and writes nothing", (lambda x: x[0] == 1 and not os.path.exists(x[1]))((Sys().run("pzinit", "--desktop", "plasma", "--piece", "lean"))[0:1] + (Sys().root + "/etc/puzzle/recipe",)))
-sq = Sys(answers="2\n3\n1 2\n", interactive=True)
+sq = Sys(answers="8\n3\n1 2\n", interactive=True)
 rc, out = sq.run("pzinit")
-check("pzinit asks, recommended first", rc == 0 and out.index("1. plasma") < out.index("2. tiny") and "(recommended)" in out, out)
+check("pzinit asks, recommended first", rc == 0 and out.index("1. plasma") < out.index("tiny") and "(recommended)" in out, out)
 check("pzinit: answers become the recipe", "desktop tiny" in open(sq.root + "/etc/puzzle/recipe").read() and "shell zsh" in open(sq.root + "/etc/puzzle/recipe").read(), open(sq.root + "/etc/puzzle/recipe").read())
 check("pzinit without a terminal and without options says why", Sys().run("pzinit")[0] == 2)
 check("pzinit needs root", Sys(is_root=False).host.__class__ is H.Host and raises(lambda: H.Host(runner=FakeRunner(), root="/nonexistent", is_root=False, rootless=False).need_root("pzinit"), PzError, "needs root"))
@@ -651,6 +726,49 @@ rc, out = mk(sj, "--yes", "--json", "--tools-image", "localhost/tools:1")
 dj = json.loads(out)
 check("pzmk --yes --json: clean JSON, no chatter", rc == 0 and dj["ok"] is True and dj["image"].endswith(":current") and all(c["ok"] for c in dj["checks"]), out[:300])
 
+# own packages and Flatpak apps
+sp = Sys(PLASMA)
+rc, out = sp.run("pzadd", "--package", "htop")
+check("pzadd --package writes the line", rc == 0 and "package htop" in open(sp.root + "/etc/puzzle/recipe").read(), out)
+check("pzadd --flatpak writes the line", sp.run("pzadd", "--flatpak", "org.gimp.GIMP")[0] == 0 and "flatpak org.gimp.GIMP" in open(sp.root + "/etc/puzzle/recipe").read())
+check("pzadd --package twice is an error", sp.run("pzadd", "--package", "htop")[0] == 1)
+for bad in ("--installroot=/x", "/usr/bin/id", "lib*", "a b", "$(id)", "https://x.example/a.rpm"):
+    r_, o_ = sp.run("pzadd", "--package", bad)
+    check("pzadd --package refuses %r" % bad, r_ in (1, 2) and bad.replace("\n", "") not in open(sp.root + "/etc/puzzle/recipe").read())
+check("pzadd --flatpak refuses a name that is no id", sp.run("pzadd", "--flatpak", "gimp")[0] == 2)
+check("pzadd: a name and --package together are refused", sp.run("pzadd", "gaming", "--package", "btop")[0] == 2)
+rc, out = sp.run("pzdump", "--json")
+dd = json.loads(out)
+check("pzdump --json shows own packages and apps", dd["recipe"]["packages"] == ["htop"] and dd["recipe"]["flatpaks"] == ["org.gimp.GIMP"]
+      and "htop" in dd["plan"]["packages"] and "org.gimp.GIMP" in dd["plan"]["flatpaks"], out[:300])
+check("pzdump (text) shows them", "your own packages: htop" in sp.run("pzdump")[1] and "your own Flatpak apps: org.gimp.GIMP" in sp.run("pzdump")[1])
+check("pzrm --package removes the line", sp.run("pzrm", "--package", "htop")[0] == 0 and "package htop" not in open(sp.root + "/etc/puzzle/recipe").read())
+check("pzrm --package of a name not in the recipe is an error", sp.run("pzrm", "--package", "htop")[0] == 1)
+check("pzrm --flatpak removes the line", sp.run("pzrm", "--flatpak", "org.gimp.GIMP")[0] == 0 and "flatpak" not in open(sp.root + "/etc/puzzle/recipe").read().replace("recipe", ""))
+sp2 = Sys(PLASMA + "package htop\nflatpak org.gimp.GIMP\n")
+sp2.runner.calls.clear()
+rc, out = mk(sp2, "--yes", "--plan", "--json")
+check("pzmk --plan makes no lookup (offline)", rc == 0 and not [c for c in sp2.runner.calls if c[0] in (C.DNF5, C.FLATPAK)])
+rc, out = mk(sp2, "--yes", "--json")
+check("pzmk looks the names up before it builds", rc == 0 and sp2.runner.sub("repoquery") and sp2.runner.sub("remote-info", "--system", "flathub", "org.gimp.GIMP"), out[:200])
+check("pzmk: the Containerfile installs the own package and the app is preinstalled",
+      "htop" in open(sp2.root + C.BUILD_DIR + "/Containerfile").read() and "org.gimp.GIMP" in open(sp2.root + C.BUILD_DIR + "/generated/60-pz.preinstall").read())
+sp3 = Sys(PLASMA + "package htop\npackage nosuchpkg\nflatpak org.no.Such\n")
+sp3.runner.unknown = {"nosuchpkg", "org.no.Such"}
+rc, out = mk(sp3, "--yes", "--tools-image", "localhost/tools:1")
+check("pzmk names the packages and apps that do not exist, and builds nothing",
+      rc == 1 and "not found in the repositories: package nosuchpkg, flatpak org.no.Such." in out and not sp3.runner.sub("pull") and not sp3.runner.sub("build"), out)
+
+sc = Sys("recipe 1\ndesktop none\nshell bash\n")
+mk(sc, "--yes", "--tools-image", "localhost/tools:1")
+runs = [" ".join(c) for c in sc.runner.calls if c[1:2] == ["run"]]
+check("pzmk checks the text login for 'none'", any("multi-user.target" in r and "fastfetch" in r for r in runs) and not any("no display manager is enabled" in r for r in runs))
+sg = Sys("recipe 1\ndesktop gnome\nshell bash\n")
+mk(sg, "--yes", "--tools-image", "localhost/tools:1")
+check("pzmk checks the session of the desktop by name", any(c[-2:] == ["pz", "gnome"] for c in sg.runner.calls))
+sg.runner.check_fail = "login session"
+check("pzmk: a missing session fails the build", mk(sg, "--yes", "--tools-image", "localhost/tools:1")[0] == 4)
+
 # pzsw
 ss = Sys(TINY)
 rc, out = ss.run("pzsw")
@@ -774,7 +892,7 @@ finally:
 check("hardening: and honoured for an ordinary user (so tests work)", hn.root == "/tmp/evil" and hn.rootless is True)
 del os.environ["PZ_ROOT"], os.environ["PZ_ROOTLESS"]
 check("hardening: the runner refuses programs that are not compiled in", raises(lambda: H.RealRunner().run(["/bin/sh", "-c", "id"]), PzError))
-check("hardening: the runner only knows podman, bootc, systemctl, ostree and mount", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount"})
+check("hardening: the runner only knows podman, bootc, systemctl, ostree, mount, dnf5 and flatpak", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount", "/usr/bin/dnf5", "/usr/bin/flatpak"})
 for c in ("pzinit", "pzls", "pzcat", "pzadd", "pzrm", "pzdump", "pzmk", "pzsw", "pzup", "pzback"):
     t = open(os.path.join(SF, "usr/bin", c)).read()
     check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t and "cli.main(" in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
