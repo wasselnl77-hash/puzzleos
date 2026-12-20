@@ -38,6 +38,10 @@ check)
 	echo "Release $IMAGE:$tag"; echo "  new latest: $d"; echo "  now latest: $old"
 	skopeo inspect --no-tags "${TLS[@]}" --format '  version:    {{index .Labels "org.opencontainers.image.version"}}  built {{.Created}}' "docker://$IMAGE@$d"
 	[ "$d" != "$old" ] || { verify "$d" && die "this image is already latest and signed"; }
+	if [ -z "${PUZZLEOS_YES:-}" ]; then
+		run=$(rpm-ostree status -b --json 2> /dev/null | jq -r '.deployments[0]["container-image-reference-digest"] // empty' 2> /dev/null || true)
+		[ "$run" = "$d" ] || die "this computer runs ${run:-something else}, not $d. Switch to $IMAGE:$tag, restart, test it, then release it. (Untested on purpose: PUZZLEOS_YES=1)"
+	fi
 	if [ -z "${PUZZLEOS_YES:-}" ]; then read -r -p "Did you test this image? Type yes to sign it: " a; [ "$a" = yes ] || die "stopped, nothing changed"; fi
 	W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 	cosign sign --yes --key "$KEYDIR/cosign.key" --tlog-upload=false --new-bundle-format=false --use-signing-config=false \

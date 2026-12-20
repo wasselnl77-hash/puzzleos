@@ -89,6 +89,12 @@ jobs:
                         ${IMAGE_NAME} \
                         ${DEFAULT_TAG})"
 
+          # The daily rebuild has the same commit but newer packages. testing-<commit> must stay the image people tested.
+          if [ "${{ github.event_name }}" = schedule ]; then
+            sha=$(git rev-parse --short HEAD)
+            alias_tags=$(tr ' ' '\n' <<< "$alias_tags" | grep -v -- "$sha" | paste -sd' ')
+          fi
+
           echo "Tags for this Action..."
           echo "${alias_tags}"
           echo "alias_tags=${alias_tags}" >> $GITHUB_OUTPUT
