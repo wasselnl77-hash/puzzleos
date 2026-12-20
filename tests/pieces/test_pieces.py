@@ -718,6 +718,8 @@ s2.runner.stuck = "sha256:" + "f" * 64
 check("pzsw: another image queued than the one built is an error", s2.run("pzsw")[0] == 4)
 del DIG["localhost/puzzleos-custom:current"]
 
+check("pzmk commits only once, at the end", all("--layers=false" in c for c in s2.runner.sub("build")) and bool([c for c in ss.runner.calls + s2.runner.calls if "--layers=false" in c]))
+
 # pzback
 sk = Sys(TINY)
 mk(sk, "--yes", "--tools-image", "localhost/tools:1")
