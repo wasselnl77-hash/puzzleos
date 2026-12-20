@@ -17,6 +17,18 @@ RE_NUM = re.compile(r"[0-9]*")
 RE_SAFE = re.compile(r"[^:\x00-\x1f\x7f]*")
 
 
+SHELLS = ("/bin/bash", "/usr/bin/bash", "/bin/zsh", "/usr/bin/zsh", "/bin/fish", "/usr/bin/fish")
+
+
+def default_shell(host):
+    """The shell chosen for this puzzle: accounts made in another puzzle get it once."""
+    for ln in _lines(host, "/etc/default/useradd"):
+        if ln.startswith("SHELL="):
+            s = ln[6:].strip()
+            return s if s in SHELLS and os.path.exists(host.path(s)) else None
+    return None
+
+
 def _lines(host, path):
     try:
         with open(host.path(path), encoding="utf-8", errors="replace") as f:
@@ -254,8 +266,10 @@ def sync(host, prefer_store=False):
                 if uid in uid_local:
                     rep["skipped"].append(n)
                     continue
-                new_pw[n] = ln
-                merged_pw[n] = ln
+                f = ln.split(":")
+                if not os.path.exists(host.path(f[6])):  # a shell this puzzle does not have would refuse every login
+                    f[6] = "/bin/bash"
+                new_pw[n] = merged_pw[n] = ln = ":".join(f)
                 rep["added"].append(n)
                 g = ln.split(":")[3]
                 if g not in gid_local:
@@ -278,6 +292,15 @@ def sync(host, prefer_store=False):
             if n not in grp_l and gl.split(":")[2] not in gid_local and n not in new_gr and \
                     any(l.split(":")[3] == gl.split(":")[2] for l in merged_pw.values()):
                 new_gr[n] = gl
+        shell = default_shell(host)
+        for n, ln in merged_pw.items():
+            f = ln.split(":")
+            if not os.path.exists(host.path(f[6])):
+                f[6] = "/bin/bash"
+            if shell and not shell.endswith("/bash") and seen.get("shell") != shell and f[6] in SHELLS:
+                f[6] = shell
+            if ":".join(f) != ln:
+                new_pw[n] = merged_pw[n] = ":".join(f)
         if new_pw:
             _merge_lines(host, "/etc/passwd", new_pw)
         if new_sh:
@@ -347,9 +370,13 @@ def sync(host, prefer_store=False):
                "revoked": {u: sorted(g) for u, g in revoked.items() if g}}
         if new != {k: db.get(k) for k in new} or not os.path.exists(host.path(C.ACCOUNTS_FILE)):
             store.write_atomic(host.path(C.ACCOUNTS_FILE), json.dumps(new, indent=1, sort_keys=True) + "\n", 0o600)
+        if shell:
+            mark_shell = {"shell": shell}
+        else:
+            mark_shell = {}
         now_u = parse_passwd(_lines(host, "/etc/passwd"))
         mark = {"users": sorted(now_u), "members": {u: sorted(g) for u, g in memberships(_lines(host, "/etc/group"), now_u).items()},
-                "files": sorted(p for p in _carried(host) if p.startswith(C.NM_DIR + "/"))}
+                "files": sorted(p for p in _carried(host) if p.startswith(C.NM_DIR + "/")), **mark_shell}
         if now_u and mark != seen:
             store.write_atomic(host.path(C.SEEN_FILE), json.dumps(mark, indent=1, sort_keys=True) + "\n", 0o600)
     return rep

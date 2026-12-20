@@ -1,5 +1,5 @@
 name = "put"
-summary = "Put: hourly read-only snapshots of your home folders, and one before each update."
+summary = "Put: get old versions of your files back"
 kind = "extra"
 packages = ["btrfs-progs"]
 services = ["put-auto.timer", "put-update.path"]

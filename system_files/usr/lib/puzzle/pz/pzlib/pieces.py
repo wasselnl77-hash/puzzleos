@@ -249,3 +249,8 @@ def load_all(host):
         except PzError as e:
             errors[name] = str(e)
     return pieces, errors
+
+
+def internal(pieces):
+    """Extras that exist only because a desktop needs them."""
+    return {n for p in pieces.values() if p.kind == "desktop" for n in p.needs}

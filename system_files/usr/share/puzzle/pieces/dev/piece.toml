@@ -1,5 +1,5 @@
 name = "dev"
-summary = "Compilers, build tools, debuggers and a text editor of your choice."
+summary = "Compilers, debuggers and build tools"
 kind = "extra"
 packages = [
     "gcc", "gcc-c++", "make", "cmake", "clang", "gdb", "strace", "git", "tmux",

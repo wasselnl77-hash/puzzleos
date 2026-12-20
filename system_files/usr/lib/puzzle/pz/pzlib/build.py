@@ -1,4 +1,5 @@
 """Plan, space check, build, checks of the built image, tags. Everything that starts a program goes through host.run()."""
+import re
 import json
 import os
 import time
@@ -15,6 +16,7 @@ GiB = 1 << 30
 H_OK = type("R", (), {"rc": 0, "out": "", "err": ""})()
 # Estimates used BEFORE anything is pulled (measured on 2026-12-19 with base-main and the tools image, see ref-pieces.md).
 PULL_ESTIMATE = {"base": 7 * GiB, "tools": 8 * GiB}
+PULL_DOWNLOAD = {"base": 3.3 * GiB, "tools": 3.3 * GiB}   # compressed, measured 2026-12-20
 WORK_SPACE = 3 * GiB            # layers of the build itself, the commit, headroom
 PER_PACKAGE = 60 << 20          # unpacked size, on average
 SYSROOT_EXTRA = 1 * GiB
@@ -53,6 +55,18 @@ def make_plan(host, recipe=None):
     return recipe, resolve.resolve(recipe, pieces, errors)
 
 
+def own_ref(host):
+    """The PuzzleOS image this system follows: somebody on a testing build gets the tools of that build, not older ones."""
+    r = host.run([C.BOOTC, "status", "--json"])
+    try:
+        img = ((json.loads(r.out).get("spec") or {}).get("image") or {}) if r.rc == 0 else {}
+    except ValueError:
+        return None
+    ref = img.get("image") or ""
+    name = C.OFFICIAL.rsplit(":", 1)[0]
+    return ref if img.get("transport") == "registry" and re.fullmatch(re.escape(name) + r":[A-Za-z0-9_][A-Za-z0-9._-]{0,127}", ref) else None
+
+
 def pull_refs(plan, tools_image):
     refs = {"base": C.OFFICIAL if plan.base == C.BASE_PUZZLEOS else C.UBLUE_BASE}
     if plan.base == C.BASE_UBLUE:
@@ -85,7 +99,7 @@ def estimate(host, plan, refs):
     down = C.DOWNLOAD_PER_PACKAGE * len(plan.packages)
     for what, ref in sorted(refs.items()):
         if not image_exists(host, ref):
-            down += PULL_ESTIMATE[what]
+            down += PULL_DOWNLOAD[what]
     return {"download": down, "space": space_needed(host, plan, refs) + SYSROOT_EXTRA}
 
 
@@ -151,7 +165,7 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     os.makedirs(os.path.dirname(logp), exist_ok=True)
     say("building %s (this takes a while; the log is %s)" % (tag(host, C.TAG_NEXT), Z.log_file(host)))
     with open(logp, "w") as log:
-        r = host.run([C.PODMAN, "build", "--pull=never", "--tag", tag(host, C.TAG_NEXT), "--file", bdir + "/Containerfile",
+        r = host.run([C.PODMAN, "build", "--pull=never", "--layers=false", "--tag", tag(host, C.TAG_NEXT), "--file", bdir + "/Containerfile",
                       bdir], stream=stream, log=log)
         if r.rc != 0:
             host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_NEXT)])

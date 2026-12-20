@@ -1,4 +1,4 @@
 name = "gaming"
-summary = "Steam, Gamescope, MangoHud and GameMode."
+summary = "Steam and tools for games"
 kind = "extra"
 packages = ["steam", "gamescope", "mangohud", "gamemode"]

@@ -1,4 +1,4 @@
 name = "fish"
-summary = "fish as the login shell of new users."
+summary = "fish, friendly and colourful"
 kind = "shell"
 packages = ["fish"]

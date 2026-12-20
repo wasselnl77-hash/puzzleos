@@ -139,3 +139,34 @@ def progress_of(text):
             stage, frac = "Adding it to the boot menu", 0.92
     last = re.sub(r"[^ -~]", "?", lines[-1]) if lines else ""
     return stage, min(frac, 0.99), last
+
+
+def received():
+    total = 0
+    try:
+        with open("/proc/net/dev") as f:
+            for ln in f:
+                name, sep, rest = ln.partition(":")
+                if sep and name.strip() != "lo" and rest.split():
+                    total += int(rest.split()[0])
+    except OSError:
+        pass
+    return total
+
+
+class Meter:
+    """podman reports no progress: bytes received since the current part began, against its usual size."""
+
+    def __init__(self):
+        self.part, self.start = None, 0
+
+    def show(self, text, now):
+        refs = re.findall(r"^pulling (\S+)", text, re.M)
+        part = len(refs)
+        if part != self.part:
+            self.part, self.start = part, now
+        got, size = max(0, now - self.start), 3.6e9
+        share = min(got / size, 0.97)
+        frac = 0.03 + 0.13 * (min(max(part, 1), 2) - 1 + share)
+        what = "unpacking" if got >= size else "%.1f of about %.1f GB" % (got / 1e9, size / 1e9)
+        return frac, "part %d: %s" % (max(part, 1), what)

@@ -1,4 +1,4 @@
 name = "plasma"
-summary = "KDE Plasma in the PuzzleOS look: the desktop of PuzzleOS Base."
+summary = "KDE Plasma, the normal PuzzleOS"
 kind = "desktop"
 memory = { mb = 909, date = "2026-12-19" }

@@ -1,4 +1,4 @@
 name = "office"
-summary = "LibreOffice (Writer, Calc, Impress) with English and German spell checking, and a PDF viewer."
+summary = "LibreOffice and a PDF viewer"
 kind = "extra"
 packages = ["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "hunspell-en-US", "hunspell-de", "papers"]

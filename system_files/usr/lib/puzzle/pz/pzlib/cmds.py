@@ -197,7 +197,7 @@ def pzinit(host, argv):
         host.say("Answer with a number. The first choice is the recommended one.\n")
         desktop = _menu(host, "desktop:", _first(by("desktop"), "plasma"))
         shell = _menu(host, "\nshell:", _first(by("shell"), "bash"))
-        extras = _menu(host, "\nextra pieces:", sorted(by("extra")), multi=True)
+        extras = _menu(host, "\nextra pieces:", sorted(set(by("extra")) - P.internal(pieces)), multi=True)
     else:
         raise PzError("pzinit asks questions and there is no terminal; give --desktop NAME, --shell NAME and --piece NAME instead", 2)
     rec = R.Recipe(desktop, shell, extras)
@@ -318,7 +318,7 @@ def pzmk(host, argv):
         host.need_root("pzmk")
     _pick(host, o.puzzle)
     rec, plan = B.make_plan(host)
-    refs = B.pull_refs(plan, o.tools_image)
+    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host))
     state = store.load_json(host, Z.state_file(host)) or {}
     old = (state.get("built") or {}).get("plan")
     changes = resolve.diff_summary(old, plan.to_data())
@@ -507,7 +507,7 @@ def pzup(host, argv):
     if not state.get("switched"):
         raise PzError("this system was not switched with pzsw, so there is nothing to update (pzmk, then pzsw first)")
     rec, plan = B.make_plan(host)
-    refs = B.pull_refs(plan, o.tools_image)
+    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host))
     B.check_space(host, plan, refs)
     lock = state["built"]["lock"]
     fresh = B.pull_and_lock(host, plan, refs, say)
@@ -688,7 +688,7 @@ def pzmenu(host, argv):
         emit(host, {"puzzles": rows, "default": menu["default"], "ask_seconds": menu["ask"]})
         return 0
     if not rows:
-        host.say("no systems found (is this a bootc system?)")
+        host.say("no systems found" if host.is_root else "Only an administrator can see the list: sudo pzmenu")
         return 0
     out = []
     for r in rows:
@@ -792,7 +792,7 @@ def new_check(host, name, rec):
     if name in infos and (infos[name].get("kept") or _find(deps, infos, name)):
         raise PzError("there is already a puzzle called '%s'; choose another name" % name)
     _, plan = B.make_plan(host, rec)
-    refs = B.pull_refs(plan, None)
+    refs = B.pull_refs(plan, B.own_ref(host))
     est = B.estimate(host, plan, refs)
     free = host.free_bytes(B.storage_dir(host))
     if free < est["space"] - B.SYSROOT_EXTRA:
@@ -833,7 +833,7 @@ def pznew(host, argv):
         by = lambda kind: [(n, p.summary) for n, p in pieces.items() if p.kind == kind]
         host.say("Answer with a number. The first choice is the recommended one.\n")
         rec = R.Recipe(_menu(host, "desktop:", _first(by("desktop"), "plasma")), _menu(host, "\nshell:", _first(by("shell"), "bash")),
-                       _menu(host, "\nextra pieces:", sorted(by("extra")), multi=True))
+                       _menu(host, "\nextra pieces:", sorted(set(by("extra")) - P.internal(pieces)), multi=True))
     else:
         raise PzError("pznew needs a recipe: give --recipe FILE, or --desktop NAME, --shell NAME and --piece NAME", 2)
     resolve.resolve(rec, pieces, errors)

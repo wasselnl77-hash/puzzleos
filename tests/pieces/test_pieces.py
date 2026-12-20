@@ -1256,6 +1256,24 @@ wr(X, "/etc/shadow", rd(X, "/etc/shadow") + sh("bob", "$y$new", 400))
 A.sync(X.host)
 check("accounts: a user made again is shared again", any(l.startswith("bob:") for l in json.loads(rd(X, C.ACCOUNTS_FILE))["passwd"]))
 
+def shell_of(b):
+    return [l.split(":")[6] for l in rd(b, "/etc/passwd").splitlines() if l.startswith("anna:")][0]
+def box(default, shells):
+    b = acct(ROOT_PW + ANNA, sh("root", "!", 1) + sh("anna", "$y$a", 100), "root:x:0:\nanna:x:1000:\n", "root:::\nanna:!::\n",
+             {"/etc/default/useradd": "SHELL=%s\n" % default, **{x: "" for x in shells}})
+    return b
+Z1 = box("/usr/bin/zsh", ["/bin/bash", "/usr/bin/zsh"])
+A.sync(Z1.host, prefer_store=True)
+check("accounts: the chosen shell reaches accounts made elsewhere", shell_of(Z1) == "/usr/bin/zsh", shell_of(Z1))
+wr(Z1, "/etc/passwd", rd(Z1, "/etc/passwd").replace("/usr/bin/zsh", "/bin/bash"))
+A.sync(Z1.host, prefer_store=True)
+check("accounts: changing back to bash is respected", shell_of(Z1) == "/bin/bash", shell_of(Z1))
+Z2 = box("/bin/bash", ["/bin/bash"])
+wr(Z2, "/etc/passwd", ROOT_PW + ANNA.replace("/bin/bash", "/usr/bin/zsh"))
+A.sync(Z2.host, prefer_store=True)
+check("accounts: a shell that is not installed becomes bash", shell_of(Z2) == "/bin/bash", shell_of(Z2))
+check("pieces: lean is not offered as an extra", "lean" in P.internal(P.load_all(Sys(TINY).host)[0]))
+
 # ---- pznew, titles, boot menu entries, jobs
 from pzlib import jobs, tui, ui as PZUI  # noqa: E402
 RF = os.path.join(tmp, "games.recipe")
@@ -1516,6 +1534,14 @@ check("every new file is in the tools list for other bases", all(p in C.TOOLS fo
       "/usr/lib/systemd/system/puzzle-sync.service", "/usr/lib/systemd/system/puzzle-sync.path", "/usr/lib/systemd/system/puzzle-sync-save.service")))
 
 shutil.rmtree(tmp, ignore_errors=True)
+from pzlib import jobs as JB  # noqa: E402
+m = JB.Meter()
+m.show("pulling a/b:c (x)\n", 1000)
+r1 = m.show("pulling a/b:c (x)\n", 1000 + 1800000000)
+check("progress: a download shows how much has arrived", r1[1] == "part 1: 1.8 of about 3.6 GB" and 0.09 < r1[0] < 0.10, r1)
+r2 = m.show("pulling a/b:c (x)\npulling d/e:f (x)\n", 4000000000)
+check("progress: the second part starts at zero and the bar never goes back", r2[1].startswith("part 2: 0.0") and r2[0] > r1[0], r2)
+
 print("\n%d passed, %d failed" % (passes, len(fails)))
 if fails:
     print("FAILED: " + "; ".join(fails))

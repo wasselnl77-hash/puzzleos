@@ -118,6 +118,7 @@ class App:
 
     # ------------------------------------------------------------ watch a job
     def watch(self, name):
+        meter = jobs.Meter()
         ui, host = self.ui, self.host
 
         def poll():
@@ -127,6 +128,8 @@ class App:
             except OSError:
                 text = ""
             stage, frac, line = jobs.progress_of(text)
+            if stage.startswith("Downloading"):
+                frac, line = meter.show(text, jobs.received())
             return stage, frac, line, d["state"] != "running"
         title = "Working on '%s'" % name
         if not ui.progress(title, poll):
@@ -151,7 +154,7 @@ class App:
         ui = self.ui
         desk = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "desktop"], (rec.desktop if rec else "plasma"))
         shell = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "shell"], (rec.shell if rec else "bash"))
-        extra = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra")
+        extra = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra" and n not in P.internal(pieces))
         if not desk or not shell:
             raise PzError("this system has no desktop or shell pieces (%s is empty or damaged), so nothing can be chosen" % C.SYSTEM_PIECES)
         st = {"d": 0, "s": 0, "e": {i for i, x in enumerate(extra) if rec and x[0] in rec.pieces}}
@@ -340,7 +343,7 @@ class App:
             resolve.resolve(rec, pieces, errors)
             host.recipe_path = src
             _, plan = B.make_plan(host, rec)
-            est = B.estimate(host, plan, B.pull_refs(plan, None))
+            est = B.estimate(host, plan, B.pull_refs(plan, B.own_ref(host)))
         except Back:
             host.recipe_path = None
             return

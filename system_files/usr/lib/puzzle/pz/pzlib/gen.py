@@ -25,6 +25,16 @@ for try in 1 2 3; do
 done
 """
 
+TOOLS_SH = """#!/bin/bash
+# Written by pzmk. Copies PuzzleOS's own tools ("$@") out of the PuzzleOS image mounted at /pz-tools, in one step.
+set -euo pipefail
+cd /pz-tools
+for p in "$@"; do
+    [ -e ".$p" ] || [ -L ".$p" ] || { echo "the PuzzleOS image is too old: it has no $p" >&2; exit 1; }
+done
+tar -c --no-selinux --no-xattrs "${@/#/.}" | tar -x -C / --no-same-owner --keep-directory-symlink
+"""
+
 IMAGE_SH = """#!/bin/bash
 # Written by pzmk. Names the system (a system built from a recipe is PuzzleOS, but not "Base").
 set -eu
@@ -72,8 +82,8 @@ def containerfile(plan, lock, recipe_sha, puzzle=None):
     mounts = "--mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro"
     if tools:
         L.append("# PuzzleOS's own tools, copied out of the signed PuzzleOS image")
-        for p in C.TOOLS:
-            L.append("COPY --from=puzzleos-tools %s" % j(p, p))
+        L.append("RUN --mount=type=bind,from=puzzleos-tools,source=/,target=/pz-tools,ro "
+                 "--mount=type=bind,source=pz-tools.sh,target=/pz-tools.sh,ro %s" % j("/bin/bash", "/pz-tools.sh", *C.TOOLS))
         L.append("RUN --mount=type=bind,source=pz-image.sh,target=/pz-image.sh,ro %s" % j("/bin/bash", "/pz-image.sh"))
         L.append("")
     if plan.remove:
@@ -116,7 +126,7 @@ def stage_context(host, plan, ctx, containerfile_text, trusted_uid):
     os.makedirs(ctx, mode=0o755)
     with open(os.path.join(ctx, "Containerfile"), "w") as f:
         f.write(containerfile_text)
-    for name, text in (("pz-dnf.sh", DNF_SH), ("pz-image.sh", IMAGE_SH)):
+    for name, text in (("pz-dnf.sh", DNF_SH), ("pz-image.sh", IMAGE_SH), ("pz-tools.sh", TOOLS_SH)):
         with open(os.path.join(ctx, name), "w") as f:
             f.write(text)
     if plan.flatpaks:

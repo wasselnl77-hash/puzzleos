@@ -1,5 +1,5 @@
 name = "tiny"
-summary = "labwc with a solid bar on the left in the PuzzleOS look, for weak computers."
+summary = "Small and fast, for weak computers"
 kind = "desktop"
 memory = { mb = 503, date = "2026-12-19" }
 needs = ["lean"]
