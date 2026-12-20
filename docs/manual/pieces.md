@@ -160,6 +160,10 @@ Then `sudo pzadd mine`. Optional parts are a `files/` tree copied into the syste
 
 ## The puzzle menu
 
+![The boot menu with two puzzles, New puzzle and Manage puzzles](img/puzzle-menu.png)
+
+![The list of puzzles](img/puzzles.png)
+
 You can keep several systems ("puzzles") on one computer and choose one when it starts. They share your home folder,
 your accounts and passwords, the hostname, language, keyboard and network connections. Everything else (installed
 system, settings in `/etc`) belongs to the puzzle.
@@ -230,6 +234,9 @@ In a virtual machine with 2 GB of memory, on 2026-12-19: switching to `tiny` wit
 launcher, terminal and file manager, a second build, and `pzback` to the signed official system. Two minutes after
 login, with nothing open, `free -m` showed **503 MB** in use with `tiny` and **909 MB** with Plasma (PuzzleOS Base) in
 the same machine.
+
+Making a puzzle from the boot menu ("New puzzle", tiny with zsh) took 19 minutes there, downloads included, and it
+started with the same account. The menu and the screens look the same with Secure Boot on.
 
 Not tested: a real computer, Wi-Fi, sound, battery and sleep in `tiny`, the pieces `gaming`, `dev`, `office`, `zsh`
 and `fish` (they resolve and their packages exist), and the weekly update by timer. `niri`, `bluetooth` and `printing`

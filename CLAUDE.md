@@ -103,9 +103,9 @@ Keep the "State" and "Next" sections current after every round.
 
 
 ## Next
-- PUZZLE MENU: commands done and tried in a VM (pzkeep, pzmenu, pzdrop, pzsync; accounts shared through /var/lib/puzzle/accounts,
-  deletions respected, idle without puzzles). Next: the screens (docs/MENU-SPEC.md, "The puzzle screens"). Only the running
-  puzzle can be updated (ostree cannot merge another deployment's /etc). GRUB cannot reorder entries except the default.
+- PUZZLE MENU AND SCREENS: done and proven in a VM end to end (boot menu > New puzzle > 19 min > started "weasel" = tiny + zsh, same
+  account; Secure Boot on: same look). Limits: only the running puzzle updates; GRUB orders only the default first; ~6 puzzles
+  in /boot. Not proven: the desktop entry with its sudo prompt in kitty, a real laptop. RELEASE 0.3 is next: user tests and signs.
 - PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
   second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
   gaming/dev/office/zsh/fish builds, the timer. Next: niri, bluetooth, printing, then `puzzle install` on the ISO + last steps.

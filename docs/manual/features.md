@@ -40,6 +40,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
 | [Pieces](pieces.md): your own system from a recipe, for example without KDE | VM |
+| [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
 
 ## Installing
