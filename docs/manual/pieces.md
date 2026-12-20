@@ -211,6 +211,10 @@ menu: shown for 120 seconds, then the default starts
   there and not given to new ones, but stays in the others until you delete it there too. Admin rights you take away
   and Wi-Fi networks you delete are gone in all of them.
 - `pzsw` warns when the running system is not kept: after the next update it would disappear from the menu.
+- Browsers: the home folder is shared, but desktops keep saved passwords in different services (KWallet in Plasma,
+  another one elsewhere). A browser that finds no key for its saved logins may make a new one and log you out of
+  websites, in the other puzzle too. To be safe, use a browser profile of its own in each puzzle with a different
+  desktop. This follows from how Chromium browsers store logins; we have not tested every browser.
 
 ### The puzzle screens
 

@@ -6,5 +6,5 @@ session = "cinnamon"
 needs = ["xlogin"]
 packages = [
     "cinnamon", "cinnamon-session", "cinnamon-control-center", "cinnamon-screensaver", "nemo", "gnome-terminal", "nautilus-python",
-    "cinnamon-settings-daemon", "xdg-user-dirs-gtk", "mint-y-theme", "gnome-keyring",
+    "cinnamon-settings-daemon", "xdg-user-dirs-gtk", "mint-y-theme",
 ]
