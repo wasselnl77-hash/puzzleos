@@ -22,7 +22,7 @@ From the bottom up:
 
 `bootc container lint` runs at the end of the build and fails it if the image breaks a rule for bootable images.
 
-A running PuzzleOS 0.2 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version
+A running PuzzleOS 0.3 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version
 6.8, and the login screen is Plasma Login Manager (not SDDM). The image downloads as about 3.5 GB (compressed, 129
 layers). The layers are cut by `chunkah` so that an update downloads only the layers that changed.
 

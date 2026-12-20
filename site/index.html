@@ -2,7 +2,7 @@
 <h1>PuzzleOS</h1>
 <p>A Linux desktop for people who want their computer to keep working, and for people who want to take it apart. The system is
 one finished image: an update swaps it for a new one, and if you do not like the new one, you start the old one again.</p>
-<p><a href="download.html"><strong>Download PuzzleOS 0.2</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
+<p><a href="download.html"><strong>Download PuzzleOS 0.3</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
 <a href="docs/index.html">The handbook</a></p>
 
 <figure>
@@ -46,12 +46,17 @@ one finished image: an update swaps it for a new one, and if you do not like the
   <figcaption>The installer. No mouse needed.</figcaption>
 </figure>
 
-<h2>Build your own</h2>
-<p>New in 0.2, and still experimental: write down what you want, for example <code>desktop tiny</code>, and <code>pzmk</code> builds your own
-system from it, with the same updates and the same way back. The first desktop without KDE is called tiny. In the same virtual
-machine it needed 503 MB of memory with nothing open, the normal one 909 MB. <a href="docs/pieces.html">Pieces</a></p>
+<h2>Which puzzle today?</h2>
+<p>New in 0.3, and still experimental: keep several systems, called puzzles, on one computer and choose one when it starts. Same
+files, same account. <strong>New puzzle</strong> asks for a name, a desktop, a shell and extras, then builds it. It took 19 minutes in a
+virtual machine, downloads included. <a href="docs/pieces.html#the-puzzle-menu">The puzzle menu</a></p>
 <figure>
-  <img src="img/tiny.png" alt="The tiny desktop: the same wallpaper and a solid bar on the left, without KDE" width="1280" height="800" loading="lazy">
-  <figcaption>PuzzleOS tiny. Tested in a virtual machine only.</figcaption>
+  <img src="img/puzzle-menu.png" alt="The boot menu with PuzzleOS base, PuzzleOS weasel, New puzzle and Manage puzzles" width="1280" height="800" loading="lazy">
+  <figcaption>The boot menu. It looks the same with Secure Boot on.</figcaption>
 </figure>
-<p>Choosing pieces already in the installer does not work yet. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>
+<figure>
+  <img src="img/weasel.png" alt="A puzzle called weasel: the small tiny desktop with a terminal" width="1280" height="800" loading="lazy">
+  <figcaption>A puzzle called weasel: the small desktop without KDE, with zsh.</figcaption>
+</figure>
+<p>The small desktop is called tiny. In the same virtual machine it needed 503 MB of memory with nothing open, the normal one
+909 MB. Choosing pieces already in the installer does not work yet. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>

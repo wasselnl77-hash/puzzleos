@@ -1,6 +1,6 @@
 # What it has, and what it does not have
 
-The complete list for PuzzleOS 0.2. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
+The complete list for PuzzleOS 0.3. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
 machine only. "Untested" means it is in the system, but nobody has tried it yet.
 
 ## The system
