@@ -54,7 +54,7 @@ def check_digest(d):
         raise PzError("internal error: bad image digest %r" % (d,), 4)
 
 
-def containerfile(plan, lock, recipe_sha):
+def containerfile(plan, lock, recipe_sha, puzzle=None):
     """lock: {"base": {"ref": ..., "digest": ...}, "tools": {...} or None}. Returns the Containerfile text."""
     base = lock["base"]
     check_digest(base["digest"])
@@ -96,6 +96,11 @@ def containerfile(plan, lock, recipe_sha):
               "COPY %s" % j("generated/60-pz.preinstall", "/usr/share/flatpak/preinstall.d/60-pz.preinstall")]
     if plan.services:
         L += ["RUN %s" % j(C.SYSTEMCTL, "enable", *plan.services)]
+    if puzzle:
+        if not C.RE_NAME.fullmatch(puzzle):
+            raise PzError("internal error: bad puzzle name")
+        L += ["# the boot menu shows this name", "RUN %s" % j("/usr/bin/sed", "-i", 's|^PRETTY_NAME=.*|PRETTY_NAME="PuzzleOS %s"|' % puzzle,
+                                                            "/usr/lib/os-release")]
     L += ["", "RUN %s" % j("/usr/bin/bootc", "container", "lint"), ""]
     return "\n".join(L)
 

@@ -2,7 +2,8 @@
 Description=Rebuild the PuzzleOS system from its recipe if a newer base exists, and stage it (pzup)
 Documentation=file:///usr/share/doc/puzzle/ref-pieces.md
 ConditionPathExists=/etc/puzzle/recipe
-ConditionPathExists=/var/lib/puzzle/state.json
+ConditionPathExistsGlob=|/var/lib/puzzle/state.json
+ConditionPathExistsGlob=|/var/lib/puzzle/puzzles/*/state.json
 After=network-online.target
 Wants=network-online.target
 

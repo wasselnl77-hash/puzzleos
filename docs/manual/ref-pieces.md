@@ -236,6 +236,25 @@ base is named by digest. People who outgrow the tool can take this file and go o
 - `pzback` runs `bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest`, turns the timer
   off and deletes the built images (not with `--keep-images`). The recipe stays.
 
+## The puzzle menu commands
+
+| Command | Does | Root |
+|---|---|---|
+| `pzkeep NAME` | keeps the running system as the puzzle NAME (pins it, titles its boot entry `PuzzleOS NAME`) | yes |
+| `pzmenu` | lists puzzles: name, default, running, age; `--json` | no |
+| `pzmenu --default NAME` | the puzzle that starts by itself (`ostree admin set-default`); refused while an update is staged | yes |
+| `pzmenu --ask SECONDS`, `--no-ask` | show the menu for 1 to 3600 seconds, or hide it (writes a marked block in `/boot/grub2/custom.cfg`, own lines stay) | yes |
+| `pzdrop NAME [--yes]` | unpins and removes a puzzle, its images and its files; never the running or the last one | yes |
+| `pzsync [--save] [--quick]` | carries accounts and settings; runs by itself from `puzzle-sync.service` and `.path` | yes |
+| `pzmk`, `pzsw`, `pzup`, `pzback` | `--puzzle NAME` (pzmk, pzsw): files and image of that puzzle (`/var/lib/puzzle/puzzles/NAME`, `localhost/puzzleos-custom-NAME`) | yes |
+
+Limits: at most 6 puzzles; `pzsw` needs 350 MB free in `/boot`. `pzup --puzzle NAME` works only for the running puzzle.
+Carried: human users (ids 1000 to 59999) with hash, groups, `wheel`-like memberships, `subuid`, `subgid`,
+`/etc/hostname`,
+`/etc/locale.conf`, `/etc/vconsole.conf`, the keyboard file, and NetworkManager connections.
+Files: `/var/lib/puzzle/accounts/accounts.json` (mode 0600), `/var/lib/puzzle/menu.json`,
+`/var/lib/puzzle/puzzles/NAME/puzzle.json`.
+
 ## Exit codes
 
 | Code | Meaning |

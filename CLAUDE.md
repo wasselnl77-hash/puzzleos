@@ -103,7 +103,9 @@ Keep the "State" and "Next" sections current after every round.
 
 
 ## Next
-- AFTER 0.2: the puzzle menu (docs/MENU-SPEC.md, user idea, before `puzzle install`).
+- PUZZLE MENU: commands done and tried in a VM (pzkeep, pzmenu, pzdrop, pzsync; accounts shared through /var/lib/puzzle/accounts,
+  deletions respected, idle without puzzles). Next: the screens (docs/MENU-SPEC.md, "The puzzle screens"). Only the running
+  puzzle can be updated (ostree cannot merge another deployment's /etc). GRUB cannot reorder entries except the default.
 - PIECES milestone 1 WORKS IN A VM (docs/PIECES-SPEC.md, /usr/lib/puzzle/pz, /usr/share/puzzle/pieces, tests/pieces): pzmk, pzsw,
   second build (needs `bootc upgrade`, fixed), pzback. tiny 503 MB vs Plasma 909 MB idle in the same VM. Untested: real hardware,
   gaming/dev/office/zsh/fish builds, the timer. Next: niri, bluetooth, printing, then `puzzle install` on the ISO + last steps.
@@ -111,9 +113,8 @@ Keep the "State" and "Next" sections current after every round.
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
-- NEXT VERSION (0.2), in main, not released: Firefox, Okular, Gwenview from Flathub on NEW systems only (Firefox pinned), KDE
-  Connect no longer woken by the tray (its applet is in knownItems; proven on the HP). The website describes 0.1 until the
-  release: do not run site-push.sh before it.
+- RELEASED: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
+  release: edit ~/puzzleos-work/release-X/notes.md and tools/release-page.py, user signs, then release page and site-push.sh.
 - The user's Brave is a Flatpak: unpacked extensions need `flatpak override --user --filesystem=DIR:ro` (done for 4 OpenFront dirs).
 - RELEASE CANDIDATE: the image of the commit "Keyboard layout at startup" (testing-<its sha>). The user switches to it,
   measures RAM (autostart entry is armed), tries Wi-Fi/sound/sleep, then runs tools/release.sh testing-<sha>.

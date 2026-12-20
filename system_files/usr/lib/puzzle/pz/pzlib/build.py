@@ -5,6 +5,7 @@ import time
 
 from . import consts as C
 from . import gen
+from . import puzzles as Z
 from . import recipe as R
 from . import resolve
 from . import store
@@ -41,8 +42,8 @@ def storage_dir(host):
     return C.STORAGE
 
 
-def tag(name):
-    return "%s:%s" % (C.IMAGE, name)
+def tag(host, name):
+    return "%s:%s" % (Z.image_repo(host), name)
 
 
 def make_plan(host, recipe=None):
@@ -113,7 +114,7 @@ def pull_and_lock(host, plan, refs, say):
 def run_checks(host, plan, say):
     """Runs the checks inside the built image. Returns [(name, ok, detail)]."""
     results = []
-    img = tag(C.TAG_NEXT)
+    img = tag(host, C.TAG_NEXT)
     checks = list(CHECK_SCRIPTS)
     if plan.services:
         checks.append(("the services of the pieces are enabled",
@@ -130,39 +131,39 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     """The whole build. Returns the new state['built'] dict. A failure leaves :current untouched."""
     rsha = R.digest(recipe)
     lock = pull_and_lock(host, plan, refs, say)
-    text = gen.containerfile(plan, lock, rsha)
-    bdir = host.path(C.BUILD_DIR)
+    text = gen.containerfile(plan, lock, rsha, host.puzzle)
+    bdir = host.path(Z.build_dir(host))
     trusted = 0 if host.is_root else None
     gen.stage_context(host, plan, bdir, text, trusted)
     lock_doc = {"recipe_sha256": rsha, "base": lock["base"], "tools": lock["tools"],
                 "pieces": {p.name: p.sha256 for p in plan.order}}
-    store.save_json(host, C.LOCK_FILE, lock_doc)
-    logp = host.path(C.LOG_FILE)
+    store.save_json(host, Z.lock_file(host), lock_doc)
+    logp = host.path(Z.log_file(host))
     os.makedirs(os.path.dirname(logp), exist_ok=True)
-    say("building %s (this takes a while; the log is %s)" % (tag(C.TAG_NEXT), C.LOG_FILE))
+    say("building %s (this takes a while; the log is %s)" % (tag(host, C.TAG_NEXT), Z.log_file(host)))
     with open(logp, "w") as log:
-        r = host.run([C.PODMAN, "build", "--pull=never", "--tag", tag(C.TAG_NEXT), "--file", bdir + "/Containerfile",
+        r = host.run([C.PODMAN, "build", "--pull=never", "--tag", tag(host, C.TAG_NEXT), "--file", bdir + "/Containerfile",
                       bdir], stream=True, log=log)
         if r.rc != 0:
-            host.run([C.PODMAN, "rmi", "--ignore", tag(C.TAG_NEXT)])
-            raise PzError("the build failed (podman exit %d). Your last good image is unchanged. Log: %s" % (r.rc, C.LOG_FILE), 4)
+            host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_NEXT)])
+            raise PzError("the build failed (podman exit %d). Your last good image is unchanged. Log: %s" % (r.rc, Z.log_file(host)), 4)
     say("checking the built image")
     results = run_checks(host, plan, say)
     for name, ok, detail in results:
         say("  [%s] %s" % ("ok" if ok else "FAILED", name))
     bad = [n for n, ok, _ in results if not ok]
     if bad:
-        host.run([C.PODMAN, "rmi", "--ignore", tag(C.TAG_NEXT)])
+        host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_NEXT)])
         raise PzError("the built image did not pass its checks (%s). It was thrown away; your last good image is unchanged. "
                       "Detail: %s" % ("; ".join(bad), "; ".join(d for _, ok, d in results if not ok and d)[:300]), 4)
     # promote: current becomes the new image, the old one is dropped, dangling layers are freed
-    if image_exists(host, tag(C.TAG_CURRENT)):
-        host.run([C.PODMAN, "tag", tag(C.TAG_CURRENT), tag(C.TAG_PREVIOUS)])
-    t = host.run([C.PODMAN, "tag", tag(C.TAG_NEXT), tag(C.TAG_CURRENT)])
+    if image_exists(host, tag(host, C.TAG_CURRENT)):
+        host.run([C.PODMAN, "tag", tag(host, C.TAG_CURRENT), tag(host, C.TAG_PREVIOUS)])
+    t = host.run([C.PODMAN, "tag", tag(host, C.TAG_NEXT), tag(host, C.TAG_CURRENT)])
     if t.rc != 0:
         raise PzError("could not name the built image: " + t.err.strip(), 4)
-    host.run([C.PODMAN, "rmi", tag(C.TAG_NEXT)])
-    host.run([C.PODMAN, "rmi", "--ignore", tag(C.TAG_PREVIOUS)])
+    host.run([C.PODMAN, "rmi", tag(host, C.TAG_NEXT)])
+    host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_PREVIOUS)])
     host.run([C.PODMAN, "image", "prune", "--force"])
     return {"time": int(time.time()), "recipe_sha256": rsha, "plan": plan.to_data(), "lock": lock_doc,
-            "checks": [{"name": n, "ok": ok} for n, ok, _ in results], "image": tag(C.TAG_CURRENT)}
+            "checks": [{"name": n, "ok": ok} for n, ok, _ in results], "image": tag(host, C.TAG_CURRENT)}

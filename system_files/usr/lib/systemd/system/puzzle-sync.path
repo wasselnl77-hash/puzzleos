@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch accounts and settings for changes (pzsync)
+
+[Path]
+PathChanged=/etc
+PathChanged=/etc/NetworkManager/system-connections
+Unit=puzzle-sync-save.service
+
+[Install]
+WantedBy=multi-user.target

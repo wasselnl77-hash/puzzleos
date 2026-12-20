@@ -9,7 +9,7 @@ import sys
 from . import consts as C
 from .errors import PzError
 
-ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL)
+ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT)
 
 
 class Result:
@@ -56,6 +56,7 @@ class RealRunner:
 class Host:
     def __init__(self, runner=None, root="", is_root=None, rootless=False, interactive=None, free=None, out=None, inp=None):
         self.root = root
+        self.puzzle = None
         self.rootless = rootless
         self.is_root = (os.geteuid() == 0) if is_root is None else is_root
         self.runner = runner or RealRunner(rootless)

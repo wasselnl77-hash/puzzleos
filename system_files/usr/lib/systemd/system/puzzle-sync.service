@@ -1,0 +1,16 @@
+[Unit]
+Description=Carry accounts and settings between PuzzleOS puzzles (pzsync)
+Documentation=file:///usr/share/doc/puzzle/ref-pieces.md
+ConditionPathExists=/run/ostree-booted
+ConditionDirectoryNotEmpty=/var/lib/puzzle/puzzles
+DefaultDependencies=no
+After=local-fs.target
+Before=systemd-user-sessions.service ostree-finalize-staged.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pzsync
+ExecStop=/usr/bin/pzsync --save
+TimeoutStartSec=2min

@@ -158,6 +158,36 @@ Then `sudo pzadd mine`. Optional parts are a `files/` tree copied into the syste
   again.
 - Old system versions: `bootc status` shows them; the one you do not boot is removed after a later update.
 
+## The puzzle menu
+
+You can keep several systems ("puzzles") on one computer and choose one when it starts. They share your home folder,
+your accounts and passwords, the hostname, language, keyboard and network connections. Everything else (installed
+system, settings in `/etc`) belongs to the puzzle.
+
+```
+$ sudo pzkeep base          # in the system that runs now
+kept the running system as the puzzle 'base'. It stays in the boot menu as 'PuzzleOS base'.
+$ sudo pzmk --puzzle tiny   # build a second one from your recipe (a new name = a new puzzle)
+$ sudo pzsw --puzzle tiny   # it starts after the next restart
+$ pzmenu
+puzzle  state    age     note
+base    default, running  0 days
+tiny    -         0 days
+
+menu: shown for 120 seconds, then the default starts
+```
+
+- `sudo pzmenu --default NAME` chooses what starts when nobody chooses. `--ask SECONDS` shows the menu for that long;
+  `--no-ask` hides it (hold Esc at startup to see it). `pzmenu --json` is for programs.
+- `sudo pzdrop NAME` removes a puzzle after asking. The running one and the last one cannot be removed.
+- A puzzle is updated while it runs: start it and run `sudo pzup`. `pzmenu` warns when a puzzle is older than 14 days.
+- Passwords are carried by `pzsync`, which runs at startup, after every change in `/etc` and at shutdown. The newest
+  password wins and nobody is ever removed or locked out. A user whose number is already used by another user in that
+  puzzle is not carried there (it is reported in the journal). A user you delete in one puzzle is not brought back
+  there and not given to new ones, but stays in the others until you delete it there too. Admin rights you take away
+  and Wi-Fi networks you delete are gone in all of them.
+- `pzsw` warns when the running system is not kept: after the next update it would disappear from the menu.
+
 ## Understanding it
 
 - **Why root podman.** `bootc` looks for the local image in the root image storage. An image built as a normal user is

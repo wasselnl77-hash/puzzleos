@@ -1,0 +1,9 @@
+[Unit]
+Description=Save accounts and settings of this puzzle for the others (pzsync --save)
+ConditionPathExists=/run/ostree-booted
+ConditionDirectoryNotEmpty=/var/lib/puzzle/puzzles
+After=puzzle-sync.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pzsync --save --quick

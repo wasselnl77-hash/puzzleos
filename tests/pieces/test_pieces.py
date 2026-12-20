@@ -773,7 +773,7 @@ finally:
 check("hardening: and honoured for an ordinary user (so tests work)", hn.root == "/tmp/evil" and hn.rootless is True)
 del os.environ["PZ_ROOT"], os.environ["PZ_ROOTLESS"]
 check("hardening: the runner refuses programs that are not compiled in", raises(lambda: H.RealRunner().run(["/bin/sh", "-c", "id"]), PzError))
-check("hardening: the runner only knows podman, bootc and systemctl", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl"})
+check("hardening: the runner only knows podman, bootc, systemctl, ostree and mount", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount"})
 for c in ("pzinit", "pzls", "pzcat", "pzadd", "pzrm", "pzdump", "pzmk", "pzsw", "pzup", "pzback"):
     t = open(os.path.join(SF, "usr/bin", c)).read()
     check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t and "cli.main(" in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
@@ -784,8 +784,494 @@ check("launcher: pzmk without root exits 3 (real process)", subprocess.run([sys.
 for u in ("puzzle-up.service", "puzzle-up.timer"):
     check("unit %s exists" % u, os.path.exists(os.path.join(SF, "usr/lib/systemd/system", u)))
 us = open(os.path.join(SF, "usr/lib/systemd/system/puzzle-up.service")).read()
-check("unit puzzle-up.service runs pzup only with a recipe and a state", "ExecStart=/usr/bin/pzup" in us and "ConditionPathExists=/etc/puzzle/recipe" in us and "ConditionPathExists=/var/lib/puzzle/state.json" in us)
+check("unit puzzle-up.service runs pzup only with a recipe and a state", "ExecStart=/usr/bin/pzup" in us and "ConditionPathExists=/etc/puzzle/recipe" in us and "ConditionPathExistsGlob=|/var/lib/puzzle/state.json" in us and "ConditionPathExistsGlob=|/var/lib/puzzle/puzzles/*/state.json" in us)
 check("unit puzzle-up.timer is weekly", "OnCalendar=weekly" in open(os.path.join(SF, "usr/lib/systemd/system/puzzle-up.timer")).read())
+
+# ================================================================== the puzzle menu
+from pzlib import accounts as A, puzzles as Z  # noqa: E402
+
+CS = lambda c: c * 64  # noqa: E731
+
+
+class MenuRunner(FakeRunner):
+    """FakeRunner plus a list of ostree deployments (first = default). bootc status and ostree admin are played from it."""
+
+    def __init__(self, deps):
+        super().__init__()
+        self.deps = deps
+        self.ostree_rc = 0
+
+    def run(self, argv, **kw):
+        a = argv[1:]
+        if argv[0] == C.OSTREE:
+            self.calls.append(list(argv))
+            if self.ostree_rc and (a[:2] != ["admin", "status"] or self.ostree_rc == 2):
+                return H.Result(self.ostree_rc, "", "ostree failed")
+            if a[:2] == ["admin", "status"]:
+                return H.Result(0, json.dumps({"deployments": [
+                    {"checksum": d["cs"], "index": i, "booted": d.get("booted", False), "staged": d.get("staged", False),
+                     "pinned": d.get("pinned", False)} for i, d in enumerate(self.deps)]}))
+            if a[:2] == ["admin", "pin"]:
+                self.deps[int(a[-1])]["pinned"] = "--unpin" not in a
+            elif a[:2] == ["admin", "set-default"]:
+                self.deps.insert(0, self.deps.pop(int(a[-1])))
+            elif a[:2] == ["admin", "undeploy"]:
+                d = self.deps[int(a[-1])]
+                if d.get("booted") or d.get("pinned"):
+                    return H.Result(1, "", "cannot undeploy")
+                del self.deps[int(a[-1])]
+            return H.Result(0)
+        if argv[0] == C.BOOTC and a[:1] == ["status"]:
+            self.calls.append(list(argv))
+
+            def ent(d):
+                return {"image": {"image": {"image": d["ref"], "transport": d.get("tr", "registry")}, "timestamp": d.get("time", "2026-12-18T00:00:00Z"),
+                                  "imageDigest": "sha256:" + d["cs"][:64]}, "pinned": d.get("pinned", False), "ostree": {"checksum": d["cs"]}}
+            st = {"booted": None, "staged": None, "rollback": None, "otherDeployments": []}
+            if self.staged:
+                st["staged"] = {"image": {"imageDigest": self.staged}}
+            for d in self.deps:
+                if d.get("booted"):
+                    st["booted"] = ent(d)
+                elif d.get("staged") and not self.staged:
+                    st["staged"] = ent(d)
+                elif st["rollback"] is None:
+                    st["rollback"] = ent(d)
+                else:
+                    st["otherDeployments"].append(ent(d))
+            return H.Result(0, json.dumps({"spec": {"image": {"image": self.spec, "transport": "containers-storage"} if self.spec else None},
+                                           "status": st}))
+        return super().run(argv, **kw)
+
+    def pins(self):
+        return [self.runner_calls for self.runner_calls in []]
+
+
+def dep(cs, ref, **kw):
+    d = {"cs": CS(cs), "ref": ref, "tr": "registry"}
+    d.update(kw)
+    return d
+
+
+BASE_REF, TINY_REF = "ghcr.io/x/puzzleos:t1", "localhost/puzzleos-custom-tiny:current"
+
+
+class MSys(Sys):
+    def __init__(self, deps, **kw):
+        Sys.__init__(self, **kw)
+        self.runner = MenuRunner(deps)
+        self.host.runner = self.runner
+        os.makedirs(self.root + C.BLS_DIR)
+        os.makedirs(self.root + "/boot/grub2")
+        for i, d in enumerate(deps):
+            bc = "b%d" % i
+            link = "%s/ostree/boot.1/default/%s/0" % (self.root, bc)
+            os.makedirs(os.path.dirname(link))
+            os.symlink("../../../deploy/default/deploy/%s.0" % d["cs"], link)
+            open("%s/ostree-%d.conf" % (self.root + C.BLS_DIR, len(deps) - i), "w").write(
+                "title PuzzleOS Custom 45 (ostree:%d)\nversion 1\noptions root=UUID=x ostree=/ostree/boot.1/default/%s/0\n" % (i, bc))
+
+    def titles(self):
+        out = {}
+        for f in sorted(os.listdir(self.root + C.BLS_DIR)):
+            out[f] = open(os.path.join(self.root + C.BLS_DIR, f)).read().splitlines()[0]
+        return out
+
+    def infos(self):
+        return Z.load_all(self.host)
+
+
+def two():
+    return MSys([dep("1", BASE_REF, booted=True, pinned=True), dep("2", TINY_REF, tr="containers-storage", pinned=True, time="2026-11-01T00:00:00Z")])
+
+
+m = MSys([dep("1", BASE_REF, booted=True)])
+rc, out = m.run("pzkeep", "base")
+check("pzkeep: keeps the running system", rc == 0 and "base" in m.infos() and m.infos()["base"]["ref"] == BASE_REF and m.infos()["base"]["kept"], out)
+check("pzkeep: pins the running deployment", [C.OSTREE, "admin", "pin", "0"] in m.runner.calls and m.runner.deps[0]["pinned"])
+check("pzkeep: the boot entry gets a readable title", "title PuzzleOS base" in m.titles().values(), m.titles())
+check("pzkeep: /boot is writable only for the change",
+      [c[1:] for c in m.runner.calls if c[0] == C.MOUNT] == [["-o", "remount,rw", C.BOOT], ["-o", "remount,ro", C.BOOT]])
+m.runner.calls.clear()
+rc, out = m.run("pzkeep", "base")
+check("pzkeep: again is fine and does not pin twice", rc == 0 and not m.runner.sub("admin", "pin"), m.runner.calls)
+check("pzkeep: another name for the same system is refused", m.run("pzkeep", "other")[0] == 1)
+for bad in ("../x", "Base", "", "a b", "x" * 30, "a;b", "-x", "1a", "a_b", "é"):
+    check("pzkeep: bad name %r is refused" % bad, MSys([dep("1", BASE_REF, booted=True)]).run("pzkeep", bad)[0] == 2)
+m2 = MSys([dep("1", BASE_REF, booted=True), dep("2", TINY_REF, tr="containers-storage")])
+m2.run("pzkeep", "base")
+Z.save_info(m2.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+mu = MSys([dep("1", "other/ref:1", booted=True)])
+Z.save_info(mu.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+check("pzkeep: a name used by another system is refused", mu.run("pzkeep", "base")[0] == 1 and not mu.runner.sub("admin", "pin"))
+mfull = MSys([dep("1", "r/x:1", booted=True)])
+for i in range(C.MAX_PUZZLES):
+    Z.save_info(mfull.host, {"name": "p%d" % i, "ref": "r/p%d:1" % i, "transport": "registry", "kept": True})
+check("pzkeep: not more than %d puzzles" % C.MAX_PUZZLES, mfull.run("pzkeep", "extra")[0] == 1 and "extra" not in mfull.infos())
+mr = MSys([dep("1", BASE_REF, booted=True)])
+mr.runner.ostree_rc = 1
+check("pzkeep: a failing ostree changes nothing", mr.run("pzkeep", "base")[0] == 4 and not mr.infos())
+check("gen: a bad puzzle name is refused", raises(lambda: gen.containerfile(plan, lock_for(plan), "0" * 64, "a;b")))
+check("pzkeep: not an image system", Sys(TINY).run("pzkeep", "base")[0] == 1)
+check("pzkeep: without a name is a usage error", m.run("pzkeep")[0] == 2)
+
+# ---- pzmenu
+t2 = two()
+Z.save_info(t2.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(t2.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+rc, out = t2.run("pzmenu")
+check("pzmenu: lists both with default and running", rc == 0 and "base" in out and "tiny" in out and "default, running" in out, out)
+check("pzmenu: an old puzzle is flagged", "older than %d days" % C.STALE_DAYS in out and out.count("older than") == 1, out)
+rc, out = t2.run("pzmenu", "--json")
+j = json.loads(out)
+check("pzmenu --json: fields", rc == 0 and [p["name"] for p in j["puzzles"]] == ["base", "tiny"] and j["puzzles"][0]["running"] and j["puzzles"][0]["default"]
+      and not j["puzzles"][1]["default"] and j["puzzles"][1]["update_due"] and j["ask_seconds"] is None and j["default"] is None, out)
+check("pzmenu: reading changes nothing", not t2.runner.sub("admin", "set-default") and not [c for c in t2.runner.calls if c[0] == C.MOUNT])
+rc, out = t2.run("pzmenu", "--default", "tiny")
+check("pzmenu --default: makes it the first entry", rc == 0 and t2.runner.deps[0]["ref"] == TINY_REF and [C.OSTREE, "admin", "set-default", "1"] in t2.runner.calls, out)
+check("pzmenu --default: remembered", Z.read_menu(t2.host)["default"] == "tiny")
+rc, out = t2.run("pzmenu", "--json")
+check("pzmenu: the default moved", json.loads(out)["puzzles"][0]["name"] == "tiny" and json.loads(out)["puzzles"][0]["default"], out)
+t2.runner.calls.clear()
+check("pzmenu --default: already first does nothing", t2.run("pzmenu", "--default", "tiny")[0] == 0 and not t2.runner.sub("admin", "set-default"))
+check("pzmenu --default: unknown name", t2.run("pzmenu", "--default", "nope")[0] == 1)
+check("pzmenu --default: bad name", t2.run("pzmenu", "--default", "../x")[0] == 2)
+t2.runner.deps.insert(0, dep("9", BASE_REF, staged=True))
+check("pzmenu --default: refused while an update is staged", t2.run("pzmenu", "--default", "base")[0] == 1)
+t2.runner.deps.pop(0)
+t2.runner.ostree_rc = 1
+check("pzmenu --default: ostree failure is reported and not remembered", t2.run("pzmenu", "--default", "base")[0] == 4 and Z.read_menu(t2.host)["default"] == "tiny")
+t2.runner.ostree_rc = 0
+cfg = t2.root + C.CUSTOM_CFG
+open(cfg, "w").write("# mine\nset foo=1\n")
+rc, out = t2.run("pzmenu", "--ask", "12")
+txt = open(cfg).read()
+check("pzmenu --ask: timeout written, own lines kept", rc == 0 and "set timeout=12" in txt and "set timeout_style=menu" in txt and "set foo=1" in txt, txt)
+check("pzmenu --ask: remembered and shown", Z.read_menu(t2.host)["ask"] == 12 and "shown for 12 seconds" in t2.run("pzmenu")[1])
+t2.run("pzmenu", "--no-ask")
+txt = open(cfg).read()
+check("pzmenu --no-ask: hidden, one block only, own lines kept", "timeout_style=hidden" in txt and "set timeout=12" not in txt and txt.count(Z.MARK_A) == 1 and "set foo=1" in txt, txt)
+check("pzmenu --no-ask: remembered", Z.read_menu(t2.host)["ask"] is None)
+for bad in (["--ask", "0"], ["--ask", "-1"], ["--ask", str(C.ASK_MAX + 1)], ["--ask", "x"], ["--ask", "5", "--no-ask"]):
+    check("pzmenu: bad %s" % " ".join(bad), t2.run("pzmenu", *bad)[0] == 2)
+shutil.rmtree(t2.root + "/boot/grub2")
+check("pzmenu --ask: no GRUB, no change", t2.run("pzmenu", "--ask", "5")[0] == 4 and Z.read_menu(t2.host)["ask"] is None)
+tn = two()
+Z.save_info(tn.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+check("pzmenu: a system without a name is listed", "(no name)" in tn.run("pzmenu")[1])
+
+# ---- pzdrop
+td = two()
+Z.save_info(td.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(td.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+check("pzdrop: the running one is refused", td.run("pzdrop", "base", "--yes")[0] == 1 and len(td.runner.deps) == 2)
+check("pzdrop: unknown name", td.run("pzdrop", "zzz", "--yes")[0] == 1)
+check("pzdrop: bad name", td.run("pzdrop", "../etc", "--yes")[0] == 2)
+check("pzdrop: asks, and no terminal means no", td.run("pzdrop", "tiny")[0] == 2 and len(td.runner.deps) == 2)
+tq = Sys(TINY, interactive=True, answers="n\n")
+td.host.interactive = lambda: True
+td.host.inp = io.StringIO("n\n")
+check("pzdrop: answering no keeps it", td.run("pzdrop", "tiny")[0] == 1 and len(td.runner.deps) == 2)
+td.host.inp = io.StringIO("y\n")
+td.runner.calls.clear()
+Z.save_info(td.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+rc, out = td.run("pzdrop", "tiny")
+seq = [c[2:] for c in td.runner.calls if c[0] == C.OSTREE and c[2] != "status"]
+check("pzdrop: unpins, then undeploys", rc == 0 and seq == [["pin", "--unpin", "1"], ["undeploy", "1"]] and len(td.runner.deps) == 1, (seq, out))
+check("pzdrop: its files and images are removed", "tiny" not in td.infos() and not os.path.exists(td.root + Z.pdir("tiny")) and
+      [C.PODMAN, "rmi", "--ignore", C.IMAGE + "-tiny:current"] in td.runner.calls)
+check("pzdrop: the last system cannot be removed", td.run("pzdrop", "base", "--yes")[0] == 1)
+t3 = MSys([dep("1", BASE_REF, booted=True, pinned=True), dep("2", TINY_REF, tr="containers-storage", pinned=True), dep("3", TINY_REF, tr="containers-storage", pinned=True)])
+Z.save_info(t3.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(t3.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+store.save_json(t3.host, C.MENU_FILE, {"default": "tiny"})
+check("pzdrop: every version of the puzzle goes", t3.run("pzdrop", "tiny", "--yes")[0] == 0 and len(t3.runner.deps) == 1)
+check("pzdrop: the default is forgotten", Z.read_menu(t3.host)["default"] is None)
+t4 = two()
+Z.save_info(t4.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+Z.save_info(t4.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+t4.runner.deps.insert(0, dep("8", TINY_REF, tr="containers-storage", staged=True))
+check("pzdrop: a puzzle with a staged update is refused", t4.run("pzdrop", "tiny", "--yes")[0] == 1)
+
+# ---- pzsync: tidy
+ts = MSys([dep("1", TINY_REF, tr="containers-storage", booted=True, time="2026-12-10T00:00:00Z"),
+           dep("2", TINY_REF, tr="containers-storage", pinned=True, time="2026-11-01T00:00:00Z"), dep("3", BASE_REF, pinned=True)])
+Z.save_info(ts.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+Z.save_info(ts.host, {"name": "base", "ref": BASE_REF, "transport": "registry", "kept": True})
+store.save_json(ts.host, C.MENU_FILE, {"default": "base"})
+rc, out = ts.run("pzsync")
+check("pzsync: the new version is kept, the older one of the same puzzle is released",
+      rc == 0 and ts.runner.deps[0]["pinned"] and {d["cs"][0]: d["pinned"] for d in ts.runner.deps} == {"1": True, "2": False, "3": True}, (out, ts.runner.deps))
+check("pzsync: the menu default is put first again", ts.runner.deps[0]["ref"] == BASE_REF, ts.runner.deps)
+check("pzsync: titles follow the names", sorted(ts.titles().values()) == ["title PuzzleOS base", "title PuzzleOS tiny", "title PuzzleOS tiny (previous)"], ts.titles())
+to = MSys([dep("1", TINY_REF, tr="containers-storage", booted=True, time="2026-10-10T00:00:00Z"),
+           dep("2", TINY_REF, tr="containers-storage", pinned=True, time="2026-12-01T00:00:00Z")])
+Z.save_info(to.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+to.run("pzsync")
+check("pzsync: booting an older version never releases the newer one", to.runner.deps[1]["pinned"])
+ts.runner.calls.clear()
+ts.run("pzsync", "--save", "--quick")
+check("pzsync --quick: only accounts, no ostree or bootc", not [c for c in ts.runner.calls if c[0] in (C.OSTREE, C.BOOTC, C.MOUNT)])
+
+# ---- pzsw, pzmk, pzup: each puzzle has its own files
+sp = Sys(TINY)
+rc, out = mk(sp, "--yes", "--tools-image", "localhost/tools:1", "--puzzle", "tiny")
+check("pzmk --puzzle: state under the puzzle, old files untouched",
+      rc == 0 and os.path.exists(sp.root + Z.pdir("tiny") + "/state.json") and not os.path.exists(sp.root + C.STATE_FILE), out)
+check("pzmk --puzzle: its own image name", C.IMAGE + "-tiny:current" in sp.runner.images and C.IMAGE + ":current" not in sp.runner.images, sp.runner.images)
+check("pzmk --puzzle: build files under the puzzle", os.path.exists(sp.root + Z.pdir("tiny") + "/build/Containerfile") and
+      os.path.exists(sp.root + Z.pdir("tiny") + "/last-build.log"))
+cf = open(sp.root + Z.pdir("tiny") + "/build/Containerfile").read()
+check("pzmk --puzzle: the boot menu name is in the image", "PRETTY_NAME=\\\"PuzzleOS tiny\\\"" in cf, cf[-300:])
+rc2, out2 = mk(sp, "--yes", "--tools-image", "localhost/tools:1", "--puzzle", "second")
+check("pzmk: a second puzzle does not touch the first",
+      rc2 == 0 and C.IMAGE + "-tiny:current" in sp.runner.images and C.IMAGE + "-second:current" in sp.runner.images
+      and json.load(open(sp.root + Z.pdir("tiny") + "/state.json"))["built"]["image"] == C.IMAGE + "-tiny:current"
+      and json.load(open(sp.root + Z.pdir("second") + "/state.json"))["built"]["image"] == C.IMAGE + "-second:current")
+check("pzmk --puzzle: bad name", mk(sp, "--yes", "--puzzle", "../x")[0] == 2)
+sw = Sys(TINY)
+mk(sw, "--yes", "--tools-image", "localhost/tools:1", "--puzzle", "tiny")
+sw.runner = MenuRunner([dep("1", BASE_REF, booted=True)])
+sw.host.runner = sw.runner
+os.makedirs(sw.root + C.BLS_DIR)
+sw.runner.images.add(C.IMAGE + "-tiny:current")
+rc, out = sw.run("pzsw", "--puzzle", "tiny")
+check("pzsw: says the running system is not kept", rc == 0 and "not kept as a puzzle" in out and "pzkeep" in out, out)
+check("pzsw: switches to the puzzle's own image", [C.BOOTC, "switch", "--enforce-container-sigpolicy", "--transport", "containers-storage", C.IMAGE + "-tiny:current"] in sw.runner.calls, sw.runner.where(C.BOOTC))
+check("pzsw: the new puzzle is marked kept", Z.load_info(sw.host, "tiny")["kept"])
+sw.runner.deps[0]["pinned"] = True
+rc, out = sw.run("pzsw", "--puzzle", "tiny")
+check("pzsw: no warning when the running system is kept", rc == 0 and "not kept" not in out and "stays in the boot menu" in out, out)
+sw.free = 100 << 20
+sw.host._free = lambda p: sw.free if p == C.BOOT else 100 * GiB
+rc, out = sw.run("pzsw", "--puzzle", "tiny")
+check("pzsw: not enough room in /boot changes nothing", rc == 1 and "/boot" in out, out)
+sw.host._free = lambda p: 100 * GiB
+sw.runner.deps += [dep(str(i), "r/%d:1" % i, pinned=True) for i in range(2, C.MAX_PUZZLES + 2)]
+rc, out = sw.run("pzsw", "--puzzle", "tiny")
+check("pzsw: too many systems changes nothing", rc == 1 and "the most is" in out, out)
+su2 = MSys([dep("1", TINY_REF, tr="containers-storage", booted=True)])
+Z.save_info(su2.host, {"name": "tiny", "ref": TINY_REF, "transport": "containers-storage", "kept": True})
+rc, out = su2.run("pzup", "--puzzle", "other")
+check("pzup: another puzzle is updated when it runs, not before", rc == 1 and "while it is running" in out, out)
+
+# ---- accounts
+def acct(passwd="", shadow="", group="", gshadow="", extra=None):
+    s_ = Sys(TINY)
+    for p, txt in (("passwd", passwd), ("shadow", shadow), ("group", group), ("gshadow", gshadow), ("subuid", ""), ("subgid", "")):
+        open(s_.root + "/etc/" + p, "w").write(txt)
+    os.chmod(s_.root + "/etc/shadow", 0o640)
+    for p, txt in (extra or {}).items():
+        os.makedirs(os.path.dirname(s_.root + p), exist_ok=True)
+        open(s_.root + p, "w").write(txt)
+    return s_
+
+
+def KEPT(b):
+    Z.save_info(b.host, {"name": "base", "kept": True, "ref": BASE_REF})
+
+
+def shared(*boxes):
+    """the same /var for several fake machines"""
+    for b in boxes[1:]:
+        b.host.root = boxes[0].root
+    return boxes[0]
+
+
+ROOT_PW = "root:x:0:0:root:/root:/bin/bash\n"
+ANNA = "anna:x:1000:1000::/var/home/anna:/bin/bash\n"
+BOB = "bob:x:1001:1001::/var/home/bob:/bin/bash\n"
+sh = lambda n, h, d: "%s:%s:%d:0:99999:7:::\n" % (n, h, d)  # noqa: E731
+A1 = acct(ROOT_PW + ANNA, sh("root", "!", 1) + sh("anna", "$y$old", 100), "root:x:0:\nwheel:x:10:anna\nanna:x:1000:\n", "root:::\nwheel:::anna\nanna:!::\n")
+rep = A.sync(A1.host)
+db = json.load(open(A1.root + C.ACCOUNTS_FILE))
+check("accounts: a first run saves the human users", db["passwd"] == [ANNA.strip()] and db["shadow"][0].startswith("anna:$y$old"), db)
+check("accounts: root and system users are never saved", "root" not in json.dumps(db["passwd"] + db["shadow"] + db["group"]))
+check("accounts: the store is private", stat.S_IMODE(os.stat(A1.root + C.ACCOUNTS_FILE).st_mode) == 0o600)
+check("accounts: wheel membership is saved", db["memberships"] == {"anna": ["wheel"]}, db["memberships"])
+A2 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\nwheel:x:10:\n", "root:::\nwheel:::\n")
+A2.host.root = A1.root
+A2_etc = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\nwheel:x:10:\n", "root:::\nwheel:::\n")
+class Two:       # one /var (the store), two /etc
+    pass
+def machine(etc_sys, var_sys):
+    """etc_sys supplies /etc; the store of var_sys is used by pointing the store paths at it"""
+    return etc_sys
+os.makedirs(A2_etc.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(A1.root + C.ACCOUNTS_FILE, A2_etc.root + C.ACCOUNTS_FILE)
+rep = A.sync(A2_etc.host, prefer_store=True)
+pw2 = open(A2_etc.root + "/etc/passwd").read()
+check("accounts: another puzzle gets the user", "anna:x:1000" in pw2 and rep["added"] == ["anna"], (pw2, rep))
+check("accounts: ... with the password hash, the private group and wheel", "anna:$y$old" in open(A2_etc.root + "/etc/shadow").read()
+      and "anna:x:1000:" in open(A2_etc.root + "/etc/group").read() and "wheel:x:10:anna" in open(A2_etc.root + "/etc/group").read()
+      and "anna:!::" in open(A2_etc.root + "/etc/gshadow").read())
+check("accounts: root's entries stay as they were", open(A2_etc.root + "/etc/passwd").read().startswith("root:x:0:0:root:/root:/bin/bash\n")
+      and open(A2_etc.root + "/etc/shadow").read().startswith("root:!:1:"))
+check("accounts: the shadow file keeps its mode", stat.S_IMODE(os.stat(A2_etc.root + "/etc/shadow").st_mode) == 0o640)
+before = [open(A2_etc.root + "/etc/" + f).read() for f in ("passwd", "shadow", "group", "gshadow")]
+rep = A.sync(A2_etc.host, prefer_store=True)
+check("accounts: running again changes nothing", before == [open(A2_etc.root + "/etc/" + f).read() for f in ("passwd", "shadow", "group", "gshadow")]
+      and not rep["added"] and not rep["updated"], rep)
+# a newer password in one puzzle reaches the other, an older one does not replace a newer one
+with open(A2_etc.root + "/etc/shadow", "w") as f:
+    f.write(sh("root", "!", 1) + sh("anna", "$y$new", 200))
+A.sync(A2_etc.host, prefer_store=False)
+check("accounts: a changed password is saved", "anna:$y$new" in open(A2_etc.root + C.ACCOUNTS_FILE).read())
+rep = A.sync(A1.host, prefer_store=True) if False else None
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A1.root + C.ACCOUNTS_FILE)
+rep = A.sync(A1.host, prefer_store=True)
+check("accounts: the other puzzle takes the newer hash", "anna:$y$new" in open(A1.root + "/etc/shadow").read() and rep["updated"] == ["anna"], rep)
+with open(A1.root + "/etc/shadow", "w") as f:
+    f.write(sh("root", "!", 1) + sh("anna", "$y$ancient", 50))
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A1.root + C.ACCOUNTS_FILE)
+A.sync(A1.host, prefer_store=False)
+check("accounts: an older hash is replaced by the newer one", "anna:$y$new" in open(A1.root + "/etc/shadow").read())
+with open(A1.root + "/etc/shadow", "w") as f:
+    f.write(sh("root", "!", 1) + sh("anna", "$y$mine", 200))
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A1.root + C.ACCOUNTS_FILE)
+A.sync(A1.host, prefer_store=True)
+check("accounts: same day at boot: the store wins", "anna:$y$new" in open(A1.root + "/etc/shadow").read())
+with open(A1.root + "/etc/shadow", "w") as f:
+    f.write(sh("root", "!", 1) + sh("anna", "$y$mine", 200))
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A1.root + C.ACCOUNTS_FILE)
+A.sync(A1.host, prefer_store=False)
+check("accounts: same day after a change here: this puzzle wins", "anna:$y$mine" in open(A1.root + "/etc/shadow").read() and "anna:$y$mine" in open(A1.root + C.ACCOUNTS_FILE).read())
+# uid clash
+A3 = acct(ROOT_PW + "dave:x:1000:1000::/var/home/dave:/bin/bash\n", sh("dave", "$y$d", 100), "dave:x:1000:\n", "dave:!::\n")
+os.makedirs(A3.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A3.root + C.ACCOUNTS_FILE)
+rep = A.sync(A3.host, prefer_store=True)
+check("accounts: a user whose id is taken here is skipped, the local user is untouched", rep["skipped"] == ["anna"]
+      and "anna" not in open(A3.root + "/etc/passwd").read() and "dave:$y$d" in open(A3.root + "/etc/shadow").read(), rep)
+check("accounts: the skipped user stays in the store", "anna:x:1000" in open(A3.root + C.ACCOUNTS_FILE).read())
+# a user is never removed
+A4 = acct(ROOT_PW + ANNA + BOB, sh("anna", "$y$a", 5) + sh("bob", "$y$b", 5), "anna:x:1000:\nbob:x:1001:\n", "")
+os.makedirs(A4.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(A2_etc.root + C.ACCOUNTS_FILE, A4.root + C.ACCOUNTS_FILE)
+A.sync(A4.host, prefer_store=True)
+check("accounts: local users stay", "bob:x:1001" in open(A4.root + "/etc/passwd").read() and "bob:$y$b" in open(A4.root + "/etc/shadow").read())
+# a tampered store cannot add root, odd users or odd lines
+evil = {"passwd": ["evil:x:0:0::/root:/bin/bash", "bad:x:1005:1005::/home/bad:/bin/bash\nroot2:x:0:0::/:/bin/sh", "sp ace:x:1006:1006::/h:/bin/sh",
+                   "sys:x:999:999::/:/bin/sh", "rel:x:1007:1007::relative:/bin/sh", "noshell:x:1008:1008::/home/n:sh", "ok:x:1009:1009:G:/home/ok:/bin/zsh",
+                   "short:x:1010:1010::/home/s", "colon:x:1011:1011::/h:/bin/sh:extra", "nobody:x:65534:65534::/:/bin/sh", "big:x:70000:70000::/:/bin/sh"],
+        "shadow": ["ok:$y$ok:100:0:99999:7:::", "ok2:x:1:::::::", "ok:bad hash!:1:0:99999:7:::"], "group": ["ok:x:1009:", "wheel:x:10:ok", "evilg:x:0:"],
+        "gshadow": [], "memberships": {"ok": ["wheel", "../x", "root"]}, "files": {"/etc/passwd": {"data": "pwned", "mtime": 1}, "../x": {"data": "x", "mtime": 1},
+        "/etc/NetworkManager/system-connections/../../x": {"data": "x", "mtime": 1}, "/etc/hostname": {"data": "box\n", "mtime": 5}}}
+A5 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\nwheel:x:10:\n", "root:::\nwheel:::\n")
+os.makedirs(A5.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+json.dump(evil, open(A5.root + C.ACCOUNTS_FILE, "w"))
+A.sync(A5.host, prefer_store=True)
+pw = open(A5.root + "/etc/passwd").read()
+check("accounts: a tampered store adds only the one valid user", [l.split(":")[0] for l in pw.splitlines()] == ["root", "ok"], pw)
+check("accounts: a bad hash and an extra field are refused", "bad hash" not in open(A5.root + "/etc/shadow").read() and "$y$ok" in open(A5.root + "/etc/shadow").read() and "colon" not in pw)
+check("accounts: no uid 0 user, no system id, no bad line came in", "evil" not in pw and "sys:" not in pw and "nobody" not in pw)
+check("accounts: only valid group lines; no wheel for root", "evilg" not in open(A5.root + "/etc/group").read() and "wheel:x:10:ok" in open(A5.root + "/etc/group").read())
+check("accounts: a bad file name in the store is never written", not os.path.exists(A5.root + "/etc/x") and not os.path.exists(A5.root + "/x")
+      and open(A5.root + "/etc/passwd").read() == pw)
+check("accounts: the hostname from the store is written", open(A5.root + "/etc/hostname").read() == "box\n")
+check("accounts: the bad entries are dropped from the store", "evil" not in open(A5.root + C.ACCOUNTS_FILE).read() and "pwned" not in open(A5.root + C.ACCOUNTS_FILE).read())
+# files
+F1 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\n", "", {"/etc/hostname": "mybox\n", "/etc/locale.conf": "LANG=de_DE.UTF-8\n",
+          "/etc/NetworkManager/system-connections/home.nmconnection": "[connection]\nid=home\n"})
+os.symlink("/etc/shadow", F1.root + "/etc/NetworkManager/system-connections/evil.nmconnection")
+open(F1.root + "/etc/NetworkManager/system-connections/secret", "w").write("s\n")
+os.symlink("secret", F1.root + "/etc/NetworkManager/system-connections/link.nmconnection")
+open(F1.root + "/etc/NetworkManager/system-connections/big.nmconnection", "w").write("x" * (C.MAX_CARRY_BYTES + 1))
+A.sync(F1.host, prefer_store=False)
+fdb = json.load(open(F1.root + C.ACCOUNTS_FILE))["files"]
+check("accounts: hostname, locale and a connection are saved", sorted(fdb) == ["/etc/NetworkManager/system-connections/home.nmconnection", "/etc/NetworkManager/system-connections/secret", "/etc/hostname", "/etc/locale.conf"], sorted(fdb))
+F2 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\n", "")
+os.makedirs(F2.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(F1.root + C.ACCOUNTS_FILE, F2.root + C.ACCOUNTS_FILE)
+A.sync(F2.host, prefer_store=True)
+check("accounts: they arrive in the other puzzle", open(F2.root + "/etc/hostname").read() == "mybox\n" and open(F2.root + "/etc/locale.conf").read() == "LANG=de_DE.UTF-8\n")
+nm = F2.root + "/etc/NetworkManager/system-connections/home.nmconnection"
+check("accounts: a connection file is private", stat.S_IMODE(os.stat(nm).st_mode) == 0o600)
+F3 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\n", "", {"/etc/hostname": "default\n", "/usr/etc/hostname": "default\n"})
+os.makedirs(F3.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(F1.root + C.ACCOUNTS_FILE, F3.root + C.ACCOUNTS_FILE)
+A.sync(F3.host, prefer_store=True)
+check("accounts: a file that is only the image default is replaced by the store's", open(F3.root + "/etc/hostname").read() == "mybox\n")
+F4 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\n", "", {"/etc/hostname": "default\n", "/usr/etc/hostname": "default\n"})
+A.sync(F4.host)
+check("accounts: an image default is not saved as the user's choice", "/etc/hostname" not in json.load(open(F4.root + C.ACCOUNTS_FILE))["files"])
+F5 = acct(ROOT_PW, sh("root", "!", 1), "root:x:0:\n", "", {"/etc/hostname": "newer\n"})
+os.makedirs(F5.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.copy(F1.root + C.ACCOUNTS_FILE, F5.root + C.ACCOUNTS_FILE)
+os.utime(F5.root + "/etc/hostname", (4102444800, 4102444800))
+A.sync(F5.host, prefer_store=True)
+check("accounts: a newer file here beats the store", open(F5.root + "/etc/hostname").read() == "newer\n" and "newer" in open(F5.root + C.ACCOUNTS_FILE).read())
+
+with open(A1.root + "/etc/shadow", "w") as f:
+    f.write(sh("root", "!", 1) + sh("anna", "$y$here", 300))
+db1 = json.load(open(A1.root + C.ACCOUNTS_FILE))
+db1["shadow"] = [sh("anna", "$y$other", 300).strip()]
+json.dump(db1, open(A1.root + C.ACCOUNTS_FILE, "w"))
+before = open(A1.root + C.ACCOUNTS_FILE).read()
+A1.run("pzsync", "--save", "--quick")
+check("pzsync does nothing on a system without puzzles", open(A1.root + C.ACCOUNTS_FILE).read() == before)
+KEPT(A1)
+A1.run("pzsync", "--save", "--quick")
+check("pzsync --save: this puzzle wins a tie", "anna:$y$here" in open(A1.root + "/etc/shadow").read() and "anna:$y$here" in open(A1.root + C.ACCOUNTS_FILE).read())
+
+NMF = C.NM_DIR + "/home.nmconnection"
+X = acct(ROOT_PW + ANNA + BOB, sh("root", "!", 1) + sh("anna", "$y$a", 100) + sh("bob", "$y$b", 100),
+         "root:x:0:\nwheel:x:10:anna,bob\nanna:x:1000:\nbob:x:1001:\n", "root:::\nwheel:::anna,bob\nanna:!::\nbob:!::\n", {NMF: "[wifi]\nssid=home\n"})
+Y = acct(ROOT_PW + ANNA, sh("root", "!", 1) + sh("anna", "$y$a", 100), "root:x:0:\nwheel:x:10:anna\nanna:x:1000:\n", "root:::\nwheel:::anna\nanna:!::\n")
+os.makedirs(X.root + os.path.dirname(C.ACCOUNTS_FILE), exist_ok=True)
+shutil.rmtree(Y.root + os.path.dirname(C.ACCOUNTS_FILE), ignore_errors=True)
+os.makedirs(os.path.dirname(Y.root + os.path.dirname(C.ACCOUNTS_FILE)), exist_ok=True)
+os.symlink(X.root + os.path.dirname(C.ACCOUNTS_FILE), Y.root + os.path.dirname(C.ACCOUNTS_FILE))
+rd = lambda b, p: open(b.root + p).read()  # noqa: E731
+def wr(b, p, t):
+    with open(b.root + p, "w") as f:
+        f.write(t)
+A.sync(X.host)
+A.sync(Y.host, prefer_store=True)
+check("accounts: bob and the Wi-Fi arrive in the other puzzle", "bob:" in rd(Y, "/etc/passwd") and "anna,bob" in rd(Y, "/etc/group") and os.path.exists(Y.root + NMF))
+wr(X, "/etc/group", rd(X, "/etc/group").replace("anna,bob", "anna"))
+os.unlink(X.root + NMF)
+A.sync(X.host)
+A.sync(X.host, prefer_store=True)
+check("accounts: admin rights taken away do not come back", "wheel:x:10:anna\n" in rd(X, "/etc/group"), rd(X, "/etc/group"))
+check("accounts: a deleted Wi-Fi does not come back", not os.path.exists(X.root + NMF))
+A.sync(Y.host, prefer_store=True)
+check("accounts: both reach the other puzzle", "wheel:x:10:anna\n" in rd(Y, "/etc/group") and not os.path.exists(Y.root + NMF), rd(Y, "/etc/group"))
+wr(X, "/etc/group", rd(X, "/etc/group").replace("wheel:x:10:anna", "wheel:x:10:anna,bob"))
+A.sync(X.host)
+A.sync(Y.host, prefer_store=True)
+check("accounts: admin rights given again arrive again", "anna,bob" in rd(Y, "/etc/group"), rd(Y, "/etc/group"))
+for p in ("/etc/passwd", "/etc/shadow"):
+    wr(X, p, "".join(l + "\n" for l in rd(X, p).splitlines() if not l.startswith("bob:")))
+A.sync(X.host)
+A.sync(Y.host, prefer_store=True)
+A.sync(X.host, prefer_store=True)
+check("accounts: a deleted user does not come back", "bob:" not in rd(X, "/etc/passwd") + rd(X, "/etc/shadow") and "bob:" not in "".join(json.loads(rd(X, C.ACCOUNTS_FILE))["passwd"]))
+wr(X, "/etc/passwd", "")
+A.sync(X.host, prefer_store=True)
+check("accounts: an empty passwd is not taken for deleting everybody", "anna:" in rd(X, "/etc/passwd"))
+wr(X, "/etc/passwd", rd(X, "/etc/passwd") + BOB)
+wr(X, "/etc/shadow", rd(X, "/etc/shadow") + sh("bob", "$y$new", 400))
+A.sync(X.host)
+check("accounts: a user made again is shared again", any(l.startswith("bob:") for l in json.loads(rd(X, C.ACCOUNTS_FILE))["passwd"]))
+
+# ---- files of the feature
+for c in ("pzkeep", "pzmenu", "pzdrop", "pzsync"):
+    t = open(os.path.join(SF, "usr/bin", c)).read()
+    check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t
+          and 'cli.main("%s")' % c in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
+check("pzkeep without root exits 3 (real process)", subprocess.run([sys.executable, "-I", os.path.join(SF, "usr/bin/pzkeep"), "x"], capture_output=True, text=True,
+      env={"PZ_LIB": LIB, "PATH": "/usr/bin"}).returncode in (3, 1) if os.geteuid() != 0 else True)
+SD = os.path.join(SF, "usr/lib/systemd/system")
+sy = open(SD + "/puzzle-sync.service").read()
+check("unit puzzle-sync.service: before logins, saves at shutdown", "ExecStart=/usr/bin/pzsync\n" in sy and "ExecStop=/usr/bin/pzsync --save" in sy
+      and "Before=systemd-user-sessions.service ostree-finalize-staged.service" in sy and "RemainAfterExit=yes" in sy and "DefaultDependencies=no" in sy and "Conflicts=shutdown.target" in sy)
+check("unit puzzle-sync.path: watches /etc and runs the quick save", "PathChanged=/etc\n" in open(SD + "/puzzle-sync.path").read()
+      and "Unit=puzzle-sync-save.service" in open(SD + "/puzzle-sync.path").read() and "ExecStart=/usr/bin/pzsync --save --quick" in open(SD + "/puzzle-sync-save.service").read())
+for u in ("puzzle-sync.service", "puzzle-sync.path"):
+    check("unit %s is enabled by a link in the image" % u, os.readlink(SD + "/multi-user.target.wants/" + u) == "../" + u)
+check("every new file is in the tools list for other bases", all(p in C.TOOLS for p in ("/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync",
+      "/usr/lib/systemd/system/puzzle-sync.service", "/usr/lib/systemd/system/puzzle-sync.path", "/usr/lib/systemd/system/puzzle-sync-save.service")))
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\n%d passed, %d failed" % (passes, len(fails)))

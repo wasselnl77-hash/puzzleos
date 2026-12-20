@@ -9,6 +9,10 @@ BUILD_DIR = STATE_DIR + "/build"
 STATE_FILE = STATE_DIR + "/state.json"
 LOCK_FILE = BUILD_DIR + "/lock.json"
 LOG_FILE = STATE_DIR + "/last-build.log"
+PUZZLES_DIR = STATE_DIR + "/puzzles"
+MENU_FILE = STATE_DIR + "/menu.json"
+ACCOUNTS_FILE = STATE_DIR + "/accounts/accounts.json"
+SEEN_FILE = "/etc/puzzle/synced.json"
 SYSROOT = "/sysroot"
 STORAGE = "/var/lib/containers"
 TIMER = "puzzle-up.timer"
@@ -16,6 +20,8 @@ TIMER = "puzzle-up.timer"
 PODMAN = "/usr/bin/podman"
 BOOTC = "/usr/bin/bootc"
 SYSTEMCTL = "/usr/bin/systemctl"
+OSTREE = "/usr/bin/ostree"
+MOUNT = "/usr/bin/mount"
 SAFE_PATH = "/usr/sbin:/usr/bin"
 
 OFFICIAL = "ghcr.io/wasselnl77-hash/puzzleos:latest"
@@ -29,12 +35,17 @@ TOOLS = [
     "/usr/bin/flpkg", "/usr/bin/put", "/usr/bin/pry",
     "/usr/bin/pzinit", "/usr/bin/pzls", "/usr/bin/pzcat", "/usr/bin/pzadd", "/usr/bin/pzrm", "/usr/bin/pzdump",
     "/usr/bin/pzmk", "/usr/bin/pzsw", "/usr/bin/pzup", "/usr/bin/pzback",
+    "/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync",
     "/usr/lib/pry", "/usr/lib/put", "/usr/lib/puzzle", "/usr/libexec/put", "/usr/libexec/puzzleos-flatpak-preinstall",
     "/usr/lib/sysctl.d", "/usr/lib/bootc",
     "/usr/lib/systemd/system/put-auto.service", "/usr/lib/systemd/system/put-auto.timer",
     "/usr/lib/systemd/system/put-update.path", "/usr/lib/systemd/system/put-update.service",
     "/usr/lib/systemd/system/puzzle-up.service", "/usr/lib/systemd/system/puzzle-up.timer",
     "/usr/lib/systemd/system/puzzleos-flatpak-preinstall.service",
+    "/usr/lib/systemd/system/puzzle-sync.service", "/usr/lib/systemd/system/puzzle-sync.path",
+    "/usr/lib/systemd/system/puzzle-sync-save.service",
+    "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.service",
+    "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.path",
     "/usr/share/puzzleos", "/usr/share/put", "/usr/share/puzzle", "/usr/share/doc/pry", "/usr/share/man/man7",
     "/usr/share/man/man8", "/usr/share/polkit-1/actions", "/usr/share/wallpapers/PuzzleOS-Facets",
     "/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg", "/usr/share/icons/hicolor/scalable/apps/puzzleos.svg",
@@ -42,6 +53,20 @@ TOOLS = [
     "/etc/pki/containers/puzzleos.pub", "/etc/containers/policy.json", "/etc/containers/registries.d/puzzleos.yaml",
     "/etc/profile.d", "/etc/systemd/zram-generator.conf", "/etc/xdg/kitty", "/etc/xdg/fastfetch",
 ]
+
+BOOT = "/boot"
+BLS_DIR = "/boot/loader/entries"
+CUSTOM_CFG = "/boot/grub2/custom.cfg"
+OSTREE_BOOT = "/ostree"
+MAX_PUZZLES = 6
+BOOT_NEED = 350 << 20
+STALE_DAYS = 14
+ASK_MAX = 3600
+CARRY_FILES = ["/etc/hostname", "/etc/locale.conf", "/etc/vconsole.conf", "/etc/X11/xorg.conf.d/00-keyboard.conf"]
+NM_DIR = "/etc/NetworkManager/system-connections"
+MAX_CARRY_BYTES = 64 * 1024
+MAX_NM_FILES = 100
+UID_MIN, UID_MAX = 1000, 59999
 
 # ---- limits (a recipe or a piece is read by root: nothing is unbounded)
 MAX_RECIPE_BYTES = 16 * 1024
