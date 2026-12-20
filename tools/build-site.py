@@ -181,7 +181,7 @@ def main(out):
             foot, src = '<a class="prev" href="pry.html">&larr; pry</a>', "tools/gen-pry-docs.py"
         body += '\n<nav class="pager" aria-label="Pages">%s</nav>\n<p class="src"><a href="%s/blob/main/%s">Source of this page</a></p>' % (foot, REPO, src)
         w("docs/" + f.replace(".md", ".html"), frame(p.title + " - PuzzleOS", body, 1, "docs/" + f.replace(".md", ".html")))
-    idx = "<h1>The PuzzleOS handbook</h1>\n<p>Everything about PuzzleOS 0.3, from the first download to building your own version. " \
+    idx = "<h1>The PuzzleOS handbook</h1>\n<p>Everything about PuzzleOS 0.4, from the first download to building your own version. " \
           "New here? Read the first section from top to bottom.</p>\n"
     for name, items in sections:
         idx += '<h2 id="%s">%s</h2>\n<ul>%s</ul>\n' % (anchor(name), html.escape(name), "".join(

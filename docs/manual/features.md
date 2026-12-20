@@ -1,6 +1,6 @@
 # What it has, and what it does not have
 
-The complete list for PuzzleOS 0.3. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
+The complete list for PuzzleOS 0.4. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
 machine only. "Untested" means it is in the system, but nobody has tried it yet.
 
 ## The system
@@ -39,8 +39,10 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window VM; the Dolphin menus untested |
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
-| [Pieces](pieces.md): your own system from a recipe, for example without KDE | VM |
-| [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot |
+| [Pieces](pieces.md): your own system from a recipe, with any Fedora package and Flathub app you name | VM; built once on a real laptop (cinnamon, office) |
+| Desktops to choose from: Plasma, tiny, sway, xfce, cinnamon, gnome, cosmic, none | VM; cinnamon also started on a real laptop |
+| niri as a desktop; the extras gaming, dev, bluetooth and printing | Built, not tried |
+| [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot; used once on a real laptop |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
 
 ## Installing
@@ -60,7 +62,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | Does not have | Planned? |
 |---|---|
 | `puzzle install`: building your own system from the ISO. On an installed system it works: [pieces](pieces.md) | Yes, it is the main goal |
-| More pieces: niri and other desktops, printing, Bluetooth for `tiny` | Yes |
+| Password storage in tiny, sway, niri, cosmic and none. [You add it yourself](pieces.md#the-puzzle-menu) | No, on purpose |
 | An AI agent on the ISO that installs the system for you (you fetch a browser and the agent yourself) | Yes, after the pieces |
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora, which is slower in games | Yes |
 | Nix packages in flpkg | Yes |

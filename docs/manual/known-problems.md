@@ -1,6 +1,6 @@
 # Known problems
 
-What we know is wrong or odd in PuzzleOS 0.3. If you find something that is not here, please [report
+What we know is wrong or odd in PuzzleOS 0.4. If you find something that is not here, please [report
 it](https://github.com/wasselnl77-hash/puzzleos/issues).
 
 ## Installing

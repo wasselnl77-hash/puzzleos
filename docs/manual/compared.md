@@ -4,7 +4,7 @@ This page compares PuzzleOS with systems that are close to it or that people oft
 for, where PuzzleOS is behind, and where it differs. The facts about other systems come from their own web pages
 (linked); where nothing could be confirmed, nothing is claimed.
 
-> **Careful:** PuzzleOS 0.3 is a pre-release used on one laptop. Older, larger systems are tested by far more people. If
+> **Careful:** PuzzleOS 0.4 is a pre-release used on one laptop. Older, larger systems are tested by far more people. If
 > you need a system you can rely on today, that counts more than any feature below.
 
 ## Where PuzzleOS stands

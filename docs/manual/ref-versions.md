@@ -49,8 +49,8 @@ Which tags exist: `skopeo list-tags docker://ghcr.io/wasselnl77-hash/puzzleos`.
 
 - The text `testing.` in a Version does **not** mean you are on the testing channel. It is the name of the build; a
   build is copied to `latest` without being built again, so its version still says `testing`.
-- **"PuzzleOS 0.3"** is the name of this pre-release in the handbook and on the download page. It is not written
-  inside the system image: no file in the image says "0.3". Find out what you run from the build version and the
+- **"PuzzleOS 0.4"** is the name of this pre-release in the handbook and on the download page. It is not written
+  inside the system image: no file in the image says "0.4". Find out what you run from the build version and the
   digest: `rpm-ostree status`.
 
 ## Seeing what you run

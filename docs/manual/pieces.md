@@ -281,5 +281,8 @@ hardware. On 2026-12-19: `tiny` (503 MB) and Plasma (909 MB), and `pzback` to th
 Making a puzzle from the boot menu ("New puzzle", tiny with zsh) took 19 minutes there, downloads included, and it
 started with the same account. The menu and the screens look the same with Secure Boot on.
 
-Not tested: a real computer, Wi-Fi, sound, battery and sleep, starting `gaming`, `office`, `bluetooth` and `printing`
-(they build and pass the checks, they were not run), and the weekly update by timer.
+On one real laptop (HP, AMD graphics), also on 2026-12-20: `cinnamon` with `office`, `flpkg` and `put` was built from
+"New puzzle", started from the boot menu, and the first system still worked afterwards.
+
+Not tested: the other desktops on a real computer, battery and sleep in a puzzle, starting `gaming`, `office`,
+`bluetooth` and `printing` (they build and pass the checks, they were not run), and the weekly update by timer.

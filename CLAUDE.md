@@ -114,7 +114,7 @@ Keep the "State" and "Next" sections current after every round.
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
-- RELEASED: 0.3 on 2026-12-20 (signed by the user; a daily rebuild of 2b2418d, not the digest that was tested, see release.sh). Before: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
+- RELEASED: 0.4 on 2026-12-20 (testing-27c6340 = latest, signed by the user on that exact digest). Before: 0.3 on 2026-12-20 (signed by the user; a daily rebuild of 2b2418d, not the digest that was tested, see release.sh). Before: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
   release: edit ~/puzzleos-work/release-X/notes.md and tools/release-page.py, user signs, then release page and site-push.sh.
 - The user's Brave is a Flatpak: unpacked extensions need `flatpak override --user --filesystem=DIR:ro` (done for 4 OpenFront dirs).
 - RELEASE CANDIDATE: the image of the commit "Keyboard layout at startup" (testing-<its sha>). The user switches to it,
