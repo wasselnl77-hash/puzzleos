@@ -104,6 +104,10 @@ systemctl enable podman.socket
 systemctl enable put-auto.timer put-update.path
 systemctl enable power-profiles-daemon.service
 
+### Our logo where Fedora's is (after the packages, which bring it); also sets LOGO= in os-release
+python3 /usr/lib/puzzle/pz/brand/brand-logos.py
+grep -qx 'LOGO=puzzleos-logo' /usr/lib/os-release
+
 ### Check the lean set, so a base image change cannot bring the heavy programs back unnoticed
 for p in tuned tuned-ppd xwaylandvideobridge; do
     if rpm -q "$p"; then echo "ERROR: $p is back" >&2; exit 1; fi

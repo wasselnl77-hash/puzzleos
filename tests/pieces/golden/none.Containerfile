@@ -21,5 +21,7 @@ COPY ["pieces/none/files/", "/"]
 RUN --mount=type=bind,source=pieces/none,target=/pz-piece,ro ["/bin/bash", "/pz-piece/build.sh"]
 # piece fish (from the image)
 RUN --mount=type=bind,source=pieces/fish,target=/pz-piece,ro ["/bin/bash", "/pz-piece/build.sh"]
+# our logo where Fedora's is (after the packages, which bring it)
+RUN --mount=type=tmpfs,dst=/tmp --mount=type=bind,source=pz-brand,target=/pz-brand,ro ["/usr/bin/python3", "/pz-brand/brand-logos.py"]
 
 RUN ["/usr/bin/bootc", "container", "lint"]

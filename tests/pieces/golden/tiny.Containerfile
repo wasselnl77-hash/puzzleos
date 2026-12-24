@@ -23,5 +23,7 @@ COPY ["pieces/tiny/files/", "/"]
 # piece zsh (from the image)
 RUN --mount=type=bind,source=pieces/zsh,target=/pz-piece,ro ["/bin/bash", "/pz-piece/build.sh"]
 RUN ["/usr/bin/systemctl", "enable", "greetd.service", "put-auto.timer", "put-update.path"]
+# our logo where Fedora's is (after the packages, which bring it)
+RUN --mount=type=tmpfs,dst=/tmp --mount=type=bind,source=pz-brand,target=/pz-brand,ro ["/usr/bin/python3", "/pz-brand/brand-logos.py"]
 
 RUN ["/usr/bin/bootc", "container", "lint"]

@@ -557,7 +557,80 @@ sy = Sys(TINY)
 rec, pl = B.make_plan(sy.host)
 ctx = os.path.join(tmp, "ctxtest")
 gen.stage_context(sy.host, pl, ctx, "FROM x\n", None)
-check("context: Containerfile, helpers and files are staged", all(os.path.exists(os.path.join(ctx, x)) for x in ("Containerfile", "pz-dnf.sh", "pz-image.sh", "pieces/lean/files/etc/greetd/config.toml", "pieces/zsh/build.sh", "pieces/tiny/files/etc/xdg/labwc/rc.xml")))
+check("context: Containerfile, helpers and files are staged", all(os.path.exists(os.path.join(ctx, x)) for x in ("Containerfile", "pz-dnf.sh", "pz-image.sh", "pz-brand/brand-logos.py", "pz-brand/logo.svg", "pieces/lean/files/etc/greetd/config.toml", "pieces/zsh/build.sh", "pieces/tiny/files/etc/xdg/labwc/rc.xml")))
+
+# ================================================================== logos
+import glob  # noqa: E402
+import importlib.util  # noqa: E402
+import re  # noqa: E402
+import struct  # noqa: E402
+spec = importlib.util.spec_from_file_location("brand_logos", os.path.join(LIB, "brand", "brand-logos.py"))
+BL = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(BL)
+
+
+def read(p):
+    with open(p, "rb") as f:
+        return f.read()
+
+
+def fake_png(w, h):
+    return b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", w, h) + b"old"
+
+
+fr = os.path.join(tmp, "brandroot")
+olds = {"usr/share/pixmaps/fedora-logo.png": fake_png(60, 20), "usr/share/pixmaps/fedora-logo.ico": b"old",
+        "usr/share/pixmaps/fedora_whitelogo.svg": b"old", "usr/share/pixmaps/system-logo-white.png": fake_png(32, 32),
+        "usr/share/icons/hicolor/48x48/apps/fedora-logo-icon.png": fake_png(48, 48),
+        "usr/share/icons/hicolor/scalable/apps/start-here.svg": b"old", "usr/share/plymouth/themes/spinner/watermark.png": fake_png(149, 43),
+        "usr/share/pixmaps/other.png": b"keep", "usr/lib/os-release": b'NAME="PuzzleOS"\nLOGO=fedora-logo-icon\nID=fedora\n'}
+for rel, data in olds.items():
+    os.makedirs(os.path.dirname(os.path.join(fr, rel)), exist_ok=True)
+    with open(os.path.join(fr, rel), "wb") as f:
+        f.write(data)
+BL.main(fr)
+now = {rel: read(os.path.join(fr, rel)) for rel in olds}
+check("logos: every Fedora logo file is replaced, others stay", [r for r in olds if now[r] == olds[r]] == ["usr/share/pixmaps/other.png"], [r for r in olds if now[r] == olds[r]])
+check("logos: PNGs keep their size", all(now[r][16:24] == olds[r][16:24] for r in olds if r.endswith(".png") and r != "usr/share/pixmaps/other.png"))
+check("logos: os-release names ours", b"\nLOGO=puzzleos-logo\n" in now["usr/lib/os-release"] and b"fedora-logo" not in now["usr/lib/os-release"])
+check("logos: purple icons for the light About page", all(b"#9a4fcf" in read(os.path.join(fr, BL.ICONS, n)) for n in ("puzzleos-logo-text.svg", "puzzleos-logo-text-dark.svg")))
+with open(os.path.join(fr, "usr/lib/os-release"), "w") as f:
+    f.write("  LOGO=fedora-logo-icon\n")
+try:
+    BL.name_logo(fr)
+    stopped = False
+except SystemExit:
+    stopped = True
+check("logos: the build fails while os-release names a Fedora logo", stopped)
+
+
+def shape_of(p):
+    return re.findall(r' d="[^"]+"|<circle [^>]+?r="[\d.]+"|stroke-width="[\d.]+"', read(p).decode())
+
+
+check("logos: the purple logo has the geometry of branding/logo.svg", shape_of(os.path.join(LIB, "brand", "logo.svg")) == shape_of(os.path.join(ROOT, "branding", "logo.svg")))
+im = os.path.join(tmp, "initramfs.img")
+with open(im, "wb") as f:
+    f.write(b"ORIGINAL" * 7 + b"x")
+wm = os.path.join(tmp, "wm.png")
+with open(wm, "wb") as f:
+    f.write(b"PNGDATA")
+real_run = BL.subprocess.run
+BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": BL.WATERMARK.encode()})()
+BL.initramfs(wm, im)
+with open(im, "rb") as f:
+    grown = f.read()
+check("logos: the initramfs keeps its bytes, the picture is appended on a 512 byte border",
+      grown.startswith(b"ORIGINAL" * 7 + b"x") and grown[512:518] == b"070701" and b"PNGDATA" in grown and b"TRAILER!!!" in grown and len(grown) % 512 == 0)
+BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": b"nothing"})()
+BL.initramfs(wm, im)
+BL.subprocess.run = real_run
+with open(im, "rb") as f:
+    check("logos: an initramfs without the splash is left alone", f.read() == grown)
+check("logos: the base image build runs the same script", "/usr/lib/puzzle/pz/brand/brand-logos.py" in read(os.path.join(ROOT, "build_files", "build.sh")).decode())
+for d in ("tiny", "plasma"):
+    bp = resolve.resolve(R.parse("recipe 1\ndesktop %s\nshell bash\n" % d), pcs)
+    check("logos: a %s puzzle runs the script" % d, "/pz-brand/brand-logos.py" in gen.containerfile(bp, lock_for(bp), "0" * 64))
 
 # ================================================================== commands (fake runner)
 s = Sys(TINY)

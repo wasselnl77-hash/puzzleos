@@ -12,5 +12,7 @@ LABEL org.puzzleos.pieces="plasma,bash,flpkg,office"
 RUN --mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro ["/bin/bash", "/pz-dnf.sh", "install", "distrobox", "flatpak", "hunspell-de", "hunspell-en-US", "libreoffice-calc", "libreoffice-impress", "libreoffice-writer", "papers"]
 
 RUN ["/usr/bin/systemctl", "enable", "puzzleos-flatpak-preinstall.service"]
+# our logo where Fedora's is (after the packages, which bring it)
+RUN --mount=type=tmpfs,dst=/tmp --mount=type=bind,source=pz-brand,target=/pz-brand,ro ["/usr/bin/python3", "/pz-brand/brand-logos.py"]
 
 RUN ["/usr/bin/bootc", "container", "lint"]

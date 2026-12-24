@@ -79,6 +79,39 @@ sudo pzrm --package htop
 exist. Only names are accepted, never options, paths, URLs or `*`. In the puzzle screens the step "Anything else?"
 takes the same names, separated by spaces; a name that does not exist is shown and asked again, and `?gimp` searches.
 
+### Moving the panel to the left
+
+A puzzle starts with that desktop's own panel, where that desktop puts it. `tiny`, `sway` and `niri` use the PuzzleOS
+bar, which is on the left already. For the others, run the commands as your own user, without `sudo`.
+
+**Cinnamon.** Right-click an empty part of the panel, choose `Move`, then pick the left edge. Or:
+
+```
+gsettings set org.cinnamon panels-enabled "['1:0:left']"
+```
+
+**Xfce.** Right-click the panel, `Panel`, `Panel Preferences`. On the `Display` tab set `Mode` to `Vertical`, turn
+`Lock panel` off and drag the panel to the left edge. Or, for the first panel:
+
+```
+xfconf-query -c xfce4-panel -p /panels/panel-1/mode -n -t uint -s 1
+xfconf-query -c xfce4-panel -p /panels/panel-1/position -n -t string -s "p=6;x=0;y=0"
+xfce4-panel -r
+```
+
+**COSMIC.** Settings, `Desktop`, `Panel`, `Behavior and positions`, `Position on screen`: `Left`. Or:
+
+```
+mkdir -p ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1
+echo Left > ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1/anchor
+```
+
+**GNOME** cannot move its top bar. Only an extension can do that, for example Dash to Panel. PuzzleOS does not install
+one.
+
+None of these steps has been tried on a puzzle yet. The names were checked against the Cinnamon 6.8.4 package and, for
+Xfce and COSMIC, only partly against their source code.
+
 ## 3. See the plan, then build
 
 ```

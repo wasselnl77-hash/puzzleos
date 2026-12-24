@@ -11,6 +11,8 @@ from . import consts as C
 from .errors import PzError
 from .pieces import scan_tree
 
+BRAND = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand")
+
 DNF_SH = """#!/bin/bash
 # Written by pzmk. dnf5 with three tries: a mirror sometimes serves a damaged file.
 set -eu
@@ -106,6 +108,9 @@ def containerfile(plan, lock, recipe_sha, puzzle=None):
               "COPY %s" % j("generated/60-pz.preinstall", "/usr/share/flatpak/preinstall.d/60-pz.preinstall")]
     if plan.services:
         L += ["RUN %s" % j(C.SYSTEMCTL, "enable", *plan.services)]
+    L += ["# our logo where Fedora's is (after the packages, which bring it)",
+          "RUN --mount=type=tmpfs,dst=/tmp --mount=type=bind,source=pz-brand,target=/pz-brand,ro %s"
+          % j("/usr/bin/python3", "/pz-brand/brand-logos.py")]
     if puzzle:
         if not C.RE_NAME.fullmatch(puzzle):
             raise PzError("internal error: bad puzzle name")
@@ -129,6 +134,7 @@ def stage_context(host, plan, ctx, containerfile_text, trusted_uid):
     for name, text in (("pz-dnf.sh", DNF_SH), ("pz-image.sh", IMAGE_SH), ("pz-tools.sh", TOOLS_SH)):
         with open(os.path.join(ctx, name), "w") as f:
             f.write(text)
+    shutil.copytree(BRAND, os.path.join(ctx, "pz-brand"), ignore=shutil.ignore_patterns("__pycache__"))
     if plan.flatpaks:
         os.makedirs(os.path.join(ctx, "generated"))
         with open(os.path.join(ctx, "generated", "60-pz.preinstall"), "w") as f:

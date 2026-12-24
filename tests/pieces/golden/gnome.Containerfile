@@ -22,5 +22,7 @@ RUN --mount=type=bind,source=pieces/gnome,target=/pz-piece,ro ["/bin/bash", "/pz
 # Flatpak apps: installed by flatpak preinstall after the first boot
 COPY ["generated/60-pz.preinstall", "/usr/share/flatpak/preinstall.d/60-pz.preinstall"]
 RUN ["/usr/bin/systemctl", "enable", "gdm.service", "bluetooth.service", "cups.socket", "cups.path", "cups-browsed.service", "avahi-daemon.service"]
+# our logo where Fedora's is (after the packages, which bring it)
+RUN --mount=type=tmpfs,dst=/tmp --mount=type=bind,source=pz-brand,target=/pz-brand,ro ["/usr/bin/python3", "/pz-brand/brand-logos.py"]
 
 RUN ["/usr/bin/bootc", "container", "lint"]

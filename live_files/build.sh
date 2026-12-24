@@ -38,6 +38,9 @@ dnf install -y \
     pykickstart
 rpm -e --nodeps firefox firefox-langpacks mozilla-openh264 || true
 
+# The installer packages may bring Fedora's logo back.
+python3 /usr/lib/puzzle/pz/brand/brand-logos.py
+
 # Live-only files (after the packages, so nothing overwrites them)
 cp -av "$SCRIPT_DIR"/system_files/. /
 

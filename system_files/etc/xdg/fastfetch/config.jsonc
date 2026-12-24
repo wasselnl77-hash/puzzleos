@@ -5,7 +5,7 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/puzzleos/fastfetch-logo.txt",
-    "color": { "1": "38;2;239;240;241", "2": "38;2;180;111;224" },
+    "color": { "1": "default", "2": "38;2;180;111;224" },
     "padding": { "top": 1, "left": 2, "right": 4 }
   },
   "display": {
