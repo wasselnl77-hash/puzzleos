@@ -24,7 +24,7 @@ Do this first:
 | Internet | Needed during the install: the system is downloaded then, about 3.5 GB. Cable or Wi-Fi. |
 | USB stick | Any stick that holds the ISO (1.2 GB). It is erased when you write the ISO to it. |
 | Time | About 15 minutes in a virtual machine on a fast connection. A real computer and a slow line take longer. |
-| Memory | Not established. The desktop uses 1.3 to 1.4 GB with nothing open on the laptop it was measured on (7 GB). |
+| Memory | 4 GB or more. It started in a virtual machine with 2.4 GB, but a browser needs room too. Used so far with 7 GB. |
 
 To check a computer that runs Windows: press the Windows key and R, type `msinfo32` and press Enter. "System Type"
 must say x64, and "BIOS Mode" must say UEFI.
@@ -35,8 +35,8 @@ How the numbers were found:
   server and shows it).
 - An install in a virtual machine took about 15 minutes.
 - The 24 GB limit is in the installer (`MIN_DISK_GIB = 24`, counted in GiB, so about 25.8 GB).
-- Nobody has installed on a computer with less memory than 7 GB yet, so a minimum is not stated. See
-  [Memory, swap and battery](memory-and-battery.md).
+- Nobody has used it on a real computer with less memory than 7 GB yet, so 4 GB is an estimate: the desktop alone uses
+  1.3 to 1.4 GB. See [Memory, swap and battery](memory-and-battery.md).
 
 ## What the installer does to the disk
 

@@ -15,7 +15,8 @@ PuzzleOS and keeps `ID=fedora`. See [How the system works](how-it-works.md).
 It is free (Apache License 2.0) and made by one maintainer. There is no paid support.
 
 **How much disk and memory do I need?**
-At least 24 GB of disk. Idle memory was 1.3 to 1.4 GB; a minimum RAM size was not tested. See
+At least 24 GB of disk. Idle memory was 1.3 to 1.4 GB; plan with 4 GB of memory or more. It started in a
+virtual machine with 2.4 GB, but nobody has used it on a real computer with less than 7 GB yet. See
 [Before you install](before-you-install.md).
 
 **Does it run on BIOS computers, ARM computers or 32-bit?**

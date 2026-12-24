@@ -31,13 +31,15 @@ def inline(text, page):
         if not re.match(r"https?://|mailto:", url):
             target, _, frag = url.partition("#")
             page.links.append((target or page.name, frag))
+            target = re.sub(r"^(\.\./)+system_files/usr/share/doc/pry/", "", target)
             url = (re.sub(r"\.md$", ".html", target) if target else "") + ("#" + frag if frag else "")
         return '<a href="%s">%s</a>' % (html.escape(url), label)
 
     text = re.sub(r"``? ?(.+?) ?``?", keep, text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
-    text = re.sub(r"(?<![\w\"=/])(https?://[^\s<>)]+[^\s<>).,;:])", r'<a href="\1">\1</a>', text)
+    text = re.sub(r"&lt;(https?://[^\s<>]+?)&gt;", r'<a href="\1">\1</a>', text)
+    text = re.sub(r"(?<![\w\">=/])(https?://[^\s<>)]+[^\s<>).,;:])", r'<a href="\1">\1</a>', text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])", r"<em>\1</em>", text)
     return re.sub(r"\0(\d+)\0", lambda m: codes[int(m.group(1))], text)
