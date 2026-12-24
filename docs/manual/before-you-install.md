@@ -4,7 +4,16 @@ This page lists what you need, what the installer will do to your disk, and what
 you can decide before anything is erased.
 
 > **Careful:** The installer erases the whole disk you choose. It cannot keep another system next to PuzzleOS and it
-> cannot keep your files on that disk. Copy what you need to another disk first.
+> cannot keep your files on that disk. If Windows is on it, Windows is erased too, with all its programs and the
+> passwords saved in its browsers.
+
+Do this first:
+
+1. Copy your files to a second drive or an online storage. The install stick cannot hold them, it is erased as well.
+2. Make sure you can sign in to your accounts from another device, for example your phone.
+3. If you may want Windows back, make a Windows install stick now (Microsoft offers a tool for it) on another stick.
+   PuzzleOS cannot bring Windows back.
+4. Open this handbook on your phone or on another computer. You cannot read it on the computer you are installing on.
 
 ## What you need
 
@@ -16,6 +25,9 @@ you can decide before anything is erased.
 | USB stick | Any stick that holds the ISO (1.2 GB). It is erased when you write the ISO to it. |
 | Time | About 15 minutes in a virtual machine on a fast connection. A real computer and a slow line take longer. |
 | Memory | Not established. The desktop uses 1.3 to 1.4 GB with nothing open on the laptop it was measured on (7 GB). |
+
+To check a computer that runs Windows: press the Windows key and R, type `msinfo32` and press Enter. "System Type"
+must say x64, and "BIOS Mode" must say UEFI.
 
 How the numbers were found:
 
@@ -65,11 +77,18 @@ If your case is in the "not tested" rows, expect to find problems and report the
 
 ## Choosing and writing the ISO
 
-1. Download the ISO from the releases page: https://github.com/wasselnl77-hash/puzzleos/releases
-2. Write it to a USB stick with a tool that copies the image as it is (Fedora Media Writer, or `dd`). Copying the
-   file onto a stick that has Ventoy also works, with the Secure Boot limits above.
-3. Start the computer from the stick. How to choose the boot device depends on the maker; usually a function key such
-   as F9, F12 or Esc right after switching on.
+1. Open the releases page: https://github.com/wasselnl77-hash/puzzleos/releases . Under the newest release, download
+   the file that ends in `.iso`.
+2. Write it to a USB stick. **This erases the stick.** On Windows and macOS, use Fedora Media Writer
+   (https://github.com/FedoraQt/MediaWriter/releases): choose the option to use a file you already have, pick the ISO,
+   pick your stick, start writing. Copying the file like a normal document does not work. The exception is a stick that
+   has Ventoy, with the Secure Boot limits above.
+3. If the computer has Windows with BitLocker or device encryption and you want to look around before you erase it, save
+   the recovery key first. Windows can ask for it after a change in the firmware settings.
+4. Unplug every other USB drive, so that you cannot choose the wrong disk later.
+5. Start the computer from the stick. From Windows: hold Shift while you click Restart, then choose "Use a device" and
+   the stick. If that choice is missing, switch the computer off, switch it on and press the boot menu key again and
+   again; it depends on the maker, often F9, F12 or Esc.
 
 Then go on with [Install PuzzleOS, screen by screen](install.md).
 

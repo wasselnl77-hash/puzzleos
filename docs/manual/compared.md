@@ -44,27 +44,31 @@ forums. PuzzleOS is smaller and has one variant. PuzzleOS differs in its own loo
 
 ## Bazzite
 
-Bazzite targets gamers: desktop PCs, handhelds and home-theatre PCs, based on Fedora Kinoite and Silverblue, with a
-Steam
-Gaming Mode, Steam and Lutris pre-installed and Steam Deck support ([bazzite.gg](https://bazzite.gg/)). If gaming is
-your
-main use, especially on a handheld, Bazzite is built for it and PuzzleOS is not. See [Games](gaming.md) for what
-PuzzleOS offers.
+Bazzite is built for gaming and everyday use on desktops, laptops, handhelds and home-theatre PCs. It is based on Fedora
+Kinoite and Silverblue, with Steam and Lutris pre-installed; its handheld and home-theatre images start into Steam
+Gaming Mode ([bazzite.gg](https://bazzite.gg/)). If gaming is your main use, especially on a handheld, Bazzite is built
+for it and PuzzleOS is not. See [Games](gaming.md) for what PuzzleOS offers.
 
 ## NixOS
 
 NixOS builds the whole system from a configuration you write, with repeatable results and rollbacks
 ([nixos.org](https://nixos.org/)). That is a different idea from a ready image: you describe your system, and you can
-reproduce it on another computer. PuzzleOS gives a finished desktop and does not let you describe the system in a file.
-The "pieces" plan in the PuzzleOS repository would come closer to it, but it is not built. `flpkg --from=nix` is
-reserved and refuses for now.
+reproduce it on another computer. PuzzleOS starts as a finished desktop. You can also build a system of your own from a
+short recipe file, see [Pieces](pieces.md), but a recipe is much simpler than a NixOS configuration: it picks a desktop,
+extras and packages, and it does not promise the same result down to the last file. `flpkg --from=nix` is reserved and
+refuses for now.
 
 ## Classic distributions
 
 On Ubuntu, Linux Mint, Fedora Workstation, openSUSE and the like, you install programs into the running system with a
 package manager, and a single update can change the system in place. The repositories are large and software that
-needs system-wide changes (drivers, kernel modules, system services) installs directly. PuzzleOS cannot install such
-software into the system. The trade is a system that updates as a whole and can be rolled back.
+needs system-wide changes (drivers, kernel modules, system services) installs directly. In PuzzleOS such software has to
+be built into a [system of your own](pieces.md), which takes longer than one install command.
+
+In return, PuzzleOS updates as a whole and keeps the previous version. It is not the only one that can go back:
+openSUSE Tumbleweed does it with [Btrfs snapshots](https://doc.opensuse.org/documentation/tumbleweed/snapper/), and
+Linux Mint has [Timeshift](https://linuxmint-installation-guide.readthedocs.io/en/latest/timeshift.html), which you set
+up first.
 
 ## Where PuzzleOS is the wrong choice
 
