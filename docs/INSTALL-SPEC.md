@@ -166,3 +166,48 @@ FreeLFS's fldev. Also a `pzinit` choice: `dev mode: 1. off (recommended)   2. on
 | `pzdev sw` | switch the real system to the local build (`bootc switch --transport containers-storage`); the old deployment stays in the boot menu |
 | `pzdev back` | switch back to ghcr.io/wasselnl77-hash/puzzleos:latest |
 | `pzdev off` | remove the dev box (the repo stays) |
+
+## `puzzle install manual` (user decision 2026-12-24, not built)
+
+User: "you have to use more commands than just selecting stuff (that's archinstall difficulty, which is not difficult). we
+want gentoo type shit". Then: "puzzle install, which is easy like right now, but then puzzle install manual which is hell".
+
+| Command | For whom | State |
+|---|---|---|
+| `puzzle install base` | answers a few questions, gets a finished desktop | built |
+| `puzzle install` | disks by hand, `pzinit` menu, `pzmk`, `pzdd`, last steps, `gg.` | built, stays as it is |
+| `puzzle install manual` | hell: this section | not built |
+
+`puzzle install manual` puts the console into its own mode: it swaps in a policy that rejects every image, and `pzinit`,
+`pzmk`, `pzdd`, `pzroot`, `pzarg` and `wlctl` refuse there. `puzzle install` gives them back. The other two are not changed.
+
+Rules
+- No menus and no pick lists. In this mode `pzinit` prints `error[I0100]: there is no menu` and exits 1.
+- No command of ours may do a step that a real Linux tool can do. Ours only look (`pzls`, `pzcat`), check (`pzck`) and
+  seal (`pzseal`). `pzmk`, `pzdd`, `pzroot`, `pzarg` and `wlctl` refuse in this mode; their knowledge moves into the
+  handbook and into what `pzck` checks.
+- Every step has a real purpose, and `pzck` finds every mistake that would leave a system that does not start, cannot be
+  logged in to, is not trusted or does not update. It says what is wrong, never how to fix it (I-codes, man pages).
+- The handbook explains each command: what it does, why it is needed, what the options mean, what a mistake looks like.
+  Hard to do, easy to look up. It gives no block to paste for the whole install.
+
+| Step | `puzzle install` | `puzzle install manual` |
+|---|---|---|
+| Wi-Fi | `wlctl` | `rfkill`, `ip link`, `iw dev wlan0 scan`, `wpa_passphrase`, `wpa_supplicant -B`, then an address with a DHCP client, `/etc/resolv.conf` |
+| Clock | not asked | `date` or `chronyd -q`: signatures and TLS fail with a wrong clock |
+| Disks | real tools | same, plus: write down the UUIDs, they are needed four times |
+| Trust | built in | the console trusts nothing (`policy.json` rejects everything). Write the policy: whose images, which key. Compare the key fingerprint (`openssl`, `sha256sum`) with the web site |
+| Recipe | `pzinit` menu | write a `Containerfile` in an editor: `FROM`, the packages (`pzcat` shows what a piece contains), config files, users of services, `systemctl enable`, `bootc container lint` |
+| Build | `pzmk` | `podman build` by hand, storage on the target disk |
+| Write | `pzdd` | `bootc install to-filesystem` by hand, with every `--karg` (root, rootflags, rd.luks.uuid) |
+| Tables | written by `pzdd` | `/etc/fstab` and `/etc/crypttab` by hand |
+| Enter | `pzroot` | find the deployment, bind `/dev /proc /sys /run` and `/var`, `chroot` |
+| Labels | `pzroot` | `setfiles` by hand after changing files from outside |
+| Users, locale | by hand | same |
+| Firmware | look at it | same, `efibootmgr` |
+| End | `pzkey`, `pzarg`, `pzck`, `pzseal` | `pzkey -f`, `pzck`, `pzseal`, `gg.` |
+
+Updates: the Containerfile is the person's recipe. It is kept in the installed system and `pzup` (and its timer) rebuilds
+from it, so a system installed by hand keeps getting security fixes. `pzls` shows such a puzzle as `by hand`.
+
+Open: a chapter for a kernel of your own (compiled, Secure Boot key enrolled by hand). Not in this round.
