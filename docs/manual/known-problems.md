@@ -49,8 +49,9 @@ the order in the firmware setup.
   it. Use the app's own Quit.
 - **KDE Connect starts by itself in accounts made with 0.1**, and listens on the local network. New accounts do not have
   this. To stop it, see [The desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on).
-- **Two failed services after an installation with our old graphical ISO:** `systemd-remount-fs` and
-  `grub-boot-success`. We know of no harm from them. The console installer does not set the disk up that way.
+- **`grub-boot-success` can show as failed** after the first login, and `systemd-remount-fs` after an installation with
+  our old graphical ISO. We know of no harm from them.
+- **Two programs are called "Help Center"** when you search the menu: ours (the purple lifebuoy) and the one of KDE.
 - **`mcelog` shows as failed in virtual machines.** It watches real hardware and has nothing to do there.
 - **No boot menu appears?** It is hidden when the last start went well. Press Esc a few times right after switching
   on.
