@@ -114,7 +114,7 @@ Keep the "State" and "Next" sections current after every round.
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
-- 0.5 CANDIDATE (2026-12-25), tested in VMs, not on real hardware: `puzzle install manual` (hell mode), Unstick (usr/lib/unstick),
+- RELEASED: 0.5 image on 2026-12-25 (testing-cf49133 = latest, signed by the user, runs on the HP; ISO and page follow after the VM check): `puzzle install manual` (hell mode), Unstick (usr/lib/unstick),
   shared puzzles (`puzzle share`/`get`, SHARE-SPEC), the spare piece (flshbos, FLSHBOS-SPEC), a kernel of your own (never compiled
   yet), Help Center scroll, flpkg asks before another name, installer: start entries of other systems stay, 2 GB RAM is enough,
   reinstall over an encrypted system, restart with the stick pulled. pry ends with "SHOW 'EM" on HP computers (user's joke).

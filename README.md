@@ -15,7 +15,7 @@ system from pieces.
 **[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[Features](docs/manual/features.md)** ·
 **[Known problems](docs/manual/known-problems.md)**
 
-> **Status: version 0.4, a pre-release.** One laptop uses it every day. The installer has only been tested in virtual
+> **Status: version 0.5, a pre-release.** One laptop uses it every day. The installer has only been tested in virtual
 > machines, and it **erases the whole disk you choose**. Building your own system is experimental. Use a spare computer
 > or a virtual machine, and keep backups.
 
@@ -50,10 +50,10 @@ next restart and keeps the one before.
 
 | Way | What you get | State |
 |---|---|---|
-| Console ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases), then `puzzle install base` | PuzzleOS Base on a whole disk | In 0.4. Tested in virtual machines, with Secure Boot and encryption. Not on a real disk, Wi-Fi not tried. |
+| Console ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases), then `puzzle install base` | PuzzleOS Base on a whole disk | Tested in virtual machines, with Secure Boot and encryption. Not on a real disk, Wi-Fi not tried. |
 | Switch from another Fedora atomic system (below) | PuzzleOS Base, your files stay | Not tested with each of those systems |
-| [Pieces](docs/manual/pieces.md) on a running PuzzleOS | Your own system, next to or instead of Base | In 0.4, experimental. Virtual machines; one Cinnamon system on a real laptop. |
-| [`puzzle install`, by hand](docs/manual/install-by-hand.md) | Your own system straight onto a disk | On `main`, **not on the 0.4 ISO**. Tried in a virtual machine only. |
+| [Pieces](docs/manual/pieces.md) on a running PuzzleOS | Your own system, next to or instead of Base | Experimental. Virtual machines; one Cinnamon system on a real laptop. |
+| [`puzzle install`, by hand](docs/manual/install-by-hand.md) | Your own system straight onto a disk | New on the 0.5 ISO. Tried in a virtual machine only. |
 
 For the console ISO you need a 64-bit PC with UEFI, a disk of at least 24 GB and an internet connection (about 3.5 GB
 are downloaded during the installation). Read [Before you install](docs/manual/before-you-install.md), then

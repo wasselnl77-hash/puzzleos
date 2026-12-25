@@ -1,7 +1,7 @@
 # Known problems
 
-What we know is wrong or odd in PuzzleOS 0.4. If you find something that is not here, please [report
-it](https://github.com/wasselnl77-hash/puzzleos/issues).
+What we know is wrong or odd in PuzzleOS 0.5, and in older installers that people may still have. If you find something
+that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos/issues).
 
 ## Installing
 
@@ -13,8 +13,12 @@ it](https://github.com/wasselnl77-hash/puzzleos/issues).
   Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
   only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
 - **The installer erases the whole disk you choose.** There is no way to keep Windows or another system on it.
-- **The 0.4 ISO cannot build a system from pieces.** `puzzle install base` installs PuzzleOS Base only.
-  [Installing by hand](install-by-hand.md) is on the main branch, not on that ISO.
+- **0.4 cannot install without encryption over an encrypted system.** It stops with "unknown filesystem type
+  'crypto_LUKS'". Use the 0.5 ISO.
+- **0.4 can fail with "no space left on device"** on a computer with little memory (seen with 2 GB), because it unpacks
+  the system in memory. Use the 0.5 ISO.
+- **0.4 may not restart after you pull the stick.** On the last screen it says to remove the stick and press Enter, but
+  it can still need the stick: you see "Bus error". The installation is finished; switch the computer off and on.
 - **In 0.4 the entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from
   Fedora.
 

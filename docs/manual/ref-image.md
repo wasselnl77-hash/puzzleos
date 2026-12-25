@@ -22,8 +22,8 @@ From the bottom up:
 
 `bootc container lint` runs at the end of the build and fails it if the image breaks a rule for bootable images.
 
-A running PuzzleOS 0.4 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version
-6.8, and the login screen is Plasma Login Manager (not SDDM). The image of 0.4 downloads as about 3.5 GB (compressed,
+A running PuzzleOS 0.5 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version
+6.8, and the login screen is Plasma Login Manager (not SDDM). The image of 0.5 downloads as about 3.5 GB (compressed,
 128 layers). The layers are cut by `chunkah` so that an update downloads only the layers that changed.
 
 ## Packages removed
@@ -75,7 +75,7 @@ Dolphin service menus that are not executable).
 | What | New value |
 |---|---|
 | `os-release` | `ID=fedora`, `NAME="PuzzleOS"`, `PRETTY_NAME="PuzzleOS Base N"`, `VARIANT="Base"`, `VARIANT_ID=puzzleos-base`, own URLs |
-| Fedora's logo pictures | Replaced with the PuzzleOS logo (`brand-logos.py`). On the main branch, newer than 0.4 |
+| Fedora's logo pictures | Replaced with the PuzzleOS logo (`brand-logos.py`). Since 0.5 |
 | Plasma look for new users | Look-and-Feel `org.puzzleos.base`, accent `154,79,207`, theme `puzzleos` |
 | Login and lock screen | The Facets wallpaper |
 | Autostart | KDE Connect daemon and Discover's notifier hidden |

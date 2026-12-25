@@ -6,7 +6,7 @@ Linux next to yours), a few commands through `flpkg`, and tools that live in you
 
 ## What the system has
 
-Checked on an installed 0.4 system:
+Checked on an installed 0.4 system (not repeated on 0.5):
 
 | Tool | State |
 |---|---|

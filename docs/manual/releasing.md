@@ -185,4 +185,4 @@ ISO installs the current system. What the installer itself can do is that of the
 
 `tests/signing/test-signing.sh` runs `release.sh` and the policy against a throwaway registry and key: see
 [Testing](testing.md). That test has not been run for this handbook. The real release path was used for the releases
-0.2, 0.3 and 0.4. A refused update (a `latest` with a bad signature on a real system) was not tried.
+0.2, 0.3, 0.4 and 0.5. A refused update (a `latest` with a bad signature on a real system) was not tried.

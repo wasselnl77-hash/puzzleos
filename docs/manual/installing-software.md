@@ -35,8 +35,8 @@ Open a terminal (the kitty icon in the panel) and type `flpkg install` and the n
 `flpkg install vlc`. When it worked, the last line says `installed` and how to start the program.
 
 > **Careful:** In version 0.4 and older, `flpkg` installs a similar app **without asking** if Flathub has none with
-> your name: `flpkg install htop` gives you a game whose name contains the letters "htop". Newer versions show what they
-> found and ask first. For a program you type in a terminal, say the source (`flpkg install --from=dnf htop`), or look
+> your name: `flpkg install htop` gives you a game whose name contains the letters "htop". Since 0.5 it shows what it
+> found and asks first. For a program you type in a terminal, say the source (`flpkg install --from=dnf htop`), or look
 > first with `flpkg search htop`. To undo, `flpkg remove htop`.
 
 `flpkg install NAME` works through these sources in a fixed order:

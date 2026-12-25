@@ -4,9 +4,8 @@ PuzzleOS is a Linux desktop system that updates as one piece and can go back to 
 finished KDE Plasma desktop or build your own system from pieces. This page says what it is made of, what PuzzleOS
 itself adds, and how far along it is.
 
-> **Careful:** This handbook documents PuzzleOS 0.4, a pre-release, and in a few marked places what is newer on the
-> main branch. One laptop has used it every day so far. Keep backups of anything you cannot lose
-> (see [Backups](backups.md)).
+> **Careful:** This handbook documents PuzzleOS 0.5, a pre-release. One laptop has used it every day so far. Keep
+> backups of anything you cannot lose (see [Backups](backups.md)).
 
 ## The short version
 
@@ -63,8 +62,8 @@ The full list, including what is missing, is in [What it has, and what it does n
   (see [Your first hour](first-hour.md)).
 - Building your own system from [pieces](pieces.md) is experimental. It was tried mostly in virtual machines; one
   system with the Cinnamon desktop was built and started on a real laptop.
-- The console installer of 0.4 installs PuzzleOS Base only. [Installing by hand](install-by-hand.md), where you choose
-  the pieces from the stick, is on the main branch, not on the 0.4 ISO, and was tried in a virtual machine only.
+- The guided installer installs PuzzleOS Base only. [Installing by hand](install-by-hand.md), where you choose the
+  pieces from the stick, was tried in a virtual machine only.
 - There is no NVIDIA variant yet. NVIDIA graphics with Secure Boot have not been tested.
 
 ## Where it comes from

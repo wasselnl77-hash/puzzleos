@@ -2,7 +2,7 @@
 <h1>PuzzleOS</h1>
 <p>A Linux desktop for people who want their computer to keep working, and for people who want to take it apart. The system is
 one finished image: an update swaps it for a new one, and if you do not like the new one, you start the old one again.</p>
-<p><a href="download.html"><strong>Download PuzzleOS 0.4</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
+<p><a href="download.html"><strong>Download PuzzleOS 0.5</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
 <a href="docs/index.html">The handbook</a></p>
 
 <figure>
@@ -21,6 +21,10 @@ one finished image: an update swaps it for a new one, and if you do not like the
   stays in the boot menu. <a href="docs/updates.html">How updates work</a></li>
   <li><strong>Old versions of your files.</strong> Put saves your home folder every hour and before every update. Pick a time, put
   the file back. <a href="docs/put.html">Put</a></li>
+  <li><strong>A spare piece.</strong> A tiny second system in the boot menu, for the day PuzzleOS does not start.
+  <a href="docs/spare-piece.html">The spare piece</a></li>
+  <li><strong>It asks before it repairs.</strong> <code>unstick</code> shows what changed since things last worked and puts back the
+  one change you pick. <a href="docs/unstick.html">Unstick</a></li>
   <li><strong>One command for software.</strong> <code>flpkg install NAME</code> looks on Flathub first, then in Ubuntu, Arch and
   Fedora containers. The system itself stays clean. <a href="docs/installing-software.html">Installing software</a></li>
   <li><strong>Signed releases.</strong> Your computer refuses an update that was not signed with our key, and that key is not on
@@ -60,7 +64,8 @@ and any other program you want, then builds it. The small one took 19 minutes in
 </figure>
 <figure>
   <img src="img/desktops.png" alt="Four desktops: Sway, Xfce, Cinnamon and GNOME" width="1280" height="806" loading="lazy">
-  <figcaption>New in 0.4: Sway, Xfce, Cinnamon, GNOME, COSMIC, niri (untested) or no desktop at all.</figcaption>
+  <figcaption>Sway, Xfce, Cinnamon, GNOME, COSMIC, niri (untested) or no desktop at all: you choose.</figcaption>
 </figure>
 <p>The small desktop is called tiny. In the same virtual machine it needed 503 MB of memory with nothing open, the normal one
-909 MB. Choosing pieces already in the installer does not work yet. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>
+909 MB. You can also choose the pieces while installing, by hand:
+<a href="docs/install-by-hand.html">Install by hand</a>. <a href="docs/features.html#what-it-does-not-have">Everything that is missing</a></p>

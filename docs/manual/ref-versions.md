@@ -49,9 +49,10 @@ Which tags exist: `skopeo list-tags docker://ghcr.io/wasselnl77-hash/puzzleos`.
 
 - The text `testing.` in a Version does **not** mean you are on the testing channel. It is the name of the build; a
   build is copied to `latest` without being built again, so its version still says `testing`.
-- **"PuzzleOS 0.4"** is the name of this pre-release in the handbook and on the download page. It is not written
-  inside the system image: no file in the image says "0.4". Find out what you run from the build version and the
-  digest: `rpm-ostree status`. The image released as 0.4 (2026-12-24) has the version `testing.20261220-f8d0d5c`.
+- **"PuzzleOS 0.5"** is the name of this pre-release in the handbook and on the download page. It is not written
+  inside the system image: no file in the image says "0.5". Find out what you run from the build version and the
+  digest: `rpm-ostree status`. The image released as 0.5 (2026-12-25) has the version `testing.20261225-cf49133`,
+  the one of 0.4 (2026-12-24) `testing.20261220-f8d0d5c`.
   `latest` moves with later releases.
 
 ## Seeing what you run
@@ -194,6 +195,6 @@ Before an update, Put takes a snapshot of your home folders, which you can use t
 
 ## What is not here
 
-- No tags with release numbers such as `0.4`: builds are named by date and commit.
+- No tags with release numbers such as `0.5`: builds are named by date and commit.
 - No separate stable and security channel: there is `latest` and `testing`.
 - No per-package pinning. An update replaces the whole system.

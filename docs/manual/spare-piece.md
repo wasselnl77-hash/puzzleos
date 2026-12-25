@@ -4,7 +4,8 @@ A second, tiny system beside PuzzleOS, for the day PuzzleOS itself does not star
 terminal and a few tools. It does not read your screen settings, so a wrong setting cannot blank it.
 
 > **Careful:** The spare piece is new. It has been tried in a virtual machine (Secure Boot, encrypted disk, German
-> keyboard), but **not on real hardware**. Keep a USB stick with the installer at hand.
+> keyboard), and it put itself on a real laptop, but **nobody has started it on
+> real hardware yet**. Keep a USB stick with the installer at hand.
 
 ## Which one you have
 

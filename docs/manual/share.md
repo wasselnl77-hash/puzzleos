@@ -3,7 +3,7 @@
 This page shows how to give somebody your puzzle as one small text file, and how to use a file somebody gave you. The
 exact rules of the file are in [Share: the file format and the commands](ref-share.md).
 
-> **Careful:** This is new and not in a released PuzzleOS yet. It was tried in a virtual machine: a puzzle fetched over
+> **Careful:** This is new in 0.5. It was tried in a virtual machine: a puzzle fetched over
 > https from a test server, then built and started. It has not been tried with GitHub or on a real computer.
 
 ## What travels, and what does not

@@ -1,8 +1,7 @@
 # Install by hand: reference
 
 The commands of [Install by hand](install-by-hand.md), their arguments, their exit codes, the files they use and every
-diagnostic. They exist on the console stick only, and not on the 0.4 ISO of the releases page: build a console ISO
-from the current source ([Building PuzzleOS yourself](build.md)). The tools `pzinit`, `pzls`, `pzcat`, `pzadd`,
+diagnostic. They exist on the console stick only, since version 0.5. The tools `pzinit`, `pzls`, `pzcat`, `pzadd`,
 `pzrm`, `pzdump` and `pzmk` are the ones described in [the pieces reference](ref-pieces.md); this page says what is
 different on the stick.
 

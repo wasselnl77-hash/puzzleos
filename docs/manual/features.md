@@ -1,6 +1,6 @@
 # What it has, and what it does not have
 
-The complete list for PuzzleOS 0.4. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
+The complete list for PuzzleOS 0.5. "Works" means it was used on a real laptop. "VM" means it was tested in a virtual
 machine only. "Untested" means it is in the system, but nobody has tried it yet.
 
 ## The system
@@ -38,7 +38,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 |---|---|
 | [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window VM; the Dolphin menus untested |
 | [Unstick](unstick.md): put back one change since things last worked; back to the previous version after two failed starts of a new one | VM |
-| [The spare piece](spare-piece.md): a tiny text system beside PuzzleOS, in the boot menu, for when PuzzleOS does not start | Built and tested without booting; never started by a computer |
+| [The spare piece](spare-piece.md): a tiny text system beside PuzzleOS, in the boot menu, for when PuzzleOS does not start | VM, also with Secure Boot and encryption; it put itself on a real laptop, but was never started on one |
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
 | [Pieces](pieces.md): your own system from a recipe, with any Fedora package and Flathub app you name | VM; built once on a real laptop (cinnamon, office) |
@@ -46,7 +46,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | niri as a desktop; the extras gaming, dev, bluetooth and printing | Built, not tried |
 | [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot; used once on a real laptop |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
-| [Share a puzzle](share.md): a puzzle as one text file, names only; `puzzle get` shows it and asks. After 0.4 | VM |
+| [Share a puzzle](share.md): a puzzle as one text file, names only; `puzzle get` shows it and asks. | VM |
 
 ## Installing
 

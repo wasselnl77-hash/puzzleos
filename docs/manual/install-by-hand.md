@@ -4,10 +4,9 @@ This page installs PuzzleOS the way Arch and Gentoo are installed: with the ordi
 our own, one step at a time. Nothing is done for you and the last steps are hard on purpose. If you want a finished
 desktop in a few questions, use [the guided installer](install.md) instead.
 
-> **Careful:** The console ISO on the releases page for version 0.4 does **not** contain these commands: its
-> `puzzle help` calls this way "not ready yet". You need a console ISO built from the current source, see
-> [Building PuzzleOS yourself](build.md). The test behind this page used an older console image with the new programs
-> copied into it, see [Testing](testing.md#the-virtual-machine-run).
+> **Careful:** These commands are on the console ISO since version 0.5; older ones do not have them. The test behind
+> this page used an older console image with the new programs copied into it, see
+> [Testing](testing.md#the-virtual-machine-run). It has not been tried on a real computer.
 
 > **Careful:** These steps erase the disk you choose. `fdisk` and `mkfs` do not ask twice. Check the name with `lsdk`
 > and think before you press Enter.

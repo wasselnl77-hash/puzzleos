@@ -93,7 +93,7 @@ If your case is in the "not tested" rows, expect to find problems and report the
    the `.sha256` file (open that with Notepad).
 
    ```
-   certutil -hashfile puzzleos-0.4-x86_64.iso SHA256
+   certutil -hashfile puzzleos-0.5-x86_64.iso SHA256
    ```
 
 3. Write the ISO to a USB stick. **This erases the stick.** On Windows and macOS, use Fedora Media Writer
