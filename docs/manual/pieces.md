@@ -3,8 +3,8 @@
 This page shows how to pick pieces, build your own PuzzleOS image on a running PuzzleOS, switch to it and come back. The
 complete list of commands, keys and files is in [Pieces: recipe, pieces and the pz commands](ref-pieces.md).
 
-> **Careful:** This is new and was tested in a virtual machine only: building, switching, a second build and going back
-> all worked there. Do not use it on a computer you need tomorrow.
+> **Careful:** This is new. Building, switching, a second build and going back worked in virtual machines, and one
+> Cinnamon system was built and started on a real laptop. Do not use it on a computer you need tomorrow.
 
 ## What you need
 

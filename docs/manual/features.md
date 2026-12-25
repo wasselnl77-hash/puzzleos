@@ -65,7 +65,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | `puzzle install`: building your own system from the ISO. On an installed system it works: [pieces](pieces.md) | Yes, it is the main goal |
 | Password storage in tiny, sway, niri, cosmic and none. [You add it yourself](pieces.md#the-puzzle-menu) | No, on purpose |
 | An AI agent on the ISO that installs the system for you (you fetch a browser and the agent yourself) | Yes, after the pieces |
-| NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora, which is slower in games | Yes |
+| NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora | Yes |
 | Nix packages in flpkg | Yes |
 | `pry fork`, the deepest level of pry | Yes |
 | Its own boot logo: you see the logo of your computer's maker or Fedora's | Yes |

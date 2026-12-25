@@ -124,6 +124,9 @@ The list shows whole disks that may be erased, with name, size and model. A disk
 `(USB)`. If nothing is left the installer
 says `I found no disk I may install to` and goes back; nothing was changed.
 
+To find the right one, unplug every other USB drive first. The computer's own disk is usually called `nvme0n1` or `sda`,
+and its size matches what the computer was sold with. If you are not sure, press Esc and stop here.
+
 After you choose a disk, a second screen shows:
 
 - the disk, its size and model,

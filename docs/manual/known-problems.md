@@ -8,10 +8,36 @@ it](https://github.com/wasselnl77-hash/puzzleos/issues).
 - **Ventoy and Secure Boot.** Starting the ISO from a Ventoy stick with Secure Boot on ends in "Security Violation".
   Turn Secure Boot off while installing, or write the ISO directly to the stick. See [Before you
   install](before-you-install.md).
+- **0.4 removes the start entry of a Fedora on another disk.** Installing PuzzleOS 0.4 deletes every entry in the
+  firmware's start list that is named `Fedora`, also on disks you did not choose. This concerns you if Fedora (or
+  Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
+  only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
 - **The installer erases the whole disk you choose.** There is no way to keep Windows or another system on it.
 - **The 0.4 ISO cannot build a system from pieces.** `puzzle install base` installs PuzzleOS Base only.
   [Installing by hand](install-by-hand.md) is on the main branch, not on that ISO.
-- **The entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from Fedora.
+- **In 0.4 the entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from
+  Fedora.
+
+### Get a Fedora entry back
+
+1. Start that Fedora once from the firmware: in its setup or boot menu choose "boot from file" (the name differs
+   between computers), pick the EFI partition of Fedora's disk and open `EFI`, `fedora`, `shimx64.efi`. Not every
+   firmware has this; choosing Fedora's disk itself in the boot menu often works too.
+2. In the running Fedora, find its EFI partition:
+
+```
+findmnt -no SOURCE /boot/efi
+```
+
+3. Add the entry again. For `/dev/nvme1n1p1` the disk is `/dev/nvme1n1` and the partition is `1`; for `/dev/sdb1` they
+   are `/dev/sdb` and `1`. Use yours:
+
+```
+sudo efibootmgr --create --disk /dev/nvme1n1 --part 1 --label Fedora --loader '\EFI\fedora\shimx64.efi'
+```
+
+`efibootmgr` then lists it first, so the computer starts Fedora by default. To start PuzzleOS by default again, change
+the order in the firmware setup.
 
 ## Using it
 

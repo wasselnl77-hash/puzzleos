@@ -104,9 +104,9 @@ in [Versions and channels](ref-versions.md), and the signature in
 If you already run a Fedora atomic desktop (Silverblue, Kinoite or a Universal Blue image), you can switch to PuzzleOS
 without reinstalling. Your files and Flatpak apps stay.
 
-> **Careful:** Switching replaces the system image. The layered packages you added with `rpm-ostree install` are not
-> part of PuzzleOS. This route was not tested here with each of those systems; the previous image stays as a
-> rollback.
+> **Careful:** Switching replaces the system image. Packages you added with `rpm-ostree install` are not part of
+> PuzzleOS, and `bootc` cannot update a system that has them. Remove them first with `rpm-ostree reset`. This route was
+> not tested here with each of those systems; the previous image stays as a rollback.
 
 1. Switch, then restart:
 

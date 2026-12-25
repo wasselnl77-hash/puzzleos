@@ -31,9 +31,12 @@ started from. In the console:
 lsblk
 ```
 
-If a disk of enough size appears with a mount point, unmount it or remove it. If the disk you want is the stick you
-booted
-from, that cannot be installed to.
+If a disk of enough size appears with a folder under MOUNTPOINTS, type `umount` and that folder (for example
+`umount /mnt`) and start the installer again. The stick you started from cannot be installed to.
+
+If `lsblk` shows only your stick and no disk of the computer at all, the firmware may run the disk in a RAID mode (Intel
+RST or VMD). It can often be switched to AHCI in the firmware settings. Windows on that disk may not start any more
+after the switch, so save your files first. This case was not tested with PuzzleOS.
 
 ## The installer says nothing was installed
 
@@ -137,8 +140,8 @@ Run `put status`. It names the reason. The usual one on a system not installed b
 
 ## The disk is full but I deleted files
 
-Put snapshots keep deleted files for up to four weeks. See [Getting files back with Put](put.md#what-it-costs-on-disk).
-Check:
+Put keeps deleted files: automatic snapshots up to four weeks, manual and pinned ones longer. See [Getting files back
+with Put](put.md#what-it-costs-on-disk). Check:
 
 ```
 put list
