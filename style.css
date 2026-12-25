@@ -1,0 +1,35 @@
+:root { color-scheme: light dark; --bg: #fff; --fg: #1d1b20; --muted: #5f5b66; --line: #d3cfd9; --soft: #f5f3f7; --accent: #8a43c2; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181b; --fg: #e6e4ea; --muted: #a5a1ad; --line: #3a3840; --soft: #202126; --accent: #c58af0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding-top: 1.25rem; padding-bottom: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; }
+nav a { margin-right: 1rem; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+[aria-current] { text-decoration-thickness: 3px; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 1rem 0; }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+code, pre { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: .88em; }
+code { background: var(--soft); padding: .1em .3em; overflow-wrap: anywhere; }
+pre { background: var(--soft); border: 1px solid var(--line); padding: .8rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.table { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--line); }
+.warn { border: 2px solid var(--fg); padding: 0 1rem; margin: 1.5rem 0; }
+figure { margin: 1.5rem 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+figcaption, footer, .src { color: var(--muted); font-size: .9rem; }
+figcaption { margin-top: .3rem; }
+.toc { border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
+.toc ul { margin: .4rem 0; }
+.codes { columns: 5rem; padding-left: 1.2rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pager a { margin: 0; }
+.pager .next { margin-left: auto; text-align: right; }
+footer { margin-top: 3rem; padding-top: 1rem; padding-bottom: 2rem; border-top: 1px solid var(--line); }

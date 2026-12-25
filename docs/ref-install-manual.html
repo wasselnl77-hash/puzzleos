@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install manual: reference - PuzzleOS</title>
+<meta name="description" content="Install manual: reference - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-manual-reference">Install manual: reference</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#network-and-clock">Network and clock</a></li><li><a href="#disk">Disk</a></li><li><a href="#trust-build-and-write">Trust, build and write</a></li><li><a href="#the-new-system">The new system</a></li><li><a href="#ours">Ours</a></li><li><a href="#files">Files</a></li><li><a href="#the-diagnostics">The diagnostics</a></li></ul></details>
+<p>The commands of <a href="install-manual.html">Install manual</a> at a glance: what each is for, the options used there, and what a mistake looks like. The diagnostics of <code>pzck</code> are listed at the end. On the stick: <code>man NAME</code> for the tools that have a page, <code>NAME --help</code> for most.</p>
+<h2 id="network-and-clock">Network and clock</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th><th>Options used</th><th>A mistake looks like</th></tr></thead><tbody>
+<tr><td><code>rfkill</code></td><td>radio switches</td><td><code>list</code>, <code>unblock wifi</code></td><td>the interface cannot be brought up</td></tr>
+<tr><td><code>ip</code></td><td>interfaces, addresses, routes</td><td><code>link</code>, <code>link set X up</code>, <code>addr</code>, <code>addr add</code>, <code>route</code></td><td>no <code>default</code> route</td></tr>
+<tr><td><code>iw</code></td><td>the Wi-Fi card</td><td><code>dev X scan</code>, <code>dev X link</code></td><td><code>Not connected</code></td></tr>
+<tr><td><code>wpa_passphrase</code></td><td>writes a Wi-Fi configuration</td><td>network name, then the passphrase</td><td>passphrase under 8 characters</td></tr>
+<tr><td><code>wpa_supplicant</code></td><td>joins the network</td><td><code>-B</code>, <code>-i</code>, <code>-c</code></td><td>handshake fails, <code>iw</code> stays unconnected</td></tr>
+<tr><td><code>dhcpcd</code></td><td>gets an address from the router</td><td>the interface</td><td>it times out</td></tr>
+<tr><td><code>resolvectl</code></td><td>name servers</td><td><code>status</code>, <code>dns X ADDRESS</code></td><td>no <code>DNS Servers</code> line</td></tr>
+<tr><td><code>ping</code></td><td>is the server there</td><td><code>-c 3</code></td><td><code>Name or service not known</code>: no name server</td></tr>
+<tr><td><code>date</code></td><td>shows or sets the clock</td><td><code>-u</code>, <code>-s "..."</code></td><td>certificate errors later</td></tr>
+<tr><td><code>chronyd</code></td><td>sets the clock from time servers</td><td><code>-q 'pool ... iburst'</code></td><td><code>No suitable source</code></td></tr>
+</tbody></table></div>
+<h2 id="disk">Disk</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th><th>Options used</th><th>A mistake looks like</th></tr></thead><tbody>
+<tr><td><code>lsdk</code></td><td>lists the disks</td><td>none</td><td>the wrong disk</td></tr>
+<tr><td><code>fdisk</code></td><td>partitions</td><td>keys <code>g</code>, <code>n</code>, <code>t</code>, <code>p</code>, <code>w</code></td><td><code>bootc</code> finds no EFI partition</td></tr>
+<tr><td><code>cryptsetup</code></td><td>encryption</td><td><code>luksFormat</code>, <code>open</code></td><td><code>No key available with this passphrase</code></td></tr>
+<tr><td><code>mkfs.fat</code>, <code>mkfs.ext4</code>, <code>mkfs.btrfs</code></td><td>file systems</td><td><code>-F32</code></td><td><code>pzck</code> reports the target unusable</td></tr>
+<tr><td><code>btrfs</code></td><td>subvolumes</td><td><code>subvolume create</code></td><td><code>mount</code> cannot find the subvolume</td></tr>
+<tr><td><code>mount</code>, <code>umount</code></td><td>attaches file systems</td><td><code>-o</code>, <code>--mkdir</code>, <code>--bind</code>, <code>--rbind</code>, <code>-t</code></td><td>files land in memory</td></tr>
+<tr><td><code>blkid</code></td><td>UUIDs</td><td>device names</td><td>the system waits at start for a disk that is not there</td></tr>
+</tbody></table></div>
+<h2 id="trust-build-and-write">Trust, build and write</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th><th>Options used</th><th>A mistake looks like</th></tr></thead><tbody>
+<tr><td><code>openssl</code></td><td>reads a public key</td><td><code>pkey -pubin -in FILE -outform DER</code></td><td>a fingerprint that differs: stop</td></tr>
+<tr><td><code>sha256sum</code></td><td>hashes</td><td>none</td><td></td></tr>
+<tr><td><code>vi</code>, <code>nano</code></td><td>editors</td><td><code>vi</code>: <code>i</code> to write, Esc, <code>:wq</code></td><td></td></tr>
+<tr><td><code>jq</code></td><td>reads JSON</td><td><code>.</code></td><td><code>parse error</code>: the policy is not JSON</td></tr>
+<tr><td><code>skopeo</code></td><td>looks at an image without pulling it</td><td><code>inspect docker://NAME</code></td><td>rejected by policy</td></tr>
+<tr><td><code>pzls</code>, <code>pzcat</code>, <code>pzdump</code></td><td>look at pieces and at the Containerfile</td><td><code>pzcat NAME</code></td><td></td></tr>
+<tr><td><code>podman build</code></td><td>builds your image</td><td><code>-t NAME</code></td><td>a failed step, with its command</td></tr>
+<tr><td><code>podman images</code>, <code>podman run</code></td><td>lists, runs</td><td>see the guide</td><td></td></tr>
+<tr><td><code>bootc install to-filesystem</code></td><td>writes the system to the mounted disk</td><td>see <a href="install-manual.html#8-write-it-to-the-disk">step 8</a></td><td>non-empty target, missing argument</td></tr>
+<tr><td><code>bootupctl backend install</code></td><td>writes the boot loader to the mounted EFI partition</td><td><code>--write-uuid</code></td><td><code>No device specified and no mounted ESP found</code></td></tr>
+</tbody></table></div>
+<h2 id="the-new-system">The new system</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th><th>Options used</th><th>A mistake looks like</th></tr></thead><tbody>
+<tr><td><code>unshare</code></td><td>a shell with its own mounts</td><td><code>-m</code></td><td></td></tr>
+<tr><td><code>chroot</code></td><td>makes a folder the <code>/</code> of a shell</td><td>folder, shell</td><td><code>failed to run command</code>: wrong folder</td></tr>
+<tr><td><code>useradd</code>, <code>passwd</code>, <code>usermod</code></td><td>accounts</td><td><code>-m</code>, <code>-aG wheel</code></td><td>nobody can log in or use <code>sudo</code></td></tr>
+<tr><td><code>visudo</code></td><td>who may use <code>sudo</code></td><td>none</td><td></td></tr>
+<tr><td><code>systemd-firstboot</code></td><td>language, keyboard, time zone</td><td><code>--force</code>, <code>--locale</code>, <code>--keymap</code>, <code>--timezone</code></td><td>the passphrase keys are swapped</td></tr>
+<tr><td><code>systemctl</code></td><td>services</td><td><code>enable</code></td><td>a service that never starts</td></tr>
+<tr><td><code>cp</code>, <code>chown</code>, <code>chmod</code></td><td>the Containerfile into the system</td><td><code>-a</code>, <code>-R</code>, <code>go-w</code></td><td><code>pzup</code> refuses the file</td></tr>
+<tr><td><code>setfiles</code></td><td>SELinux labels</td><td><code>-F</code>, <code>-c</code>, <code>-r</code>, <code>-e</code>, <code>-n -v</code></td><td>login fails although the password is right</td></tr>
+<tr><td><code>efibootmgr</code></td><td>firmware boot entries</td><td><code>-v</code>, <code>--create</code></td><td>the computer does not find the system</td></tr>
+</tbody></table></div>
+<h2 id="ours">Ours</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>puzzle install manual</code></td><td>Enters the mode: policy "reject", no NetworkManager, the helpers refuse.</td></tr>
+<tr><td><code>puzzle install</code></td><td>Leaves it: the console's policy and NetworkManager come back.</td></tr>
+<tr><td><code>pzkey -f [FINGERPRINT]</code></td><td>Compares a typed fingerprint with the key the new system demands.</td></tr>
+<tr><td><code>pzck [TARGET]</code></td><td>Checks the result and lists every failed diagnostic.</td></tr>
+<tr><td><code>pzseal</code></td><td>Seals within 5 minutes of a passing <code>pzck</code>, releases the disk, prints <code>gg.</code></td></tr>
+<tr><td><code>pzup [--check]</code></td><td>In the installed system: rebuilds from <code>/etc/puzzle/hand/Containerfile</code>.</td></tr>
+</tbody></table></div>
+<h2 id="files">Files</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>/run/puzzle/mode</code></td><td>Present on the console while the mode is on. Gone after a restart.</td></tr>
+<tr><td><code>/etc/containers/policy.json</code></td><td>The signature policy, on the console and in the new system.</td></tr>
+<tr><td><code>/etc/containers/registries.d/</code></td><td>Where signatures are found.</td></tr>
+<tr><td><code>/etc/pki/containers/</code></td><td>The public keys.</td></tr>
+<tr><td><code>/etc/puzzle/hand/</code></td><td>In the new system: your Containerfile and all it copies. Owned by root.</td></tr>
+</tbody></table></div>
+<h2 id="the-diagnostics">The diagnostics</h2>
+<p>Each code has a page, <code>man pzinstall-CODE</code>, also in <code>/usr/share/doc/puzzle/</code>.</p>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>I0100</code></td><td><code>pzinit</code>: there is no menu.</td></tr>
+<tr><td><code>I0101</code></td><td><code>pzadd</code>, <code>pzrm</code>: there is no recipe to edit.</td></tr>
+<tr><td><code>I0102</code></td><td><code>pzmk</code>: nothing builds for you.</td></tr>
+<tr><td><code>I0103</code></td><td><code>pzdd</code>: nothing is written for you.</td></tr>
+<tr><td><code>I0105</code></td><td><code>pzroot</code>: nothing enters it for you.</td></tr>
+<tr><td><code>I0107</code></td><td><code>pzarg</code>: nothing writes the command line for you.</td></tr>
+<tr><td><code>I0108</code></td><td><code>wlctl</code>: nothing associates for you.</td></tr>
+<tr><td><code>I0109</code></td><td>This is not the console.</td></tr>
+<tr><td><code>I0110</code></td><td>The console could not change its mode.</td></tr>
+<tr><td><code>I0104</code></td><td><code>pzkey</code> has not passed for the key of the new system.</td></tr>
+<tr><td><code>I0111</code></td><td>The target is not a mount point.</td></tr>
+<tr><td><code>I0118</code></td><td>The image store is not on a disk.</td></tr>
+<tr><td><code>I0140</code></td><td>No single deployment at the target.</td></tr>
+<tr><td><code>I0217</code></td><td>The kernel command line does not lead to the root.</td></tr>
+<tr><td><code>I0223</code></td><td>No boot entry names the deployment and its kernel.</td></tr>
+<tr><td><code>I0226</code></td><td>No firmware entry starts the boot loader.</td></tr>
+<tr><td><code>I0331</code></td><td>Nobody can become administrator.</td></tr>
+<tr><td><code>I0332</code></td><td>No account has a password.</td></tr>
+<tr><td><code>I0333</code></td><td>No ordinary account can log in.</td></tr>
+<tr><td><code>I0351</code></td><td>An fstab line does not resolve.</td></tr>
+<tr><td><code>I0352</code></td><td>The image store is not mounted in the new system.</td></tr>
+<tr><td><code>I0354</code></td><td>crypttab does not describe the encrypted root.</td></tr>
+<tr><td><code>I0360</code></td><td>Put is installed and <code>/var/home</code> is not a subvolume.</td></tr>
+<tr><td><code>I0501</code></td><td>The Containerfile is not in the new system.</td></tr>
+<tr><td><code>I0502</code></td><td>Another account could rewrite the Containerfile.</td></tr>
+<tr><td><code>I0503</code></td><td>A file the Containerfile copies is not beside it.</td></tr>
+<tr><td><code>I0511</code></td><td>An image was pulled without a signature rule.</td></tr>
+<tr><td><code>I0512</code></td><td>The new system would accept an unsigned image.</td></tr>
+<tr><td><code>I0513</code></td><td>A signature rule names no public key.</td></tr>
+<tr><td><code>I0514</code></td><td>The new system does not know where signatures are.</td></tr>
+<tr><td><code>I0515</code></td><td>The new system rejects its own image store.</td></tr>
+<tr><td><code>I0521</code></td><td>The new system does not follow the image it was built from.</td></tr>
+<tr><td><code>I0522</code></td><td>The image is not a bootable bootc image.</td></tr>
+<tr><td><code>I0523</code></td><td>The new system cannot rebuild itself.</td></tr>
+<tr><td><code>I0524</code></td><td>The login screen starts a program that is not there.</td></tr>
+<tr><td><code>I0530</code></td><td>Files carry wrong SELinux labels.</td></tr>
+</tbody></table></div>
+<p><code>pzck</code> cannot know which policy was in force at the moment you downloaded an image. It judges the policy as it is when you run it.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-install-by-hand.html">&larr; Install by hand: commands and diagnostics</a><a class="next" href="ref-kernel-by-hand.html">A kernel of your own: options and checks</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-install-manual.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

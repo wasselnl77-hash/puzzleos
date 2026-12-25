@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-P0207(7): booted deployment is not pinned - PuzzleOS</title>
+<meta name="description" content="pry-P0207(7): booted deployment is not pinned - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-p02077-booted-deployment-is-not-pinned">pry-P0207(7): booted deployment is not pinned</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#meaning">MEANING</a></li><li><a href="#gate">GATE</a></li><li><a href="#rationale">RATIONALE</a></li><li><a href="#state">STATE</a></li><li><a href="#resolution">RESOLUTION</a></li><li><a href="#verification">VERIFICATION</a></li><li><a href="#see-also">SEE ALSO</a></li></ul></details>
+<h2 id="meaning">MEANING</h2>
+<p>Gate 2 failed. The booted deployment has <code>pinned: false</code>.</p>
+<h2 id="gate">GATE</h2>
+<p>Gate 2, the booted deployment is pinned (<code>invariant&lt;rollback_reachable&gt;</code>).</p>
+<h2 id="rationale">RATIONALE</h2>
+<p>A pinned deployment is never garbage-collected. The update that eventually follows will push the current deployment into the rollback slot, and pinning guarantees that this slot is still the known-good system and not something ostree has already deleted. The overlay never touches the deployment underneath it; the way back is a pinned, unmodified boot entry.</p>
+<h2 id="state">STATE</h2>
+<p>pry reads: rpm-ostree status --json (field deployments[].pinned).</p>
+<p>Index 0 is the first entry of both <code>ostree admin status</code> and the <code>deployments</code> array.</p>
+<h2 id="resolution">RESOLUTION</h2>
+<p><code>sudo ostree admin pin 0</code> pins deployment 0. If deployment 0 is not the booted one (for instance a staged update is first), pin the booted one: <code>sudo ostree admin pin booted</code>.</p>
+<h2 id="verification">VERIFICATION</h2>
+<p><code>rpm-ostree status --json</code> shows <code>"pinned": true</code> on the deployment with <code>"booted": true</code>; <code>ostree admin status</code> shows <code>(pinned)</code>.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><code>pry</code>(8), <code>pry-gates</code>(7), <code>pry-errors</code>(7).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

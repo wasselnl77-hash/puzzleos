@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Installing software - PuzzleOS</title>
+<meta name="description" content="Installing software - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="installing-software">Installing software</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#three-ways-in">Three ways in</a></li><li><a href="#discover">Discover</a></li><li><a href="#flpkg-how-it-decides">flpkg: how it decides</a></li><li><a href="#why-not-dnf-install">Why not <code>dnf install</code></a></li><li><a href="#other-flpkg-commands">Other flpkg commands</a></li><li><a href="#removing">Removing</a></li><li><a href="#updating">Updating</a></li><li><a href="#messages-you-may-see">Messages you may see</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page explains how to get programs onto PuzzleOS, how to remove them, and how <code>flpkg</code> (PuzzleOS's install command) decides where a program comes from. The complete option list is in <a href="ref-flpkg.html">flpkg</a>.</p>
+<p>A <code>.exe</code> installer from Windows does not work here. Programs come from <strong>Flathub</strong>, a large collection of Linux apps (packaged as "Flatpak" apps), or from a <strong>container</strong>: a small second Linux (Ubuntu, Arch or Fedora) that runs inside yours.</p>
+<h2 id="three-ways-in">Three ways in</h2>
+<div class="table"><table><thead><tr><th>Way</th><th>For</th><th>Where the program comes from</th></tr></thead><tbody>
+<tr><td><strong>Discover</strong> (the app store)</td><td>apps with windows, by clicking</td><td>Flathub</td></tr>
+<tr><td><strong><code>flpkg install NAME</code></strong></td><td>the terminal</td><td>Flathub first, then containers</td></tr>
+<tr><td><strong>Distrobox yourself</strong></td><td>development, special cases</td><td>a container you control, see <a href="development.html">Programming</a></td></tr>
+</tbody></table></div>
+<p>For most things, use Discover.</p>
+<h2 id="discover">Discover</h2>
+<ol>
+<li>Open <strong>Discover</strong> from the panel.</li>
+<li>Search for the app and press <strong>Install</strong>. When it is done, the app is in the menu (the P&gt; button).</li>
+</ol>
+<p>To remove an app, open the "Installed" page and press <strong>Remove</strong>.</p>
+<p>Flatpak apps can be installed for the whole computer or for one account. <code>flpkg list</code> shows which each one is (<code>user</code> or <code>system</code>); apps you install with <code>flpkg</code> are always <code>user</code>.</p>
+<p>Discover's update notifier is off. Updates run from timers (see <a href="updates.html">Updates and going back</a>).</p>
+<h2 id="flpkg-how-it-decides">flpkg: how it decides</h2>
+<p>Open a terminal (the kitty icon in the panel) and type <code>flpkg install</code> and the name, for example <code>flpkg install vlc</code>. When it worked, the last line says <code>installed</code> and how to start the program.</p>
+<div class="warn"><p><strong>Careful:</strong> In version 0.4 and older, <code>flpkg</code> installs a similar app <strong>without asking</strong> if Flathub has none with your name: <code>flpkg install htop</code> gives you a game whose name contains the letters "htop". Since 0.5 it shows what it found and asks first. For a program you type in a terminal, say the source (<code>flpkg install --from=dnf htop</code>), or look first with <code>flpkg search htop</code>. To undo, <code>flpkg remove htop</code>.</p></div>
+<p><code>flpkg install NAME</code> works through these sources in a fixed order:</p>
+<div class="table"><table><thead><tr><th>Order</th><th>Source</th><th>What it is</th><th>Names to type</th></tr></thead><tbody>
+<tr><td>1</td><td><code>flatpak</code></td><td>Flathub, installed for your account only, no password</td><td>the app name, such as <code>firefox</code></td></tr>
+<tr><td>2</td><td><code>apt</code></td><td>a container with Ubuntu 24.04</td><td>Ubuntu package names</td></tr>
+<tr><td>3</td><td><code>pacman</code></td><td>a container with Arch Linux</td><td>Arch package names</td></tr>
+<tr><td>4</td><td><code>dnf</code></td><td>a container with Fedora (same release number as the system)</td><td>Fedora package names</td></tr>
+</tbody></table></div>
+<p>What happens, step by step:</p>
+<ol>
+<li><code>flpkg</code> searches Flathub. Each app there has an ID such as <code>org.mozilla.firefox</code>. If an ID ends in the name you typed (for <code>firefox</code>), only those results count. Otherwise the first five results count.</li>
+<li>It also searches the containers that <strong>already exist</strong>. It never creates a container only to search.</li>
+<li>If one place has it, it installs from there. If several do, it lists them numbered and asks <code>Which one? [1]</code>. The first is preselected, so pressing Enter takes the Flathub one.</li>
+<li>If nothing was found, you are in a terminal, and Distrobox is present, it asks one by one <code>Try Ubuntu (apt)? [y/N]</code>, then Arch, then Fedora. The default is no. It does not search first: it tries to install the name as typed.</li>
+<li>With <code>--from=SOURCE</code> only that source is used. <code>--from=apt|pacman|dnf</code> skips the search and installs the name you typed, creating the container if needed.</li>
+</ol>
+<div class="warn"><p><strong>Careful:</strong> <code>--yes</code> answers yes to every question. If Flathub does not have the name, <code>flpkg install --yes NAME</code> goes on to create the Ubuntu container and runs <code>apt install NAME</code> in it, without asking.</p></div>
+<p>Without a terminal (a script) the questions use their default: the container creation is declined, and the first match is taken.</p>
+<h3 id="flathub-installs">Flathub installs</h3>
+<p>The command behind it is <code>flatpak install --user -y --noninteractive flathub APP-ID</code>. The first time, <code>flpkg</code> adds the Flathub remote for your account. Start the app from the menu, or with <code>flatpak run APP-ID</code>.</p>
+<p>The data of Flatpak apps is in <code>~/.var/app/APP-ID</code>. Removing an app keeps that folder.</p>
+<h3 id="container-installs">Container installs</h3>
+<p>Containers are made by the programs Distrobox and Podman, without administrator rights, so no password is needed. A container is created only after a notice and a question:</p>
+<div class="table"><table><thead><tr><th>Source</th><th>Container name</th><th>Image</th><th>Download</th><th>On disk</th></tr></thead><tbody>
+<tr><td>apt</td><td><code>puzzleos-apt</code></td><td><code>docker.io/library/ubuntu:24.04</code></td><td>about 30 MB</td><td>150 MB</td></tr>
+<tr><td>pacman</td><td><code>puzzleos-pacman</code></td><td><code>docker.io/library/archlinux:latest</code></td><td>about 135 MB</td><td>450 MB</td></tr>
+<tr><td>dnf</td><td><code>puzzleos-dnf</code></td><td><code>registry.fedoraproject.org/fedora:VERSION</code></td><td>about 75 MB</td><td>250 MB</td></tr>
+</tbody></table></div>
+<p>These are the sizes of the image alone. The first start of a container installs a few more tools, and every program you install adds to it. The container lives in your home folder, under <code>~/.local/share/containers</code>.</p>
+<p>The notice reads: <code>no Ubuntu (apt) container yet. Creating one downloads ... and keeps it in your home (~/.local/share/containers).</code> followed by <code>Create the Ubuntu (apt) container? [y/N]</code>.</p>
+<p>After the container exists, <code>flpkg</code> runs the package manager inside it (<code>apt-get update</code> then <code>install</code>, <code>pacman -Sy --noconfirm</code>, or <code>dnf install -y</code>), then:</p>
+<ul>
+<li>exports a start menu entry if the package has a <code>.desktop</code> file;</li>
+<li>exports the package's command, if it has one with the package's name, into <code>~/.local/bin</code>.</li>
+</ul>
+<p>The container shares your home folder, the display, sound and USB devices with the system. That is how Distrobox works (see <a href="https://distrobox.it/">https://distrobox.it/</a>). Programs inside can read and change your files, so the container is for convenience, not for running untrusted software.</p>
+<h3 id="where-commands-land">Where commands land</h3>
+<p>A command from a container is a small launcher in <code>~/.local/bin</code>. A new terminal has that folder on its path (the list of folders it searches for commands). If the current one does not, <code>flpkg</code> says <code>... is not on the PATH of this terminal: open a new terminal, or run: export PATH=$PATH:...</code>.</p>
+<p>If the package has no command with its own name (for example a package that only pulls in other packages), <code>flpkg</code> says <code>installed (it has no command of its own; look in the start menu)</code>.</p>
+<h2 id="why-not-dnf-install">Why not <code>dnf install</code></h2>
+<p>The system is a read-only image, so installing into it the classic way does not work. PuzzleOS answers when you try:</p>
+<pre><code>PuzzleOS: 'dnf install' cannot install here: the system is a read-only image, so updates can
+swap it whole and roll it back. Install software like this instead:
+  flpkg install NAME     (searches Flathub, then Ubuntu, Arch and Fedora boxes)
+  flpkg install --from=dnf NAME   (Fedora packages, in a box)
+  Discover                  (apps, by clicking)
+More: flpkg help, or the Help Center page "Installing apps".</code></pre>
+<p>This applies to <code>dnf</code>, <code>dnf5</code>, <code>yum</code> (only the commands that change the system: install, remove, upgrade, swap, autoremove, group and a few more), and to <code>apt</code>, <code>apt-get</code>, <code>pacman</code> and <code>zypper</code>, which do not exist on this system. Read-only dnf commands such as <code>dnf search</code>, <code>dnf info</code> and <code>dnf list</code> run normally. The hint is set up in interactive bash only; it also catches <code>sudo dnf install ...</code>.</p>
+<h2 id="other-flpkg-commands">Other flpkg commands</h2>
+<div class="table"><table><thead><tr><th></th><th>What it does</th></tr></thead><tbody>
+<tr><td><strong><code>flpkg search TEXT</code></strong></td><td>lists matches: <code>flathub/APP-ID VERSION NAME</code>, and <code>apt/NAME ..</code> for each container that exists. At most 25 lines per source.</td></tr>
+<tr><td><strong><code>flpkg list</code></strong></td><td>the Flatpak apps (both installations, with version and <code>user</code> or <code>system</code>) and the container packages flpkg installed</td></tr>
+<tr><td><strong><code>flpkg remove NAME</code></strong></td><td>removes it from the source that installed it</td></tr>
+<tr><td><strong><code>flpkg upgrade</code></strong></td><td>updates all Flatpaks and every existing container</td></tr>
+<tr><td><strong><code>flpkg help</code></strong></td><td>the command list</td></tr>
+</tbody></table></div>
+<h2 id="removing">Removing</h2>
+<p><code>flpkg remove NAME</code> looks NAME up in flpkg's own record (<code>~/.local/state/flpkg/sources.list</code>), by name or by ID. If it is not there, it looks for a Flatpak app whose ID ends in the name, so apps installed with Discover are found too. If several sources have it, it asks which.</p>
+<ul>
+<li>A Flatpak in your account is removed without a password. A system-wide one asks for the administrator password.</li>
+<li>A container package is removed with the container's own tool, and its menu entry and command are deleted. Programs that were installed along with it stay, and so does the container.</li>
+<li>The data of the program stays: for Flatpak in <code>~/.var/app/APP-ID</code> (<code>~</code> is your home folder). To delete it too, either remove the app with <code>flatpak uninstall --delete-data APP-ID</code> instead of <code>flpkg remove</code>, or run <code>flatpak uninstall --delete-data</code> with no name afterwards. The second one deletes the data of <strong>every</strong> app that is no longer installed. Deleted data is gone for good.</li>
+<li>To drop a whole container: <code>distrobox rm puzzleos-apt</code> (or <code>-pacman</code>, <code>-dnf</code>). Everything installed in it goes away.</li>
+</ul>
+<h2 id="updating">Updating</h2>
+<p><code>flpkg upgrade</code> runs <code>flatpak update</code> (system-wide and user Flatpaks) and <code>distrobox upgrade</code> for each existing container. It does not touch the system image. The system and the Flatpaks also update by themselves, see <a href="updates.html">Updates and going back</a>.</p>
+<p>The help text says "update everything flpkg installed". In fact it updates every Flatpak, also the ones you did not install with <code>flpkg</code>.</p>
+<h2 id="messages-you-may-see">Messages you may see</h2>
+<div class="table"><table><thead><tr><th>Message</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>NAME: nothing found</code></td><td>no source has it. Try <code>flpkg search</code> with a different word, or <code>--from=dnf</code>.</td></tr>
+<tr><td><code>cancelled</code></td><td>you answered no to the container question</td></tr>
+<tr><td><code>NAME: the install failed</code></td><td>the source reported an error. Check the name with <code>flpkg search</code>.</td></tr>
+<tr><td><code>Nix is not available on PuzzleOS yet</code></td><td><code>--from=nix</code> is reserved for later</td></tr>
+<tr><td><code>unknown source 'X'</code></td><td>only <code>flatpak</code> (or <code>flathub</code>), <code>apt</code>, <code>pacman</code>, <code>dnf</code> exist</td></tr>
+</tbody></table></div>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="gaming.html">Games</a> for Steam</li>
+<li><a href="development.html">Programming on PuzzleOS</a></li>
+<li><a href="troubleshooting.html#a-program-from-flpkg-will-not-start">Troubleshooting</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="quick-settings.html">&larr; Quick Settings</a><a class="next" href="updates.html">Updates and going back</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/installing-software.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

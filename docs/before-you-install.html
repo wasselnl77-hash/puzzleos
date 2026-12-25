@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Before you install - PuzzleOS</title>
+<meta name="description" content="Before you install - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="before-you-install">Before you install</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#what-the-installer-does-to-the-disk">What the installer does to the disk</a></li><li><a href="#what-is-not-offered">What is not offered</a></li><li><a href="#what-has-been-tested">What has been tested</a></li><li><a href="#download-the-iso-and-make-the-stick">Download the ISO and make the stick</a></li><li><a href="#if-you-already-run-another-fedora-atomic-system">If you already run another Fedora atomic system</a></li></ul></details>
+<p>This page lists what you need, what the installer will do to your disk, and what has and has not been tested, so that you can decide before anything is erased.</p>
+<div class="warn"><p><strong>Careful:</strong> The installer erases the whole disk you choose. It cannot keep another system next to PuzzleOS and it cannot keep your files on that disk. If Windows is on it, Windows is erased too, with all its programs and the passwords saved in its browsers.</p></div>
+<p>Do this first:</p>
+<ol>
+<li>Copy your files to a second drive or an online storage: documents, pictures, music, downloads, what lies on the desktop, game saves. The install stick cannot hold them, it is erased as well.</li>
+<li>Save your browser's bookmarks and passwords: sign in to the browser's sync, or export them.</li>
+<li>Make sure you can sign in to your accounts from another device, for example your phone.</li>
+<li>Without a network cable: write down your Wi-Fi name and password. The installer asks for them.</li>
+<li>If you may want Windows back, make a Windows install stick now (Microsoft offers a tool for it) on another stick. PuzzleOS cannot bring Windows back.</li>
+<li>Open this handbook on your phone or on another computer. You cannot read it on the computer you are installing on.</li>
+</ol>
+<p>Words used below: the <strong>ISO</strong> is the one file that contains the installer. <strong>UEFI</strong> is the start-up software built into today's computers (older ones have BIOS). <strong>Secure Boot</strong> is its setting that starts only signed software.</p>
+<h2 id="what-you-need">What you need</h2>
+<div class="table"><table><thead><tr><th>Thing</th><th>Requirement</th></tr></thead><tbody>
+<tr><td>Computer</td><td>64-bit PC (x86-64) that starts in UEFI mode. Old BIOS-only machines are not supported.</td></tr>
+<tr><td>Disk</td><td>A disk of at least 24 GB. The installer does not list smaller ones.</td></tr>
+<tr><td>Internet</td><td>Needed during the install: the system is downloaded then, about 3.5 GB. Cable or Wi-Fi.</td></tr>
+<tr><td>USB stick</td><td>Any stick that holds the ISO (1.2 GB). It is erased when you write the ISO to it.</td></tr>
+<tr><td>Time</td><td>About 15 minutes in a virtual machine on a fast connection. A real computer and a slow line take longer.</td></tr>
+<tr><td>Memory</td><td>4 GB or more. It started in a virtual machine with 2.4 GB, but a browser needs room too. Used so far with 7 GB.</td></tr>
+</tbody></table></div>
+<p>To check a computer that runs Windows: press the Windows key and R, type <code>msinfo32</code> and press Enter. "System Type" must say x64, and "BIOS Mode" must say UEFI. If "BIOS Mode" says Legacy, do not go on; look in the computer's firmware settings for a UEFI mode first.</p>
+<p>How the numbers were found:</p>
+<ul>
+<li>The ISO is 1.2 GB. The download during the install is about 3.5 GB (the installer reads the exact size from the server and shows it).</li>
+<li>An install in a virtual machine took about 15 minutes.</li>
+<li>The 24 GB limit is in the installer (<code>MIN_DISK_GIB = 24</code>, counted in GiB, so about 25.8 GB).</li>
+<li>Nobody has used it on a real computer with less memory than 7 GB yet, so 4 GB is an estimate: the desktop alone uses 1.3 to 1.4 GB. See <a href="memory-and-battery.html">Memory, swap and battery</a>.</li>
+</ul>
+<h2 id="what-the-installer-does-to-the-disk">What the installer does to the disk</h2>
+<p>It always uses the whole disk and always makes the same layout. A disk is divided into parts called partitions:</p>
+<div class="table"><table><thead><tr><th>Partition</th><th>Size</th><th>File system</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>1, "EFI"</td><td>600 MiB</td><td>FAT32</td><td>boot files for UEFI</td></tr>
+<tr><td>2, "boot"</td><td>2 GiB</td><td>ext4</td><td>kernel and boot menu</td></tr>
+<tr><td>3, "root" or "luks"</td><td>the rest</td><td>btrfs (inside LUKS2 if you choose encryption)</td><td>the system and your files</td></tr>
+</tbody></table></div>
+<p>On the btrfs partition it makes two subvolumes: <code>root</code> (the system) and <code>home</code> (your files, mounted at <code>/var/home</code>). Put needs that separate <code>home</code> subvolume. See <a href="put.html">Getting files back with Put</a>.</p>
+<p>If you choose encryption, only the third partition is encrypted. The 2 GiB boot partition and the EFI partition stay readable, because the computer must read the kernel before it can ask for the passphrase.</p>
+<h2 id="what-is-not-offered">What is not offered</h2>
+<ul>
+<li>Choosing partitions yourself, keeping a second system, or keeping the old home folder.</li>
+<li>A recovery key for the disk passphrase (the password of an encrypted disk). If you forget it, the files are gone.</li>
+<li>Choosing a different desktop or set of programs during the install. The installer installs PuzzleOS Base. You can make other systems afterwards, see <a href="pieces.html#the-puzzle-menu">the puzzle menu</a>.</li>
+</ul>
+<h2 id="what-has-been-tested">What has been tested</h2>
+<div class="table"><table><thead><tr><th>Thing</th><th>State</th></tr></thead><tbody>
+<tr><td>Installed system on a real laptop (HP)</td><td>Works. That laptop was installed with an earlier graphical installer.</td></tr>
+<tr><td>The console installer in virtual machines</td><td>Works, also with disk encryption.</td></tr>
+<tr><td>The console installer on a real computer</td><td>Not tested yet.</td></tr>
+<tr><td>Wi-Fi inside the installer on real hardware</td><td>Not tested yet.</td></tr>
+<tr><td>Secure Boot with the installed system</td><td>Works on one HP laptop.</td></tr>
+<tr><td>Secure Boot with the ISO</td><td>Works in a virtual machine.</td></tr>
+<tr><td>Ventoy sticks</td><td>Work only with Secure Boot off, or after you approve Ventoy's own key.</td></tr>
+<tr><td>NVIDIA graphics with Secure Boot</td><td>Not tested.</td></tr>
+</tbody></table></div>
+<p>If your case is in the "not tested" rows, expect to find problems and report them.</p>
+<h2 id="download-the-iso-and-make-the-stick">Download the ISO and make the stick</h2>
+<ol>
+<li>Open the releases page: <a href="https://github.com/wasselnl77-hash/puzzleos/releases">https://github.com/wasselnl77-hash/puzzleos/releases</a> . Under the newest release, download the file that ends in <code>.iso</code>. It does not matter much if you have an older one: the installer always downloads the newest released system.</li>
+<li>Optional, to check the download: get the <code>.sha256</code> file next to it. On Windows open the Command Prompt, type <code>cd Downloads</code>, then the line below with your file's name. The long number it prints must be the same as the one in the <code>.sha256</code> file (open that with Notepad).
+<pre><code>certutil -hashfile puzzleos-0.5-x86_64.iso SHA256</code></pre></li>
+<li>Write the ISO to a USB stick. <strong>This erases the stick.</strong> On Windows and macOS, use Fedora Media Writer (<a href="https://github.com/FedoraQt/MediaWriter/releases">https://github.com/FedoraQt/MediaWriter/releases</a>): choose the option to use a file you already have, pick the ISO, pick your stick, start writing. Wait until it says it has finished. Copying the file like a normal document does not work. The exception is a stick that has Ventoy, with the Secure Boot limits above.</li>
+<li>If the computer has Windows with BitLocker or device encryption (Windows' own disk encryption) and you want to look around before you erase it, save the recovery key first. Windows can ask for it after a change in the firmware settings.</li>
+<li>Unplug every other USB drive, also the one with your copied files, so that you cannot choose the wrong disk later.</li>
+<li>Start the computer from the stick. From Windows: hold Shift while you click Restart, then choose "Use a device" and the stick. If that choice is missing, switch the computer off, switch it on and press the boot menu key again and again; it depends on the maker, often F9, F12 or Esc.</li>
+</ol>
+<p>You should see a short menu whose first line is <code>PuzzleOS console</code>. It starts by itself after 5 seconds. If Windows starts instead, or you see an error, see <a href="troubleshooting.html#the-computer-does-not-boot-from-the-stick">The computer does not boot from the stick</a>.</p>
+<p>Then go on with <a href="install.html">Install PuzzleOS, screen by screen</a>.</p>
+<h2 id="if-you-already-run-another-fedora-atomic-system">If you already run another Fedora atomic system</h2>
+<p>You do not need the ISO. See <a href="updates.html#switching-from-another-fedora-atomic-system">Updates and going back</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="features.html">&larr; What it has, and what it does not have</a><a class="next" href="install.html">Install PuzzleOS, screen by screen</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/before-you-install.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

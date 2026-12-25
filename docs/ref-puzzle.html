@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>puzzle (the console ISO) - PuzzleOS</title>
+<meta name="description" content="puzzle (the console ISO) - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="puzzle-the-console-iso">puzzle (the console ISO)</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#what-runs-before-the-screens">What runs before the screens</a></li><li><a href="#the-screens">The screens</a></li><li><a href="#the-disk-layout">The disk layout</a></li><li><a href="#what-the-install-does-step-by-step">What the install does, step by step</a></li><li><a href="#what-is-written-into-the-new-system">What is written into the new system</a></li><li><a href="#the-log">The log</a></li><li><a href="#messages-and-what-to-do">Messages and what to do</a></li><li><a href="#puzzle-wifi">puzzle wifi</a></li><li><a href="#dry-run">Dry run</a></li><li><a href="#the-console-iso">The console ISO</a></li><li><a href="#exit-codes">Exit codes</a></li></ul></details>
+<p><code>puzzle</code> is the program on the PuzzleOS console ISO. It installs PuzzleOS onto a disk and connects to Wi-Fi. This page lists every command and option, every screen, the exact disk layout it makes, the kernel arguments, what it writes into the new system, the log file and every message with what to do about it. The guide is <a href="install.html">Install PuzzleOS, screen by screen</a>.</p>
+<p>This <code>puzzle</code> exists only on the console ISO; the code is in <code>console_files/</code>. An installed system has another program of the same name with <code>share</code> and <code>get</code>, see <a href="ref-share.html">Share: the file format and the commands</a>.</p>
+<div class="warn"><p><strong>Careful:</strong> <code>puzzle install base</code> erases the whole disk you pick. It asks you to type the disk's name first. Nothing on that disk can be brought back. Everything on other disks stays as it is.</p></div>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>puzzle help
+puzzle wifi
+puzzle install
+puzzle install manual
+puzzle install base [--dry-run] [--image REF]</code></pre>
+<div class="table"><table><thead><tr><th>Command</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>puzzle</code>, <code>puzzle help</code>, <code>puzzle -h</code>, <code>puzzle --help</code></td><td>Print the help text. Exit code 0.</td></tr>
+<tr><td><code>puzzle install base</code></td><td>The guided installer (screens, below).</td></tr>
+<tr><td><code>puzzle install</code></td><td>Prints the steps of the manual installation, in order. Exit code 0. Installs nothing. The steps are the programs of <a href="ref-install-by-hand.html">Install by hand</a>.</td></tr>
+<tr><td><code>puzzle install manual</code></td><td>Enters the mode where nothing is done for you: the console rejects every image, stops NetworkManager, and the helpers refuse. Needs root, only on the stick. <a href="install-manual.html">Install manual</a>.</td></tr>
+<tr><td><code>puzzle wifi</code></td><td>Connect to a Wi-Fi network without the installer.</td></tr>
+</tbody></table></div>
+<p><code>puzzle install</code> and <code>puzzle install base</code> leave the manual mode: the console's own policy and NetworkManager come back. <code>base</code> always puts the console's policy back before it looks at it, so it never runs with one somebody wrote.</p>
+<h3 id="options-of-puzzle-install-base">Options of <code>puzzle install base</code></h3>
+<ul>
+<li><code>--dry-run</code>: walks through every screen and "runs" the plan without executing anything. For testing the installer itself. See <a href="#dry-run">Dry run</a>.</li>
+<li><code>--image REF</code>: <strong>for testing only.</strong> Installs the image REF instead of <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>, <strong>without the signature check</strong>. The installed system will then update from REF.</li>
+</ul>
+<p>Both are left out of the help text on purpose: the normal way is <code>puzzle install base</code> alone.</p>
+<p>With <code>--image</code>, the installer prints a warning and waits 4 seconds (0 in a dry run):</p>
+<pre><code>WARNING: --image is for testing. REF is NOT checked against the PuzzleOS signature.
+The installed system will update from this image, not from the official one.</code></pre>
+<p>The first screen then also says "WARNING: test mode". REF must look like <code>registry/path</code> or <code>registry/path:tag</code>: lower-case start, only letters, digits, <code>.</code>, <code>_</code>, <code>/</code>, <code>-</code>, no spaces, no leading dash. If <code>--image</code> is the last word, it has no value and <code>Unknown option: --image</code> is printed.</p>
+<h2 id="what-runs-before-the-screens">What runs before the screens</h2>
+<ol>
+<li>Unless <code>--dry-run</code>, you must be root (you are, on the console). Otherwise: <code>Please run this as root (you are root on the PuzzleOS console).</code> Exit code 1.</li>
+<li>Unless <code>--image</code> or <code>--dry-run</code>, the container policy of the ISO must demand a signature for the official image. If it does not, <code>Refusing to install: this console image has no signature rule for IMAGE. That means it was built without the PuzzleOS key. Nothing was changed.</code> Exit code 1.</li>
+</ol>
+<h2 id="the-screens">The screens</h2>
+<p>Keys on every screen: <strong>Up/Down</strong> (or <code>k</code>/<code>j</code>) move, <strong>Enter</strong> chooses, <strong>Esc</strong> goes one step back, <strong>PgUp/PgDn</strong>, <strong>Home/End</strong> jump, a letter jumps to the next entry that starts with it. In text fields, <strong>Ctrl-U</strong> clears the line. Text fields accept only printable ASCII characters (space to <code>~</code>); an accented letter is refused with a message. The screen is made for an 80 by 25 console.</p>
+<p>The order is fixed. The header shows "step N of 10". If the computer is already online, the network step shows no screen, but it is still counted.</p>
+<div class="table"><table><thead><tr><th>Step</th><th>Screen</th><th>What it asks</th><th>Default</th></tr></thead><tbody>
+<tr><td>1</td><td>Hello</td><td>Nothing. Says what is coming.</td><td></td></tr>
+<tr><td>2</td><td>Language</td><td>The language of the system.</td><td>English (United States)</td></tr>
+<tr><td>3</td><td>Keyboard</td><td>Your keyboard, applied at once with <code>loadkeys</code>.</td><td>the one that fits the language</td></tr>
+<tr><td>4</td><td>Network</td><td>Only if the computer cannot reach <code>ghcr.io:443</code>. Connect to Wi-Fi, check the cable again, or skip.</td><td></td></tr>
+<tr><td>5</td><td>Where should PuzzleOS go?</td><td>The disk. Then you type its name to confirm erasing it.</td><td>first disk</td></tr>
+<tr><td>6</td><td>Encrypt the disk?</td><td>No or yes (LUKS2). With yes: a passphrase, typed twice.</td><td>No</td></tr>
+<tr><td>7</td><td>Time zone</td><td>Region, then city.</td><td>the one that fits the language</td></tr>
+<tr><td>8</td><td>Your account</td><td>User name, password (twice), computer name.</td><td>computer name <code>puzzleos</code></td></tr>
+<tr><td>9</td><td>Ready to install</td><td>A summary. "Install PuzzleOS now" or "Go back and change something".</td><td></td></tr>
+<tr><td>10</td><td>Installing PuzzleOS</td><td>A progress bar. No questions.</td><td></td></tr>
+</tbody></table></div>
+<p>The language only moves the highlight in the keyboard and time zone lists, and only until you have chosen a keyboard. What you choose there is used as chosen.</p>
+<h3 id="keyboards">Keyboards</h3>
+<p>German (QWERTZ), US English, UK English, German (no dead keys), Swiss German, French (AZERTY), Spanish, Italian, Dutch, Polish, Portuguese, Portuguese (Brazil), Swedish, Norwegian, Danish, Finnish, Czech, Turkish, Russian.</p>
+<p>Each entry sets three things in the new system: the console keymap (<code>KEYMAP=</code> in <code>/etc/vconsole.conf</code>) and the X11/Plasma layout and variant.</p>
+<h3 id="languages">Languages</h3>
+<p>English (United States) <code>en_US.UTF-8</code>, English (United Kingdom) <code>en_GB.UTF-8</code>, Deutsch (Deutschland) <code>de_DE.UTF-8</code>, Deutsch (Schweiz) <code>de_CH.UTF-8</code>, Deutsch (Oesterreich) <code>de_AT.UTF-8</code>, Francais <code>fr_FR.UTF-8</code>, Espanol <code>es_ES.UTF-8</code>, Italiano <code>it_IT.UTF-8</code>, Nederlands <code>nl_NL.UTF-8</code>, Polski <code>pl_PL.UTF-8</code>, Portugues (Portugal) <code>pt_PT.UTF-8</code>, Portugues (Brasil) <code>pt_BR.UTF-8</code>, Svenska <code>sv_SE.UTF-8</code>, Turkce <code>tr_TR.UTF-8</code>. The value goes to <code>LANG=</code> in <code>/etc/locale.conf</code>.</p>
+<h3 id="the-disk-screen">The disk screen</h3>
+<p>Only disks that pass all of these are offered:</p>
+<ul>
+<li>a whole disk whose path is <code>/dev/vdX</code>, <code>/dev/sdX</code>, <code>/dev/xvdX</code>, <code>/dev/nvmeXnY</code> or <code>/dev/mmcblkX</code>,</li>
+<li>not read-only,</li>
+<li>nothing on it (or on its partitions) is mounted,</li>
+<li>not the stick PuzzleOS is running from (recognised by its mount points, an <code>iso9660</code> or <code>squashfs</code> file system, or the label <code>PuzzleOS-Console</code>),</li>
+<li>at least 24 GiB.</li>
+</ul>
+<p>Each disk is shown with its size and model, and the first five things on it (partitions and file systems), so you can tell it apart. To confirm, you type its short name (for example <code>nvme0n1</code>). A wrong name shows <code>That was not the name. Nothing was changed.</code> Esc goes back to the list.</p>
+<h3 id="input-rules">Input rules</h3>
+<ul>
+<li><strong>User name:</strong> lower-case letters, digits, <code>-</code> and <code>_</code>; starts with a letter or <code>_</code>; at most 32 characters; not a name the system uses: <code>root</code>, <code>daemon</code>, <code>bin</code>, <code>sys</code>, <code>sync</code>, <code>games</code>, <code>man</code>, <code>lp</code>, <code>mail</code>, <code>news</code>, <code>uucp</code>, <code>proxy</code>, <code>nobody</code>, <code>wheel</code>, <code>adm</code>, <code>sudo</code>, <code>polkit</code>, <code>sshd</code>, <code>systemd-network</code>, <code>systemd-resolve</code>, <code>dbus</code>, <code>gdm</code>, <code>sddm</code>.</li>
+<li><strong>Computer name:</strong> lower-case letters, digits and <code>-</code>; does not start or end with <code>-</code>; at most 63 characters.</li>
+<li><strong>Password and disk passphrase:</strong> at least 4 characters, no line break. Only ASCII characters can be typed.</li>
+</ul>
+<p>Messages: <code>Please type a user name.</code>, <code>The user name can have at most 32 characters.</code>, <code>Use only small letters a-z, digits, - and _, and start with a letter.</code>, <code>'NAME' is used by the system. Please pick another name.</code>, <code>Please type a computer name.</code>, <code>The computer name can have at most 63 characters.</code>, <code>Use only small letters, digits and -, and do not start or end with -.</code>, <code>The password needs at least 4 characters.</code>, <code>The two did not match. Try again.</code></p>
+<p>The account is a member of <code>wheel</code>, so it may use <code>sudo</code> (it asks for your password). There is no separate root login on the installed system.</p>
+<h2 id="the-disk-layout">The disk layout</h2>
+<p>Made by <code>sgdisk</code> (GPT). Sizes are exact.</p>
+<div class="table"><table><thead><tr><th>Partition</th><th>Size</th><th>Type code</th><th>Name</th><th>File system</th><th>Label</th><th>Mounted at</th></tr></thead><tbody>
+<tr><td>1</td><td>600 MiB</td><td><code>ef00</code> (EFI system)</td><td><code>EFI</code></td><td>FAT32</td><td><code>EFI</code></td><td><code>/boot/efi</code></td></tr>
+<tr><td>2</td><td>2 GiB</td><td><code>8300</code> (Linux)</td><td><code>boot</code></td><td>ext4</td><td><code>boot</code></td><td><code>/boot</code></td></tr>
+<tr><td>3</td><td>the rest</td><td><code>8300</code>, name <code>root</code> (with encryption: <code>8309</code>, name <code>luks</code>)</td><td></td><td>btrfs</td><td><code>puzzleos</code></td><td>see below</td></tr>
+</tbody></table></div>
+<p>Partition names follow the disk: <code>/dev/nvme0n1p3</code> for NVMe and MMC disks (names ending in a digit), <code>/dev/sda3</code> otherwise. With encryption, partition 3 holds a LUKS2 container, opened as <code>/dev/mapper/puzzleroot</code>, and the btrfs file system is inside it.</p>
+<p>The btrfs file system is made with compression <code>zstd:1</code>. Subvolumes:</p>
+<div class="table"><table><thead><tr><th>Subvolume</th><th>Mounted at</th><th>Mount options</th></tr></thead><tbody>
+<tr><td><code>root</code></td><td><code>/</code></td><td><code>subvol=root,compress=zstd:1</code></td></tr>
+<tr><td><code>home</code></td><td><code>/var/home</code></td><td><code>subvol=home,compress=zstd:1</code> (an <code>/etc/fstab</code> line)</td></tr>
+<tr><td><code>_installtmp</code></td><td>nowhere, only during the install</td><td>Holds the downloaded image. Deleted at the end.</td></tr>
+</tbody></table></div>
+<p><code>/var/home</code> being its own subvolume is what Put needs (see <a href="ref-put.html">put</a>). Everything else, including <code>/var</code>, lives inside <code>root</code>.</p>
+<h2 id="what-the-install-does-step-by-step">What the install does, step by step</h2>
+<p>Shown as the names on the progress screen, with the programs behind them. Each step must succeed, except where marked.</p>
+<p>Before the list below, <strong>Checking the computer</strong>: <code>test -d /sys/firmware/efi</code>. Without UEFI nothing is written. Right before the first write (step 2) the chosen disk is compared with what you confirmed (name, size, model, serial number, partitions); if it differs, nothing is written.</p>
+<ol>
+<li><strong>Checking that PuzzleOS can be downloaded</strong>: <code>/usr/lib/puzzle/check-image.sh IMAGE signed</code> (or <code>any</code> with <code>--image</code>). It asks the registry with <code>skopeo inspect</code> (3 retries). It also reads the size for the progress bar. For the official image it also checks that a signature object exists next to the image (the tag <code>sha256-DIGEST.sig</code>). <strong>Nothing is erased before this succeeds.</strong> The signature itself is verified later, when the image is downloaded.</li>
+<li><strong>Preparing the disk</strong>: <code>wipefs --all --force DISK</code>.</li>
+<li><strong>Partitioning the disk</strong>: <code>sgdisk --zap-all --clear</code> and the three partitions; then <code>partprobe</code> and <code>udevadm settle</code> (may fail); then <code>wipefs</code> on the three partitions, for headers of an earlier system.</li>
+<li><strong>Formatting the boot partitions</strong>: <code>mkfs.fat -F 32 -n EFI</code>, <code>mkfs.ext4 -F -q -L boot</code>.</li>
+<li><strong>Encrypting / Unlocking the disk</strong> (only with encryption): <code>cryptsetup luksFormat --type luks2 --batch-mode --key-file -</code>, then <code>cryptsetup open</code>. The passphrase goes in on standard input.</li>
+<li><strong>Creating the file system</strong>: <code>mkfs.btrfs --force --label puzzleos</code>, reads the UUIDs with <code>blkid</code>, mounts the top level at <code>/mnt/puzzle-top</code>, creates the subvolumes.</li>
+<li><strong>Mounting the new system</strong>: <code>root</code> at <code>/mnt/puzzle-target</code>, then <code>/boot</code> and <code>/boot/efi</code>. The scratch subvolume is bind-mounted over <code>/var/lib/containers</code>, so the image goes to the new disk and not into memory.</li>
+<li><strong>Downloading PuzzleOS</strong>: <code>podman pull docker://IMAGE</code>. Podman checks the signature of <code>:latest</code> here, against the policy of the ISO. This and the next step are 40 shares of the progress bar each; all other steps 1 each. If less than 2 MB were received or written in 120 seconds, or podman fails, it is started again after 20 seconds, up to 10 times in all. Podman keeps the parts it already has. The screen then shows <code>Connection lost, try 2 of 10</code>.</li>
+<li><strong>Installing PuzzleOS</strong>: the scratch subvolume is also bind-mounted over <code>/var/tmp</code> for this step. A privileged container of the image runs <code>bootc install to-filesystem</code> (details below). <strong>Installing the boot loader</strong>: the same kind of container runs <code>bootupctl backend install --write-uuid</code>, which writes to the mounted EFI partition only; <code>test</code> then checks the files.</li>
+<li><strong>Setting up your account</strong>: mounts the <code>home</code> subvolume at <code>/var/home</code> of the new system, makes the password hash with <code>openssl passwd -6 -stdin</code>, then runs <code>post-install.sh</code> inside the image with no network.</li>
+<li><strong>Finishing</strong>: <code>sync</code>, unmount, delete the scratch subvolume (may fail without stopping), unmount everything, close the LUKS container.</li>
+<li><strong>Adding the start entry</strong>: <code>efibootmgr --create</code>, a firmware entry named PuzzleOS. No other entry is removed.</li>
+</ol>
+<p>Then: "PuzzleOS is installed. Remove the USB stick now, then press Enter." Enter restarts the computer: the kernel is asked directly, because with the stick pulled no program can be started from it.</p>
+<h3 id="bootc-install-and-the-kernel-arguments"><code>bootc install</code> and the kernel arguments</h3>
+<p>The command is <code>bootc install to-filesystem</code> with <code>--bootloader none</code> (else <code>bootc</code> would delete every firmware entry named <code>Fedora</code>, also another disk's), <code>--skip-finalize</code>, <code>--root-mount-spec UUID=&lt;btrfs uuid&gt;</code> and, for the official image, <code>--target-imgref ghcr.io/wasselnl77-hash/puzzleos:latest --enforce-container-sigpolicy</code>. With <code>--image</code>, the target is REF and the policy is not enforced.</p>
+<p>The kernel command line of the installed system has these arguments added by the installer (on top of <code>rhgb quiet</code> from the image):</p>
+<div class="table"><table><thead><tr><th>Argument</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>rootflags=subvol=root,compress=zstd:1</code></td><td>Mounts the <code>root</code> subvolume (see below).</td></tr>
+<tr><td><code>vconsole.keymap=KEYMAP</code></td><td>The disk passphrase prompt is typed with the keyboard you chose.</td></tr>
+<tr><td><code>vconsole.xkb_layout=LAYOUT</code></td><td>The same for the graphical passphrase screen.</td></tr>
+<tr><td><code>vconsole.xkb_variant=VARIANT</code></td><td>Only if the keyboard has a variant (German, no dead keys).</td></tr>
+<tr><td><code>rd.luks.uuid=UUID</code></td><td>Only with encryption: which partition to unlock.</td></tr>
+</tbody></table></div>
+<p>Without <code>rootflags</code>, the start-up code mounts the top of the btrfs, finds no system there and stops at an emergency shell (seen in the first test boot).</p>
+<p>The installed system follows <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>, and accepts that tag only with the PuzzleOS signature. See <a href="ref-versions.html">Versions and channels</a>.</p>
+<h2 id="what-is-written-into-the-new-system">What is written into the new system</h2>
+<p>By <code>post-install.sh</code>, inside the new system's <code>/etc</code> (the deployment's own copy) and <code>/var</code>:</p>
+<div class="table"><table><thead><tr><th>Path</th><th>Content</th></tr></thead><tbody>
+<tr><td><code>/etc/hostname</code></td><td>The computer name.</td></tr>
+<tr><td><code>/etc/locale.conf</code></td><td><code>LANG=</code> the language.</td></tr>
+<tr><td><code>/etc/vconsole.conf</code></td><td><code>KEYMAP=</code> the console keymap.</td></tr>
+<tr><td><code>/etc/localtime</code></td><td>Symbolic link to the chosen time zone.</td></tr>
+<tr><td><code>/etc/X11/xorg.conf.d/00-keyboard.conf</code></td><td><code>XkbLayout</code> and <code>XkbVariant</code>.</td></tr>
+<tr><td><code>/etc/xdg/kxkbrc</code></td><td>The Plasma keyboard layout (<code>LayoutList</code>, <code>VariantList</code>, <code>Use=true</code>).</td></tr>
+<tr><td><code>/etc/plasma-setup-done</code></td><td>An empty file: Plasma's first-run wizard would ask for a user again.</td></tr>
+<tr><td><code>/etc/fstab</code></td><td>The line for <code>/var/home</code>.</td></tr>
+<tr><td><code>/etc/crypttab</code></td><td>With encryption: <code>luks-UUID UUID=UUID none discard</code>.</td></tr>
+<tr><td>the user</td><td><code>useradd</code> with home <code>/var/home/USER</code>, group <code>wheel</code>, shell <code>/bin/bash</code>; password hash by <code>chpasswd -e</code>.</td></tr>
+<tr><td><code>/var/home/USER/</code></td><td>Copy of <code>/etc/skel</code>, owned by the user, mode 700.</td></tr>
+<tr><td>SELinux labels</td><td><code>setfiles</code> on <code>/etc</code> and on the home folder.</td></tr>
+</tbody></table></div>
+<p>The group <code>wheel</code> is created with id 10 if the image lacks it.</p>
+<p>The password is never on a command line, in the environment or in the log. It is passed on standard input, as a hash. The boot entry file is written by <code>bootc install</code>, the boot loader by <code>bootupctl</code>, the firmware entry by <code>efibootmgr</code>.</p>
+<h2 id="the-log">The log</h2>
+<p><code>/var/log/puzzle-install.log</code>, mode 0600. For every step it lists the command (<code>$ ...</code>), the output, and <code>-&gt; exit N</code>. Secret steps are marked <code>(secret input)</code> and have no input or output in the log. The console ISO lives in memory: <strong>the log is gone after the restart.</strong> If something failed, copy it to a stick before you restart.</p>
+<h2 id="messages-and-what-to-do">Messages and what to do</h2>
+<p>Before the disk is touched:</p>
+<ul>
+<li><code>PuzzleOS could not be reached. Is the internet connection working? Nothing was changed on your disk.</code> The registry did not answer. Check the connection (<code>puzzle wifi</code>, or a cable) and run <code>puzzle install base</code> again.</li>
+<li><code>unexpected answer from the server: X. Nothing was changed on your disk.</code> The registry answered with something that is not an image digest. Try again later.</li>
+<li><code>The current PuzzleOS release is not signed, so it will not be installed. Nothing was changed on your disk.</code> There is no signature next to <code>:latest</code>. Do not force it; report it (see <a href="contributing.html">Contributing</a>).</li>
+<li><code>I found no disk I may install to (needs at least 24 GB, not the stick you booted from). Nothing was changed.</code> No disk passes the rules above. Unmount a disk that is in use, or use a bigger one.</li>
+</ul>
+<p>These three come up on the screen "Nothing was installed", and your disk was not touched. The same screen shows if the computer was not started in UEFI mode or the chosen disk changed. <strong>Installed, without a start entry</strong> means the system is complete and only the firmware refused the entry.</p>
+<p>On the network screen:</p>
+<ul>
+<li><code>Still no connection. Is the cable plugged in?</code> The check to <code>ghcr.io:443</code> failed.</li>
+<li><code>No Wi-Fi card found. Plug in a network cable, then choose 'check again'.</code> NetworkManager lists no Wi-Fi device.</li>
+<li><code>No Wi-Fi networks found. Move closer to the router and try again.</code> The scan found nothing.</li>
+<li><code>Connected to Wi-Fi but no internet. Try another network.</code> The Wi-Fi works, <code>ghcr.io</code> does not (the login page of a hotel network, for example).</li>
+</ul>
+<p>During the install:</p>
+<ul>
+<li><code>The installation stopped</code>, then <code>STEP failed (exit code N)</code> and the last lines of output. A step failed. The installer lets go of the disk so it is offered again, but the disk you chose is already changed. Read the output, copy the log (below) if you want to report it, then run <code>puzzle install base</code> again.</li>
+</ul>
+<p>On the command line:</p>
+<ul>
+<li><code>Unknown: puzzle install X</code> and <code>Unknown option: X</code>: a typo. Exit code 2.</li>
+<li><code>puzzle: unknown command 'X'.</code> followed by a pointer to <code>puzzle help</code>: a typo. Exit code 2.</li>
+</ul>
+<p>If a step fails after step 2, the disk has no usable system until a new install works. Nothing on other disks is touched.</p>
+<h2 id="puzzle-wifi">puzzle wifi</h2>
+<p>Connects to a Wi-Fi network from the command line, without the installer.</p>
+<ol>
+<li>If the computer is already online, it says <code>You are already online.</code> and goes on.</li>
+<li>It finds the Wi-Fi card and scans. If there is none: <code>No Wi-Fi card found.</code>; if no network: <code>No networks found.</code>; exit code 1 for both.</li>
+<li>It lists the networks, strongest first, one line each: number, name, signal in percent, and the security type. Type the number at <code>Number of your network:</code>. Anything else prints <code>Cancelled.</code>, exit code 1.</li>
+<li>For a protected network, <code>Password (nothing is shown):</code>.</li>
+<li>It writes a NetworkManager connection file <code>/etc/NetworkManager/system-connections/puzzle-NAME.nmconnection</code> (mode 0600, in memory on the ISO) and brings it up. <code>Connected.</code> and exit code 0, or <code>Could not connect. Is the password right?</code>, the file is removed again, and exit code 1.</li>
+</ol>
+<p>The password is never on a command line. WPA and WPA2 personal networks and WPA3 (SAE) work. Networks that need a user name (WPA enterprise) are not supported.</p>
+<h2 id="dry-run">Dry run</h2>
+<p><code>puzzle install base --dry-run</code> shows every screen and runs the progress bar with a fake runner that executes nothing and prints <code>(dry run) COMMAND</code> for each step. It needs no root. The reboot at the end is skipped.</p>
+<p>It is not completely harmless:</p>
+<ul>
+<li>Choosing a keyboard still runs <code>loadkeys</code>, which changes the keymap of the console you are on.</li>
+<li>If you pick a Wi-Fi network on the network screen, the connection is really made.</li>
+<li>The disk list is the real one. (Tests set <code>PUZZLE_LSBLK_JSON=FILE</code> to a saved <code>lsblk -J -b</code> output to use fake disks.)</li>
+</ul>
+<p><code>PUZZLE_FORCE_ONLINE=1</code> makes the network check say "online" without testing. Both variables are for tests.</p>
+<h2 id="the-console-iso">The console ISO</h2>
+<ul>
+<li><strong>Built by</strong> the workflow <em>Build console ISO</em> (see <a href="build.html">Building</a>), from <code>quay.io/fedora/fedora-bootc:45</code>.</li>
+<li><strong>Name:</strong> <code>puzzleos-console-x86_64.iso</code> and a <code>.sha256</code> file.</li>
+<li><strong>Size:</strong> about 1.2 GB. The system it installs (about 3.5 GB) is downloaded during the install.</li>
+<li><strong>Boot menu</strong>, timeout 5 seconds: <code>PuzzleOS console</code>, <code>PuzzleOS console (also on the serial port)</code> and <code>PuzzleOS console (safe graphics mode)</code> (adds <code>nomodeset</code>).</li>
+<li><strong>Login:</strong> automatic as root on the first console and on the serial port. The root password is empty.</li>
+<li><strong>Kernel arguments:</strong> <code>root=live:CDLABEL=PuzzleOS-Console enforcing=0 rd.live.image rd.live.overlay.overlayfs=1</code>. SELinux is permissive on the ISO only.</li>
+<li><strong>Packages for the job:</strong> NetworkManager with Wi-Fi, btrfs-progs, cryptsetup, dosfstools, e2fsprogs, gdisk, parted, skopeo, podman, bootc, efibootmgr, openssl, jq, policycoreutils, kbd, nano, vim-minimal, python3 and the firmware of common Wi-Fi cards.</li>
+<li><strong>Not on it:</strong> a desktop, an updater (<code>bootc-fetch-apply-updates</code> is masked), SSH.</li>
+</ul>
+<p>The first screen is printed by <code>/etc/profile.d/puzzleos-console.sh</code>: the logo and the three commands. The prompt is <code>root@puzzleos ~ #</code>. The installer needs the classic text console, so the ISO removes <code>kmscon</code> (it broke automatic login and <code>loadkeys</code>).</p>
+<p>Tested in a virtual machine with Secure Boot, including an encrypted install. An install of the signed <code>latest</code> was tested too, also with the network cut in the middle. Not tested: Wi-Fi, real disks. See <a href="known-problems.html">Known problems</a>.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Help, the list of manual steps, a made Wi-Fi connection, or a normal end of the installer.</td></tr>
+<tr><td>1</td><td>Not root; no signature rule; <code>puzzle wifi</code> failed or was cancelled; the installer stopped with an error.</td></tr>
+<tr><td>2</td><td>Unknown command, subcommand or option.</td></tr>
+<tr><td>130</td><td>Ctrl-C.</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-share.html">&larr; Share: the file format and the commands</a><a class="next" href="ref-install-by-hand.html">Install by hand: commands and diagnostics</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-puzzle.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

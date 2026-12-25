@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Wallpaper, colours and the terminal - PuzzleOS</title>
+<meta name="description" content="Wallpaper, colours and the terminal - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="wallpaper-colours-and-the-terminal">Wallpaper, colours and the terminal</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#wallpaper">Wallpaper</a></li><li><a href="#colours">Colours</a></li><li><a href="#the-terminal-kitty">The terminal: kitty</a></li><li><a href="#fastfetch">fastfetch</a></li></ul></details>
+<p>This page covers the wallpaper (static and animated), the colours, and the kitty terminal: its defaults and its shortcuts. For the panel, see <a href="desktop.html">The desktop</a>.</p>
+<h2 id="wallpaper">Wallpaper</h2>
+<p>The default is <strong>PuzzleOS Facets</strong>: a low-poly mesh of triangles from purple to magenta. It is a PNG of 3840 by 2160 pixels, used for the desktop, the login screen and the lock screen.</p>
+<p>To change it: right-click the desktop, choose <strong>Desktop and Wallpaper</strong>, pick another picture and press <strong>Apply</strong>. The new picture shows at once.</p>
+<h3 id="the-animated-wallpaper">The animated wallpaper</h3>
+<p>There is an animated version of the same mesh: a colour wave slowly sweeps from left to right, then from top to bottom, in a calm loop. It is off by default.</p>
+<ol>
+<li>Right-click the desktop and choose <strong>Desktop and Wallpaper</strong>.</li>
+<li>Set <strong>Wallpaper type</strong> to <code>PuzzleOS Facets (animated)</code>.</li>
+<li>Press <strong>Apply</strong>.</li>
+</ol>
+<p>The colours start to move, slowly. To undo, set <strong>Wallpaper type</strong> back to the entry for a still picture.</p>
+<p>Two settings appear:</p>
+<div class="table"><table><thead><tr><th>Setting</th><th>Default</th><th>Range</th></tr></thead><tbody>
+<tr><td>Seconds per full loop</td><td>90</td><td>20 to 600</td></tr>
+<tr><td>Pause while a window is maximized or full screen</td><td>on</td><td>on or off</td></tr>
+</tbody></table></div>
+<p>It is drawn by the graphics processor, so it costs power on a laptop; the pause option lets it rest when a maximized or full-screen window hides it. It has not been tested on real hardware (see <a href="testing.html">Testing</a>), and its effect on battery was not measured.</p>
+<h2 id="colours">Colours</h2>
+<p>PuzzleOS sets these defaults for new users:</p>
+<ul>
+<li>colour scheme <strong>Breeze Dark</strong>, icons Breeze Dark, window decoration Breeze, cursor Breeze;</li>
+<li>the accent colour <strong><code>#9a4fcf</code></strong> (154, 79, 207): the purple used for lit tiles, selections and the active tab in kitty;</li>
+<li>the Plasma theme <code>puzzleos</code>: Breeze Dark colours with a flat panel without outline or shadow.</li>
+</ul>
+<p>PuzzleOS has no accent picker of its own. System Settings still has its usual colour pages; whether changing the accent there looks right with the PuzzleOS theme was not tested. Quick Settings uses a fixed purple, so it does not follow a changed accent.</p>
+<h2 id="the-terminal-kitty">The terminal: kitty</h2>
+<p>A terminal is a window where you type commands. <strong>kitty</strong> is pinned in the panel; Konsole is installed too. Open kitty from the panel or the menu.</p>
+<p>To copy and paste in kitty, use <strong>Ctrl+Shift+C</strong> and <strong>Ctrl+Shift+V</strong>. Ctrl+C and Ctrl+V are not copy and paste there: they go to the program (Ctrl+C usually stops it).</p>
+<p>kitty reads <code>/etc/xdg/kitty/kitty.conf</code> (the PuzzleOS defaults). <strong>Your own <code>~/.config/kitty/kitty.conf</code> replaces it completely</strong>, it does not add to it. To start from the PuzzleOS defaults and change them:</p>
+<pre><code>mkdir -p ~/.config/kitty &amp;&amp; cp /etc/xdg/kitty/kitty.conf ~/.config/kitty/</code></pre>
+<p>It prints nothing. A file of your own that is already there is overwritten without a question.</p>
+<h3 id="what-the-puzzleos-config-sets">What the PuzzleOS config sets</h3>
+<div class="table"><table><thead><tr><th></th><th>Setting</th></tr></thead><tbody>
+<tr><td><strong>Font</strong></td><td>JetBrains Mono, size 11; ligatures turn off at the cursor</td></tr>
+<tr><td><strong>Window</strong></td><td>padding 10 by 12 pixels, starts 100 columns by 30 rows and remembers the size, closing never asks for confirmation</td></tr>
+<tr><td><strong>Bell</strong></td><td>no sound, no visual flash</td></tr>
+<tr><td><strong>Cursor</strong></td><td>thin beam, blinks every 0.6 s and stops blinking after 15 s</td></tr>
+<tr><td><strong>Tabs</strong></td><td>bar at the top, slanted "powerline" style, titles like <code>1: title</code>, the active tab in bold</td></tr>
+<tr><td><strong>Colours</strong></td><td>dark background <code>#1b1d20</code>, text <code>#e6e4ea</code>, selection and active tab in the accent purple</td></tr>
+</tbody></table></div>
+<p>The config contains no key mappings. So <strong>every shortcut is a kitty default</strong>. In kitty the default modifier ("kitty_mod") is Ctrl+Shift. These were read from the installed kitty 0.48.2:</p>
+<div class="table"><table><thead><tr><th>Shortcut</th><th>Action</th></tr></thead><tbody>
+<tr><td>Ctrl+Shift+T</td><td>new tab</td></tr>
+<tr><td>Ctrl+Shift+Q</td><td>close tab</td></tr>
+<tr><td>Ctrl+Shift+Right, Ctrl+Shift+Left</td><td>next, previous tab</td></tr>
+<tr><td>Ctrl+Shift+Enter</td><td>new window (a split inside the tab)</td></tr>
+<tr><td>Ctrl+Shift+W</td><td>close window</td></tr>
+<tr><td>Ctrl+Shift+N</td><td>new OS window</td></tr>
+<tr><td>Ctrl+Shift+L</td><td>next layout</td></tr>
+<tr><td>Ctrl+Shift+C, Ctrl+Shift+V</td><td>copy, paste</td></tr>
+<tr><td>Ctrl+Shift+S</td><td>paste the selection</td></tr>
+<tr><td>Ctrl+Shift+Up, Ctrl+Shift+Down</td><td>scroll one line (also K and J)</td></tr>
+<tr><td>Ctrl+Shift+Page Up, Ctrl+Shift+Page Down</td><td>scroll one page</td></tr>
+<tr><td>Ctrl+Shift+H</td><td>show the scrollback in a pager</td></tr>
+<tr><td>Ctrl+Shift+Plus, Ctrl+Shift+Minus</td><td>bigger, smaller text</td></tr>
+<tr><td>Ctrl+Shift+Backspace</td><td>reset the text size</td></tr>
+<tr><td>Ctrl+Shift+E</td><td>open a URL with hints</td></tr>
+<tr><td>Ctrl+Shift+F11</td><td>full screen</td></tr>
+<tr><td>Ctrl+Shift+F2</td><td>edit <code>kitty.conf</code></td></tr>
+<tr><td>Ctrl+Shift+F5</td><td>reload <code>kitty.conf</code></td></tr>
+<tr><td>Ctrl+Shift+Delete</td><td>reset the terminal</td></tr>
+</tbody></table></div>
+<p>The full list is in the kitty documentation: <a href="https://sw.kovidgoyal.net/kitty/">https://sw.kovidgoyal.net/kitty/</a>.</p>
+<h2 id="fastfetch">fastfetch</h2>
+<p><code>fastfetch</code> prints the system data next to the P&gt; logo, in the purple colours. Its config (<code>/etc/xdg/fastfetch/config.jsonc</code>) lists system, kernel, desktop, the number of Flathub apps, shell, CPU, GPU, memory, disk use of <code>/var/home</code> and uptime. It does not run by itself. Your own <code>~/.config/fastfetch/config.jsonc</code> replaces it.</p>
+<p>If the system is open for changes with <code>pry</code>, an extra line <code>pried</code> shows <code>open: /usr is writable</code>. See <a href="pry.html">pry</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="keep-awake.html">&larr; Keep awake</a><a class="next" href="gaming.html">Games</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/look.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

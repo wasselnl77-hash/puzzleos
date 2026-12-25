@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>flpkg - PuzzleOS</title>
+<meta name="description" content="flpkg - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="flpkg">flpkg</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#sources">Sources</a></li><li><a href="#commands">Commands</a></li><li><a href="#options">Options</a></li><li><a href="#prompts">Prompts</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#files">Files</a></li><li><a href="#environment-variables">Environment variables</a></li><li><a href="#containers-and-the-system">Containers and the system</a></li><li><a href="#not-built">Not built</a></li></ul></details>
+<p><code>flpkg</code> installs, removes, updates and finds software from one command. This page lists every command, option, prompt, exit code and file of <code>flpkg</code>. The step-by-step guide is <a href="installing-software.html">Installing software</a>.</p>
+<p>It is one bash script, <code>/usr/bin/flpkg</code>, in the system image. It runs as you. It never uses <code>sudo</code> and never changes the system image.</p>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>flpkg install [--from=SOURCE] [--yes] NAME...
+flpkg remove  [--from=SOURCE] [--yes] NAME...
+flpkg upgrade
+flpkg search TEXT
+flpkg list
+flpkg help</code></pre>
+<p>Without a command, <code>flpkg</code> prints the help text and exits with 0.</p>
+<h2 id="sources">Sources</h2>
+<p>A source is a place software comes from. They are always tried in this order.</p>
+<div class="table"><table><thead><tr><th><code>--from=</code></th><th>Place</th><th>Installs go to</th><th>Box name</th></tr></thead><tbody>
+<tr><td><code>flatpak</code> (or <code>flathub</code>)</td><td>Flathub</td><td>your account (<code>flatpak --user</code>), no root</td><td>none</td></tr>
+<tr><td><code>apt</code></td><td>Ubuntu 24.04</td><td>a Distrobox container</td><td><code>puzzleos-apt</code></td></tr>
+<tr><td><code>pacman</code></td><td>Arch Linux</td><td>a Distrobox container</td><td><code>puzzleos-pacman</code></td></tr>
+<tr><td><code>dnf</code></td><td>Fedora</td><td>a Distrobox container</td><td><code>puzzleos-dnf</code></td></tr>
+</tbody></table></div>
+<ul>
+<li><code>--from=flathub</code> is accepted and means <code>flatpak</code>.</li>
+<li><code>--from=nix</code> stops with "Nix is not available on PuzzleOS yet". Nix is not built.</li>
+<li>Any other value stops with "unknown source 'X' (flatpak, apt, pacman, dnf)".</li>
+<li>Container images: <code>docker.io/library/ubuntu:24.04</code>, <code>docker.io/library/archlinux:latest</code> and <code>registry.fedoraproject.org/fedora:N</code>. N is <code>VERSION_ID</code> from <code>/etc/os-release</code> (45 on PuzzleOS 0.4). If that file cannot be read, N is 43.</li>
+<li>The containers are created only when you ask for them (see <a href="#prompts">Prompts</a>). The package lists of a new container are empty, so <code>flpkg</code> updates them before the first install (<code>apt-get update</code>, <code>pacman -Sy</code>).</li>
+</ul>
+<h2 id="commands">Commands</h2>
+<h3 id="install">install</h3>
+<pre><code>flpkg install [--from=SOURCE] [--yes] NAME...</code></pre>
+<p>For each NAME, in the order given:</p>
+<ol>
+<li>With <code>--from=apt|pacman|dnf</code>: the name is used as typed. If the box does not exist, it is created after a question. If the box exists, it is searched for an exact (case-insensitive) match first.</li>
+<li>Otherwise all sources are searched (only Flathub and boxes that already exist). Flathub results whose last name part, full ID or name equals NAME win (<code>vlc</code> finds <code>org.videolan.VLC</code>); if none does, the first five are kept. If nothing found anywhere is called NAME, <code>flpkg</code> lists what only contains it and asks, with "no" as the default. With <code>--yes</code> or without a terminal it installs nothing and fails. (Version 0.4 did not ask.)</li>
+<li>If nothing was found on Flathub and you gave no <code>--from</code> and you are in a terminal, <code>flpkg</code> offers to try the Ubuntu, Arch and Fedora boxes, one after the other, each with a question (default no).</li>
+<li>If more than one place has it, you choose (see <a href="#prompts">Prompts</a>). Without a terminal, or with <code>--yes</code>, the first one is taken. If only one has something called NAME, it is installed without a question.</li>
+<li>The package is installed. A Flathub app runs <code>flatpak install --user -y --noninteractive flathub ID</code>. If the Flathub remote is missing for your account, it is added first (<code>flpkg: adding the Flathub remote for your account (flatpak --user)</code>).</li>
+<li>The result is recorded in <code>sources.list</code> (see <a href="#files">Files</a>).</li>
+</ol>
+<p>For a box package, after the install:</p>
+<ul>
+<li><code>distrobox-export --app NAME</code> puts a package with a <code>.desktop</code> file into the start menu.</li>
+<li>If the package has a command of the same name, <code>distrobox-export --bin</code> puts it into <code>~/.local/bin</code>.</li>
+<li>If <code>~/.local/bin</code> is not on the <code>PATH</code> of your terminal, <code>flpkg</code> says so and prints the <code>export</code> line to use.</li>
+</ul>
+<p>Output you will see at the end:</p>
+<pre><code>flpkg: installed - run it from the start menu, or with: flatpak run ID</code></pre>
+<p>or, for a box package with a command:</p>
+<pre><code>flpkg: installed - run it with: htop</code></pre>
+<p>or, for a box package without a command of its own:</p>
+<pre><code>flpkg: installed (it has no command of its own; look in the start menu)</code></pre>
+<p>If one NAME fails, the next ones are still tried and the exit code is 1. A failed box install prints <code>(is NAME in ...'s repositories under that name? look with: flpkg search TEXT)</code>.</p>
+<h3 id="remove">remove</h3>
+<pre><code>flpkg remove [--from=SOURCE] [--yes] NAME...</code></pre>
+<p>Removes NAME from the source that installed it. <code>flpkg</code> looks NAME up in its record (<code>sources.list</code>) by the name you typed or by the package id. If there is no record, it looks for a Flatpak app whose last name part is NAME, so apps installed with Discover or preinstalled apps can be removed too.</p>
+<ul>
+<li>A Flatpak in your account is removed with <code>flatpak uninstall --user -y --noninteractive ID</code>.</li>
+<li>A system-wide Flatpak (for example Mission Center) is removed with <code>--system</code>. That asks for your password.</li>
+<li>A box package is removed with the box's own tool (<code>apt-get remove -y</code>, <code>pacman -R --noconfirm</code>, <code>dnf remove -y</code>). The exported menu entry and command are removed too.</li>
+<li>If the box itself is gone, the record is dropped and <code>flpkg</code> says so.</li>
+<li>If NAME is in several sources, you choose, as for <code>install</code>.</li>
+<li><code>flpkg: NAME is not installed</code> and exit code 1 if nothing matches.</li>
+</ul>
+<h3 id="upgrade">upgrade</h3>
+<pre><code>flpkg upgrade</code></pre>
+<p>No arguments. It runs <code>flatpak update -y --noninteractive</code> (both your account and the system installation) if any Flatpak app is installed, then <code>distrobox upgrade puzzleos-apt</code>, <code>-pacman</code> and <code>-dnf</code> for each box that exists. It does not touch the system image: that is updated by the system itself (see <a href="updates.html">Updates</a>). Exit code 1 if any part failed.</p>
+<h3 id="search">search</h3>
+<pre><code>flpkg search TEXT</code></pre>
+<p>Searches Flathub and every existing box. Several words are joined with a space. Output is one line per hit, <code>SOURCE/NAME VERSION TEXT</code> (TEXT is the app's name for Flathub, a description for a box), at most 25 lines per source. Exit code 1 and <code>flpkg: nothing found for 'TEXT'</code> if there is no hit. Without TEXT: <code>usage: flpkg search TEXT</code>.</p>
+<p>Example of the shape:</p>
+<pre><code>flathub/org.videolan.VLC VERSION VLC
+apt/vlc  VLC media player</code></pre>
+<h3 id="list">list</h3>
+<pre><code>flpkg list</code></pre>
+<p>Prints your Flatpak apps and the packages <code>flpkg</code> installed into boxes. It always exits with 0.</p>
+<pre><code>flatpak/io.missioncenter.MissionCenter VERSION (system)
+flatpak/org.videolan.VLC VERSION (user)
+apt/htop</code></pre>
+<p>The part in brackets says which Flatpak installation has the app: <code>user</code> (your account) or <code>system</code>. Only apps are listed, not runtimes. Box packages are listed from the record, only while their box exists.</p>
+<h3 id="help">help</h3>
+<p><code>flpkg help</code> and <code>flpkg</code> alone print the usage text and exit with 0. An option <code>-h</code> or <code>--help</code> <strong>after</strong> a command turns that command into <code>help</code> (<code>flpkg install --help</code>). As the very first word they do the same.</p>
+<h2 id="options">Options</h2>
+<div class="table"><table><thead><tr><th>Option</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>--from=SOURCE</code></td><td>Use only this source: <code>flatpak</code>, <code>flathub</code>, <code>apt</code>, <code>pacman</code>, <code>dnf</code>.</td></tr>
+<tr><td><code>--yes</code>, <code>-y</code></td><td>Answer every question so that the install goes on: create the container, take the first choice.</td></tr>
+<tr><td><code>-h</code>, <code>--help</code></td><td>Print the help.</td></tr>
+</tbody></table></div>
+<p>Any other word that starts with <code>-</code> stops with <code>flpkg: unknown option X for flpkg COMMAND (see 'flpkg help')</code>. An unknown command prints <code>flpkg: unknown command 'X'</code>, then the usage text on standard error, and exits with 1.</p>
+<p><code>--yes</code> also answers the live-session question (below) with yes.</p>
+<h2 id="prompts">Prompts</h2>
+<p><code>flpkg</code> asks only when standard input is a terminal. Without a terminal it uses each question's default, and a default of "no" means the step is cancelled.</p>
+<div class="table"><table><thead><tr><th>Prompt</th><th>Default</th><th>When</th></tr></thead><tbody>
+<tr><td><code>Create the Ubuntu (apt) container? [y/N]</code></td><td>no</td><td>A box is needed and does not exist (below).</td></tr>
+<tr><td><code>Try Ubuntu (apt)? [y/N]</code></td><td>no</td><td>Nothing was found on Flathub. Asked for apt, then pacman, then dnf.</td></tr>
+<tr><td><code>Which one? [1]</code></td><td>1</td><td>The name exists in more than one place (below).</td></tr>
+<tr><td><code>Install here anyway? [y/N]</code></td><td>no</td><td>Only in a live session (below).</td></tr>
+</tbody></table></div>
+<p>Before the container question, <code>flpkg</code> says which image it will download, how big it is, and that it is kept in <code>~/.local/share/containers</code>. For <code>Which one?</code>, the list shows number, source, id and version, and marks the first entry <code>(preselected)</code>.</p>
+<p>Answering "no" to the container question ends with <code>flpkg: cancelled</code> and exit code 1. Download sizes of the images alone (the first start installs a few more tools inside them):</p>
+<div class="table"><table><thead><tr><th>Box</th><th>Download</th><th>On disk</th></tr></thead><tbody>
+<tr><td>Ubuntu (apt)</td><td>about 30 MB</td><td>150 MB</td></tr>
+<tr><td>Arch (pacman)</td><td>about 135 MB</td><td>450 MB</td></tr>
+<tr><td>Fedora (dnf)</td><td>about 75 MB</td><td>250 MB</td></tr>
+</tbody></table></div>
+<h3 id="the-live-session">The live session</h3>
+<p>If the kernel command line contains <code>rd.live.image</code> (booted from the old graphical live ISO), <code>install</code> and <code>upgrade</code> warn that everything installed lives in memory and is gone after a restart, show the free space, and ask <code>Install here anyway?</code>. This does not happen on an installed system.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Success, or help, or <code>list</code>.</td></tr>
+<tr><td>1</td><td>Any failure (see the list below).</td></tr>
+</tbody></table></div>
+<p>Failures that give exit code 1: a name not found or not installed, an install or remove that failed, a cancelled question, an unknown command, option or source, a missing argument.</p>
+<p>With several names, the exit code is 1 if any one of them failed, and the others are still processed.</p>
+<h2 id="files">Files</h2>
+<div class="table"><table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>~/.local/state/flpkg/sources.list</code></td><td>What was installed from where (tab-separated, see below).</td></tr>
+<tr><td><code>~/.local/state/flpkg/bin-puzzleos-SOURCE-PACKAGE</code></td><td>The exported command of a box package (see below).</td></tr>
+<tr><td><code>~/.local/bin/</code></td><td>Commands exported from boxes.</td></tr>
+<tr><td><code>~/.local/share/applications/</code></td><td>Menu entries exported from boxes (made by <code>distrobox-export</code>).</td></tr>
+<tr><td><code>~/.local/share/containers/</code></td><td>Where the box images and boxes live (rootless Podman).</td></tr>
+<tr><td><code>~/.local/share/flatpak/</code></td><td>Your Flatpak apps.</td></tr>
+</tbody></table></div>
+<p><code>sources.list</code> has three tab-separated columns: source, package id, the name you typed. The <code>bin-...</code> files remember which command was exported to <code>~/.local/bin</code> for a box package, so that <code>remove</code> can take it away again.</p>
+<p>If <code>XDG_STATE_HOME</code> is set, the state folder is <code>$XDG_STATE_HOME/flpkg</code> instead.</p>
+<p>Deleting <code>sources.list</code> loses only the record. The software stays installed; <code>flpkg remove</code> still finds Flatpak apps by their name.</p>
+<h2 id="environment-variables">Environment variables</h2>
+<p>For users: <code>HOME</code> and <code>XDG_STATE_HOME</code> decide where the state folder is. <code>flpkg</code> has no settings file.</p>
+<p>For tests only (the test suite uses them to run <code>flpkg</code> against fake programs; do not set them for daily use):</p>
+<div class="table"><table><thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>FLPKG_FLATPAK</code></td><td><code>flatpak</code></td><td>Program to run instead of <code>flatpak</code>.</td></tr>
+<tr><td><code>FLPKG_DISTROBOX</code></td><td><code>distrobox</code></td><td>Program to run instead of <code>distrobox</code>.</td></tr>
+<tr><td><code>FLPKG_STATE</code></td><td>see Files</td><td>State folder.</td></tr>
+<tr><td><code>FLPKG_OS_RELEASE</code></td><td><code>/etc/os-release</code></td><td>File the Fedora version is read from.</td></tr>
+<tr><td><code>FLPKG_ASSUME_TTY</code></td><td>unset</td><td>If set, behave as if standard input were a terminal.</td></tr>
+<tr><td><code>FLPKG_CMDLINE</code></td><td><code>/proc/cmdline</code></td><td>File checked for <code>rd.live.image</code>.</td></tr>
+</tbody></table></div>
+<h2 id="containers-and-the-system">Containers and the system</h2>
+<p>A box is a normal Distrobox container. You can enter one yourself, for example <code>distrobox enter puzzleos-apt</code>, and remove it with <code>distrobox rm puzzleos-apt</code>. Boxes are created with <code>--no-entry --unshare-process</code>. Inside a box you have <code>sudo</code> without a password; that applies to the box only.</p>
+<p>Why <code>dnf install</code> and <code>apt install</code> do not work in the host terminal: see <a href="how-it-works.html">How the system works</a>. The terminal prints a hint that points to <code>flpkg</code>; that hint is the file <code>/etc/profile.d/puzzleos-pkg-hint.sh</code> (see <a href="ref-files.html#shell-and-terminal">Files</a>).</p>
+<h2 id="not-built">Not built</h2>
+<ul>
+<li>Nix as a source (<code>--from=nix</code>).</li>
+<li>Searching boxes that do not exist yet: only existing boxes are searched.</li>
+<li>Installing a version: <code>flpkg</code> installs the version the source offers.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="faq.html">&larr; Questions and answers</a><a class="next" href="ref-put.html">put</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-flpkg.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

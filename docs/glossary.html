@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Glossary - PuzzleOS</title>
+<meta name="description" content="Glossary - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="glossary">Glossary</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#a">A</a></li><li><a href="#b">B</a></li><li><a href="#c">C</a></li><li><a href="#d">D</a></li><li><a href="#e">E</a></li><li><a href="#f">F</a></li><li><a href="#g">G</a></li><li><a href="#h">H</a></li><li><a href="#i">I</a></li><li><a href="#j">J</a></li><li><a href="#k">K</a></li><li><a href="#l">L</a></li><li><a href="#m">M</a></li><li><a href="#n">N</a></li><li><a href="#o">O</a></li><li><a href="#p">P</a></li><li><a href="#q">Q</a></li><li><a href="#r">R</a></li><li><a href="#s">S</a></li><li><a href="#t">T</a></li><li><a href="#u">U</a></li><li><a href="#v">V</a></li><li><a href="#w">W</a></li><li><a href="#z">Z</a></li></ul></details>
+<p>Words from the handbook that a beginner may not know, in alphabetical order. Each entry is short. Words in <em>italics</em> have their own entry.</p>
+<h2 id="a">A</h2>
+<ul>
+<li><strong>AC power:</strong> the charger. A laptop is "on AC" when the charger is connected.</li>
+<li><strong>Anaconda:</strong> the installer program of Fedora. The older graphical PuzzleOS ISOs use it. The console ISO does not.</li>
+<li><strong>Artifact:</strong> a file that a <em>workflow</em> run keeps for you to download, as a zip file.</li>
+<li><strong>Atomic system:</strong> a system that is replaced as a whole when it is updated, instead of package by package. Either the new system is complete and starts, or the old one stays. PuzzleOS is an atomic system.</li>
+<li><strong>Attestation:</strong> in <em>pry</em>, the proof that you read the warning. You copy a short value out of the notice and give it back to the command.</li>
+</ul>
+<h2 id="b">B</h2>
+<ul>
+<li><strong>Base image:</strong> the image that another image is built on. The base of PuzzleOS is <code>ghcr.io/ublue-os/kinoite-main</code>.</li>
+<li><strong>Boot entry:</strong> one line of the boot menu: one system that the computer can start. After an update there are two: the new one and the previous one.</li>
+<li><strong>bootc:</strong> the program that installs and updates a system that is delivered as a container image. <code>bootc switch</code> changes which image you follow, <code>bootc rollback</code> goes back.</li>
+<li><strong>Box:</strong> in this handbook, a <em>Distrobox</em> container that <code>flpkg</code> made, named <code>puzzleos-apt</code>, <code>puzzleos-pacman</code> or <code>puzzleos-dnf</code>.</li>
+<li><strong>btrfs:</strong> a file system that can take <em>snapshots</em> and compress data. PuzzleOS uses it for the whole disk.</li>
+</ul>
+<h2 id="c">C</h2>
+<ul>
+<li><strong>Channel:</strong> a name for the stream of builds that a system follows: <code>latest</code> (tested, signed) or <code>testing</code>. Technically a <em>tag</em>.</li>
+<li><strong>Command line:</strong> typing commands in a terminal instead of clicking. Also called the shell.</li>
+<li><strong>Console:</strong> a screen with text only and no windows. The installer ISO starts in one.</li>
+<li><strong>Container:</strong> a program or a whole small system that runs separately from the rest, with its own files. <em>Podman</em> runs them. A <em>box</em> is one.</li>
+<li><strong>cosign:</strong> the program that makes and checks the signatures of container images.</li>
+</ul>
+<h2 id="d">D</h2>
+<ul>
+<li><strong>D-Bus:</strong> the way programs on a computer talk to each other. Quick Settings and <em>Keep awake</em> use it.</li>
+<li><strong>Deployment:</strong> one complete system on the disk, ready to start. <code>rpm-ostree status</code> lists them: the one running, a waiting update, the previous one.</li>
+<li><strong>Digest:</strong> the fingerprint of an image, written <code>sha256:</code> and then 64 characters. A <em>tag</em> can move to another digest; a digest never changes.</li>
+<li><strong>Discover:</strong> the app store of KDE. In PuzzleOS it installs from <em>Flathub</em>.</li>
+<li><strong>Distrobox:</strong> a tool that runs another Linux (Ubuntu, Arch, Fedora) in a container, as if it were part of your desktop. <code>flpkg</code> uses it.</li>
+<li><strong>Dolphin:</strong> the file manager of KDE.</li>
+<li><strong>Drop-in file:</strong> a small file that changes part of a <em>systemd unit</em> without replacing the whole unit. <code>systemctl cat</code> shows both.</li>
+</ul>
+<h2 id="e">E</h2>
+<ul>
+<li><strong>EFI system partition (ESP):</strong> the small partition that the computer's firmware reads to find a system to start. The installer makes it 600 MiB, labelled <code>EFI</code>.</li>
+<li><strong>ext4:</strong> a common Linux file system. The <code>/boot</code> partition uses it.</li>
+</ul>
+<h2 id="f">F</h2>
+<ul>
+<li><strong>fastfetch:</strong> a program that prints your system's name, kernel and hardware next to a logo.</li>
+<li><strong>Fedora:</strong> the Linux distribution that PuzzleOS is based on, version 45.</li>
+<li><strong>Flathub:</strong> the main store of Flatpak apps.</li>
+<li><strong>Flatpak:</strong> a way to install desktop apps that bring their own libraries and are kept apart from the system. PuzzleOS apps come from Flatpak.</li>
+<li><strong>flpkg:</strong> PuzzleOS's command for installing software. It looks on <em>Flathub</em> and in <em>boxes</em>.</li>
+<li><strong>Fork:</strong> (1) On GitHub, your own copy of a repository. (2) <code>pry fork</code>: a level of <em>pry</em> that is not built.</li>
+</ul>
+<h2 id="g">G</h2>
+<ul>
+<li><strong>Gate:</strong> one condition that <code>pry</code> checks before it opens the system. There are nine; the first that fails stops the command.</li>
+<li><strong>GHCR:</strong> the GitHub Container Registry, <code>ghcr.io</code>, where the PuzzleOS image is stored.</li>
+<li><strong>GitHub Actions:</strong> GitHub's service that runs the workflows of a repository: builds, tests, releases.</li>
+<li><strong>GPT:</strong> the modern partition table of a disk.</li>
+</ul>
+<h2 id="h">H</h2>
+<ul>
+<li><strong>Help Center:</strong> PuzzleOS's own app with the basics, in the panel.</li>
+<li><strong>Hotfix:</strong> a level of <em>pry</em>: <code>/usr</code> stays writable across restarts, until the next system update.</li>
+</ul>
+<h2 id="i">I</h2>
+<ul>
+<li><strong>Image:</strong> a system packed as one file set (a <em>container image</em>). Building an image means making that package.</li>
+<li><strong>Inhibitor:</strong> a request to the system "do not sleep" or "do not lock". <em>Keep awake</em> holds several.</li>
+<li><strong>ISO:</strong> a file with the content of an installation stick or disc. You write it to a USB stick.</li>
+</ul>
+<h2 id="j">J</h2>
+<ul>
+<li><strong>journal, journalctl:</strong> the log of systemd. <code>journalctl -u NAME</code> shows the messages of one service.</li>
+</ul>
+<h2 id="k">K</h2>
+<ul>
+<li><strong>KDE Plasma:</strong> the desktop of PuzzleOS. Plasma 6.</li>
+<li><strong>Keep awake:</strong> PuzzleOS's tool that stops sleep, screen-off and lock until you turn it off.</li>
+<li><strong>Kernel:</strong> the core of the operating system. A <em>kernel argument</em> is a setting handed to it at start.</li>
+<li><strong>Kinoite:</strong> Fedora's atomic edition with KDE Plasma.</li>
+<li><strong>kitty:</strong> the terminal program of PuzzleOS.</li>
+</ul>
+<h2 id="l">L</h2>
+<ul>
+<li><strong>latest:</strong> the channel of tested and signed builds. Installed systems follow it.</li>
+<li><strong>Look-and-Feel package:</strong> a KDE package that sets the whole look: panel, colours, wallpaper. PuzzleOS's is <code>org.puzzleos.base</code>.</li>
+<li><strong>loose:</strong> a level of <em>pry</em>: <code>/usr</code> is writable until the next restart.</li>
+<li><strong>LUKS:</strong> the standard way to encrypt a Linux disk. The installer uses LUKS2.</li>
+</ul>
+<h2 id="m">M</h2>
+<ul>
+<li><strong>Man page:</strong> a manual page, read with <code>man NAME</code>.</li>
+<li><strong>Metered connection:</strong> a network that charges by the amount of data, like some mobile hotspots. Automatic updates skip it.</li>
+<li><strong>Mission Center:</strong> the system monitor that PuzzleOS installs from Flathub.</li>
+<li><strong>Mock:</strong> a pretend version of a part of the system, used in tests so that they run anywhere.</li>
+<li><strong>Mount:</strong> to make a disk or file system appear at a place in the folder tree.</li>
+</ul>
+<h2 id="n">N</h2>
+<ul>
+<li><strong>Negative control:</strong> a test of the tests. A script breaks the program on purpose, one rule at a time, and the tests must fail each time.</li>
+<li><strong>NetworkManager:</strong> the service that manages Wi-Fi and cable connections.</li>
+<li><strong>Nonce:</strong> a number used once. <code>pry explain</code> makes one so that a script can confirm without a terminal.</li>
+</ul>
+<h2 id="o">O</h2>
+<ul>
+<li><strong>Origin:</strong> where an image comes from. <code>rpm-ostree status</code> shows it before the image name. It tells whether the signature policy is applied.</li>
+<li><strong>ostree:</strong> the technology under <em>bootc</em> and <em>rpm-ostree</em> that stores several complete systems on a disk and shares their common files.</li>
+<li><strong>Overlay:</strong> a writable layer over read-only files. <code>pry</code> uses one for <code>/usr</code>.</li>
+</ul>
+<h2 id="p">P</h2>
+<ul>
+<li><strong>Panel:</strong> the bar at the left edge of the PuzzleOS desktop.</li>
+<li><strong>Partition:</strong> a part of a disk that is used on its own. The installer makes three: boot files, <code>/boot</code>, and the rest.</li>
+<li><strong>Piece:</strong> a small folder that describes one thing you can put into your own system: a desktop, a shell or extras. See <a href="pieces.html">Pieces</a>.</li>
+<li><strong>Pin (a deployment):</strong> keep a system on disk and never clean it up: <code>ostree admin pin</code>.</li>
+<li><strong>Pin (a snapshot):</strong> keep a <em>Put</em> snapshot for good.</li>
+<li><strong>pkexec, polkit:</strong> the part of the system that decides whether a program may do something that needs more rights, and asks for a password when it must. <em>Put</em> uses it.</li>
+<li><strong>Podman:</strong> the program that runs <em>containers</em>, without a background service that has more rights than you.</li>
+<li><strong>Promote:</strong> to make a tested build the new <code>latest</code>. Done by <code>promote.yml</code>.</li>
+<li><strong>pry:</strong> the deliberately difficult tool that makes <code>/usr</code> writable.</li>
+<li><strong>Puzzle:</strong> one of several systems kept side by side on a computer, chosen at startup. See <a href="pieces.html#the-puzzle-menu">the puzzle menu</a>.</li>
+<li><strong>pz commands:</strong> <code>pzinit</code>, <code>pzmk</code>, <code>pzsw</code> and the others: they write a <em>recipe</em>, build from it and switch to the result.</li>
+<li><strong>Put:</strong> PuzzleOS's tool that takes <em>snapshots</em> of your files and puts old versions back.</li>
+</ul>
+<h2 id="q">Q</h2>
+<ul>
+<li><strong>qcow2:</strong> the file format of a virtual machine's disk (for QEMU).</li>
+<li><strong>QML:</strong> the language of the windows of Qt and Plasma. Put's window and Quick Settings are written in it.</li>
+<li><strong>Quick Settings:</strong> the panel button at the top that opens volume, brightness, Wi-Fi and more.</li>
+</ul>
+<h2 id="r">R</h2>
+<ul>
+<li><strong>Rechunk:</strong> cut an image into many layers so that an update downloads only what changed.</li>
+<li><strong>Recipe:</strong> the text file that says which <em>pieces</em> your own system is made of.</li>
+<li><strong>Registry:</strong> a server that stores container images. <code>ghcr.io</code> is one.</li>
+<li><strong>Rollback:</strong> go back to the previous system: <code>sudo bootc rollback</code> and restart.</li>
+<li><strong>Root:</strong> the administrator account, which may change everything. Also <code>/</code>, the top of the folder tree.</li>
+<li><strong>RPM:</strong> the package format of Fedora.</li>
+<li><strong>rpm-ostree:</strong> the program that shows and updates an <em>atomic</em> Fedora system.</li>
+</ul>
+<h2 id="s">S</h2>
+<ul>
+<li><strong>Secure Boot:</strong> a feature of the computer's firmware that starts only software signed by a trusted key.</li>
+<li><strong>SELinux:</strong> a security layer of Fedora that limits what programs may touch.</li>
+<li><strong>Service:</strong> a program that systemd runs in the background.</li>
+<li><strong>Signature:</strong> a mark made with a private key that proves who made an image and that it was not changed. Anyone with the public key can check it.</li>
+<li><strong>Snapshot:</strong> a frozen copy of a folder at one moment. With <em>btrfs</em> it takes almost no room until files change.</li>
+<li><strong>Staged:</strong> downloaded and prepared, waiting for the restart. An update is staged.</li>
+<li><strong>Subvolume:</strong> a part of a <em>btrfs</em> file system that can be mounted and snapshotted on its own. <code>/var/home</code> is one.</li>
+<li><strong>sudo:</strong> runs one command with administrator rights, after your password.</li>
+<li><strong>Swap:</strong> disk or memory space that the system uses when RAM is full. PuzzleOS uses <em>zram</em> for it.</li>
+<li><strong>systemd:</strong> the program that starts and watches all services.</li>
+</ul>
+<h2 id="t">T</h2>
+<ul>
+<li><strong>Tag:</strong> a name for one build of an image, such as <code>latest</code> or <code>testing-6386a15</code>. A tag can move.</li>
+<li><strong>Timer:</strong> a systemd unit that starts a service at set times.</li>
+<li><strong>Titanoboa:</strong> the tool that turns a container image into a bootable ISO.</li>
+<li><strong>Tray:</strong> the row of small icons in the panel.</li>
+</ul>
+<h2 id="u">U</h2>
+<ul>
+<li><strong>UEFI:</strong> the firmware of current computers, the program that starts before any system. PuzzleOS needs it; the old BIOS is not supported.</li>
+<li><strong>Unit:</strong> one thing that systemd manages: a service, a timer, a path.</li>
+<li><strong>Universal Blue:</strong> a project that adds codecs and drivers to Fedora's atomic images. PuzzleOS is built on its image.</li>
+<li><strong><code>/usr</code>:</strong> the folder with the programs and libraries of the system. It is read-only on PuzzleOS.</li>
+</ul>
+<h2 id="v">V</h2>
+<ul>
+<li><strong><code>/var</code>:</strong> the folder with data that changes: logs, caches, apps, and your home folders. Updates never touch it.</li>
+<li><strong>VM (virtual machine):</strong> a pretend computer inside a window. Safe for trying things.</li>
+</ul>
+<h2 id="w">W</h2>
+<ul>
+<li><strong>Wayland:</strong> the way the desktop draws windows. Plasma on PuzzleOS runs on it.</li>
+<li><strong>wheel:</strong> the group of users who may use <code>sudo</code>. The installer puts your account in it.</li>
+<li><strong>Workflow:</strong> a recipe that GitHub runs: a build, a test, a release.</li>
+</ul>
+<h2 id="z">Z</h2>
+<ul>
+<li><strong>zram:</strong> swap space that lives compressed in memory. Fast, and it saves RAM on small machines.</li>
+<li><strong>zstd:</strong> a fast compression method. Used for zram and for the btrfs file system.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-versions.html">&larr; Versions and channels</a><a class="next" href="pry.html">pry: opening the read-only system</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/glossary.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Keep awake - PuzzleOS</title>
+<meta name="description" content="Keep awake - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="keep-awake">Keep awake</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#turn-it-on-and-off">Turn it on and off</a></li><li><a href="#what-it-blocks-while-it-is-on">What it blocks while it is on</a></li><li><a href="#when-it-ends">When it ends</a></li><li><a href="#if-it-does-not-turn-on">If it does not turn on</a></li><li><a href="#your-own-shortcut">Your own shortcut</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>Keep awake is one switch that stops the computer from sleeping, switching the screen off and locking, for example during a long download, a film or a build. This page says how to turn it on and off, what exactly it blocks, and what it changes. The command reference is <a href="ref-keep-awake.html">keep-awake</a>.</p>
+<h2 id="turn-it-on-and-off">Turn it on and off</h2>
+<div class="warn"><p><strong>Careful:</strong> While Keep awake is on, <strong>closing the lid does nothing</strong>. A laptop that keeps running in a bag can get hot and drain the battery. Turn Keep awake off before you pack the laptop. The code was not tested for what happens when the battery gets critically low.</p></div>
+<p>The usual way: click the small arrow at the top of the panel, then click the <strong>Keep awake</strong> tile. It turns purple and says <code>On</code>, and a notification appears. Click it again to turn it off.</p>
+<div class="table"><table><thead><tr><th></th><th>How</th></tr></thead><tbody>
+<tr><td><strong>Quick Settings</strong></td><td>click the <strong>Keep awake</strong> tile. It turns purple and says <code>On</code>. See <a href="quick-settings.html">Quick Settings</a>.</td></tr>
+<tr><td><strong>Menu</strong></td><td>open <strong>Keep awake</strong> in the application menu. Each start flips the state.</td></tr>
+<tr><td><strong>Terminal</strong></td><td><code>keep-awake</code> or <code>keep-awake toggle</code> flips, <code>keep-awake on</code>, <code>keep-awake off</code>, <code>keep-awake status</code> prints <code>on</code> or <code>off</code></td></tr>
+<tr><td><strong>Tray icon</strong></td><td>while it is on, click its icon in the tray to turn it off</td></tr>
+</tbody></table></div>
+<p>Every change shows a short notification: <code>Keep awake is on</code> with "No sleep, screen-off or lock until you turn it off.", or <code>Keep awake is off</code>.</p>
+<p>Right-clicking the tile opens the Power Management settings.</p>
+<h2 id="what-it-blocks-while-it-is-on">What it blocks while it is on</h2>
+<p>The Keep awake service (a background program) holds three locks:</p>
+<ul>
+<li>a Plasma power-management inhibit: no dimming, no screen-off, no automatic suspend;</li>
+<li>a screen saver inhibit: the screen does not lock by itself;</li>
+<li>a logind lock on <code>sleep</code>, <code>idle</code> and <code>handle-lid-switch</code>: the system does not sleep because of idleness, and does not act on the lid.</li>
+</ul>
+<p>Plasma's power manager handles the lid itself, so Keep awake sets "lid closed" to "do nothing" in your power settings for the three profiles (on AC, on battery, low battery), and puts the old values back when it ends.</p>
+<p>What is not changed: the lock you start yourself (the lock button, Meta+L), and shutting down or restarting. Whether choosing "Sleep" from the menu by hand is refused while Keep awake is on was not tested.</p>
+<h2 id="when-it-ends">When it ends</h2>
+<p>Keep awake is a user service. It is not started at login, so <strong>every logout, restart or crash turns it off</strong>. Nothing stays half on.</p>
+<p>If the session ended in a crash while it was on, the lid setting could stay at "do nothing". A small autostart entry ("Keep awake: restore the lid setting") runs <code>keep-awake reset</code> at every login. If Keep awake is off by then, it restores the lid setting from the file <code>~/.local/state/puzzleos-keep-awake-lid.json</code>. The same reset runs after the service stops.</p>
+<h2 id="if-it-does-not-turn-on">If it does not turn on</h2>
+<ul>
+<li><strong>a notification says <code>It could not be switched: see journalctl --user -u puzzleos-keep-awake.service</code></strong>. Likely reason: the service failed. Run that command.</li>
+<li><strong>the tile stays off</strong>. Likely reason: the service did not claim its D-Bus name <code>org.puzzleos.KeepAwake</code>; the tile follows that name.</li>
+<li><strong>exit code 2 of the service</strong>. Likely reason: neither power management nor screen saver could be inhibited (no Plasma session).</li>
+</ul>
+<h2 id="your-own-shortcut">Your own shortcut</h2>
+<p>No key is assigned. To set one, open System Settings, Keyboard, Shortcuts, press <strong>Add New</strong>, choose <strong>Command or Script</strong>, enter <code>keep-awake toggle</code> and then give it a key.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="memory-and-battery.html">Memory, swap and battery</a></li>
+<li><a href="quick-settings.html">Quick Settings</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="backups.html">&larr; Backups</a><a class="next" href="look.html">Wallpaper, colours and the terminal</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/keep-awake.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

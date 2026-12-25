@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>A kernel of your own - PuzzleOS</title>
+<meta name="description" content="A kernel of your own - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="a-kernel-of-your-own">A kernel of your own</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#read-this-first">Read this first</a></li><li><a href="#what-you-need">What you need</a></li><li><a href="#1-keep-a-way-back">1. Keep a way back</a></li><li><a href="#2-choose-a-version">2. Choose a version</a></li><li><a href="#3-get-the-source-and-check-it">3. Get the source and check it</a></li><li><a href="#4-the-configuration">4. The configuration</a></li><li><a href="#5-your-signing-key">5. Your signing key</a></li><li><a href="#6-build-and-sign">6. Build and sign</a></li><li><a href="#7-into-your-system">7. Into your system</a></li><li><a href="#8-enroll-your-key">8. Enroll your key</a></li><li><a href="#9-start-and-look">9. Start and look</a></li><li><a href="#10-going-back">10. Going back</a></li><li><a href="#11-a-new-version">11. A new version</a></li><li><a href="#12-take-the-key-out-again">12. Take the key out again</a></li><li><a href="#not-tested">Not tested</a></li></ul></details>
+<p>This optional chapter of <a href="install-manual.html">Install manual</a> replaces Fedora's kernel with one that you take from kernel.org, configure, compile and sign yourself. The tables are in <a href="ref-kernel-by-hand.html">the reference</a>.</p>
+<div class="warn"><p><strong>Careful:</strong> <strong>Not tested yet.</strong> Nobody has followed this page from start to end. The commands were checked against the documentation and against a running PuzzleOS, but no kernel was built, signed or started with them.</p></div>
+<h2 id="read-this-first">Read this first</h2>
+<ul>
+<li><strong>Nobody updates this kernel for you.</strong> The weekly rebuild copies the kernel you built. Security holes in it stay until you build a newer one. See <a href="#11-a-new-version">A new version</a>.</li>
+<li>The rest of the system still updates every week, from your <code>Containerfile</code>.</li>
+<li>With Secure Boot you add your own key to the computer. Whoever gets the private half can sign a kernel that your computer then starts.</li>
+<li>Going back is planned before you start: <a href="#1-keep-a-way-back">step 1</a>, <a href="#10-going-back">step 10</a>.</li>
+</ul>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A system made with <a href="install-manual.html">Install manual</a>, started and working. Do this there, not on the stick.</li>
+<li>Mains power and a night.</li>
+<li>Free space in <code>/var/lib/containers</code>. The 40 GB minimum disk of the manual installation is not enough.</li>
+</ul>
+<div class="table"><table><thead><tr><th>What</th><th>Size or time</th><th>Where the number comes from</th></tr></thead><tbody>
+<tr><td>Source download</td><td>150 to 163 MB</td><td>measured: size of the 6.12, 6.18 and 7.3 files on kernel.org</td></tr>
+<tr><td>Unpacked source</td><td>about 2 GB</td><td>estimate, not measured</td></tr>
+<tr><td>Free space for the build</td><td>50 GB</td><td>estimate, not measured; with debug information much more</td></tr>
+<tr><td>Fedora's kernel folder</td><td>426 MB, 239 MB of it initramfs</td><td>measured on PuzzleOS 45</td></tr>
+<tr><td>Modules in Fedora's configuration</td><td>about 4900</td><td>counted in the configuration of 7.3.9</td></tr>
+<tr><td>Compile time, 4 cores</td><td>several hours, maybe a night</td><td>estimate, not measured</td></tr>
+<tr><td>Memory</td><td>1.5 to 2 GB for each compile job</td><td>rule of thumb, not measured</td></tr>
+</tbody></table></div>
+<h2 id="1-keep-a-way-back">1. Keep a way back</h2>
+<p>The system keeps the version that runs and the one before it. After two rebuilds with your kernel, both have your kernel, and Fedora's is gone. <em>Pinning</em> a version tells the system never to delete it.</p>
+<pre><code>sudo ostree admin pin booted
+sudo ostree admin status</code></pre>
+<p><code>booted</code> means the version that runs now, which has Fedora's kernel. <code>status</code> lists the versions and marks the pinned one. Do this now, while Fedora's kernel runs. Not tested together with <code>bootc</code>.</p>
+<h2 id="2-choose-a-version">2. Choose a version</h2>
+<pre><code>curl -s https://www.kernel.org/releases.json | jq -r '.releases[] | "\(.moniker) \(.version) \(.iseol)"'
+uname -r</code></pre>
+<p>The first command lists what kernel.org maintains: the kind, the version, and <code>true</code> if it is at its end of life. The second shows what you run. The page <a href="https://www.kernel.org/category/releases.html">kernel.org/category/releases.html</a> explains the kinds and lists the <em>longterm</em> series with the date each one ends.</p>
+<ul>
+<li><strong>mainline</strong> is the newest release. <strong>stable</strong> gets fixes for a few months, then you must move to the next one.</li>
+<li><strong>longterm</strong> gets fixes for years. Take a longterm series: you build by hand, so every forced move costs a night.</li>
+<li>The list may call a series <code>stable</code> that the page already names as longterm. The page decides.</li>
+<li>Take <strong>6.12 or newer</strong>. This system mounts its root with mount options that 6.6 does not have (<code>lowerdir+</code>, <code>datadir+</code>), and opens its file system image without a loop device, which needs 6.12.</li>
+<li>The closer the series is to the one you run, the better Fedora's configuration fits it.</li>
+</ul>
+<p>Below, <code>VERSION</code> is the full number you chose, like <code>6.18.0</code>, and <code>vX.x</code> is its first number (<code>v6.x</code>, <code>v7.x</code>).</p>
+<h2 id="3-get-the-source-and-check-it">3. Get the source and check it</h2>
+<p>Work as your own user, in a folder of your own.</p>
+<pre><code>mkdir -p ~/kernel-source
+cd ~/kernel-source
+curl -LO https://cdn.kernel.org/pub/linux/kernel/vX.x/linux-VERSION.tar.xz
+curl -LO https://cdn.kernel.org/pub/linux/kernel/vX.x/linux-VERSION.tar.sign</code></pre>
+<p><code>.tar.xz</code> is the source, compressed. <code>.tar.sign</code> is a signature. It is <strong>over the <code>.tar</code>, not over the <code>.xz</code></strong>: one signature serves every way of compressing the same release. So you unpack first and check the result. Do nothing else with the file until the check passes.</p>
+<h3 id="the-keys">The keys</h3>
+<pre><code>gpg --locate-keys torvalds@kernel.org gregkh@kernel.org sashal@kernel.org
+gpg --fingerprint torvalds@kernel.org gregkh@kernel.org sashal@kernel.org</code></pre>
+<p><code>--locate-keys</code> asks kernel.org's key directory over an encrypted, certificate-checked connection. A key that arrived is not yet a key you trust: compare the <em>fingerprint</em>, all 40 characters. Open <a href="https://www.kernel.org/category/signatures.html">kernel.org/category/signatures.html</a> in a browser and compare there. As a second place, this is what that page said when this handbook was written:</p>
+<div class="table"><table><thead><tr><th>Who</th><th>Signs</th><th>Fingerprint</th></tr></thead><tbody>
+<tr><td>Linus Torvalds</td><td>mainline</td><td><code>ABAF 11C6 5A29 70B1 30AB E3C4 79BE 3E43 0041 1886</code></td></tr>
+<tr><td>Greg Kroah-Hartman</td><td>stable and longterm</td><td><code>647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E</code></td></tr>
+<tr><td>Sasha Levin</td><td>stable and longterm</td><td><code>E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC</code></td></tr>
+</tbody></table></div>
+<h3 id="the-check">The check</h3>
+<pre><code>unxz linux-VERSION.tar.xz
+gpg --verify linux-VERSION.tar.sign linux-VERSION.tar</code></pre>
+<p>Look for two things: <code>Good signature</code>, and a <code>Primary key fingerprint</code> that is one of those above. <code>gpg</code> also warns that the key is not certified. That means you have not marked it as trusted in <code>gpg</code>: your comparison is the trust. <code>BAD signature</code> or another fingerprint means stop, delete the files and download again.</p>
+<h2 id="4-the-configuration">4. The configuration</h2>
+<p>Everything from here is in one folder that belongs to root. It is not <code>/etc/puzzle/hand</code>: that folder is copied into every system image.</p>
+<pre><code>sudo mkdir /var/lib/containers/kernel
+sudo cp ~/kernel-source/linux-VERSION.tar /var/lib/containers/kernel/</code></pre>
+<h3 id="the-build-tools">The build tools</h3>
+<p>You compile inside containers, so no compiler and no source lands in the system you run. Write <code>/var/lib/containers/kernel/Containerfile.kernel</code> with an editor (<code>sudo nano ...</code>). It has four stages. The first one holds the tools and the source:</p>
+<pre><code>FROM ghcr.io/ublue-os/base-main:latest AS tools</code></pre>
+<p>The same base your system trusts already, so your signature policy accepts it.</p>
+<pre><code>RUN dnf5 install -y gcc make flex bison bc gawk diffutils findutils kmod hostname cpio rsync tar xz zstd
+RUN dnf5 install -y openssl openssl-devel elfutils-libelf-devel ncurses-devel perl-interpreter python3 sbsigntools</code></pre>
+<p>The compiler and helpers the kernel build asks for, the headers it builds its own tools with, <code>ncurses-devel</code> for the configuration menu and <code>sbsigntools</code> for signing.</p>
+<pre><code>ARG VERSION
+ADD linux-$VERSION.tar /src/
+WORKDIR /src/linux-$VERSION</code></pre>
+<p><code>ARG</code> takes the version from the command line. <code>ADD</code> unpacks your checked <code>.tar</code>. <code>WORKDIR</code> is where the next commands run. Build just this stage:</p>
+<pre><code>cd /var/lib/containers/kernel
+sudo podman build --target tools --build-arg VERSION=VERSION -t localhost/kernel-tools -f Containerfile.kernel .</code></pre>
+<h3 id="a-starting-point">A starting point</h3>
+<p>A kernel has thousands of options. You do not answer them all: you start from a file and change it.</p>
+<p><strong>Fedora's configuration</strong> (recommended): everything this computer and the next one need. Large and slow to build.</p>
+<pre><code>sudo cp /usr/lib/modules/$(uname -r)/config /var/lib/containers/kernel/config</code></pre>
+<p><strong>A small one</strong>: keeps only the drivers that are loaded now. Plug in every device you own first (USB sticks, printer, headset), or its driver is missing later. Copy Fedora's file as above, and also save the list of loaded modules:</p>
+<pre><code>lsmod | sudo tee /var/lib/containers/kernel/lsmod.txt</code></pre>
+<h3 id="change-it">Change it</h3>
+<pre><code>sudo podman run --rm -it --security-opt label=disable -v /var/lib/containers/kernel:/k localhost/kernel-tools</code></pre>
+<p>You are in the source folder, in a container that disappears when you leave. <code>-v</code> shows your folder there as <code>/k</code>.</p>
+<pre><code>cp /k/config .config
+make olddefconfig</code></pre>
+<p><code>olddefconfig</code> adapts the file to this version: options it does not know are dropped, new ones get their default. Run this only for the small configuration:</p>
+<pre><code>make localmodconfig LSMOD=/k/lsmod.txt</code></pre>
+<p>Then the menu. <code>/</code> searches for an option, <code>?</code> explains it, the space bar changes it.</p>
+<pre><code>make menuconfig</code></pre>
+<p>Change at least these:</p>
+<ul>
+<li><code>LOCALVERSION</code> (General setup): <code>-own1</code>. It becomes part of the version name, so yours is never confused with another kernel. Count up each time you build the same version again.</li>
+<li>Kernel default lockdown mode (Security options): <strong>Integrity</strong>. Fedora's kernel locks itself down when Secure Boot is on. That is a Fedora change which the kernel.org source does not have, so without this line your kernel does not.</li>
+<li>Debug information (Kernel hacking, compile-time checks): <strong>Disable debug information</strong>. It saves most of the disk space and much memory. The price: no BTF, so tools that need it, such as some BPF programs, do not work.</li>
+</ul>
+<p>Now check that the options this system cannot start without are still there. Each one and its reason is in <a href="ref-kernel-by-hand.html#options-the-system-needs">the table</a>. This shows most of them:</p>
+<pre><code>grep -E '^CONFIG_(BTRFS_FS|DM_CRYPT|EROFS_FS|OVERLAY_FS|SECURITY_SELINUX|BLK_DEV_NVME)=' .config</code></pre>
+<p><code>=y</code> is built into the kernel, <code>=m</code> is a module (a file loaded when needed), both work. A missing line means off. Save the result and leave:</p>
+<pre><code>cp .config /k/config
+exit</code></pre>
+<h2 id="5-your-signing-key">5. Your signing key</h2>
+<p>Secure Boot starts only what is signed by a key the computer knows. Your kernel needs your key. The private half:</p>
+<ul>
+<li>stays in <code>/var/roothome/kernel-key</code> (on your encrypted disk, readable by root) or on a USB stick in a drawer;</li>
+<li><strong>never</strong> goes into an image, a <code>Containerfile</code> folder, a git repository or a cloud folder. An image has layers: a file deleted in a later step is still inside, and everyone who gets the image can read it.</li>
+</ul>
+<pre><code>sudo mkdir -m 700 /var/roothome/kernel-key
+sudo openssl req -new -x509 -newkey rsa:2048 -noenc -days 3650 -subj "/CN=puzzlebox kernel key/" \
+  -addext "extendedKeyUsage=codeSigning" \
+  -keyout /var/roothome/kernel-key/MOK.key -out /var/roothome/kernel-key/MOK.pem</code></pre>
+<p><code>req -new -x509</code> makes a key and a certificate that signs itself. <code>rsa:2048</code> is the usual kind and length for Secure Boot. <code>-noenc</code> leaves the key without a passphrase, because the build cannot ask you for one: protect the file instead. <code>-days</code> is how long the certificate says it is valid. <code>extendedKeyUsage=codeSigning</code> says what it is for. <code>MOK.key</code> is the private key, <code>MOK.pem</code> the public certificate. MOK means <em>machine owner key</em>.</p>
+<p>Make a second copy of the certificate in the binary form that step 8 needs, and give the build the public one:</p>
+<pre><code>sudo openssl x509 -in /var/roothome/kernel-key/MOK.pem -outform DER -out /var/roothome/kernel-key/MOK.der
+sudo cp /var/roothome/kernel-key/MOK.pem /var/lib/containers/kernel/</code></pre>
+<h2 id="6-build-and-sign">6. Build and sign</h2>
+<p>Add three more stages to <code>Containerfile.kernel</code>, below the first one.</p>
+<h3 id="compile">Compile</h3>
+<pre><code>FROM tools AS build
+COPY config .config
+RUN make olddefconfig
+ARG JOBS=2</code></pre>
+<p><code>JOBS</code> is how many files compile at once. Use the number of cores, but no more than your memory in GB divided by two. With 4 cores and 8 GB that is 3 or 4. The next instruction is one long <code>RUN</code>:</p>
+<pre><code>RUN make -j"$JOBS" &amp;&amp; \
+    make modules_install INSTALL_MOD_PATH=/out/usr INSTALL_MOD_STRIP=1 &amp;&amp; \
+    K=$(make -s kernelrelease) &amp;&amp; M=/out/usr/lib/modules/$K &amp;&amp; \
+    install -m 0644 arch/x86/boot/bzImage $M/vmlinuz &amp;&amp; \
+    install -m 0644 .config $M/config &amp;&amp; \
+    install -m 0644 System.map $M/System.map &amp;&amp; \
+    rm -f $M/build $M/source certs/signing_key.pem</code></pre>
+<ul>
+<li><code>make -j</code> compiles the kernel and the modules.</li>
+<li><code>modules_install</code> puts the modules below <code>/out/usr/lib/modules</code>, <code>INSTALL_MOD_STRIP=1</code> removes debugging symbols before they are signed.</li>
+<li><code>kernelrelease</code> is the full version name. <code>bzImage</code> is the kernel itself: an image expects it as <code>vmlinuz</code> in the folder of its version, with its <code>config</code> beside it.</li>
+<li><strong>Modules</strong> are signed by a second key that the kernel build makes for itself, whose public half is built into this kernel. <code>certs/signing_key.pem</code> is its private half. It is deleted <em>in the same instruction</em>, so it is in no layer. Nobody can sign another module for this kernel afterwards, you included.</li>
+</ul>
+<h3 id="sign-the-kernel">Sign the kernel</h3>
+<pre><code>FROM build AS sign
+COPY MOK.pem /tmp/MOK.pem
+RUN --mount=type=secret,id=mokkey \
+    M=/out/usr/lib/modules/$(make -s kernelrelease) &amp;&amp; \
+    sbsign --key /run/secrets/mokkey --cert /tmp/MOK.pem --output /tmp/vmlinuz $M/vmlinuz &amp;&amp; \
+    sbverify --cert /tmp/MOK.pem /tmp/vmlinuz &amp;&amp; \
+    install -m 0644 /tmp/vmlinuz $M/vmlinuz</code></pre>
+<p>A <em>build secret</em> is a file that is visible to one <code>RUN</code> and is saved in no layer. <code>sbsign</code> adds your signature, <code>sbverify</code> checks it against the certificate. Never use <code>COPY</code> for the private key.</p>
+<h3 id="the-result">The result</h3>
+<pre><code>FROM scratch
+COPY --from=sign /out/ /</code></pre>
+<p>An empty image with your kernel folder and nothing else. No compiler, no source, no key.</p>
+<h3 id="run-it">Run it</h3>
+<pre><code>cd /var/lib/containers/kernel
+sudo systemd-inhibit --what=sleep:idle:handle-lid-switch nice -n 19 podman build \
+  --build-arg VERSION=VERSION --build-arg JOBS=3 --memory=5g \
+  --secret id=mokkey,src=/var/roothome/kernel-key/MOK.key \
+  -t localhost/own-kernel:VERSION-own1 -f Containerfile.kernel .</code></pre>
+<p><code>systemd-inhibit</code> keeps the computer awake, <code>nice -n 19</code> lets your other programs go first, <code>--memory</code> limits what the build may take (swap is allowed on top; use about two thirds of your memory). If the compiler is <code>Killed</code>, lower <code>JOBS</code>. A build that stops in the compile step starts that step again from the beginning. <code>VERSION-own1</code> is the name you will write down in step 7: put your own <code>LOCALVERSION</code> at the end.</p>
+<h2 id="7-into-your-system">7. Into your system</h2>
+<p>Your system's <code>Containerfile</code> now takes the finished kernel from that image. It does not compile: the weekly rebuild copies the same files. Save the old file first:</p>
+<pre><code>sudo cp /etc/puzzle/hand/Containerfile /var/lib/containers/kernel/Containerfile.before
+sudo nano /etc/puzzle/hand/Containerfile</code></pre>
+<p>Add this as the <strong>first</strong> line. <code>localhost/</code> means an image on this computer: nothing is downloaded. The last <code>FROM</code> of the file stays your system.</p>
+<pre><code>FROM localhost/own-kernel:VERSION-own1 AS kernel</code></pre>
+<p>The next lines go <strong>after</strong> every <code>dnf5</code> line: a package installed later can bring Fedora's kernel back. First remove Fedora's. An image holds exactly one kernel.</p>
+<pre><code>RUN rpm -qa kernel kernel-core 'kernel-modules*' | xargs -r rpm -e --nodeps &amp;&amp; rm -rf /usr/lib/modules/*</code></pre>
+<p><code>rpm -e --nodeps</code> removes the packages even though other packages name them. <code>dnf5</code> is not used here: it may refuse to remove a kernel with the same version as the one that runs. Then yours:</p>
+<pre><code>COPY --from=kernel /usr/ /usr/</code></pre>
+<p>Then the <em>initramfs</em>, the small system that runs before the disk is open. It has to be made for your kernel.</p>
+<pre><code>RUN K=$(ls /usr/lib/modules) &amp;&amp; depmod -a "$K" &amp;&amp; \
+    DRACUT_NO_XATTR=1 dracut --force --no-hostonly --reproducible --zstd --add ostree \
+    /usr/lib/modules/$K/initramfs.img "$K" &amp;&amp; chmod 0600 /usr/lib/modules/$K/initramfs.img</code></pre>
+<ul>
+<li><code>depmod</code> writes the index of which module needs which.</li>
+<li><code>dracut</code> makes the initramfs. <code>--no-hostonly</code> includes drivers for any computer, not only the one that builds, <code>--add ostree</code> the part that finds your system inside the disk. The image's own <code>dracut</code> settings add the rest.</li>
+<li><code>DRACUT_NO_XATTR=1</code> keeps it from copying file attributes that a container build does not have.</li>
+</ul>
+<p>The last line of the file stays the check, which also fails if there are two kernels:</p>
+<pre><code>RUN bootc container lint</code></pre>
+<h3 id="ask-for-your-key-first">Ask for your key first</h3>
+<pre><code>mokutil --sb-state
+sudo mokutil --import /var/roothome/kernel-key/MOK.der</code></pre>
+<p><code>--import</code> asks twice for a password that you invent now. It is used once, at the next start. MokManager may not know your keyboard layout, so digits avoid surprises. Nothing is enrolled yet, the key waits:</p>
+<pre><code>mokutil --list-new</code></pre>
+<p>Do not restart now. With Secure Boot on, the next command refuses a kernel whose key is neither enrolled nor waiting.</p>
+<h3 id="build-and-stage-it">Build and stage it</h3>
+<pre><code>sudo pzup</code></pre>
+<p>If the image holds a kernel that is not Fedora's, or more than one, <code>pzup</code> checks it before it uses the image:</p>
+<ul>
+<li>only one kernel, with its modules;</li>
+<li>the options <a href="ref-kernel-by-hand.html#options-the-system-needs">the system needs</a>, in its <code>config</code> file;</li>
+<li>with Secure Boot on: the kernel is signed, the computer trusts that key or has it waiting, the modules are signed;</li>
+<li>the private key that signed the kernel is not in the image (only unencrypted RSA keys in files ending <code>.key</code>, <code>.pem</code>, <code>.priv</code> or <code>.pk8</code> are recognised), and no private key is beside the <code>Containerfile</code>.</li>
+</ul>
+<p>It asks the running computer about Secure Boot, the keys and the disk. A failed check prints a code and the file it is about; <a href="ref-kernel-by-hand.html#what-is-checked">the table</a> says what each code means. The image is thrown away and the running system is unchanged. While your key is only waiting, <code>pzup</code> passes and reminds you to confirm it.</p>
+<p>The weekly update runs the same checks. If it fails them, you get <strong>no updates</strong> until you fix the cause: <code>systemctl status puzzle-up.service</code> shows it.</p>
+<h2 id="8-enroll-your-key">8. Enroll your key</h2>
+<p>Restart. Before the boot menu, a blue screen says <code>Press any key to perform MOK management</code>. You have 10 seconds; if you miss them, run <code>sudo mokutil --import</code> again. Then:</p>
+<ol>
+<li><strong>Enroll MOK</strong></li>
+<li><strong>View key 0</strong>, and see that it is your name</li>
+<li><strong>Continue</strong>, then <code>Enroll the key(s)?</code> <strong>Yes</strong></li>
+<li>Type the password</li>
+<li><strong>Reboot</strong></li>
+</ol>
+<p>This step needs you at the keyboard. No program can do it for you, which is its point.</p>
+<div class="warn"><p><strong>Careful:</strong> A kernel that is unsigned, or signed with a key that is not enrolled, does not start while Secure Boot is on. The boot loader reports a signature error. Choose the pinned older entry, or see <a href="#10-going-back">step 10</a>. With Secure Boot off, any kernel starts and nothing is checked.</p></div>
+<p>If your disk unlocks by itself with the TPM chip, a new key or kernel may make it ask for the passphrase again. Have the passphrase ready.</p>
+<h2 id="9-start-and-look">9. Start and look</h2>
+<pre><code>uname -r
+sudo mokutil --test-key /var/roothome/kernel-key/MOK.der
+cat /sys/kernel/security/lockdown
+modinfo -F signer nvme
+journalctl -k -p err</code></pre>
+<p><code>uname -r</code> shows your version with <code>-own1</code>. <code>--test-key</code> says whether the certificate is enrolled. In the lockdown line the word in brackets is the mode: <code>[integrity]</code>. <code>modinfo</code> names who signed a module (<code>nvme</code> is an example, take one that <code>lsmod</code> lists). <code>journalctl -k -p err</code> lists what the kernel complained about. Try Wi-Fi, sound, sleep, the camera: a missing driver only shows when you use the device.</p>
+<p>Extra modules that Fedora or Universal Blue build for Fedora's kernel are not in your kernel.</p>
+<h2 id="10-going-back">10. Going back</h2>
+<p><strong>For one start.</strong> Restart. The boot menu is normally hidden; press Esc a few times right after switching on. Choose the older entry. The pinned one has Fedora's kernel, signed by Fedora.</p>
+<p><strong>The previous version.</strong> <code>sudo bootc rollback</code>, then restart. After several rebuilds the previous version also has your kernel.</p>
+<p>An older version has its own <code>/etc</code>, with the <code>Containerfile</code> of that time. If you stay on it, its weekly update builds what that file says, so after the pinned entry that is Fedora's kernel again.</p>
+<p><strong>For good</strong>, back to Fedora's kernel: put the saved file back, or delete the lines you added in step 7 and keep <code>RUN bootc container lint</code>.</p>
+<pre><code>sudo cp /var/lib/containers/kernel/Containerfile.before /etc/puzzle/hand/Containerfile
+sudo pzup</code></pre>
+<p>Restart. If you changed the file in other ways since step 7, edit it instead of copying. The weekly updates bring Fedora's kernel fixes again. Then the pin can go: <code>sudo ostree admin status</code> shows the numbers, counted from 0.</p>
+<pre><code>sudo ostree admin pin --unpin NUMBER</code></pre>
+<h2 id="11-a-new-version">11. A new version</h2>
+<p>Nothing tells you. Look yourself, every week or two, and whenever you read of a kernel hole:</p>
+<pre><code>curl -s https://www.kernel.org/releases.json | jq -r '.releases[] | "\(.moniker) \(.version) \(.iseol)"'
+uname -r</code></pre>
+<p>If your series has a higher number, build it. If it says <code>true</code>, move to another series. Then:</p>
+<ol>
+<li><a href="#3-get-the-source-and-check-it">Get and check</a> the new source. The keys are already there.</li>
+<li>Build the tools stage with the new <code>VERSION</code>, open the container, <code>cp /k/config .config</code>, <code>make listnewconfig</code> (the options that are new), <code>make olddefconfig</code>, <code>cp .config /k/config</code>.</li>
+<li><a href="#run-it">Build</a> with a new name, <code>localhost/own-kernel:NEWVERSION-own1</code>.</li>
+<li>Change the <code>FROM localhost/own-kernel:...</code> line to the new name and run <code>sudo pzup</code>.</li>
+</ol>
+<p>Change the name every time. <code>pzup</code> rebuilds when the <code>Containerfile</code> changes; it does not notice that an image with the same name has new content. Keep the images you might return to; <code>sudo podman image rm NAME</code> removes one. The half finished layers of a build are removed by the weekly clean-up, so the next build compiles everything again.</p>
+<p>Your kernel exists only as that local image. If it is deleted (<code>podman system prune -a</code>), <code>pzup</code> fails until you build it again. Keep <code>Containerfile.kernel</code> and <code>config</code> somewhere else as well.</p>
+<h2 id="12-take-the-key-out-again">12. Take the key out again</h2>
+<p>First go <a href="#10-going-back">back to Fedora's kernel</a> and restart: without the key your kernel no longer starts with Secure Boot on.</p>
+<pre><code>sudo mokutil --delete /var/roothome/kernel-key/MOK.der</code></pre>
+<p>Choose a one-time password, restart, press a key at the blue screen, then <strong>Delete MOK</strong>, <strong>Continue</strong>, <strong>Yes</strong>, the password, <strong>Reboot</strong>. After that:</p>
+<pre><code>sudo rm -r /var/roothome/kernel-key</code></pre>
+<p>If you lost <code>MOK.der</code>, <code>sudo mokutil --export</code> writes the enrolled certificates to files in the current folder.</p>
+<h2 id="not-tested">Not tested</h2>
+<p>Everything on this page as a sequence. In particular: that a kernel configured like this compiles with the tools of Fedora 45, that the initramfs of step 7 starts this system, the checks of <code>pzup</code> on a really built image, the enrollment on real firmware, the lockdown mode, the pinned entry with <code>bootc</code>, every number marked as an estimate, and any computer other than a virtual one. See <a href="ref-kernel-by-hand.html#what-is-checked">the reference</a> for what the checks can and cannot notice.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="install-manual.html">&larr; Install manual: nothing is done for you</a><a class="next" href="first-hour.html">Your first hour</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/kernel-by-hand.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

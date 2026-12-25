@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Releasing - PuzzleOS</title>
+<meta name="description" content="Releasing - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="releasing">Releasing</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-idea">The idea</a></li><li><a href="#the-tool">The tool</a></li><li><a href="#once-make-the-key">Once: make the key</a></li><li><a href="#a-release-step-by-step">A release, step by step</a></li><li><a href="#the-first-signed-release-and-existing-systems">The first signed release, and existing systems</a></li><li><a href="#going-back">Going back</a></li><li><a href="#what-reaches-github">What reaches GitHub</a></li><li><a href="#the-github-release-page">The GitHub release page</a></li><li><a href="#tested">Tested</a></li></ul></details>
+<p>This page explains how a build of PuzzleOS becomes the one that installed systems follow, how it is signed, what is kept secret, and how to go back. It is written for the person who releases; if you only use PuzzleOS, read <a href="updates.html">Updates and going back</a> and <a href="security.html">Security, signatures and who you trust</a> instead. The tags and version strings are explained on <a href="ref-versions.html">Versions and channels</a>.</p>
+<h2 id="the-idea">The idea</h2>
+<ul>
+<li>Every build lands under <code>testing</code>. Nobody follows <code>testing</code> by default. (A <em>tag</em> is a name for one build, see <a href="ref-versions.html#tags">Versions and channels</a>.)</li>
+<li>Installed systems follow <code>latest</code> and accept it only with a signature.</li>
+<li>The signature is made on the maintainer's own computer with a private key that never leaves it. GitHub only attaches the signature and moves the tag.</li>
+<li>So someone who gets into the GitHub account can push images, but cannot make installed systems accept them: they have no private key.</li>
+</ul>
+<div class="warn"><p><strong>Rule:</strong> never put the private key (<code>cosign.key</code>) or its password on GitHub: not in the code, not in a secret, not in a workflow, not in a chat or an issue. <code>.gitignore</code> lists <code>cosign.key</code> so it cannot be committed by accident. The public key (<code>cosign.pub</code>) is meant to be public: it is in the repository.</p></div>
+<h2 id="the-tool">The tool</h2>
+<p><code>tools/release.sh</code> runs <strong>on the maintainer's computer</strong> (PuzzleOS has <code>skopeo</code>, <code>cosign</code> and <code>python3</code>). It is never run by a workflow.</p>
+<pre><code>tools/release.sh keygen          once: make the key pair (you choose the password)
+tools/release.sh [TAG]           sign TAG (default: testing) and promote it
+tools/release.sh check [TAG]     is TAG (default: latest) signed with our key?</code></pre>
+<div class="table"><table><thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>PUZZLEOS_IMAGE</code></td><td><code>ghcr.io/wasselnl77-hash/puzzleos</code></td><td>The image. Use another one for a fork.</td></tr>
+<tr><td><code>PUZZLEOS_KEYDIR</code></td><td><code>~/.config/puzzleos-signing</code></td><td>Where the key pair lives.</td></tr>
+<tr><td><code>PUZZLEOS_PUB</code></td><td><code>puzzleos.pub</code> in the repository</td><td>The public key the release is checked against.</td></tr>
+<tr><td><code>PUZZLEOS_YES</code></td><td>unset</td><td>If set, skips both safety checks: that this computer runs the image, and the question "Did you test this image?".</td></tr>
+<tr><td><code>GITHUB_TOKEN</code></td><td>unset</td><td>A token that may start workflows. Otherwise the script reads a token file named in it.</td></tr>
+</tbody></table></div>
+<p>The script needs <code>skopeo</code>, <code>cosign</code>, <code>jq</code>, <code>rpm-ostree</code> and Python 3 (the promotion step on GitHub also uses <code>openssl</code>). An image name that starts with <code>localhost:</code> makes it talk to a local test registry over plain HTTP and run the promotion directly; the test suite uses that.</p>
+<h2 id="once-make-the-key">Once: make the key</h2>
+<pre><code>tools/release.sh keygen</code></pre>
+<ul>
+<li>It refuses if <code>cosign.key</code> already exists in the key folder: systems trust that key, keep it.</li>
+<li>It creates the folder (mode 700), runs <code>cosign generate-key-pair</code> (asks for a password twice: "Nobody can recover it"), makes the private key readable only by you (600) and copies <code>cosign.pub</code> to <code>system_files/etc/pki/containers/puzzleos.pub</code>.</li>
+<li>Then: <strong>back up <code>cosign.key</code> somewhere safe that is not GitHub</strong>, remember the password, and commit the public key.</li>
+</ul>
+<p>The next image build then puts the public key into the system and <code>build.sh</code> writes the policy rule that needs it (see <a href="ref-files.html#identity-and-signatures">Files</a>). Without the file in the repository, the build only warns that updates are not verified.</p>
+<div class="warn"><p><strong>If the key or its password is lost:</strong> nobody can sign a new <code>latest</code> that installed systems accept. There is no recovery. Making a new key means a new public key in a new image that people install again. Moving systems from an old key to a new key without a reinstall (a release signed with the old key that carries the new public key) has not been tried.</p></div>
+<h2 id="a-release-step-by-step">A release, step by step</h2>
+<ol>
+<li><strong>Push to <code>main</code>.</strong> <code>build.yml</code> builds the image and pushes it as <code>testing</code> and as <code>testing-SHA</code> (SHA is the short code of the commit). Wait for the run to finish (Actions tab).</li>
+<li><strong>Test exactly that build.</strong> On the computer that will sign it (<code>release.sh</code> checks that it runs this very image), switch to the fixed tag and restart:
+<pre><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing-SHA</code></pre>
+<p><code>testing</code> moves with every push and every daily rebuild, so it may not be what you tested by the time you release it. Use the <code>testing-SHA</code> tag. Test: start, Wi-Fi, sound, sleep, memory, the tools. There is no automatic test of the finished image.</p></li>
+<li><strong>Release that tag:</strong>
+<pre><code>tools/release.sh testing-SHA</code></pre>
+<p>It prints what it is about to do:</p>
+<pre><code>Release ghcr.io/wasselnl77-hash/puzzleos:testing-SHA
+  new latest: sha256:...
+  now latest: sha256:...
+  version:    testing.YYYYMMDD-SHA  built 2026-...</code></pre>
+<p>If the computer runs another image, it stops with <code>release: this computer runs ..., not sha256:...</code> and tells you what to do. Then it asks <code>Did you test this image? Type yes to sign it:</code>. Anything but <code>yes</code> stops with <code>release: stopped, nothing changed</code>. If the image is already <code>latest</code> and signed, it stops with <code>release: this image is already latest and signed</code>.</p></li>
+<li><strong>Type the key's password</strong> when <code>cosign</code> asks. The signature is made on your computer, for the digest, with no upload and no transparency log (<code>--tlog-upload=false</code>). The script then sends GitHub three things: the digest, the signature and the signed text (both base64). They are public data.</li>
+<li><strong>GitHub promotes</strong> (<code>promote.yml</code>, "Promote to latest"). On the Actions tab you see it run. It:
+<ul>
+<li>checks the signature with OpenSSL against the public key in the repository,</li>
+<li>checks that the signed text names exactly this digest,</li>
+<li>attaches the signature to the image in the registry (the tag <code>sha256-DIGEST.sig</code>),</li>
+<li>runs <code>cosign verify</code> as the last check, and stops if it does not pass, <strong>without moving <code>latest</code></strong>,</li>
+<li>copies the image <strong>by digest</strong> to <code>latest-YYYYMMDD</code> and <code>latest</code>, so what was signed is what becomes <code>latest</code>, even if a new build finishes at that moment,</li>
+<li>checks that <code>latest</code> now has the digest.</li>
+</ul>
+<p>Nothing is rebuilt. The summary of the run says <code>latest is now sha256:..., signed</code>.</p></li>
+<li><strong>Check:</strong> after a minute, <code>tools/release.sh check</code> prints <code>ghcr.io/wasselnl77-hash/puzzleos:latest = sha256:...</code> and <code>signed with our key</code>, or fails with <code>NOT signed with our key</code>.</li>
+<li>Installed systems fetch it at their next update (see <a href="ref-services.html">Services and timers</a>): the daily 4:00 timer or 1 hour after a start.</li>
+<li><strong>Put the signing computer back on <code>latest</code>.</strong> It still follows the fixed <code>testing-SHA</code> tag, which never changes, so it would get no more updates:
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre></li>
+</ol>
+<p>Releasing regularly matters: <code>latest</code> gets Fedora's security fixes only when a new build is released.</p>
+<p>Errors of the script:</p>
+<ul>
+<li><code>release: no key yet: run tools/release.sh keygen</code></li>
+<li><code>release: the key in DIR does not match FILE</code>: the key folder and the repository hold different public keys.</li>
+<li><code>release: this computer runs ..., not sha256:...</code>: switch to the image and restart first (step 2).</li>
+<li><code>release: signing failed, nothing changed</code></li>
+<li>a HTTP error from GitHub when sending the request: the token is missing, wrong or has no right to start workflows.</li>
+</ul>
+<h2 id="the-first-signed-release-and-existing-systems">The first signed release, and existing systems</h2>
+<p>Systems that follow <code>latest</code> through an unverified origin do not check the signature (see <a href="ref-versions.html#the-origin-signed-or-not">Versions and channels</a>). After the first signed release, a system that was set up before has to run once:</p>
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre>
+<p>Systems made by the console installer already do this.</p>
+<h2 id="going-back">Going back</h2>
+<p>There are two different things.</p>
+<ul>
+<li><strong>A system goes back:</strong> <code>sudo bootc rollback</code> and a restart. See <a href="ref-versions.html#going-back">Versions and channels</a>. This is every person's own decision and does not need a release.</li>
+<li><strong>The release goes back:</strong> <code>latest</code> is moved to an older build so that every system follows it. Release the older tag, with the date of the release you want:
+<pre><code>PUZZLEOS_YES=1 tools/release.sh latest-YYYYMMDD</code></pre>
+<p><code>PUZZLEOS_YES=1</code> is needed unless this computer runs that older image; without it the script refuses. It also skips the question, so check the tag twice. Any tag works: a dated <code>latest-YYYYMMDD</code>, or a <code>testing-SHA</code>. It goes through the same steps. A build that was released before already has a signature, and it is signed again. Systems see that <code>latest</code> has a new digest and take it as an update, so they move back too. This has not been tried.</p></li>
+</ul>
+<p>Nothing deletes a bad build from the registry. The tags stay; only <code>latest</code> moves.</p>
+<h2 id="what-reaches-github">What reaches GitHub</h2>
+<div class="table"><table><thead><tr><th>Thing</th><th>Where</th><th>Secret?</th></tr></thead><tbody>
+<tr><td>The image</td><td><code>ghcr.io</code></td><td>no</td></tr>
+<tr><td>The signature of a digest</td><td><code>ghcr.io</code>, tag <code>sha256-DIGEST.sig</code></td><td>no</td></tr>
+<tr><td>The public key</td><td>the repository and every system</td><td>no</td></tr>
+<tr><td>The private key <code>cosign.key</code></td><td>the maintainer's computer only</td><td><strong>yes</strong></td></tr>
+<tr><td>Its password</td><td>the maintainer's head</td><td><strong>yes</strong></td></tr>
+<tr><td>A token that starts the promote workflow</td><td>the maintainer's computer only</td><td><strong>yes</strong></td></tr>
+</tbody></table></div>
+<p>The workflows use only the built-in <code>GITHUB_TOKEN</code> that GitHub gives each run, to write to <code>ghcr.io</code>.</p>
+<h2 id="the-github-release-page">The GitHub release page</h2>
+<p>The page at <a href="https://github.com/wasselnl77-hash/puzzleos/releases">https://github.com/wasselnl77-hash/puzzleos/releases</a> with the ISO files is made by hand. No workflow creates a release or attaches files to it. The ISO is built by <a href="build.html">build-console.yml</a>. Getting it onto the page is not automated; the file name is chosen when it is uploaded. The ISO downloads <code>latest</code> while it installs, so an older ISO installs the current system. What the installer itself can do is that of the day the ISO was built.</p>
+<h2 id="tested">Tested</h2>
+<p><code>tests/signing/test-signing.sh</code> runs <code>release.sh</code> and the policy against a throwaway registry and key: see <a href="testing.html">Testing</a>. That test has not been run for this handbook. The real release path was used for the releases 0.2, 0.3, 0.4 and 0.5. A refused update (a <code>latest</code> with a bad signature on a real system) was not tried.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="testing.html">&larr; Testing</a><a class="next" href="make-your-own.html">Make your own version</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/releasing.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

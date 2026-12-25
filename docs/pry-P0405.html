@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-P0405(7): cooldown after pry arm not over - PuzzleOS</title>
+<meta name="description" content="pry-P0405(7): cooldown after pry arm not over - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-p04057-cooldown-after-pry-arm-not-over">pry-P0405(7): cooldown after pry arm not over</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#meaning">MEANING</a></li><li><a href="#gate">GATE</a></li><li><a href="#rationale">RATIONALE</a></li><li><a href="#state">STATE</a></li><li><a href="#resolution">RESOLUTION</a></li><li><a href="#verification">VERIFICATION</a></li><li><a href="#see-also">SEE ALSO</a></li></ul></details>
+<h2 id="meaning">MEANING</h2>
+<p>Gate 5 failed. <code>pry arm</code> was not run in this boot by this user, or it was run less than 60 seconds ago.</p>
+<h2 id="gate">GATE</h2>
+<p>Gate 5, at least 60 seconds since <code>pry arm</code> (<code>invariant&lt;time_elapsed&gt;</code>).</p>
+<h2 id="rationale">RATIONALE</h2>
+<p>A deliberate pause between deciding and doing. The measurement uses CLOCK_BOOTTIME, which no one can set, so changing the date does not shorten the wait. The arm record is bound to the boot id and the user, so it does not carry over a restart.</p>
+<h2 id="state">STATE</h2>
+<p>pry reads: CLOCK_BOOTTIME against /var/lib/pry/arm.json (written by pry arm).</p>
+<p><code>pry arm</code> stores the boot id, the user id and CLOCK_BOOTTIME in /var/lib/pry/arm.json. The elapsed time is the current CLOCK_BOOTTIME minus the stored value. Time spent suspended counts.</p>
+<h2 id="resolution">RESOLUTION</h2>
+<p>Run <code>sudo pry arm</code>, wait at least 60 seconds, run the level command. Arming again restarts the wait.</p>
+<h2 id="verification">VERIFICATION</h2>
+<p><code>sudo pry explain</code> shows <code>armed_s:</code> counting up.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><code>pry</code>(8), <code>pry-gates</code>(7), <code>pry-errors</code>(7).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

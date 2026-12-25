@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Programming on PuzzleOS - PuzzleOS</title>
+<meta name="description" content="Programming on PuzzleOS - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="programming-on-puzzleos">Programming on PuzzleOS</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-the-system-has">What the system has</a></li><li><a href="#a-single-command-flpkg">A single command: flpkg</a></li><li><a href="#a-development-container">A development container</a></li><li><a href="#language-toolchains-in-your-home-folder">Language toolchains in your home folder</a></li><li><a href="#an-editor">An editor</a></li><li><a href="#podman">Podman</a></li><li><a href="#changing-the-system-itself">Changing the system itself</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>The system is read-only and has git, but no compilers and no other language toolchains. This page shows how to get a working development environment without touching the system image: containers with Distrobox (a tool that runs another Linux next to yours), a few commands through <code>flpkg</code>, and tools that live in your home folder.</p>
+<h2 id="what-the-system-has">What the system has</h2>
+<p>Checked on an installed 0.4 system (not repeated on 0.5):</p>
+<div class="table"><table><thead><tr><th>Tool</th><th>State</th></tr></thead><tbody>
+<tr><td><code>python3</code></td><td>present (the version of the Fedora release)</td></tr>
+<tr><td><code>git</code>, <code>wget</code></td><td>present</td></tr>
+<tr><td><code>bash</code>, <code>vim</code>, <code>nano</code>, <code>curl</code>, <code>jq</code>, <code>rsync</code>, <code>tar</code>, <code>zstd</code>, <code>zip</code>, <code>unzip</code></td><td>present</td></tr>
+<tr><td><code>podman</code> and <code>distrobox</code></td><td>present; <code>toolbox</code> is also installed</td></tr>
+<tr><td><code>flatpak</code></td><td>present</td></tr>
+<tr><td><code>gcc</code>, <code>make</code></td><td><strong>not</strong> present</td></tr>
+<tr><td>Docker</td><td>not present. Podman is the container tool.</td></tr>
+</tbody></table></div>
+<p><code>python3</code> is for the system's own tools. For your own projects, use a virtual environment (<code>python3 -m venv</code>) in your home folder, or a container.</p>
+<h2 id="a-single-command-flpkg">A single command: flpkg</h2>
+<pre><code>flpkg install --from=dnf btop</code></pre>
+<p>The first time, <code>flpkg</code> asks before it creates a Fedora container (about 75 MB to download) and then installs <code>btop</code> in it. It puts a launcher named <code>btop</code> into <code>~/.local/bin</code>, so the command works in any terminal, and it sees your home folder. The same works with <code>--from=apt</code> and <code>--from=pacman</code>. See <a href="installing-software.html">Installing software</a>.</p>
+<p>This is the right tool for single commands. A meta package such as <code>build-essential</code> has no command of its own, so nothing is exported. For a full compiler environment use your own container.</p>
+<h2 id="a-development-container">A development container</h2>
+<p>Make a container that you control:</p>
+<pre><code>distrobox create --name dev --image registry.fedoraproject.org/fedora:45</code></pre>
+<p>Enter it:</p>
+<pre><code>distrobox enter dev</code></pre>
+<p>Inside, you are in your home folder and have <code>sudo</code> without a password. Install what you need with the container's own package manager:</p>
+<pre><code>sudo dnf install gcc make git</code></pre>
+<p>Other images work too (<code>docker.io/library/ubuntu:24.04</code>, <code>docker.io/library/archlinux:latest</code>). The first <code>enter</code> installs a few helper packages inside the container, which takes a minute.</p>
+<ul>
+<li>The container is separate from the system: nothing you install there changes PuzzleOS, and an update of PuzzleOS does not change the container.</li>
+<li>The container shares your home, display, sound and devices (see <a href="https://distrobox.it/">https://distrobox.it/</a>). It is not a security boundary.</li>
+<li>Remove it with <code>distrobox rm dev</code>. Everything installed inside is gone, your project files in <code>~</code> are not.</li>
+<li>Use <code>distrobox list</code> to see all containers, including the ones <code>flpkg</code> made (<code>puzzleos-apt</code>, <code>puzzleos-pacman</code>, <code>puzzleos-dnf</code>).</li>
+<li>To start a program of the container from the menu, run <code>distrobox-export --app NAME</code> inside it.</li>
+</ul>
+<p>Containers live in <code>~/.local/share/containers</code>, which is large and is part of Put snapshots; keep projects outside it.</p>
+<h2 id="language-toolchains-in-your-home-folder">Language toolchains in your home folder</h2>
+<p>Installers that work without root, such as <code>rustup</code>, <code>nvm</code> or <code>pyenv</code>, put their files into your home folder and work on PuzzleOS. Many of them need a C compiler and linker to build programs, and the system has none, so run them <strong>inside a container</strong> that has the compiler. Which of these were tested on PuzzleOS: none.</p>
+<h2 id="an-editor">An editor</h2>
+<p>VSCodium and others exist as Flatpaks (Discover or <code>flpkg install</code>). Kate and Vim are in the image. A Flatpak editor sees a sandboxed system: its terminal runs inside the sandbox, not on the host. To build with the container's tools, use the container's terminal or <code>distrobox enter</code> from a host terminal.</p>
+<h2 id="podman">Podman</h2>
+<p>Podman runs rootless:</p>
+<pre><code>podman run --rm -it docker.io/library/alpine:latest sh</code></pre>
+<p>Some tools talk to a Docker-compatible socket. The image enables the system's <code>podman.socket</code>, which only root can use. For your own user, turn on your own socket:</p>
+<pre><code>systemctl --user enable --now podman.socket</code></pre>
+<p>It is at <code>$XDG_RUNTIME_DIR/podman/podman.sock</code>. Neither this nor rootless networking and storage for all cases was tested here.</p>
+<h2 id="changing-the-system-itself">Changing the system itself</h2>
+<p>The read-only system can be opened for changes with <code>pry</code>, which is deliberately difficult and documented in <a href="pry.html">pry</a>. For building your own PuzzleOS image, see <a href="repo-tour.html">A tour of the repository</a> and <a href="build.html">Building the image and the ISOs</a>.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="installing-software.html">Installing software</a></li>
+<li><a href="memory-and-battery.html">Memory, swap and battery</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="gaming.html">&larr; Games</a><a class="next" href="pieces.html">Building your own system from pieces</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/development.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

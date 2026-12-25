@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Share: the file format and the commands - PuzzleOS</title>
+<meta name="description" content="Share: the file format and the commands - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="share-the-file-format-and-the-commands">Share: the file format and the commands</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#the-file">The file</a></li><li><a href="#links">Links</a></li><li><a href="#what-share-leaves-out">What <code>share</code> leaves out</a></li><li><a href="#risky-names">Risky names</a></li></ul></details>
+<p>This page lists every option of <code>puzzle share</code> and <code>puzzle get</code> and every rule of the shared file, format 1. The guide is <a href="share.html">Share a puzzle</a>.</p>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>puzzle share [NAME] [--as NAME] [--description TEXT] [-o FILE]
+puzzle get LINK-or-FILE [--dry-run] [--as NAME]
+puzzle help</code></pre>
+<div class="table"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>share NAME</code></td><td>The puzzle to share. Without it: the running system's recipe</td></tr>
+<tr><td><code>share --as NAME</code></td><td>The name written into the file. Default: the puzzle name, else <code>my-puzzle</code></td></tr>
+<tr><td><code>share --description TEXT</code></td><td>One line. Without the option it asks; empty is allowed</td></tr>
+<tr><td><code>share -o FILE</code></td><td>Where to write. Default: <code>NAME.puzzle</code> in the current folder. Never overwrites</td></tr>
+<tr><td><code>get --dry-run</code></td><td>Only show. Needs no root and no terminal</td></tr>
+<tr><td><code>get --as NAME</code></td><td>The name of the new puzzle. A taken name gets <code>-2</code>, <code>-3</code> and so on</td></tr>
+</tbody></table></div>
+<p><code>share</code> and <code>get</code> ask before they write and need a terminal for it. There is no <code>--yes</code>. <code>share</code> needs no root. A puzzle that is not running and has no recipe of its own cannot be read; start it and run <code>puzzle share</code> there.</p>
+<p><code>get</code> saves <code>/var/lib/puzzle/puzzles/NAME/recipe</code> and <code>puzzle.json</code>, as <code>pznew</code> does, with the same checks for room. Exit codes: as for the <a href="ref-pieces.html#exit-codes">pz commands</a>.</p>
+<h2 id="the-file">The file</h2>
+<pre><code>puzzleos-share 1
+name tiny-games
+description A small system for games.
+puzzleos 45.20261220.0
+recipe 1
+desktop tiny
+shell zsh
+piece gaming
+option dev editor helix
+package htop
+flatpak org.gimp.GIMP</code></pre>
+<div class="table"><table><thead><tr><th>Line</th><th>Rule</th></tr></thead><tbody>
+<tr><td><code>puzzleos-share 1</code></td><td>First line, exactly. Another number is refused</td></tr>
+<tr><td><code>name NAME</code></td><td>Required. 1 to 24 characters: <code>a</code> to <code>z</code>, digits, <code>-</code>; starts with a letter</td></tr>
+<tr><td><code>description TEXT</code></td><td>Optional. At most 120 characters: letters, digits, spaces and <code>. , ! ? ' ( ) + -</code></td></tr>
+<tr><td><code>puzzleos VERSION</code></td><td>Optional: made with. Digits and dots. Shown, never acted on</td></tr>
+<tr><td><code>recipe 1</code> and after</td><td>A <a href="ref-pieces.html#the-recipe">recipe</a>: <code>desktop</code>, <code>shell</code>, <code>piece</code>, <code>option</code>, <code>package</code>, <code>flatpak</code></td></tr>
+</tbody></table></div>
+<p>Rules for the whole file:</p>
+<ul>
+<li>Printable ASCII and LF only. No tab, control character, byte order mark or other letters.</li>
+<li>Before the check, two things are normalised and nothing else: CR LF becomes LF, and a missing line break after the last line is added. A carriage return anywhere else is refused.</li>
+<li>No comments, no empty lines.</li>
+<li>At most 16 KiB and 200 lines.</li>
+<li>Each header field at most once, before <code>recipe 1</code>. Unknown fields and keys are refused by name.</li>
+<li>A description may not hold a word over 30 characters, a word of 16 or more that mixes letters and digits, an IP or hardware address, or a disk identifier.</li>
+<li>Not accepted as names: a <code>package</code> ending in <code>.rpm</code> or one that can add a software source (<code>*-release</code>, <code>*-release-*</code>, <code>*-repos</code>, <code>*-repository</code>, <code>*-repositories</code>, <code>fedora-repos*</code>), a <code>flatpak</code> ending in <code>.flatpak</code>, <code>.flatpakref</code> or <code>.flatpakrepo</code>.</li>
+<li><code>desktop</code>, <code>shell</code> and <code>piece</code> must be pieces of the receiver's signed image, of the right kind.</li>
+<li><code>package</code> names are looked up in the repositories that are enabled: Fedora's and whatever else the system has turned on (PuzzleOS with Plasma also has Universal Blue's <code>akmods</code> repository for drivers). A file cannot add one.</li>
+</ul>
+<h2 id="links">Links</h2>
+<p><code>https://</code> only, with a plain host name and no user name. The certificate is checked. At most 5 redirects, each to https. At most 16 KiB and 30 seconds in all, looking up the name and connecting included. The server must answer 200 with the plain file and say how long it is (a length or chunked). Proxy settings from the environment are not used.</p>
+<p>The download runs in a child process that this command kills when the time is over. With <code>sudo</code>, the child first becomes the user <code>nobody</code> without any group, can gain no rights again (<code>no_new_privs</code>), and has limits on processor time, memory, open files, new files and new processes. The command checks the bytes itself.</p>
+<p>A local file must be a plain file: links, devices and pipes are refused.</p>
+<h2 id="what-share-leaves-out">What <code>share</code> leaves out</h2>
+<p>Comment lines of the recipe; your own pieces (their names, files, <code>build.sh</code>, services, removals); names that <code>get</code> would refuse. For each own extra piece it asks whether its package and app names are written. It refuses the whole puzzle if the desktop or shell is your own piece, or if <code>name</code> or <code>description</code> holds a user name, a real name or the computer name of this computer.</p>
+<h2 id="risky-names">Risky names</h2>
+<p><code>get</code> marks some package names that the file adds: programs that let other computers connect, network and password attack tools, and basic or security parts of the system (kernel, systemd, SELinux, sudo and the like). The list is short and incomplete. No mark does not mean safe.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-pieces.html">&larr; Pieces: the recipe and the pz commands</a><a class="next" href="ref-puzzle.html">puzzle (the console ISO)</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-share.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install manual - PuzzleOS</title>
+<meta name="description" content="Install manual - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-manual">Install manual</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#1-enter-the-mode">1. Enter the mode</a></li><li><a href="#2-network">2. Network</a></li><li><a href="#3-clock">3. Clock</a></li><li><a href="#4-the-disk">4. The disk</a></li><li><a href="#5-trust">5. Trust</a></li><li><a href="#6-the-containerfile">6. The Containerfile</a></li><li><a href="#7-build">7. Build</a></li><li><a href="#8-write-it-to-the-disk">8. Write it to the disk</a></li><li><a href="#9-tables">9. Tables</a></li><li><a href="#10-inside">10. Inside</a></li><li><a href="#11-the-containerfile-in-the-new-system">11. The Containerfile in the new system</a></li><li><a href="#12-labels">12. Labels</a></li><li><a href="#13-the-firmware">13. The firmware</a></li><li><a href="#14-check-and-seal">14. Check and seal</a></li><li><a href="#updates">Updates</a></li><li><a href="#a-kernel-of-your-own">A kernel of your own</a></li><li><a href="#what-was-tested">What was tested</a></li></ul></details>
+<p>This page explains <code>puzzle install manual</code>: the installation where nothing is done for you. You connect the network with the Linux tools, decide what to trust, write a <code>Containerfile</code>, build it with <code>podman</code>, install it with <code>bootc</code> and finish the new system file by file. If you want the pieces menu and helpers, use <a href="install-by-hand.html">Install by hand</a>. If you want a finished desktop, use <a href="install.html">the guided installer</a>.</p>
+<div class="warn"><p><strong>Careful:</strong> These steps erase the disk you choose. <code>fdisk</code> and <code>mkfs</code> do not ask twice. Check the name with <code>lsdk</code> and think before you press Enter.</p></div>
+<p>There is nothing to copy from top to bottom. Each step says what it is for and what its parts mean. Names in capitals (<code>DISK</code>, <code>UUID</code>, <code>LUKS-UUID</code>) are yours to fill in.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The console stick, started in UEFI mode. Everything you install is downloaded.</li>
+<li>A disk of at least 40 GB and at least 2 GB of memory.</li>
+<li>A second screen or a phone to read the web site: you compare a key fingerprint with it.</li>
+<li>Several hours the first time.</li>
+</ul>
+<h2 id="1-enter-the-mode">1. Enter the mode</h2>
+<pre><code>puzzle install manual</code></pre>
+<p>This changes the console, not the disk. The signature policy becomes "reject every image", NetworkManager is stopped, and every network interface is taken down. <code>pzinit</code>, <code>pzadd</code>, <code>pzrm</code>, <code>pzmk</code>, <code>pzdd</code>, <code>pzroot</code>, <code>pzarg</code> and <code>wlctl</code> now refuse. <code>pzls</code>, <code>pzcat</code>, <code>pzdump</code>, <code>pzkey</code>, <code>pzck</code> and <code>pzseal</code> work: they look, check and seal.</p>
+<p>The mode lasts until you type <code>puzzle install</code> or restart. A restart gives a fresh console, so you would type it again. This page is on the stick: <code>less /usr/share/doc/puzzle/install-manual.md</code>. Ctrl+Alt+F2 opens a second login to read it while you work in the first.</p>
+<h2 id="2-network">2. Network</h2>
+<p>Look at what there is:</p>
+<pre><code>rfkill list
+ip link</code></pre>
+<p><code>rfkill</code> shows radios that are switched off. <code>Soft blocked: yes</code> is undone with <code>rfkill unblock wifi</code>. A hard block is a key or switch on the computer. <code>ip link</code> lists the interfaces: <code>lo</code> is the computer itself, names that start with <code>e</code> are cables, names that start with <code>w</code> are Wi-Fi.</p>
+<h3 id="a-cable">A cable</h3>
+<pre><code>ip link set enp0s2 up
+dhcpcd enp0s2</code></pre>
+<p><code>ip link set ... up</code> powers the interface. <code>dhcpcd</code> asks your router for an address, a route and a name server, and stays in the background to renew them. Use your interface name, not <code>enp0s2</code>. A line that starts with <code>resolvconf: unrecognized option</code> can be ignored: the name server arrives anyway.</p>
+<p>Without a router that hands out addresses you set them yourself:</p>
+<pre><code>ip addr add 192.168.1.50/24 dev enp0s2
+ip route add default via 192.168.1.1
+resolvectl dns enp0s2 192.168.1.1</code></pre>
+<h3 id="wi-fi">Wi-Fi</h3>
+<pre><code>ip link set wlan0 up
+iw dev wlan0 scan | grep SSID
+wpa_passphrase MyWifi &gt; /etc/wpa.conf
+wpa_supplicant -B -i wlan0 -c /etc/wpa.conf
+iw dev wlan0 link
+dhcpcd wlan0</code></pre>
+<p><code>iw ... scan</code> lists the networks. <code>wpa_passphrase</code> waits for you to type the passphrase (it is visible) and writes the configuration. <code>wpa_supplicant</code> does the encrypted handshake: <code>-B</code> keeps it running in the background, <code>-i</code> names the interface, <code>-c</code> the file. <code>iw ... link</code> says <code>Not connected</code> if the passphrase was wrong. Wi-Fi was not tested: the test machine had a cable only.</p>
+<h3 id="test-it">Test it</h3>
+<pre><code>ip addr
+ip route
+resolvectl status
+ping -c 3 ghcr.io</code></pre>
+<p>An interface needs an <code>inet</code> address, there must be a line <code>default via ...</code>, and <code>resolvectl</code> needs a <code>DNS Servers</code> line. <code>/etc/resolv.conf</code> is a link to the file that this service (<code>systemd-resolved</code>) writes, so editing it by hand does not last. If <code>ping</code> of a number works (<code>ping -c 3 1.1.1.1</code>) and of a name does not, it is the name server.</p>
+<h2 id="3-clock">3. Clock</h2>
+<p>Signatures and encrypted connections have dates in them. With a wrong clock the downloads fail with errors about certificates, not about clocks.</p>
+<pre><code>date -u
+chronyd -q 'pool pool.ntp.org iburst'</code></pre>
+<p><code>date -u</code> prints the time in UTC. <code>chronyd -q</code> asks time servers once, sets the clock and quits. <code>iburst</code> sends the first questions quickly. Without a network time source: <code>date -u -s "2026-12-24 21:30:00"</code>.</p>
+<h2 id="4-the-disk">4. The disk</h2>
+<pre><code>lsdk
+fdisk /dev/vda</code></pre>
+<p><code>lsdk</code> lists the disks and says which one is the stick. In <code>fdisk</code>: <code>g</code> makes a new GPT table, <code>n</code> a partition, <code>t</code> sets its type, <code>p</code> shows the table, <code>w</code> writes it (the point of no return). On a disk that was used before, <code>fdisk</code> asks whether to remove an old signature: <code>y</code>. You need three:</p>
+<div class="table"><table><thead><tr><th>Partition</th><th>Size</th><th>Type</th><th>Becomes</th></tr></thead><tbody>
+<tr><td>1</td><td>600 MiB (<code>+600M</code>)</td><td>EFI System (1)</td><td>the boot loader, FAT32</td></tr>
+<tr><td>2</td><td>2 GiB (<code>+2G</code>)</td><td>Linux filesystem</td><td><code>/boot</code>: kernels, ext4</td></tr>
+<tr><td>3</td><td>the rest</td><td>Linux filesystem</td><td>the system, btrfs, encrypted if you want</td></tr>
+</tbody></table></div>
+<p>Encryption is optional. <code>luksFormat</code> asks for <code>YES</code> in capitals and the passphrase twice. <code>open</code> makes the readable device <code>/dev/mapper/root</code>.</p>
+<pre><code>cryptsetup luksFormat /dev/vda3
+cryptsetup open /dev/vda3 root</code></pre>
+<p>Then the file systems. Without encryption use <code>/dev/vda3</code> wherever this page says <code>/dev/mapper/root</code>.</p>
+<pre><code>mkfs.fat -F32 /dev/vda1
+mkfs.ext4 /dev/vda2
+mkfs.btrfs /dev/mapper/root</code></pre>
+<p>Two subvolumes on the root: <code>root</code> for the system, <code>scratch</code> for the images you download and build.</p>
+<pre><code>mount /dev/mapper/root /mnt
+btrfs subvolume create /mnt/root /mnt/scratch
+umount /mnt</code></pre>
+<p>Mount them in this order, outer before inner:</p>
+<pre><code>mount -o subvol=root,compress=zstd:1 /dev/mapper/root /mnt
+mount --mkdir /dev/vda2 /mnt/boot
+mount --mkdir /dev/vda1 /mnt/boot/efi
+mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/containers</code></pre>
+<p><code>-o subvol=</code> picks the subvolume, <code>compress=zstd:1</code> compresses what is written, <code>--mkdir</code> creates the mount point.</p>
+<p>The console runs from memory. <code>/var/lib/containers</code> is where <code>podman</code> keeps images, so the last line puts them on the disk. <code>podman</code> and <code>bootc</code> also unpack downloads in <code>/var/tmp</code>, which is memory too. Put that on the disk as well, or the machine fills up in the middle of a download:</p>
+<pre><code>mkdir /var/lib/containers/tmp
+mount --bind /var/lib/containers/tmp /var/tmp</code></pre>
+<p>Now write down the UUIDs. You need them four times.</p>
+<pre><code>blkid /dev/mapper/root /dev/vda3 /dev/vda2</code></pre>
+<p>The UUID of <code>/dev/mapper/root</code> is the file system (<code>UUID</code> on this page). The UUID of <code>/dev/vda3</code> is the encrypted container (<code>LUKS-UUID</code>). They are not the same, and mixing them up is the classic mistake.</p>
+<h2 id="5-trust">5. Trust</h2>
+<p>The console trusts no image. You say whose images it may take, and which key proves it.</p>
+<pre><code>cat /etc/containers/policy.json
+ls /etc/pki/containers /etc/containers/registries.d</code></pre>
+<p>A key file on a stick proves nothing by itself. Compare its fingerprint with the one published somewhere else: on the web site, page Security, and for Universal Blue in the file <code>cosign.pub</code> of their repository <code>ublue-os/main</code>.</p>
+<pre><code>openssl pkey -pubin -in /etc/pki/containers/puzzleos.pub -outform DER | sha256sum</code></pre>
+<p><code>openssl pkey -pubin</code> reads a public key, <code>-outform DER</code> writes its bytes, <code>sha256sum</code> hashes them. The first 40 characters are the fingerprint. Do the same for <code>ublue-os.pub</code> and <code>ublue-os-backup.pub</code>. If one differs, stop.</p>
+<p>Now write the policy with <code>vi /etc/containers/policy.json</code> or <code>nano</code>. It is JSON. The parts:</p>
+<ul>
+<li><code>default</code>: the rules for every image that nothing else names. Keep <code>[{"type": "reject"}]</code>.</li>
+<li><code>transports</code>, then <code>docker</code> (that means a registry), then a <em>scope</em>: a repository (<code>ghcr.io/owner/name</code>) or everything below a name (<code>ghcr.io/owner</code>), each with a list of rules.</li>
+<li>A rule of <code>type</code> <code>sigstoreSigned</code> demands a signature. <code>keyPath</code> names one key file, <code>keyPaths</code> a list of them. <code>signedIdentity</code> with <code>"type": "matchRepository"</code> accepts a signature made for any tag of the same repository.</li>
+<li><code>transports</code>, then <code>containers-storage</code>, scope <code>""</code>: your own local images. They have no signature, so they need <code>[{"type": "insecureAcceptAnything"}]</code>, and only they.</li>
+</ul>
+<p>The shape, for an image that is not one of yours:</p>
+<pre><code>{"default": [{"type": "reject"}],
+ "transports": {"docker": {"registry.example.org/team": [
+   {"type": "sigstoreSigned", "keyPath": "/etc/pki/containers/team.pub",
+    "signedIdentity": {"type": "matchRepository"}}]}}}</code></pre>
+<p>You need two scopes under <code>docker</code>, one for <code>ghcr.io/wasselnl77-hash/puzzleos</code> (its key) and one for <code>ghcr.io/ublue-os</code> (both of their keys), and the <code>containers-storage</code> entry. Then check that it still is JSON:</p>
+<pre><code>jq . /etc/containers/policy.json</code></pre>
+<p>The files in <code>registries.d</code> say where the signatures are (<code>use-sigstore-attachments: true</code>: in the registry, next to the image). Read them: you need them again in the new system.</p>
+<p>Mistakes look like this: <code>Source image rejected: Running image docker://... is rejected by policy</code> (no scope matches the name), <code>A signature was required, but no signature exists</code> (no <code>registries.d</code> entry, or really unsigned).</p>
+<h2 id="6-the-containerfile">6. The Containerfile</h2>
+<p>The <code>Containerfile</code> is your system, written down: what it starts from and what is done to it. It lives in a folder together with every file it copies, because the installed system builds from it again for every update.</p>
+<pre><code>mkdir /var/lib/containers/hand</code></pre>
+<p>Read what a piece contains. <code>pzcat</code> prints the base image, the packages, the packages to remove, the services, the files and where they are on the stick, and the build script. A piece that says <code>needs:</code> needs those pieces too.</p>
+<pre><code>pzls
+pzcat tiny
+pzcat lean</code></pre>
+<p>Copy what the image will need into the folder. <code>cp -a</code> keeps the modes; a script copied without its execute bit does not run.</p>
+<pre><code>cd /var/lib/containers/hand
+cp /etc/containers/policy.json .
+cp -r /etc/pki/containers keys
+cp -r /etc/containers/registries.d .
+cp -a /usr/share/puzzle/pieces/lean/files lean
+cp -a /usr/share/puzzle/pieces/tiny/files tiny</code></pre>
+<p>Now write the file <code>Containerfile</code> in that folder. One instruction per line, a <code>\</code> at the end continues a line.</p>
+<div class="table"><table><thead><tr><th>Instruction</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>FROM image AS name</code></td><td>A first stage that is only there to copy from. Always write the full name with <code>ghcr.io</code>.</td></tr>
+<tr><td><code>FROM image</code></td><td>What your system starts from. The last <code>FROM</code> is the one that becomes the system.</td></tr>
+<tr><td><code>COPY --from=name SRC DEST</code></td><td>Copies out of the named stage.</td></tr>
+<tr><td><code>COPY SRC DEST</code></td><td>Copies from the folder of the Containerfile. <code>SRC/</code> copies the contents of a folder.</td></tr>
+<tr><td><code>RUN command</code></td><td>Runs a command inside the image while it is built. It must not ask questions.</td></tr>
+</tbody></table></div>
+<p>An image name may hold a variable only if an <code>ARG</code> line gives it a default (<code>ARG V=43</code>, then <code>FROM name:$V</code>). Without one the update could not tell what to download: <code>pzck</code> prints I0504 and <code>pzup</code> builds nothing.</p>
+<p>What your system needs, in this order:</p>
+<ol>
+<li>A stage from <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>, then <code>FROM</code> the base image that <code>pzcat</code> named.</li>
+<li>The PuzzleOS tools, so that the system can rebuild itself. From the first stage: <code>/usr/lib/puzzle</code>, <code>/usr/bin/pz*</code> and the two units <code>puzzle-up.service</code> and <code>puzzle-up.timer</code> in <code>/usr/lib/systemd/system/</code>. <code>tiny</code> and <code>sway</code> also use pictures from there: <code>/usr/share/wallpapers/PuzzleOS-Facets</code> and <code>/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg</code>.</li>
+<li>Your trust, so that it can check what it downloads: <code>policy.json</code> to <code>/etc/containers/</code>, the keys to <code>/etc/pki/containers/</code>, <code>registries.d</code> to <code>/etc/containers/registries.d/</code>.</li>
+<li>The packages of all your pieces: <code>dnf5 install -y</code> (<code>-y</code> answers yes; <code>--setopt=install_weak_deps=False</code> leaves out the merely recommended ones). Packages to remove: <code>dnf5 remove -y</code>.</li>
+<li>The files of the pieces, each folder to <code>/</code>, and their build scripts if <code>pzcat</code> shows any.</li>
+<li><code>systemctl enable</code> for the services of the pieces and for <code>puzzle-up.timer</code>. A service that is not enabled here does not start; without the timer the system gets no updates.</li>
+<li>Optional: <code>python3 /usr/lib/puzzle/pz/brand/brand-logos.py</code> puts the PuzzleOS logo where Fedora's is.</li>
+<li><code>bootc container lint</code> as the last line: it fails the build if the image cannot work as a bootable system.</li>
+</ol>
+<p>Mistakes look like this: <code>dnf5</code> stops with <code>No match for argument</code> (a package name), <code>COPY</code> fails with <code>no such file or directory</code> (the source is not in the folder), <code>lint</code> names what is wrong with the image.</p>
+<h2 id="7-build">7. Build</h2>
+<pre><code>podman build --layers=false -t localhost/puzzleos-custom:current /var/lib/containers/hand</code></pre>
+<p><code>--layers=false</code> stores the result once, at the end. Without it podman stores a layer after every line, and on the stick each of those takes many minutes. <code>-t</code> is the name of the result. Use exactly this one: the installed system updates this name. The folder at the end is where the <code>Containerfile</code> and the files are. The first build downloads several gigabytes, each image checked against your policy. <code>podman images</code> lists what you have now. A failed step prints its command; fix the file and build again.</p>
+<h2 id="8-write-it-to-the-disk">8. Write it to the disk</h2>
+<p><code>bootc</code> installs the image, from inside a container of that same image:</p>
+<pre><code>podman run --rm --privileged --pid=host --net=host --security-opt label=disable \
+  -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target \
+  localhost/puzzleos-custom:current bootc install to-filesystem \
+  --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current \
+  --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=UUID \
+  --karg=rw --karg=rootflags=subvol=root,compress=zstd:1 --karg=rd.luks.uuid=LUKS-UUID \
+  --karg=systemd.gpt_auto=0 --bootloader none /target</code></pre>
+<div class="table"><table><thead><tr><th>Part</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>--rm</code></td><td>remove the container afterwards</td></tr>
+<tr><td><code>--privileged --security-opt label=disable</code></td><td>the installer writes file systems, labels and the boot loader</td></tr>
+<tr><td><code>--pid=host --net=host</code></td><td>it works with the processes and network of the console</td></tr>
+<tr><td><code>-v A:B</code></td><td>shows the folder <code>A</code> of the console as <code>B</code> in the container: devices, images, your target</td></tr>
+<tr><td><code>--target-transport</code> and <code>--target-imgref</code></td><td>where the new system looks for updates: your local image</td></tr>
+<tr><td><code>--enforce-container-sigpolicy</code></td><td>the new system only takes images its policy accepts</td></tr>
+<tr><td><code>--skip-finalize</code></td><td>leave the target writable, you are not done</td></tr>
+<tr><td><code>--root-mount-spec UUID=...</code></td><td>becomes <code>root=</code> on the kernel command line: the file system UUID</td></tr>
+<tr><td><code>--karg=rw</code></td><td>mount the root writable</td></tr>
+<tr><td><code>--karg=rootflags=...</code></td><td>mount the subvolume <code>root</code>, not the top of the disk</td></tr>
+<tr><td><code>--karg=rd.luks.uuid=...</code></td><td>open this encrypted device first: the LUKS UUID. Leave it out without encryption.</td></tr>
+<tr><td><code>--karg=systemd.gpt_auto=0</code></td><td>only mount what your <code>fstab</code> names. Otherwise systemd uses every swap and <code>/home</code> partition on this disk, also those of another Linux.</td></tr>
+<tr><td><code>--bootloader none</code></td><td><code>bootc</code> installs no boot loader: you do it next</td></tr>
+<tr><td><code>/target</code></td><td>the target, as the container sees it</td></tr>
+</tbody></table></div>
+<div class="warn"><p><strong>Careful:</strong> Do not leave out <code>--bootloader none</code>. Without it <code>bootc</code> deletes every firmware start entry named <code>Fedora</code>, also the one of a Fedora on another disk.</p></div>
+<p>Then install the boot loader, to the partition mounted at <code>/mnt/boot/efi</code> and nowhere else:</p>
+<pre><code>podman run --rm --privileged --pid=host --net=host --security-opt label=disable \
+  -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target \
+  localhost/puzzleos-custom:current bootupctl backend install --write-uuid /target</code></pre>
+<p>A wrong argument gives a system that stops at start in an emergency shell. <code>cat /mnt/boot/loader/entries/*.conf</code> shows what was written; the <code>options</code> line is the kernel command line. If the install fails, format partition 3 and 2 again and start from step 4: <code>bootc</code> wants an empty target.</p>
+<h2 id="9-tables">9. Tables</h2>
+<p><code>bootc</code> made one <em>deployment</em>: the file tree of your system, below <code>/mnt/ostree</code>. Give it a short name:</p>
+<pre><code>ls /mnt/ostree/deploy/default/deploy/
+export D=$(echo /mnt/ostree/deploy/default/deploy/*.0)
+export V=/mnt/ostree/deploy/default/var</code></pre>
+<p><code>$D</code> is the new system, <code>$V</code> is its <code>/var</code> (everything that changes while it runs, home folders included). <code>export</code> hands the two names on to the shells that you start from this one; without it, step 10 runs on the stick instead of the new system.</p>
+<p><code>/etc/fstab</code> of the new system says what to mount. One line has six fields: device, mount point, type, options, and two zeros. It needs the store of your images, or the installed system finds no image to update from:</p>
+<pre><code>vi $D/etc/fstab</code></pre>
+<p>The line: <code>UUID=UUID</code> <code>/var/lib/containers</code> <code>btrfs</code> <code>subvol=scratch,compress=zstd:1</code> <code>0</code> <code>0</code>, separated by spaces.</p>
+<p>With encryption, <code>/etc/crypttab</code> describes the device for the running system: name, device, key file, options. The line: <code>luks-LUKS-UUID</code> <code>UUID=LUKS-UUID</code> <code>none</code> <code>discard</code>. <code>none</code> means "ask for the passphrase", <code>discard</code> lets an SSD know which blocks are free. The disk opens at start because of <code>rd.luks.uuid</code>; this line is what the system knows about it afterwards.</p>
+<pre><code>vi $D/etc/crypttab</code></pre>
+<h2 id="10-inside">10. Inside</h2>
+<p>Work inside the new system with <code>chroot</code>. It needs the kernel's folders and its <code>/var</code>. <code>unshare -m</code> first starts a shell with its own list of mounts: whatever you mount there is gone when you <code>exit</code> it, and nothing can leak back and unmount the console's <code>/dev</code>.</p>
+<pre><code>unshare -m bash
+mount --bind $V $D/var
+mount -t proc proc $D/proc
+mount --rbind /sys $D/sys
+mount --rbind /dev $D/dev
+mount -t tmpfs tmpfs $D/run
+chroot $D /bin/bash</code></pre>
+<p><code>--bind</code> shows a folder a second time, <code>--rbind</code> with everything mounted inside it, <code>-t</code> makes a new file system of that kind. Now you are root in the new system.</p>
+<p>A new user has no rights. Make one, give it a password, and let it become administrator:</p>
+<pre><code>mkdir -p /var/home
+useradd -m anna
+passwd anna
+usermod -aG wheel anna
+visudo</code></pre>
+<p><code>useradd</code> may say <code>Creating mailbox file: No such file or directory</code>, which does no harm. <code>visudo</code> opens the <code>nano</code> editor: Ctrl-X leaves it. <code>-m</code> creates the home folder. <code>-aG wheel</code> adds the group <code>wheel</code> (without <code>-a</code> it would replace all groups). <code>visudo</code> shows who may use <code>sudo</code>; the line for <code>%wheel</code> is what counts.</p>
+<p>Language, keyboard, time zone and name. Without them: English, US keyboard, UTC.</p>
+<pre><code>systemd-firstboot --force --locale=en_US.UTF-8 --keymap=us --timezone=UTC
+echo puzzlebox &gt; /etc/hostname
+exit
+exit</code></pre>
+<p><code>systemd-firstboot</code> prints red lines saying that systemd is not running here. It is right, and the files are written all the same. The first <code>exit</code> leaves the new system, the second the shell with the mounts.</p>
+<h2 id="11-the-containerfile-in-the-new-system">11. The Containerfile in the new system</h2>
+<p>The installed system rebuilds from the folder <code>/etc/puzzle/hand</code>. Copy yours there, everything included:</p>
+<pre><code>mkdir -p $D/etc/puzzle
+cp -a /var/lib/containers/hand $D/etc/puzzle/hand
+chown -R root:root $D/etc/puzzle
+chmod -R go-w $D/etc/puzzle</code></pre>
+<p>Whoever can change this file decides what runs as root after the next update. So it must belong to root and nobody else may write it, or <code>pzup</code> refuses it.</p>
+<h2 id="12-labels">12. Labels</h2>
+<p>SELinux gives every file a label, and the new system enforces them. Files that you wrote from outside have the labels of the console, or none. A wrong label on a password file means nobody logs in. <code>setfiles</code> sets them from the rules of the new system:</p>
+<pre><code>F=$D/etc/selinux/targeted/contexts/files/file_contexts
+P=$(echo $D/etc/selinux/targeted/policy/policy.*)
+setfiles -F -c $P -r $D $F $D/etc
+mkdir -p /run/label/var
+mount --bind $V /run/label/var
+setfiles -F -c $P -r /run/label $F /run/label/var
+umount /run/label/var
+mkdir -p /run/label/var/lib/containers
+mount --bind /var/lib/containers /run/label/var/lib/containers
+setfiles -F -c $P -r /run/label $F -e /run/label/var/lib/containers/storage /run/label/var/lib/containers
+umount /run/label/var/lib/containers</code></pre>
+<p><code>-c</code> is the compiled policy of the new system, <code>-r</code> is the folder that counts as <code>/</code>, <code>-F</code> replaces the whole label, <code>-e</code> leaves a folder out (<code>podman</code> labels its own store). The two bind mounts put <code>/var</code> and the store where the system will see them, because the rules go by path. <code>-n -v</code> instead of <code>-F</code> only shows what would change.</p>
+<h2 id="13-the-firmware">13. The firmware</h2>
+<pre><code>efibootmgr -v</code></pre>
+<p>Nothing has told the firmware about your system yet. Add the start entry, with your disk and the number of your EFI partition:</p>
+<pre><code>efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'</code></pre>
+<p><code>efibootmgr -v</code> then lists it first. This adds an entry and removes none.</p>
+<h2 id="14-check-and-seal">14. Check and seal</h2>
+<pre><code>pzkey -f
+pzck
+cd /
+pzseal</code></pre>
+<p><code>cd /</code> matters: a shell that still stands in a folder of the new disk keeps it busy, and <code>pzseal</code> cannot release it (<code>error[I0495]</code>). The system is written at that point; <code>cd /</code>, <code>umount /var/tmp</code>, <code>umount -R /var/lib/containers</code> and <code>cryptsetup close root</code> release the disk by hand.</p>
+<p><code>pzkey -f</code> asks for the fingerprint of the PuzzleOS key, from the web site again, and compares it with the key that the new system demands. <code>pzck</code> checks the whole result and lists every failed diagnostic: <code>error[I0352]</code> has the page <code>man pzinstall-I0352</code>. It says what is wrong. How to mend it is on this page. When it prints <code>pzck: 0 diagnostics</code>, you have 5 minutes for <code>pzseal</code>, which releases the disk and prints:</p>
+<pre><code>gg.</code></pre>
+<p><code>reboot</code> and remove the stick.</p>
+<h2 id="updates">Updates</h2>
+<p>A system installed by hand updates from your <code>Containerfile</code>. Once a week, <code>puzzle-up.timer</code> runs <code>pzup</code>: it downloads newer versions of the images after <code>FROM</code> (checked by your policy), builds, checks the result and stages it for the next start. If anything fails, the running system stays as it is.</p>
+<pre><code>sudo pzup --check
+sudo pzup
+pzmenu</code></pre>
+<p><code>--check</code> only says whether a rebuild is due (exit status 10 if it is). <code>pzls</code> and <code>pzmenu</code> show the system as <code>by hand</code>. To change your system, edit <code>/etc/puzzle/hand/Containerfile</code> and run <code>sudo pzup</code>. A rebuild happens when that folder or a base image changed. New package versions arrive with new base images. <code>pzsw</code> refuses to put a recipe in place of your file.</p>
+<p>Only one of <code>pzup</code>, <code>pzmk</code>, <code>pzsw</code>, <code>pzback</code> and <code>pzdrop</code> works at a time; a second one says so and does nothing.</p>
+<p>The first <code>pzup</code> after the installation always builds: the system does not know yet what it was built from.</p>
+<h2 id="a-kernel-of-your-own">A kernel of your own</h2>
+<p>An optional chapter, <strong>not tested yet</strong>: <a href="kernel-by-hand.html">A kernel of your own</a>. Source from kernel.org, configured, compiled and signed by you. Do it after the new system has started.</p>
+<h2 id="what-was-tested">What was tested</h2>
+<p>See <a href="testing.html#the-manual-mode-in-a-virtual-machine">Testing</a> for what ran and what did not.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="install-by-hand.html">&larr; Install by hand</a><a class="next" href="kernel-by-hand.html">A kernel of your own (not tested yet)</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/install-manual.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

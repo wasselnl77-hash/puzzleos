@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Security, signatures and who you trust - PuzzleOS</title>
+<meta name="description" content="Security, signatures and who you trust - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="security-signatures-and-who-you-trust">Security, signatures and who you trust</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#who-you-trust">Who you trust</a></li><li><a href="#signed-updates">Signed updates</a></li><li><a href="#the-installers-checks">The installer's checks</a></li><li><a href="#secure-boot">Secure Boot</a></li><li><a href="#disk-encryption">Disk encryption</a></li><li><a href="#the-read-only-system">The read-only system</a></li><li><a href="#accounts-and-administrator-rights">Accounts and administrator rights</a></li><li><a href="#what-listens-on-the-network">What listens on the network</a></li><li><a href="#programs-you-install">Programs you install</a></li><li><a href="#shared-puzzles">Shared puzzles</a></li><li><a href="#reporting-a-problem">Reporting a problem</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page says what protects a PuzzleOS computer, what you have to trust, what listens on the network, and where the protections stop. It describes the system as built; it is not a security audit, and none has been done as far as the project documents.</p>
+<h2 id="who-you-trust">Who you trust</h2>
+<p>Using PuzzleOS, you trust these parties, in this order of importance:</p>
+<div class="table"><table><thead><tr><th>Party</th><th>For what</th></tr></thead><tbody>
+<tr><td>The PuzzleOS maintainer</td><td>what is in the image, and when a build becomes <code>latest</code></td></tr>
+<tr><td>Fedora and the Fedora Remix Atomic Desktops</td><td>the base system, kernel, Plasma, security fixes</td></tr>
+<tr><td>Universal Blue</td><td>the <code>kinoite-main</code> base image, codecs and drivers</td></tr>
+<tr><td>KDE</td><td>the desktop</td></tr>
+<tr><td>The sources of programs you add</td><td>Flathub app authors, Ubuntu, Arch, Fedora mirrors</td></tr>
+<tr><td>GitHub</td><td>hosts the code, the build, the image registry (<code>ghcr.io</code>) and the ISO downloads</td></tr>
+</tbody></table></div>
+<p>PuzzleOS is the work of one person. Review it as such.</p>
+<h3 id="the-key-fingerprints">The key fingerprints</h3>
+<p>For <a href="install-manual.html#5-trust">Install manual</a>: the first 40 hexadecimal digits of the SHA-256 of the DER form of each public key. This page is on the web site; the keys are on the stick. They must say the same.</p>
+<div class="table"><table><thead><tr><th>Key file</th><th>Whose</th><th>Fingerprint</th></tr></thead><tbody>
+<tr><td><code>puzzleos.pub</code></td><td>PuzzleOS</td><td><code>727d8032b4542549925bedd4a3cdc46040f03bd7</code></td></tr>
+<tr><td><code>ublue-os.pub</code></td><td>Universal Blue</td><td><code>efaae036a5afefcfe2c64686db0311ab64e57ae7</code></td></tr>
+<tr><td><code>ublue-os-backup.pub</code></td><td>Universal Blue</td><td><code>075ff5584b59c5f65ca634e535125792611b29ae</code></td></tr>
+</tbody></table></div>
+<p>Universal Blue publishes its key as <code>cosign.pub</code> in its repository <code>ublue-os/main</code>.</p>
+<h2 id="signed-updates">Signed updates</h2>
+<p>Installed systems take the <code>latest</code> image only if it has a signature that matches the <strong>maintainer's public key</strong>. The key is <code>/etc/pki/containers/puzzleos.pub</code>; the rule is in <code>/etc/containers/policy.json</code> (type <code>sigstoreSigned</code>, for <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code> only); the signature lives next to the image in the registry.</p>
+<ul>
+<li>The <strong>private key</strong> is on the maintainer's computer, protected by a password. It is not on GitHub.</li>
+<li>A person with access to the GitHub account can push images, but cannot make an update that installed systems accept.</li>
+<li>The signing is done by <code>tools/release.sh</code> on the maintainer's computer. GitHub only attaches the signature.</li>
+</ul>
+<p>What this does <strong>not</strong> cover:</p>
+<ul>
+<li>The <code>testing</code> tag has no signature rule. Do not follow it unless you mean to.</li>
+<li>A system installed before the signing rule must run <code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code> once. Until then it does not check. See <a href="updates.html#systems-installed-before-the-signing-rule">Updates and going back</a>.</li>
+<li>If the maintainer's computer or key is compromised, so is every update. Nothing in the system can detect that.</li>
+<li>There is no separate key for the ISO. The ISO contains the same public key. You trust the place you downloaded it from. If the release page lists a checksum, check it.</li>
+</ul>
+<h2 id="the-installers-checks">The installer's checks</h2>
+<p>Before it erases a disk, the installer (a) checks that the image can be reached, (b) checks that a signature for that exact image exists, and (c) refuses to start if the console image has no signature rule. The signature itself is then checked while the image is downloaded. The installed system follows <code>latest</code> from the first start.</p>
+<h2 id="secure-boot">Secure Boot</h2>
+<p>Fedora's boot chain is signed: the first-stage loader (shim), GRUB and the kernel. With Secure Boot on, the firmware checks that chain. Tested: the installed system on one HP laptop, and the ISO in a virtual machine. Not tested: NVIDIA drivers (they need a key you enroll), and Ventoy sticks (which need Secure Boot off, or Ventoy's key approved).</p>
+<p>Secure Boot protects the boot chain. It does not protect your files, and it does not check the image; the signature policy above does that.</p>
+<h2 id="disk-encryption">Disk encryption</h2>
+<p>If you chose encryption at install, the main partition is LUKS2. See <a href="install.html">Install PuzzleOS, screen by screen</a>.</p>
+<ul>
+<li>It protects the data when the computer is off and gets lost.</li>
+<li>The EFI and boot partitions are not encrypted. Someone with physical access can change them. This is the usual limit without a TPM-based setup, and PuzzleOS has none.</li>
+<li>There is one passphrase and no recovery key.</li>
+<li>Put snapshots are inside the encrypted partition, so they are encrypted as well.</li>
+</ul>
+<h2 id="the-read-only-system">The read-only system</h2>
+<p><code>/usr</code> cannot be changed while the system runs normally, which blocks the usual way malware makes itself permanent in system programs. It does not protect your files, your account or the programs in your home. <code>pry</code> can open <code>/usr</code>: see <a href="pry.html">pry</a>. While it is open, new terminals print a notice (<code>pry: /usr is writable ...</code>), and <code>fastfetch</code> shows <code>open: /usr is writable</code>.</p>
+<h2 id="accounts-and-administrator-rights">Accounts and administrator rights</h2>
+<p>The first user is in the <code>wheel</code> group and uses <code>sudo</code> with their own password. No separate <code>root</code> password is set by the installer. Choose a strong password: it is also what protects <code>sudo</code>.</p>
+<p><code>SELinux</code> is in enforcing mode (checked on an installed system), as in Fedora.</p>
+<p>Put's helper runs as root through <code>pkexec</code>. Taking, pinning, unpinning and renaming snapshots need no password for the logged-in user, deleting asks for the administrator password. The helper takes no paths from the caller; every argument is checked.</p>
+<h2 id="what-listens-on-the-network">What listens on the network</h2>
+<p>Checked on one installed laptop, as an example; yours may differ:</p>
+<div class="table"><table><thead><tr><th>Port</th><th>What</th><th>Reachable from</th></tr></thead><tbody>
+<tr><td>53 (127.0.0.x)</td><td>local DNS cache</td><td>only this computer</td></tr>
+<tr><td>631</td><td>printing (CUPS)</td><td>only this computer</td></tr>
+<tr><td>5353 UDP</td><td>mDNS (Avahi): announces the computer name on the local network</td><td>the local network</td></tr>
+<tr><td>5355</td><td>LLMNR (name lookup)</td><td>the local network</td></tr>
+<tr><td>1716</td><td>KDE Connect, only while it runs</td><td>the local network</td></tr>
+</tbody></table></div>
+<p>SSH is <strong>not</strong> running (the service is installed but disabled). To see what listens on your computer:</p>
+<pre><code>ss -tulpn</code></pre>
+<p>The firewall (firewalld) is on, with Fedora Workstation's default zone <code>FedoraWorkstation</code>. That zone allows ssh and all ports from 1025 up, for TCP and UDP, which suits desktop use but means a program that listens on a high port is reachable from your network. To see the zone:</p>
+<pre><code>firewall-cmd --list-all</code></pre>
+<p><strong>KDE Connect</strong> does not run until you open it. While it runs it listens on port 1716, and it pairs only with devices you approve. Accounts made with PuzzleOS 0.1 start it at login through its tray widget; see <a href="desktop.html#what-was-turned-off-and-how-to-turn-it-on">The desktop</a> for how to stop that.</p>
+<h2 id="programs-you-install">Programs you install</h2>
+<ul>
+<li><strong>Flatpak apps</strong> run in a sandbox with the permissions of their package. Review them with Flatseal or <code>flatpak info --show-permissions APP-ID</code>.</li>
+<li><strong>Containers</strong> (<code>flpkg</code> boxes, Distrobox) share your home folder and devices. A program in a box can read and change all your files. Treat them like programs you install on any normal system.</li>
+<li>The signature of Flatpak apps is the signature of Flathub; PuzzleOS adds no review.</li>
+</ul>
+<h2 id="shared-puzzles">Shared puzzles</h2>
+<p>A <a href="share.html">shared puzzle</a> is a file from somebody else that ends in a system built with root rights. <code>puzzle get</code> accepts names only: no scripts, no files, no other software sources, and the base image is the signed one this computer chooses. It shows the whole file and asks. It cannot tell whether a program is good: a package from Fedora or an app from Flathub can still do damage, and every package may run code as root while the system is built. The file is not signed, so a link does not prove who wrote it. Only build puzzles from people you trust.</p>
+<h2 id="reporting-a-problem">Reporting a problem</h2>
+<p>Report bugs at <a href="https://github.com/wasselnl77-hash/puzzleos/issues">https://github.com/wasselnl77-hash/puzzleos/issues</a> . The project documents no private channel for security reports yet. For a flaw that could be abused, open an issue that says you have a security report and gives no detail, and wait for a way to send it.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="how-it-works.html">How the system works</a></li>
+<li><a href="privacy.html">What talks to the internet</a></li>
+<li><a href="releasing.html">Releasing</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="how-it-works.html">&larr; How the system works</a><a class="next" href="privacy.html">What talks to the internet</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/security.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

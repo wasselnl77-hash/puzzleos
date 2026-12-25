@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>The desktop - PuzzleOS</title>
+<meta name="description" content="The desktop - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="the-desktop">The desktop</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#in-short">In short</a></li><li><a href="#the-panel">The panel</a></li><li><a href="#look">Look</a></li><li><a href="#programs-that-come-with-the-system">Programs that come with the system</a></li><li><a href="#what-was-turned-off-and-how-to-turn-it-on">What was turned off and how to turn it on</a></li><li><a href="#everything-else">Everything else</a></li></ul></details>
+<p>This page describes the PuzzleOS desktop as it is set up for a new user: the panel, what is pinned, the look, the programs that come with the system, and what was turned off on purpose.</p>
+<figure><img src="../img/desktop.png" alt="The desktop after the first login" loading="lazy"><figcaption>The desktop after the first login</figcaption></figure>
+<p>The desktop is KDE Plasma 6 (KDE is the project that makes it; Wayland is how it draws on the screen). Everything not named here is normal Plasma, and KDE's own documentation applies.</p>
+<h2 id="in-short">In short</h2>
+<ul>
+<li>To start a program, click the <strong>P&gt;</strong> button at the bottom left, type the name and press Enter. It works like the Windows Start button.</li>
+<li>Programs that are running appear in the panel. Click one to go back to it.</li>
+<li>Volume, brightness and Wi-Fi are behind the small arrow at the top (<a href="quick-settings.html">Quick Settings</a>).</li>
+<li>To shut down or restart, use the buttons in the P&gt; menu.</li>
+</ul>
+<h2 id="the-panel">The panel</h2>
+<p>One solid panel (the taskbar) sits on the <strong>left edge</strong>. It is 48 pixels wide, attached to the screen edge (not floating) and opaque. From top to bottom it holds:</p>
+<div class="table"><table><thead><tr><th>Position</th><th>Item</th><th>Notes</th></tr></thead><tbody>
+<tr><td>1 (top)</td><td>Quick Settings button</td><td>a small arrow. See <a href="quick-settings.html">Quick Settings</a>.</td></tr>
+<tr><td>2</td><td>flexible space</td><td></td></tr>
+<tr><td>3</td><td>taskbar with pinned apps</td><td>Help Center, Firefox, Discover, Mission Center, kitty. Open programs appear here too.</td></tr>
+<tr><td>4</td><td>flexible space</td><td>the pinned apps sit in the vertical middle</td></tr>
+<tr><td>5</td><td>system tray (small icons)</td><td>the network icon; other things are behind the tray arrow</td></tr>
+<tr><td>6</td><td>clock</td><td>time only; the date shows when you hover or click it</td></tr>
+<tr><td>7 (bottom)</td><td>menu button</td><td>the P&gt; logo, no text. Opens the application menu.</td></tr>
+</tbody></table></div>
+<p>Details:</p>
+<ul>
+<li><strong>Pinned apps</strong> are these start menu entries (desktop files): <code>puzzle-help</code>, <code>org.mozilla.firefox</code>, <code>org.kde.discover</code>, <code>io.missioncenter.MissionCenter</code> and <code>kitty</code>. Dolphin is not pinned; find it in the menu.</li>
+<li><strong>Firefox</strong> and <strong>Mission Center</strong> are installed from Flathub on the first start with a network. Before that, their pins do nothing.</li>
+<li><strong>Tray.</strong> The network applet is shown. Notifications stay loaded but hidden. Volume, battery, brightness and Bluetooth are not in the tray, because Quick Settings replaces them. Everything that registers later (clipboard, removable devices, media controller, keyboard layout, screen layout, KDE Connect, vaults) stays behind the tray arrow. The Keep awake program registers its own tray icon while it is on.</li>
+<li><strong>Menu.</strong> The menu button opens Plasma's standard application menu with the P&gt; logo as icon.</li>
+<li>To change any of this, right-click an empty part of the panel and choose <strong>Show Panel Configuration</strong>.</li>
+</ul>
+<p>The panel layout is built once, when a new user logs in for the first time. Changes you make afterwards stay.</p>
+<h2 id="look">Look</h2>
+<div class="table"><table><thead><tr><th>Part</th><th>Setting</th></tr></thead><tbody>
+<tr><td>Colour scheme</td><td>Breeze Dark</td></tr>
+<tr><td>Accent colour</td><td>purple-magenta <code>#9a4fcf</code> (154, 79, 207)</td></tr>
+<tr><td>Icons</td><td>Breeze Dark</td></tr>
+<tr><td>Window decoration</td><td>Breeze</td></tr>
+<tr><td>Cursor</td><td>Breeze</td></tr>
+<tr><td>Plasma theme</td><td><code>puzzleos</code>: Breeze Dark colours with a flat panel without outline and shadow</td></tr>
+<tr><td>Wallpaper</td><td>PuzzleOS Facets, a low-poly mesh from purple to magenta</td></tr>
+<tr><td>Login and lock screen</td><td>the same wallpaper</td></tr>
+<tr><td>Login manager</td><td>Plasma Login Manager</td></tr>
+</tbody></table></div>
+<p>More on wallpaper and colours: <a href="look.html">Wallpaper, colours and the terminal</a>.</p>
+<h2 id="programs-that-come-with-the-system">Programs that come with the system</h2>
+<p>Checked on an installed system:</p>
+<div class="table"><table><thead><tr><th>Kind</th><th>Programs</th></tr></thead><tbody>
+<tr><td>Files and text</td><td>Dolphin, Kate, KWrite, Ark (archives), KFind, Filelight (disk usage)</td></tr>
+<tr><td>Terminals</td><td>kitty (pinned), Konsole (kept as a fallback)</td></tr>
+<tr><td>System</td><td>System Settings, Info Center, KDE Partition Manager, Firewall, KWalletManager (stored passwords)</td></tr>
+<tr><td>Software</td><td>Discover (Flathub), Help Center</td></tr>
+<tr><td>Screenshots</td><td>Spectacle</td></tr>
+<tr><td>Terminal tools</td><td>htop, nvtop, fastfetch, nano, vim</td></tr>
+<tr><td>Web, PDF, pictures</td><td>Firefox, Okular, Gwenview (from Flathub, at the first start with a network)</td></tr>
+<tr><td>Phone link</td><td>KDE Connect (see below)</td></tr>
+<tr><td>Remote desktop</td><td>Krfb (in the menu) and System Settings, Remote Desktop</td></tr>
+<tr><td>PuzzleOS tools</td><td>Put, Keep awake, <a href="pieces.html#the-puzzle-menu">Puzzles</a> (in the menu); <code>flpkg</code>, <code>pry</code> (terminal)</td></tr>
+</tbody></table></div>
+<p>Not included: an office suite, a media player application and compilers. <code>git</code> is there. Install them (see <a href="installing-software.html">Installing software</a> and <a href="development.html">Programming on PuzzleOS</a>).</p>
+<p><code>fastfetch</code> prints the system information with the P&gt; logo. It does not run by itself; type <code>fastfetch</code>.</p>
+<h2 id="what-was-turned-off-and-how-to-turn-it-on">What was turned off and how to turn it on</h2>
+<p>PuzzleOS turns a few default Plasma features off to save memory. They are part of the image, so the defaults are set for new users. All of them can be switched back on by you.</p>
+<div class="table"><table><thead><tr><th></th><th>State</th><th>Why</th><th>How to turn it on</th></tr></thead><tbody>
+<tr><td><strong>On-screen keyboard</strong></td><td>off</td><td>about 86 MB of memory</td><td>System Settings, Keyboard, Virtual Keyboard. On touch devices turn it on there.</td></tr>
+<tr><td><strong>Searching inside files</strong></td><td>off (names only)</td><td>the content index took 215 MB on a big home folder</td><td>System Settings, Search, File Search: set "Data to index" to "File names and contents"</td></tr>
+<tr><td><strong>KDE Connect at login</strong></td><td>not started at login</td><td>15 MB, and it listens on the network</td><td>open KDE Connect from the menu when you want it</td></tr>
+<tr><td><strong>Update notifier of Discover</strong></td><td>not started at login</td><td>updates do not need it, timers do them</td><td>see below</td></tr>
+<tr><td><strong>power profiles by <code>tuned</code></strong></td><td>replaced by <code>power-profiles-daemon</code></td><td>two Python daemons, about 80 MB</td><td>not needed: the Saver, Balanced and Performance buttons in Quick Settings work with the new one</td></tr>
+<tr><td><strong>Screen sharing helper <code>xwaylandvideobridge</code></strong></td><td>removed</td><td>39 MB; only for sharing windows of old X11 programs</td><td>not available; current browsers and Discord use the screen-sharing portal</td></tr>
+</tbody></table></div>
+<p>The sizes are the measurements from the build notes, taken on one laptop.</p>
+<p><strong>KDE Connect</strong> (it links your phone and the computer) runs from the moment you open it until you log out. To have it at every login, add its widget to the system tray (right-click the tray, Configure System Tray, Entries). Accounts made with PuzzleOS 0.1 have that widget, so it starts by itself there; disable the entry in the same place. While it runs it listens on port 1716 on the local network.</p>
+<p><strong>Discover's update notifier</strong> (the icon that says there are updates). The system hides it with <code>Hidden=true</code> in <code>/etc/xdg/autostart/</code>. The XDG rule is that a file with the same name in <code>~/.config/autostart/</code> takes precedence, so you can copy the file there and set <code>Hidden=false</code>. This was not tested here.</p>
+<h2 id="everything-else">Everything else</h2>
+<ul>
+<li>Virtual desktops, window rules, shortcuts, activities and display settings are normal Plasma. Open System Settings.</li>
+<li>Quick Settings can be opened with a keyboard shortcut ("Activate Quick Settings"). No key is set for it; assign one in System Settings, Keyboard, Shortcuts if you want one.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="first-hour.html">&larr; Your first hour</a><a class="next" href="quick-settings.html">Quick Settings</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/desktop.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

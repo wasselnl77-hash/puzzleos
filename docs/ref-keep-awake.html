@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>keep-awake - PuzzleOS</title>
+<meta name="description" content="keep-awake - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="keep-awake">keep-awake</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#what-it-holds-while-it-is-on">What it holds while it is on</a></li><li><a href="#the-lid">The lid</a></li><li><a href="#the-tray-icon">The tray icon</a></li><li><a href="#where-it-appears">Where it appears</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#the-service">The service</a></li><li><a href="#files">Files</a></li></ul></details>
+<p><code>keep-awake</code> stops the computer from sleeping, turning the screen off or locking, until you turn it off. This page lists every command, what exactly it holds, exit codes, files and the service behind it. The guide is <a href="keep-awake.html">Keep awake</a>.</p>
+<p>It is one Python script, <code>/usr/bin/keep-awake</code>, written for KDE Plasma 6. It runs as you and needs no password.</p>
+<div class="warn"><p><strong>Careful:</strong> While it is on, closing the lid does not suspend the laptop. A laptop in a bag stays awake and warm. Turn it off before you pack.</p></div>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>keep-awake [toggle]
+keep-awake on
+keep-awake off
+keep-awake status
+keep-awake reset
+keep-awake help
+keep-awake daemon</code></pre>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th><th>Prints</th></tr></thead><tbody>
+<tr><td><code>toggle</code> (the default without an argument)</td><td>Turns it on if it is off, off if it is on.</td><td>A desktop notification.</td></tr>
+<tr><td><code>on</code></td><td>Turns it on. Does nothing if it is already on.</td><td>A desktop notification.</td></tr>
+<tr><td><code>off</code></td><td>Turns it off. Does nothing if it is already off.</td><td>A desktop notification.</td></tr>
+<tr><td><code>status</code></td><td>Tells which state it is in.</td><td><code>on</code> or <code>off</code> on standard output.</td></tr>
+<tr><td><code>reset</code></td><td>Puts the lid setting back after an unclean end (see <a href="#the-lid">The lid</a>).</td><td>Nothing.</td></tr>
+<tr><td><code>help</code>, <code>-h</code>, <code>--help</code></td><td>Prints the short description.</td><td>The help text.</td></tr>
+<tr><td><code>daemon</code></td><td>The part that holds the locks. Started by the service, not by you.</td><td>Nothing.</td></tr>
+</tbody></table></div>
+<p>"On" means that the user service <code>puzzleos-keep-awake.service</code> is running. <code>on</code>, <code>off</code> and <code>toggle</code> start or stop that service with <code>systemctl --user</code>.</p>
+<p>Notifications are short-lived: "Keep awake is on" with "No sleep, screen-off or lock until you turn it off.", or "Keep awake is off" with "Sleep and screen-off work as usual again." If starting or stopping failed, the notification says <code>It could not be switched: see journalctl --user -u puzzleos-keep-awake.service</code>.</p>
+<h2 id="what-it-holds-while-it-is-on">What it holds while it is on</h2>
+<p>The daemon takes four things and gives them all back when it ends, however it ends.</p>
+<div class="table"><table><thead><tr><th>What</th><th>Through</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Power inhibit</td><td><code>org.freedesktop.PowerManagement.Inhibit</code> (PowerDevil)</td><td>No dimming, no screen-off, no suspend.</td></tr>
+<tr><td>Screen saver inhibit</td><td><code>org.freedesktop.ScreenSaver.Inhibit</code> (KWin)</td><td>No automatic lock.</td></tr>
+<tr><td>Login manager lock</td><td>logind <code>Inhibit</code>, <code>sleep:idle:handle-lid-switch</code>, <code>block</code></td><td>Blocks sleep and idle actions.</td></tr>
+<tr><td>Lid setting</td><td>PowerDevil's own configuration</td><td>Closing the lid does nothing (see below).</td></tr>
+</tbody></table></div>
+<p>If neither of the first two can be taken, the daemon exits with code 2 and the service fails. If the logind lock fails, the daemon continues and prints <code>logind inhibit failed</code> to the journal. The inhibitors appear in <code>systemd-inhibit --list</code> under the name "Keep awake".</p>
+<p>The daemon also owns the session bus name <code>org.puzzleos.KeepAwake</code>. It claims it last, so that its appearance tells the Quick Settings tile that everything is ready. If another daemon already owns it, the new one exits at once with code 0.</p>
+<h2 id="the-lid">The lid</h2>
+<p>PowerDevil handles the lid itself, so inhibiting alone would not stop sleep on closing the lid. While it is on, <code>keep-awake</code> writes <code>LidAction=0</code> (do nothing) into the three profiles <code>AC</code>, <code>Battery</code> and <code>LowBattery</code> of <code>~/.config/powerdevilrc</code> (group <code>SuspendAndShutdown</code>) and tells PowerDevil to reload. The values from before are saved in <code>~/.local/state/puzzleos-keep-awake-lid.json</code>. When it ends, they are written back and that file is deleted.</p>
+<p>If the computer lost power or the session was killed hard, the file stays. At the next login the autostart entry <code>/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop</code> runs <code>keep-awake reset</code>, which restores the lid setting (only if Keep awake is not on).</p>
+<h2 id="the-tray-icon">The tray icon</h2>
+<p>While it is on, a tray icon (<code>system-suspend-inhibited</code>, tooltip "Keep awake: Click to turn it off") is shown through the StatusNotifierItem protocol. A click turns Keep awake off. If no tray exists, the daemon says <code>tray unavailable</code> in the journal and works anyway.</p>
+<h2 id="where-it-appears">Where it appears</h2>
+<ul>
+<li>The <strong>Keep awake</strong> tile in <a href="quick-settings.html">Quick Settings</a>. It watches the bus name above and switches the service.</li>
+<li>The menu entry <strong>Keep awake</strong> (<code>/usr/share/applications/keep-awake.desktop</code>, runs <code>keep-awake toggle</code>).</li>
+<li>The command line.</li>
+</ul>
+<p>You can give <code>keep-awake toggle</code> a keyboard shortcut in System Settings, Keyboard, Shortcuts.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Success. Also <code>status</code>, <code>reset</code>, <code>help</code>.</td></tr>
+<tr><td>1</td><td><code>on</code>, <code>off</code> or <code>toggle</code> could not start or stop the service.</td></tr>
+<tr><td>2</td><td>(<code>daemon</code> only) neither the power inhibit nor the screen saver inhibit could be taken.</td></tr>
+<tr><td>64</td><td>Unknown command, or more than one argument. The help text is printed.</td></tr>
+</tbody></table></div>
+<h2 id="the-service">The service</h2>
+<p><code>/usr/lib/systemd/user/puzzleos-keep-awake.service</code>:</p>
+<div class="table"><table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>Type</code></td><td><code>dbus</code>, <code>BusName=org.puzzleos.KeepAwake</code></td></tr>
+<tr><td><code>ExecStart</code></td><td><code>/usr/bin/keep-awake daemon</code></td></tr>
+<tr><td><code>ExecStopPost</code></td><td><code>-/usr/bin/keep-awake reset</code> (puts the lid setting back after a crash)</td></tr>
+<tr><td><code>PartOf</code>, <code>After</code></td><td><code>graphical-session.target</code></td></tr>
+<tr><td><code>[Install]</code></td><td>none: it is never enabled, it only runs when asked</td></tr>
+</tbody></table></div>
+<p>Because it is part of the graphical session, it ends when you log out. A restart or a crash can never leave Keep awake half on: the inhibitors belong to the daemon's connections and vanish with it.</p>
+<pre><code>systemctl --user status puzzleos-keep-awake.service
+journalctl --user -u puzzleos-keep-awake.service
+systemd-inhibit --list</code></pre>
+<h2 id="files">Files</h2>
+<div class="table"><table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>/usr/bin/keep-awake</code></td><td>The program.</td></tr>
+<tr><td><code>/usr/lib/systemd/user/puzzleos-keep-awake.service</code></td><td>The service.</td></tr>
+<tr><td><code>/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop</code></td><td>Runs <code>keep-awake reset</code> at login (hidden).</td></tr>
+<tr><td><code>/usr/share/applications/keep-awake.desktop</code></td><td>The menu entry.</td></tr>
+<tr><td><code>~/.local/state/puzzleos-keep-awake-lid.json</code></td><td>The lid settings from before. Only while it is on, or after a crash.</td></tr>
+<tr><td><code>~/.config/powerdevilrc</code></td><td>Changed while it is on, changed back after.</td></tr>
+</tbody></table></div>
+<p>Its test is <code>tests/keep-awake/test-keep-awake.sh</code>; it needs a running Plasma session (see <a href="testing.html">Testing</a>).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-put.html">&larr; put</a><a class="next" href="ref-pieces.html">Pieces: the recipe and the pz commands</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-keep-awake.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

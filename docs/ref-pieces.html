@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Pieces: recipe, pieces and the pz commands - PuzzleOS</title>
+<meta name="description" content="Pieces: recipe, pieces and the pz commands - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pieces-recipe-pieces-and-the-pz-commands">Pieces: recipe, pieces and the pz commands</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#the-recipe">The recipe</a></li><li><a href="#a-piece">A piece</a></li><li><a href="#the-pieces-in-the-image">The pieces in the image</a></li><li><a href="#what-pzmk-does-step-by-step">What <code>pzmk</code> does, step by step</a></li><li><a href="#the-containerfile">The Containerfile</a></li><li><a href="#switching-updating-going-back">Switching, updating, going back</a></li><li><a href="#the-puzzle-menu-commands">The puzzle menu commands</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#files-and-images">Files and images</a></li><li><a href="#messages">Messages</a></li><li><a href="#sources">Sources</a></li></ul></details>
+<p>This page lists every command and option of the <code>pz</code> tools, every key of the recipe, every field of <code>piece.toml</code>, every exit code, every file and every check. The guide is <a href="pieces.html">Building your own system from pieces</a>. The design is in <code>docs/PIECES-SPEC.md</code> of the repository.</p>
+<p>The ten commands are small launchers in <code>/usr/bin</code>. All code is Python (standard library only) in <code>/usr/lib/puzzle/pz/pzlib/</code>. The commands that change the system must run as root (use <code>sudo</code>). They start with <code>#!/usr/bin/python3 -I</code>, throw the environment away when they run as root, and start only three programs: <code>podman</code>, <code>bootc</code> and <code>systemctl</code>, always by their full path and never through a shell.</p>
+<div class="warn"><p><strong>Careful:</strong> a piece can run code as root while the image is built. Pieces from the PuzzleOS image are signed with the image. Pieces you put in <code>/etc/puzzle/pieces/</code> are not checked by anyone but you. Read them with <code>pzcat</code> first.</p></div>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>pzinit [--desktop NAME] [--shell NAME] [--piece NAME]... [--force]
+pzls [--json]
+pzcat NAME [--json]
+pzadd NAME | --package NAME | --flatpak ID
+pzrm NAME | --package NAME | --flatpak ID
+pzdump [--json]
+pzmk [--yes] [--plan] [--json] [--tools-image REF]
+pzsw
+pzup [--check] [--tools-image REF]
+pzback [--keep-images] [--image REF]</code></pre>
+<p>Every command also takes <code>-h</code> and <code>--help</code>.</p>
+<div class="table"><table><thead><tr><th>Command</th><th>Does</th><th>Root</th><th><code>--json</code></th></tr></thead><tbody>
+<tr><td><code>pzinit</code></td><td>Asks the choices (recommended one first) and writes the recipe.</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzls</code></td><td>Lists the pieces: name, kind, measured memory, whether it is in the recipe, where it is from.</td><td>no</td><td>yes</td></tr>
+<tr><td><code>pzcat NAME</code></td><td>Shows everything a piece contains: fields, files, and the text of <code>build.sh</code>.</td><td>no</td><td>yes</td></tr>
+<tr><td><code>pzadd NAME</code></td><td>Adds a piece to the recipe. A desktop or shell replaces the current one.</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzrm NAME</code></td><td>Removes a piece from the recipe.</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzadd --package NAME</code>, <code>pzadd --flatpak ID</code></td><td>Adds a Fedora package or a Flathub app to the recipe. <code>pzrm</code> takes the same options.</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzdump</code></td><td>Shows the recipe and what it leads to: base, pieces, packages, services.</td><td>no</td><td>yes</td></tr>
+<tr><td><code>pzmk</code></td><td>Shows the plan and what changed, asks, then builds and checks the image.</td><td>yes (not for <code>--plan</code>)</td><td>yes</td></tr>
+<tr><td><code>pzsw</code></td><td>Makes the built image the next system (<code>bootc switch</code>).</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzup</code></td><td>Builds again if the recipe, a piece or the base changed, and stages the result.</td><td>yes</td><td>no</td></tr>
+<tr><td><code>pzback</code></td><td>Returns to the official image, with the signature check.</td><td>yes</td><td>no</td></tr>
+</tbody></table></div>
+<h3 id="options">Options</h3>
+<ul>
+<li><code>pzinit --desktop NAME</code>, <code>--shell NAME</code>, <code>--piece NAME</code> (repeatable): write the recipe without asking. Missing <code>--desktop</code> means <code>plasma</code>, missing <code>--shell</code> means <code>bash</code>. Without any of the three, <code>pzinit</code> asks and needs a terminal.</li>
+<li><code>pzinit --force</code>: replace an existing recipe. Without it <code>pzinit</code> refuses.</li>
+<li><code>--json</code> (<code>pzls</code>, <code>pzcat</code>, <code>pzdump</code>, <code>pzmk</code>): print one JSON document instead of text. On an error it prints <code>{"ok": false, "error": "...", "exit": N}</code> and exits with N.</li>
+<li><code>pzmk --yes</code>: do not ask. Needed when there is no terminal.</li>
+<li><code>pzmk --plan</code>: only show the plan and the changes. Builds nothing, needs no root, writes nothing.</li>
+<li><code>pzmk --tools-image REF</code>: <strong>for testing only.</strong> Copy the PuzzleOS tools out of REF instead of <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>. An image named <code>localhost/...</code> that already exists is used without a pull.</li>
+<li><code>pzup --check</code>: say whether a rebuild is needed (exit 10) or not (exit 0). Builds nothing.</li>
+<li><code>pzup --tools-image REF</code>: for testing only, as above.</li>
+<li><code>pzback --keep-images</code>: do not delete the built images afterwards.</li>
+<li><code>pzback --image REF</code>: <strong>for testing only.</strong> Return to another signed image. The signature check stays on.</li>
+</ul>
+<h2 id="the-recipe">The recipe</h2>
+<p><code>/etc/puzzle/recipe</code>: plain text, one choice per line. It is data, never code. <code>pzmk</code> reads it as root, so the reader is strict. The first line that is wrong stops everything, with its line number.</p>
+<pre><code>recipe 1
+desktop tiny
+shell zsh
+piece gaming
+piece put
+option dev editor helix
+package htop
+flatpak org.gimp.GIMP</code></pre>
+<div class="table"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>recipe 1</code></td><td>Format version. Must be the first line that is not a comment.</td></tr>
+<tr><td><code>desktop NAME</code></td><td>The desktop. Exactly one.</td></tr>
+<tr><td><code>shell NAME</code></td><td>The login shell for new users. Exactly one.</td></tr>
+<tr><td><code>piece NAME</code></td><td>An extra piece. Any number, each at most once.</td></tr>
+<tr><td><code>option PIECE KEY VALUE</code></td><td>A choice the piece declares (see <a href="#options-of-a-piece">options</a>).</td></tr>
+<tr><td><code>package NAME</code></td><td>A Fedora package of your own choice. Any number (at most 200 lines in all), each at most once.</td></tr>
+<tr><td><code>flatpak ID</code></td><td>A Flathub app of your own choice (<code>org.example.App</code>). Installed after the first boot.</td></tr>
+<tr><td><code># text</code></td><td>A comment, only at the start of a line.</td></tr>
+</tbody></table></div>
+<p>Rules, all checked:</p>
+<ul>
+<li>Only printable ASCII and the line break (LF). A tab, a carriage return, a NUL byte, an escape character, a byte order mark, a non-ASCII letter (also look-alikes such as a Cyrillic "a") are errors.</li>
+<li>One space between words, none at the start or end of a line. The file must end with a line break.</li>
+<li>Names (<code>NAME</code>, <code>PIECE</code>): <code>a</code> to <code>z</code>, <code>0</code> to <code>9</code> and <code>-</code>, starting with a letter, at most 24 characters. Option keys follow the same rule. Option values: the same, but they may start with a digit.</li>
+<li>At most 16 KiB and 200 lines.</li>
+<li>Known keys only. A name must be a piece that exists, of the right kind: <code>desktop</code> names a desktop, <code>shell</code> a shell, <code>piece</code> an extra.</li>
+<li><code>package</code> and <code>flatpak</code> take names only: a package is letters, digits and <code>. _ + -</code> (not starting with a dash), a Flatpak id has three or more parts separated by dots. No options, paths, URLs, <code>@groups</code>, versions or <code>*</code>.</li>
+<li><code>pzmk</code> looks every <code>package</code> up in the enabled repositories (<code>dnf5 repoquery</code>) and every <code>flatpak</code> on Flathub (<code>flatpak remote-info</code>) before it pulls or builds anything, and names the ones that do not exist. If the lookup itself fails (no network), it stops and says so. <code>pzmk --plan</code> does not look anything up.</li>
+<li>No duplicates. The order of the lines does not matter.</li>
+</ul>
+<p><code>pzinit</code>, <code>pzadd</code> and <code>pzrm</code> write the file in one fixed order (version, desktop, shell, pieces sorted, options sorted, packages sorted, Flatpak apps sorted), so the same choices give the same bytes. Comment lines above <code>recipe 1</code> are kept. Other comments are dropped when a command rewrites the file. The file is written with mode 0644 by replacing it atomically.</p>
+<p>Without a recipe a system is plain Base and none of this does anything.</p>
+<h2 id="a-piece">A piece</h2>
+<p>A directory <code>NAME/</code> in <code>/usr/share/puzzle/pieces/</code> (from the signed image, <code>pzls</code> shows no mark) or in <code>/etc/puzzle/pieces/</code> (yours, <code>pzls</code> shows <code>yours</code>). A name may exist in only one of the two places. Your piece cannot replace one from the image.</p>
+<div class="table"><table><thead><tr><th>Entry</th><th>What</th></tr></thead><tbody>
+<tr><td><code>piece.toml</code></td><td>The description, see below. At most 32 KiB. Required.</td></tr>
+<tr><td><code>files/</code></td><td>A tree copied to <code>/</code> of the image. Optional.</td></tr>
+<tr><td><code>build.sh</code></td><td>A bash script run as root while the image is built. Optional, at most 256 KiB.</td></tr>
+</tbody></table></div>
+<p>Nothing else may be in the directory. As root, everything must belong to root and not be writable by group or others. In <code>files/</code>: only directories and plain files, no symbolic links, no setuid or setgid files, no device or fifo files, file names of letters, digits and <code>_ @ + , = : . -</code> (at most 100 characters, not starting with a dash), at most 12 directories deep, at most 4000 entries and 256 MiB.</p>
+<h3 id="fields-of-piecetoml">Fields of <code>piece.toml</code></h3>
+<p>Unknown fields are errors.</p>
+<div class="table"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>text</td><td>yes</td><td>The piece name. Must equal the directory name.</td></tr>
+<tr><td><code>summary</code></td><td>text</td><td>yes</td><td>One plain sentence, printable ASCII, 1 to 120 characters.</td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>yes</td><td><code>desktop</code>, <code>shell</code> or <code>extra</code>.</td></tr>
+<tr><td><code>needs</code></td><td>list of names</td><td>no</td><td>Pieces that are added automatically (also what they need).</td></tr>
+<tr><td><code>conflicts</code></td><td>list of names</td><td>no</td><td>Pieces that cannot be in the same system. Works in both directions.</td></tr>
+<tr><td><code>packages</code></td><td>list of text</td><td>no</td><td>Fedora packages to install. Plain names only: letters, digits and <code>. _ + -</code>, at most 100 characters, not starting with a dash. No groups (<code>@...</code>), no paths, no URLs.</td></tr>
+<tr><td><code>remove</code></td><td>list of text</td><td>no</td><td>Packages to remove. Same rule. A package cannot be both installed and removed.</td></tr>
+<tr><td><code>flatpaks</code></td><td>list of text</td><td>no</td><td>Flatpak application ids (<code>org.example.App</code>). Installed after the first boot by <code>flatpak preinstall</code>.</td></tr>
+<tr><td><code>services</code></td><td>list of text</td><td>no</td><td>systemd units to enable (<code>name.service</code>, <code>.socket</code>, <code>.timer</code>, <code>.path</code> or <code>.target</code>).</td></tr>
+<tr><td><code>base</code></td><td>text</td><td>no</td><td>Desktops only: start from this Universal Blue image instead of <code>base-main</code>. Only <code>ghcr.io/ublue-os/silverblue-main:latest</code> is allowed.</td></tr>
+<tr><td><code>session</code></td><td>text</td><td>no</td><td>Desktops only: the login session the built image must have (the name of a <code>.desktop</code> file, a command in <code>/etc/greetd/environments</code>, or <code>tty</code> for a text login). <code>pzmk</code> checks it.</td></tr>
+<tr><td><code>memory</code></td><td>table</td><td>no</td><td><code>{ mb = NUMBER, date = "YYYY-MM-DD" }</code>: memory in use after login, measured, with the date. Left out when not measured.</td></tr>
+<tr><td><code>options</code></td><td>tables</td><td>no</td><td>See below.</td></tr>
+</tbody></table></div>
+<p>At most 400 entries in a list, no entry twice.</p>
+<h3 id="options-of-a-piece">Options of a piece</h3>
+<pre><code>[options.editor]
+default = "neovim"
+
+[options.editor.packages]
+neovim = ["neovim"]
+helix = ["helix"]</code></pre>
+<p>An option has a <code>default</code> and a table <code>packages</code> that maps each allowed value to the packages it adds. The recipe line <code>option dev editor helix</code> picks a value. Without the line the default is used.</p>
+<h3 id="how-pieces-combine">How pieces combine</h3>
+<ol>
+<li>The recipe names the desktop, the shell and the extras. Each name must exist.</li>
+<li>Every <code>needs</code> is added, and what it needs. The plan says "needed by X" for these.</li>
+<li>If two pieces in the result conflict, it stops and names both.</li>
+<li>The result must hold exactly one desktop and one shell.</li>
+<li>Packages, removed packages, Flatpak apps and services of all pieces are joined, sorted, without duplicates.</li>
+<li>The base is the signed PuzzleOS image if the desktop is <code>plasma</code>. <code>gnome</code> is built on Universal Blue's <code>silverblue-main</code> (GNOME already set up and tested by them; the signature rule for <code>ghcr.io/ublue-os</code> covers it). Every other desktop is built on <code>base-main</code>. Both get the PuzzleOS tools copied in.</li>
+<li>Your own <code>package</code> and <code>flatpak</code> lines are added to the packages and Flatpak apps of the pieces.</li>
+</ol>
+<h2 id="the-pieces-in-the-image">The pieces in the image</h2>
+<div class="table"><table><thead><tr><th>Piece</th><th>Kind</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>plasma</code></td><td>desktop</td><td>KDE Plasma in the PuzzleOS look: the desktop of Base. Adds nothing.</td></tr>
+<tr><td><code>gnome</code></td><td>desktop</td><td>GNOME on Universal Blue's <code>silverblue-main</code> (gdm, wallpaper set).</td></tr>
+<tr><td><code>cinnamon</code>, <code>xfce</code></td><td>desktop</td><td>Cinnamon, Xfce. They need <code>xlogin</code> (lightdm, X server). Wallpaper set.</td></tr>
+<tr><td><code>cosmic</code></td><td>desktop</td><td>COSMIC with its own login screen (cosmic-greeter). Default wallpaper.</td></tr>
+<tr><td><code>sway</code></td><td>desktop</td><td>Sway with the PuzzleOS bar, colours and wallpaper. Needs <code>lean</code>.</td></tr>
+<tr><td><code>niri</code></td><td>desktop</td><td>Niri with the same bar and colours. Needs <code>lean</code>. Not run in a VM yet (see the guide).</td></tr>
+<tr><td><code>tiny</code></td><td>desktop</td><td>labwc with a solid 48 px bar on the left edge. Needs <code>lean</code>.</td></tr>
+<tr><td><code>none</code></td><td>desktop</td><td>No desktop: text login on the console, <code>fastfetch</code>, <code>nmtui</code>. Conflicts with <code>gaming</code>, <code>office</code>.</td></tr>
+<tr><td><code>bash</code>, <code>zsh</code>, <code>fish</code></td><td>shell</td><td>The login shell of new users. <code>bash</code> is what Base has. With <code>zsh</code> there is no first-run wizard, and without a <code>~/.zshrc</code> of your own you get history, completion and a short prompt.</td></tr>
+<tr><td><code>lean</code></td><td>extra</td><td>The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by <code>tiny</code>, <code>sway</code> and <code>niri</code>. Conflicts with every desktop that has its own login.</td></tr>
+<tr><td><code>xlogin</code></td><td>extra</td><td>lightdm, the X server, sound and network tools for <code>xfce</code> and <code>cinnamon</code>.</td></tr>
+<tr><td><code>bluetooth</code></td><td>extra</td><td>bluez, blueman; enables <code>bluetooth.service</code>.</td></tr>
+<tr><td><code>printing</code></td><td>extra</td><td>CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units.</td></tr>
+<tr><td><code>gaming</code></td><td>extra</td><td>Steam, Gamescope, MangoHud, GameMode.</td></tr>
+<tr><td><code>dev</code></td><td>extra</td><td>Compilers, build tools, debuggers, git, tmux. Option <code>editor</code>: <code>neovim</code> (default), <code>helix</code>, <code>vim</code>, <code>emacs</code>.</td></tr>
+<tr><td><code>office</code></td><td>extra</td><td>LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer.</td></tr>
+<tr><td><code>put</code></td><td>extra</td><td>Put: hourly snapshots of your home folders (enables its timers; the tool itself is in every system).</td></tr>
+<tr><td><code>flpkg</code></td><td>extra</td><td>Flatpak and Distrobox, the parts <code>flpkg</code> needs.</td></tr>
+</tbody></table></div>
+<p>Hyprland is not packaged by Fedora, so it is not offered. Third-party repositories are not offered either.</p>
+<h2 id="what-pzmk-does-step-by-step">What <code>pzmk</code> does, step by step</h2>
+<ol>
+<li>Reads the recipe and every piece. Stops at the first error.</li>
+<li>Prints the recipe, the plan, the disk space and "changed since the last build".</li>
+<li>Looks up your own <code>package</code> and <code>flatpak</code> names (see the recipe) and checks the disk space (below). Not enough: stops, nothing is changed.</li>
+<li>Asks <code>Build this now? [y/N]</code>. Only <code>y</code> or <code>yes</code> builds. Without a terminal and without <code>--yes</code> it refuses.</li>
+<li>Pulls the base (and the tools image) with <code>podman pull</code>. The signature policy of the system decides. An unsigned image stops the build.</li>
+<li>Reads the digests and writes them to the lock file.</li>
+<li>Writes <code>Containerfile</code> and the files it needs to <code>/var/lib/puzzle/build/</code>.</li>
+<li>Builds <code>localhost/puzzleos-custom:next</code> with <code>podman build --pull=never</code>.</li>
+<li>Runs the checks on <code>:next</code>. If one fails, <code>:next</code> is deleted and the old image stays.</li>
+<li>Names <code>:next</code> as <code>:current</code>, deletes <code>:previous</code> and unused layers.</li>
+<li>Writes <code>/var/lib/puzzle/state.json</code>.</li>
+</ol>
+<p>The running system is never changed by <code>pzmk</code>.</p>
+<h3 id="disk-space">Disk space</h3>
+<p>The estimate (before anything is pulled): 3 GiB of working space, 60 MB per package, 7 GiB for the Universal Blue base if it is not in the storage yet, 8 GiB for the PuzzleOS tools image if it is not there yet. It is measured where the image storage is (<code>/var/lib/containers</code>). <code>pzsw</code> checks <code>/sysroot</code>: the size of the built image plus 1 GiB.</p>
+<h3 id="the-checks-of-the-built-image">The checks of the built image</h3>
+<p>Each runs in a container of the built image, with no network.</p>
+<div class="table"><table><thead><tr><th>Check</th><th>How</th></tr></thead><tbody>
+<tr><td>the kernel is there</td><td><code>/usr/lib/modules/*/vmlinuz</code> exists</td></tr>
+<tr><td>SELinux policy and labels are there</td><td><code>SELINUX=enforcing</code> in <code>/etc/selinux/config</code> and a non-empty <code>file_contexts</code></td></tr>
+<tr><td>the signature policy rejects unsigned images and knows the PuzzleOS key</td><td><code>policy.json</code> has a default <code>reject</code> and a rule for <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code></td></tr>
+<tr><td>NetworkManager is installed and enabled</td><td>the program exists and <code>systemctl is-enabled</code> says yes</td></tr>
+<tr><td>the login session exists</td><td>the desktop's <code>session</code>: a <code>.desktop</code> file (or a command in <code>/etc/greetd/environments</code>) whose program is installed. Without a <code>session</code> field: any <code>.desktop</code> file</td></tr>
+<tr><td>a login screen is enabled</td><td><code>greetd</code>, <code>sddm</code>, <code>plasmalogin</code>, <code>gdm</code>, <code>lightdm</code> or <code>cosmic-greeter</code> is enabled</td></tr>
+<tr><td>a text login exists (<code>none</code> only)</td><td>the system starts in <code>multi-user.target</code>, no display manager is enabled, <code>getty</code>, <code>fastfetch</code> and <code>nmtui</code> are there; replaces the two checks above</td></tr>
+<tr><td>the pz commands are there</td><td><code>pzmk</code>, <code>pzsw</code>, <code>pzback</code> exist</td></tr>
+<tr><td>the services of the pieces are enabled</td><td>only if a piece lists services</td></tr>
+<tr><td><code>bootc container lint</code> passes</td><td>run in the image</td></tr>
+</tbody></table></div>
+<p>The check of SELinux looks at the policy files. It does not prove that every file has the right label: labels are set when bootc deploys the image.</p>
+<h2 id="the-containerfile">The Containerfile</h2>
+<p><code>/var/lib/puzzle/build/Containerfile</code> is a normal Containerfile. Everything is written in exec form, as JSON lists, so a value from a recipe or piece is a string and never a shell command. Package names go to a small script as arguments. The base is named by digest. People who outgrow the tool can take this file and go on by hand (the second line says how).</p>
+<h2 id="switching-updating-going-back">Switching, updating, going back</h2>
+<ul>
+<li><code>pzsw</code> runs <code>bootc switch --enforce-container-sigpolicy --transport containers-storage localhost/puzzleos-custom:current</code>. It does not reboot. The system you run stays in the boot menu. It then turns on <code>puzzle-up.timer</code> and says so.</li>
+<li><code>pzup</code> pulls the base again. If the recipe, a piece file or a base digest changed, it builds, checks and stages like <code>pzmk</code> followed by <code>pzsw</code>. It never asks. If nothing changed it prints <code>nothing to do</code>.</li>
+<li><code>pzback</code> runs <code>bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code>, turns the timer off and deletes the built images (not with <code>--keep-images</code>). The recipe stays.</li>
+</ul>
+<h2 id="the-puzzle-menu-commands">The puzzle menu commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>Does</th><th>Root</th></tr></thead><tbody>
+<tr><td><code>pzkeep NAME</code></td><td>keeps the running system as the puzzle NAME (pins it, titles its boot entry <code>PuzzleOS NAME</code>)</td><td>yes</td></tr>
+<tr><td><code>pzmenu</code></td><td>lists puzzles: name, default, running, age; a saved recipe without a system as <code>not built yet</code> (<code>--json</code>: <code>not_built</code>)</td><td>no</td></tr>
+<tr><td><code>pzmenu --default NAME</code></td><td>the puzzle that starts by itself (<code>ostree admin set-default</code>); refused while an update is staged</td><td>yes</td></tr>
+<tr><td><code>pzmenu --ask SECONDS</code>, <code>--no-ask</code></td><td>show the menu for 1 to 3600 seconds, or hide it (writes a marked block in <code>/boot/grub2/custom.cfg</code>, own lines stay)</td><td>yes</td></tr>
+<tr><td><code>pzmenu --rename OLD NEW</code></td><td>the title in the boot menu (1 to 24 characters: letters, digits, spaces and <code>. _ ( ) + -</code>); the name stays</td><td>yes</td></tr>
+<tr><td><code>pzdrop NAME [--yes] [--json]</code></td><td>unpins and removes a puzzle, its images and its files; never the running or the last one</td><td>yes</td></tr>
+<tr><td><code>pznew NAME</code></td><td>the recipe of a puzzle that is not running: <code>--recipe FILE</code>, or <code>--desktop</code>, <code>--shell</code>, <code>--piece</code>, or the questions; <code>--yes</code>, <code>--json</code>. Refuses before building when <code>/boot</code> or the disk is too full, 6 systems exist, an update waits for a restart or the name is kept</td><td>yes</td></tr>
+<tr><td><code>pzui</code></td><td>the puzzle screens (curses, 80x25); asks for the password through <code>sudo</code> (or <code>pkexec</code>); <code>--boot --screen new|manage</code> is used by the boot menu</td><td>yes</td></tr>
+<tr><td><code>pzsync [--save] [--quick]</code></td><td>carries accounts and settings; runs by itself from <code>puzzle-sync.service</code> and <code>.path</code></td><td>yes</td></tr>
+<tr><td><code>pzmk</code>, <code>pzsw</code>, <code>pzup</code>, <code>pzback</code></td><td><code>--puzzle NAME</code> (pzmk, pzsw): files and image of that puzzle (<code>/var/lib/puzzle/puzzles/NAME</code>, <code>localhost/puzzleos-custom-NAME</code>)</td><td>yes</td></tr>
+<tr><td><code>pzsw --keep-default</code></td><td>with <code>--puzzle NAME</code>: stages it, finalizes it (<code>ostree admin finalize-staged</code>), pins it and keeps the old default first</td><td>yes</td></tr>
+<tr><td><code>pzkeep</code>, <code>pzsw</code>, <code>pzup</code>, <code>pzdrop</code>, <code>pznew</code></td><td><code>--json</code>: one JSON object (<code>ok</code>, and the facts); an error is <code>{"ok": false, "error": ..., "exit": N}</code></td><td>per command</td></tr>
+</tbody></table></div>
+<p>A puzzle made with <code>pznew</code> has its own recipe, <code>/var/lib/puzzle/puzzles/NAME/recipe</code> (<code>"own_recipe": true</code> in <code>puzzle.json</code>); <code>pzmk</code>, <code>pzsw</code> and <code>pzadd</code> use it instead of <code>/etc/puzzle/recipe</code>. <code>pzup --check</code> remembers its answer in the state file (<code>update_check</code>); <code>pzmenu --json</code> shows <code>update_ready</code> only for the running puzzle and only if that answer is newer than the last build. A rename is <code>title</code> in <code>puzzle.json</code>.</p>
+<p>Boot menu: with a kept puzzle, the marked block in <code>/boot/grub2/custom.cfg</code> also has two entries, <code>New puzzle</code> (<code>puzzle-new</code>) and <code>Manage puzzles</code> (<code>puzzle-manage</code>). Each is the boot entry of the system that starts by default (its <code>linux</code>, <code>initrd</code> and <code>options</code> lines, read from <code>/boot/loader/entries</code>, without <code>rhgb</code>, <code>quiet</code> and <code>splash</code>) plus <code>plymouth.enable=0 systemd.unit=puzzle-menu.target puzzle.screen=new</code> (or <code>manage</code>). Only plain characters are copied; if the lines hold anything else (a variable, a quote, a semicolon) no entries are written. They are written again whenever the default or the puzzles change (<code>pzmenu</code>, <code>pzkeep</code>, <code>pzdrop</code>, <code>pzsw --keep-default</code> and <code>pzsync</code> at startup), so after an update they can be wrong until the next start. A GRUB <code>configfile</code> that loads the menu again was tried first: the second load shows no system entries (<code>blscfg</code> adds none there), so it cannot be used. <code>puzzle-menu.target</code> (multi-user, no graphical session) starts <code>puzzle-menu.service</code>, which runs <code>/usr/lib/puzzle/menu-login</code> on tty1: name and password through PAM (only members of <code>wheel</code>, never root), then <code>pzui</code>, then a restart. Long work runs as <code>pzui --job NAME KIND</code> with a status file and a log in <code>/var/lib/puzzle/jobs/</code>; a failed job takes back what it changed.</p>
+<p>Limits: at most 6 puzzles; <code>pzsw</code> needs 350 MB free in <code>/boot</code>. <code>pzup --puzzle NAME</code> works only for the running puzzle. Carried: human users (ids 1000 to 59999) with hash, groups, <code>wheel</code>-like memberships, <code>subuid</code>, <code>subgid</code>, <code>/etc/hostname</code>, <code>/etc/locale.conf</code>, <code>/etc/vconsole.conf</code>, the keyboard file, and NetworkManager connections. <code>pzsync</code> gives what it writes in <code>/etc</code> the SELinux label of the policy (<code>restorecon</code>). Files: <code>/var/lib/puzzle/accounts/accounts.json</code> (mode 0600), <code>/var/lib/puzzle/menu.json</code>, <code>/var/lib/puzzle/puzzles/NAME/puzzle.json</code>.</p>
+<p><code>puzzle share</code> and <code>puzzle get</code> (one puzzle as one text file) are in <a href="ref-share.html">ref-share.md</a>. The screens have them as <strong>Share it</strong> (in a puzzle) and <strong>Get a shared puzzle</strong> (in the list).</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Done (or nothing to do).</td></tr>
+<tr><td>1</td><td>Refused or impossible: bad recipe, unknown piece, conflict, not enough space, you answered no, nothing built yet.</td></tr>
+<tr><td>2</td><td>Wrong use: unknown option, no terminal and no <code>--yes</code>, a name that is not a piece name.</td></tr>
+<tr><td>3</td><td>The command needs root.</td></tr>
+<tr><td>4</td><td>A step failed: pull (also an unsigned image), build, a check of the built image, <code>bootc switch</code>.</td></tr>
+<tr><td>10</td><td><code>pzup --check</code> only: a rebuild is needed.</td></tr>
+<tr><td>130</td><td>Stopped with Ctrl-C.</td></tr>
+</tbody></table></div>
+<h2 id="files-and-images">Files and images</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody>
+<tr><td>the recipe</td><td><code>/etc/puzzle/recipe</code></td></tr>
+<tr><td>your own pieces</td><td><code>/etc/puzzle/pieces/NAME/</code></td></tr>
+<tr><td>pieces of the image</td><td><code>/usr/share/puzzle/pieces/NAME/</code></td></tr>
+<tr><td>the build directory (Containerfile, copied piece files, helper scripts)</td><td><code>/var/lib/puzzle/build/</code></td></tr>
+<tr><td>the lock file: recipe digest, base and tools image digests, a hash of every piece</td><td><code>/var/lib/puzzle/build/lock.json</code></td></tr>
+<tr><td>what was built and switched</td><td><code>/var/lib/puzzle/state.json</code></td></tr>
+<tr><td>the log of the last build</td><td><code>/var/lib/puzzle/last-build.log</code></td></tr>
+<tr><td>the built image</td><td><code>localhost/puzzleos-custom:current</code> in the root image storage (<code>/var/lib/containers</code>)</td></tr>
+<tr><td>during a build, the previous one</td><td><code>localhost/puzzleos-custom:next</code>, <code>:previous</code></td></tr>
+<tr><td>the update timer and its service</td><td><code>puzzle-up.timer</code>, <code>puzzle-up.service</code></td></tr>
+</tbody></table></div>
+<p><code>puzzle-up.timer</code> runs weekly (with up to 6 hours of random delay, and a catch-up after a missed run). <code>puzzle-up.service</code> runs <code>pzup</code> only if the recipe and <code>state.json</code> exist, with low priority and at most 3 GB of memory.</p>
+<p>Pieces that ship with PuzzleOS put their files in these places: <code>/usr/share/puzzle/lean/</code> (bar, login style), <code>/etc/xdg/labwc/</code> and <code>/usr/share/themes/PuzzleOS/openbox-3/</code> (tiny), <code>/etc/greetd/</code> (login), <code>/etc/xdg/fuzzel/</code>, <code>/etc/xdg/mako/</code>, <code>/etc/swaylock/</code> (launcher, notifications, lock).</p>
+<h2 id="messages">Messages</h2>
+<div class="table"><table><thead><tr><th>Message starts with</th><th>Means</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>recipe line N: ...</code></td><td>The recipe has a mistake on that line.</td><td>Fix the line, or start over with <code>pzinit --force</code>.</td></tr>
+<tr><td><code>there is no recipe</code></td><td>No <code>/etc/puzzle/recipe</code>.</td><td><code>sudo pzinit</code>.</td></tr>
+<tr><td><code>piece NAME: ...</code></td><td><code>piece.toml</code> or the tree has a mistake.</td><td><code>pzcat NAME</code> after fixing it.</td></tr>
+<tr><td><code>... cannot be in the same system</code></td><td>Two pieces conflict.</td><td>Remove one with <code>pzrm</code>.</td></tr>
+<tr><td><code>not enough disk space to build</code></td><td>The estimate is above the free space.</td><td>Free space, see the guide. Nothing was changed.</td></tr>
+<tr><td><code>could not pull ...</code></td><td>The base could not be downloaded or its signature did not pass.</td><td>Check the network. An unsigned image is never built.</td></tr>
+<tr><td><code>the built image did not pass its checks</code></td><td>One of the checks failed.</td><td>The image was thrown away. Read the names in the message.</td></tr>
+<tr><td><code>the build failed</code></td><td><code>podman build</code> failed.</td><td>Read <code>/var/lib/puzzle/last-build.log</code>.</td></tr>
+<tr><td><code>needs root</code></td><td>The command changes the system.</td><td>Run it with <code>sudo</code>.</td></tr>
+</tbody></table></div>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><code>bootc switch</code> and the <code>containers-storage</code> transport: <a href="https://bootc.dev/bootc/man/bootc-switch.8.html">https://bootc.dev/bootc/man/bootc-switch.8.html</a> and <a href="https://www.mankier.com/7/bootc-local-builds">https://www.mankier.com/7/bootc-local-builds</a>. The image must be in the root container storage: an image built without root is in the user's own storage and bootc does not find it (a Universal Blue forum thread, <a href="https://universal-blue.discourse.group/t/local-builds-and-rebase/8714">https://universal-blue.discourse.group/t/local-builds-and-rebase/8714</a>, shows that error).</li>
+<li>Signature policy and scopes: <a href="https://github.com/containers/image/blob/main/docs/containers-policy.json.5.md">https://github.com/containers/image/blob/main/docs/containers-policy.json.5.md</a>.</li>
+<li>Freeing space: <a href="https://docs.podman.io/en/latest/markdown/podman-image-prune.1.html">https://docs.podman.io/en/latest/markdown/podman-image-prune.1.html</a>.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-keep-awake.html">&larr; keep-awake</a><a class="next" href="ref-share.html">Share: the file format and the commands</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-pieces.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

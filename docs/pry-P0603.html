@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-P0603(7): battery low and no AC power - PuzzleOS</title>
+<meta name="description" content="pry-P0603(7): battery low and no AC power - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-p06037-battery-low-and-no-ac-power">pry-P0603(7): battery low and no AC power</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#meaning">MEANING</a></li><li><a href="#gate">GATE</a></li><li><a href="#rationale">RATIONALE</a></li><li><a href="#state">STATE</a></li><li><a href="#resolution">RESOLUTION</a></li><li><a href="#verification">VERIFICATION</a></li><li><a href="#see-also">SEE ALSO</a></li></ul></details>
+<h2 id="meaning">MEANING</h2>
+<p>Gate 7 failed. No AC supply is online and the lowest battery is below 30 %.</p>
+<h2 id="gate">GATE</h2>
+<p>Gate 7, AC power, or battery of at least 30 % (<code>invariant&lt;power_stable&gt;</code>).</p>
+<h2 id="rationale">RATIONALE</h2>
+<p>A power loss in the middle of a write to /usr is the one failure that no snapshot and no rollback entry repairs cleanly.</p>
+<h2 id="state">STATE</h2>
+<p>pry reads: /sys/class/power_supply/*/{type,online,capacity}.</p>
+<p>Every directory in /sys/class/power_supply is read: <code>type</code> is <code>Battery</code> (then <code>capacity</code>) or any other supply with <code>online</code> of 1. A machine without a battery passes.</p>
+<h2 id="resolution">RESOLUTION</h2>
+<p>Connect the charger, or charge the battery to 30 % or more.</p>
+<h2 id="verification">VERIFICATION</h2>
+<p><code>cat /sys/class/power_supply/*/online</code> shows a 1, or <code>cat /sys/class/power_supply/BAT*/capacity</code> shows 30 or more.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><code>pry</code>(8), <code>pry-gates</code>(7), <code>pry-errors</code>(7).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

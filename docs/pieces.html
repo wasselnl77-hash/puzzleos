@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Building your own system from pieces - PuzzleOS</title>
+<meta name="description" content="Building your own system from pieces - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="building-your-own-system-from-pieces">Building your own system from pieces</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#1-look-at-the-pieces">1. Look at the pieces</a></li><li><a href="#2-write-the-recipe">2. Write the recipe</a></li><li><a href="#3-see-the-plan-then-build">3. See the plan, then build</a></li><li><a href="#4-switch">4. Switch</a></li><li><a href="#5-go-back">5. Go back</a></li><li><a href="#update">Update</a></li><li><a href="#your-own-piece">Your own piece</a></li><li><a href="#share-a-puzzle">Share a puzzle</a></li><li><a href="#free-disk-space">Free disk space</a></li><li><a href="#the-puzzle-menu">The puzzle menu</a></li><li><a href="#understanding-it">Understanding it</a></li><li><a href="#what-was-and-was-not-tested">What was and was not tested</a></li></ul></details>
+<p>This page shows how to pick pieces, build your own PuzzleOS image on a running PuzzleOS, switch to it and come back. The complete list of commands, keys and files is in <a href="ref-pieces.html">Pieces: recipe, pieces and the pz commands</a>.</p>
+<div class="warn"><p><strong>Careful:</strong> This is new. Building, switching, a second build and going back worked in virtual machines, and one Cinnamon system was built and started on a real laptop. Do not use it on a computer you need tomorrow.</p></div>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A running PuzzleOS with the <code>pz</code> commands, a network connection, and about 20 GB of free disk space. <code>pzmk</code> checks the space before it starts and stops if it is not enough.</li>
+<li>Time. The first build downloads about 6 GB. A second build with the same base took under a minute on the test computer.</li>
+</ul>
+<p>Nothing changes on the running system until you run <code>pzsw</code>. After that the old system stays in the boot menu.</p>
+<h2 id="1-look-at-the-pieces">1. Look at the pieces</h2>
+<pre><code>pzls</code></pre>
+<pre><code>NAME    KIND     MEMORY  IN RECIPE  FROM  SUMMARY
+bash    shell    -       yes              bash, the shell Base already has.
+dev     extra    -                        Compilers, build tools, debuggers and a text editor of your choice.
+fish    shell    -                        fish as the login shell of new users.
+...
+tiny    desktop  -       yes              labwc with a solid bar on the left in the PuzzleOS look, for weak computers.
+zsh     shell    -                        zsh as the login shell of new users.</code></pre>
+<figure><img src="../img/tiny.png" alt="The tiny desktop" loading="lazy"><figcaption>The tiny desktop</figcaption></figure>
+<p><code>MEMORY</code> stays <code>-</code> until someone has measured the piece. <code>pzcat tiny</code> shows everything a piece contains: packages, services and every file it puts on the system.</p>
+<h2 id="2-write-the-recipe">2. Write the recipe</h2>
+<pre><code>sudo pzinit</code></pre>
+<p>It asks for a desktop, a shell and extra pieces. The first answer of each question is the recommended one. For scripts:</p>
+<pre><code>sudo pzinit --desktop tiny --shell bash</code></pre>
+<pre><code>wrote /etc/puzzle/recipe:
+  recipe 1
+  desktop tiny
+  shell bash
+next: 'pzdump' shows what it leads to, 'sudo pzmk' builds it.</code></pre>
+<p>The recipe is a plain text file. It holds only names of pieces that exist. A line it does not understand stops everything and names the line number. <code>sudo pzadd gaming</code> and <code>sudo pzrm gaming</code> change it. <code>pzadd</code> tells you what a piece needs and refuses pieces that cannot live together.</p>
+<h3 id="more-desktops-and-your-own-programs">More desktops, and your own programs</h3>
+<p><code>pzls</code> lists <code>plasma</code>, <code>gnome</code>, <code>cinnamon</code>, <code>xfce</code>, <code>cosmic</code>, <code>sway</code>, <code>niri</code>, <code>tiny</code> and <code>none</code> (no desktop, a text login). The <code>MEMORY</code> column is what each uses two minutes after login, measured in a virtual machine with 2 GB. Each desktop keeps its own look; only <code>plasma</code>, <code>tiny</code>, <code>sway</code> and <code>niri</code> use the PuzzleOS bar and colours. The PuzzleOS wallpaper is set in all of them except <code>cosmic</code>. The keyboard layout of the installed system is used in all.</p>
+<p>Programs that are not pieces go into the recipe by name:</p>
+<pre><code>sudo pzadd --package htop
+sudo pzadd --flatpak org.gimp.GIMP
+sudo pzrm --package htop</code></pre>
+<p><code>pzmk</code> looks the names up (Fedora repositories, Flathub) before it builds anything and names the ones that do not exist. Only names are accepted, never options, paths, URLs or <code>*</code>. In the puzzle screens the step "Anything else?" takes the same names, separated by spaces; a name that does not exist is shown and asked again, and <code>?gimp</code> searches.</p>
+<h3 id="moving-the-panel-to-the-left">Moving the panel to the left</h3>
+<p>A puzzle starts with that desktop's own panel, where that desktop puts it. <code>tiny</code>, <code>sway</code> and <code>niri</code> use the PuzzleOS bar, which is on the left already. For the others, run the commands as your own user, without <code>sudo</code>.</p>
+<p><strong>Cinnamon.</strong> Right-click an empty part of the panel, choose <code>Move</code>, then pick the left edge. Or:</p>
+<pre><code>gsettings set org.cinnamon panels-enabled "['1:0:left']"</code></pre>
+<p><strong>Xfce.</strong> Right-click the panel, <code>Panel</code>, <code>Panel Preferences</code>. On the <code>Display</code> tab set <code>Mode</code> to <code>Vertical</code>, turn <code>Lock panel</code> off and drag the panel to the left edge. Or, for the first panel:</p>
+<pre><code>xfconf-query -c xfce4-panel -p /panels/panel-1/mode -n -t uint -s 1
+xfconf-query -c xfce4-panel -p /panels/panel-1/position -n -t string -s "p=6;x=0;y=0"
+xfce4-panel -r</code></pre>
+<p><strong>COSMIC.</strong> Settings, <code>Desktop</code>, <code>Panel</code>, <code>Behavior and positions</code>, <code>Position on screen</code>: <code>Left</code>. Or:</p>
+<pre><code>mkdir -p ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1
+echo Left &gt; ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1/anchor</code></pre>
+<p><strong>GNOME</strong> cannot move its top bar. Only an extension can do that, for example Dash to Panel. PuzzleOS does not install one.</p>
+<p>None of these steps has been tried on a puzzle yet. The names were checked against the Cinnamon 6.8.4 package and, for Xfce and COSMIC, only partly against their source code.</p>
+<h2 id="3-see-the-plan-then-build">3. See the plan, then build</h2>
+<pre><code>pzmk --plan</code></pre>
+<pre><code>plan:
+  base:      ghcr.io/ublue-os/base-main:latest (signed by Universal Blue), tools from
+             ghcr.io/wasselnl77-hash/puzzleos:latest
+  pieces:    lean, tiny, bash
+  packages:  20 to install, 0 to remove
+  Flatpaks:  none   services: greetd.service
+  disk:      about 4.2 GiB needed, 348.4 GiB free
+
+changed since the last build:
+  - first build from this recipe</code></pre>
+<p><code>pzmk --plan</code> builds nothing. Without <code>--plan</code>, <code>pzmk</code> shows this and asks <code>Build this now? [y/N]</code>. If a piece has a <code>build.sh</code>, or is one of your own, the plan says so before you answer. Then it downloads the base (the signature rule of the system decides if it is accepted), builds, and checks the result:</p>
+<pre><code>sudo pzmk</code></pre>
+<pre><code>checking the built image
+  [ok] the kernel is there
+  [ok] SELinux policy and labels are there
+  [ok] the signature policy rejects unsigned images and knows the PuzzleOS key
+  [ok] NetworkManager is installed and enabled
+  [ok] a desktop session is there
+  [ok] a login screen is enabled
+  [ok] the pz commands are there, so you can go on
+  [ok] the services of the pieces are enabled
+  [ok] bootc container lint passes
+built localhost/puzzleos-custom:current and it passed its checks. The running system was not changed.
+next: sudo pzsw</code></pre>
+<p>If the build or a check fails, the image is thrown away and the last good one stays. The log is <code>/var/lib/puzzle/last-build.log</code>. The Containerfile it used is <code>/var/lib/puzzle/build/Containerfile</code>: a normal file you can build by hand.</p>
+<h2 id="4-switch">4. Switch</h2>
+<pre><code>sudo pzsw</code></pre>
+<p>This stages the new system with <code>bootc switch</code>. It does not reboot. Reboot when you are ready. The system you had stays in the boot menu. <code>pzsw</code> also turns on a weekly timer that runs <code>pzup</code>. A system built from a recipe only gets security fixes when it is rebuilt, so the timer matters. Turn it off with <code>sudo systemctl disable --now puzzle-up.timer</code>.</p>
+<h2 id="5-go-back">5. Go back</h2>
+<pre><code>sudo pzback</code></pre>
+<p>It switches to the official image, with the signature check, turns the timer off and deletes the built images to free disk space. Your recipe stays, so <code>pzmk</code> and <code>pzsw</code> can bring your system back. If the new system does not boot, pick the old entry in the boot menu.</p>
+<h2 id="update">Update</h2>
+<p><code>sudo pzup</code> pulls the base again and builds only if the recipe, a piece or the base changed. <code>sudo pzup --check</code> only tells. The timer runs it for you.</p>
+<h2 id="your-own-piece">Your own piece</h2>
+<p>A piece is a folder in <code>/etc/puzzle/pieces/NAME/</code> with a <code>piece.toml</code>:</p>
+<pre><code>name = "mine"
+summary = "My tools."
+kind = "extra"
+packages = ["htop", "ripgrep"]</code></pre>
+<p>Then <code>sudo pzadd mine</code>. Optional parts are a <code>files/</code> tree copied into the system and a <code>build.sh</code>.</p>
+<div class="warn"><p><strong>Careful:</strong> a piece can run code as root while the image is built. <code>pzls</code> marks your pieces <code>yours</code> and <code>pzmk</code> names the ones that run a <code>build.sh</code>. Read a piece with <code>pzcat</code> before you build it. A piece from someone else, or one an AI wrote, deserves the same care.</p></div>
+<h2 id="share-a-puzzle">Share a puzzle</h2>
+<p><code>puzzle share</code> writes a puzzle to one text file that holds names only, and <code>puzzle get</code> shows somebody else's file and asks before it saves it as a new recipe. See <a href="share.html">Share a puzzle</a>.</p>
+<h2 id="free-disk-space">Free disk space</h2>
+<ul>
+<li><code>sudo pzback</code> deletes the built images.</li>
+<li><code>sudo podman image prune</code> removes unused layers. <code>sudo podman rmi localhost/puzzleos-custom:current</code> removes the built image.</li>
+<li><code>sudo podman rmi ghcr.io/ublue-os/base-main:latest</code> removes the downloaded base (6 GB). The next build downloads it again.</li>
+<li>Old system versions: <code>bootc status</code> shows them; the one you do not boot is removed after a later update.</li>
+</ul>
+<h2 id="the-puzzle-menu">The puzzle menu</h2>
+<figure><img src="../img/puzzle-menu.png" alt="The boot menu with two puzzles, New puzzle and Manage puzzles" loading="lazy"><figcaption>The boot menu with two puzzles, New puzzle and Manage puzzles</figcaption></figure>
+<figure><img src="../img/puzzles.png" alt="The list of puzzles" loading="lazy"><figcaption>The list of puzzles</figcaption></figure>
+<p>You can keep several systems ("puzzles") on one computer and choose one when it starts. They share your home folder, your accounts and passwords, the hostname, language, keyboard and network connections. Everything else (installed system, settings in <code>/etc</code>) belongs to the puzzle.</p>
+<pre><code>$ sudo pzkeep base          # in the system that runs now
+kept the running system as the puzzle 'base'. It stays in the boot menu as 'PuzzleOS base'.
+$ sudo pznew tiny --recipe tiny.recipe   # the recipe of a second puzzle (or answer the questions)
+$ sudo pzmk --puzzle tiny   # build it
+$ sudo pzsw --puzzle tiny --keep-default   # into the boot menu now, behind the first one
+$ pzmenu
+puzzle  state    age     note
+base    default, running  0 days
+tiny    -         0 days
+
+menu: shown for 120 seconds, then the default starts</code></pre>
+<ul>
+<li>Run <code>pzkeep</code> first. A system that was not kept drops out of the boot menu when the next update is staged; <code>pzsw</code> warns about it.</li>
+<li><code>sudo pzmenu --default NAME</code> chooses what starts when nobody chooses. <code>--ask SECONDS</code> shows the menu for that long; <code>--no-ask</code> hides it (hold Esc at startup to see it). <code>pzmenu --json</code> is for programs.</li>
+<li>A recipe made with <code>pznew</code> or <code>puzzle get</code> and not built yet is listed as <code>not built yet</code>. In the screens, press Enter on it to build or remove it.</li>
+<li><code>sudo pzdrop NAME</code> removes a puzzle after asking. The running one and the last one cannot be removed.</li>
+<li>A puzzle is updated while it runs: start it and run <code>sudo pzup</code>. <code>pzmenu</code> warns when a puzzle is older than 14 days.</li>
+<li>Passwords are carried by <code>pzsync</code>, which runs at startup, after every change in <code>/etc</code> and at shutdown. The newest password wins and nobody is ever removed or locked out. A user whose number is already used by another user in that puzzle is not carried there (it is reported in the journal). A user you delete in one puzzle is not brought back there and not given to new ones, but stays in the others until you delete it there too. Admin rights you take away and Wi-Fi networks you delete are gone in all of them.</li>
+<li><code>pzsw</code> warns when the running system is not kept: after the next update it would disappear from the menu.</li>
+<li>Password storage: plasma, gnome, cinnamon and xfce bring a service that keeps passwords for programs. tiny, sway, niri, cosmic and none do not, on purpose: adding one is your part. The packages are <code>oo7-daemon</code> (the service) and <code>pam_oo7</code> (unlocks it with your login password), so <code>package oo7-daemon</code> and <code>package pam_oo7</code> in the recipe. Then start <code>oo7-daemon.service</code> as a user service at login, and add <code>pam_oo7.so</code> to the <code>auth</code> and <code>session</code> lines of your login's file in <code>/etc/pam.d</code> (<code>greetd</code> for tiny, sway and niri, <code>login</code> for none). We have tested oo7 in cinnamon and xfce only. Keep a text console open while you edit PAM files: a mistake there can lock you out.</li>
+<li>Browsers: the home folder is shared, but desktops keep saved passwords in different services (KWallet in Plasma, another one elsewhere). A browser that finds no key for its saved logins may make a new one and log you out of websites, in the other puzzle too. To be safe, use a browser profile of its own in each puzzle with a different desktop. This follows from how Chromium browsers store logins; we have not tested every browser.</li>
+</ul>
+<h3 id="the-puzzle-screens">The puzzle screens</h3>
+<p>You do not have to type commands. <code>Puzzles</code> in the application menu opens the same screens as the boot menu does. It asks for your password in the terminal, because making or changing a puzzle needs an administrator. Starting a puzzle needs no password: choose it in the boot menu.</p>
+<ul>
+<li><strong>Your puzzles</strong> lists every puzzle with its state (running, starts first, starts next), its age and, only when it is known, "update ready". Enter opens one puzzle, <code>n</code> makes a new one, the last line sets how long the boot menu waits.</li>
+<li><strong>New puzzle</strong> asks for a name, the desktop (with its memory use), the shell, the extras (tick boxes) and "Anything else?" (names of programs), then shows what it will cost (download and disk space) and builds it. The build runs apart from the screen: you can leave and come back, and the list shows "being built". At the end it says "It is in the boot menu now". The puzzle that started before still starts first. If the build fails, nothing is changed and the screen says so.</li>
+<li><strong>A puzzle</strong> can be started by default, renamed (only the title in the boot menu changes), changed (pieces, then a rebuild), updated (only the running puzzle: a puzzle is updated while it runs), exported to a recipe file, given a recipe from a file, or removed (it asks first; never the running or the last one).</li>
+<li>There is no "move up or down": GRUB cannot reorder the entries. The puzzle that starts by default is always the first.</li>
+</ul>
+<p>The boot menu gets two more entries, <strong>New puzzle</strong> and <strong>Manage puzzles</strong>, as soon as one puzzle is kept. They start the first puzzle in text mode (no desktop), ask for the name and password of an administrator on the first console and open the screens. When you leave them the computer restarts into the normal boot menu. This does not depend on how GRUB looks or on Secure Boot. In text mode you need a cable or a Wi-Fi network that was saved before.</p>
+<h2 id="understanding-it">Understanding it</h2>
+<ul>
+<li><strong>Why root podman.</strong> <code>bootc</code> looks for the local image in the root image storage. An image built as a normal user is in your home folder and bootc does not find it. So <code>pzmk</code> builds as root.</li>
+<li><strong>Signatures.</strong> The base images are pulled by tag, and the system's <code>policy.json</code> decides: Universal Blue's signature for its base, the PuzzleOS signature for <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>. The build then uses the digest that was pulled (<code>--pull=never</code>), recorded in <code>/var/lib/puzzle/build/lock.json</code>. The image you built is local and is not signed.</li>
+<li><strong>Why only three programs.</strong> The <code>pz</code> commands start <code>podman</code>, <code>bootc</code> and <code>systemctl</code> by full path, without a shell, and a recipe value is always a quoted string in the Containerfile.</li>
+</ul>
+<h2 id="what-was-and-was-not-tested">What was and was not tested</h2>
+<p>In a virtual machine with 2 GB of memory and no graphics chip, on 2026-12-20: one PuzzleOS system was switched from desktop to desktop with <code>bootc switch</code> (images built by <code>pzmk</code> and served from a local registry). Memory is <code>free -m</code> two minutes after login, with one terminal open.</p>
+<div class="table"><table><thead><tr><th>Desktop</th><th>Login screen</th><th>Desktop</th><th>Terminal</th><th>Keyboard <code>de</code></th><th>MB in use</th></tr></thead><tbody>
+<tr><td><code>sway</code></td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>583</td></tr>
+<tr><td><code>xfce</code></td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>610</td></tr>
+<tr><td><code>cinnamon</code></td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>846</td></tr>
+<tr><td><code>cosmic</code></td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>1186</td></tr>
+<tr><td><code>gnome</code></td><td>yes</td><td>yes</td><td>yes</td><td>layout set; typing not shown</td><td>1155</td></tr>
+<tr><td><code>none</code></td><td>yes</td><td>text</td><td>yes</td><td>yes</td><td>414</td></tr>
+<tr><td><code>niri</code></td><td>yes</td><td>black screen</td><td>not seen</td><td>not seen</td><td>not measured</td></tr>
+</tbody></table></div>
+<p><code>niri</code> starts but shows nothing in a machine without a graphics chip, so it is marked untested; it may work on real hardware. On 2026-12-19: <code>tiny</code> (503 MB) and Plasma (909 MB), and <code>pzback</code> to the signed official system.</p>
+<p>Making a puzzle from the boot menu ("New puzzle", tiny with zsh) took 19 minutes there, downloads included, and it started with the same account. The menu and the screens look the same with Secure Boot on.</p>
+<p>On one real laptop (HP, AMD graphics), also on 2026-12-20: <code>cinnamon</code> with <code>office</code>, <code>flpkg</code> and <code>put</code> was built from "New puzzle", started from the boot menu, and the first system still worked afterwards.</p>
+<p>Not tested: the other desktops on a real computer, battery and sleep in a puzzle, starting <code>gaming</code>, <code>office</code>, <code>bluetooth</code> and <code>printing</code> (they build and pass the checks, they were not run), and the weekly update by timer.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="development.html">&larr; Programming on PuzzleOS</a><a class="next" href="share.html">Share a puzzle</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/pieces.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

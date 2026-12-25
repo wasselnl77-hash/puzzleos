@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Versions and channels - PuzzleOS</title>
+<meta name="description" content="Versions and channels - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="versions-and-channels">Versions and channels</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#tags">Tags</a></li><li><a href="#the-channels">The channels</a></li><li><a href="#version-strings">Version strings</a></li><li><a href="#seeing-what-you-run">Seeing what you run</a></li><li><a href="#the-origin-signed-or-not">The origin: signed or not</a></li><li><a href="#how-the-signature-is-checked">How the signature is checked</a></li><li><a href="#changing-channel">Changing channel</a></li><li><a href="#updating-by-hand">Updating by hand</a></li><li><a href="#going-back">Going back</a></li><li><a href="#what-is-not-here">What is not here</a></li></ul></details>
+<p>This page lists the image tags PuzzleOS uses, what the version strings mean, how an image becomes the one installed systems follow, how the signature is checked, and the commands to see your version, change channel and go back. The guide for everyday use is <a href="updates.html">Updates and going back</a>. How a release is made is on <a href="releasing.html">Releasing</a>.</p>
+<h2 id="tags">Tags</h2>
+<p>PuzzleOS is published as one image in the GitHub container registry: <code>ghcr.io/wasselnl77-hash/puzzleos</code>. A tag is a name for one build of it.</p>
+<div class="table"><table><thead><tr><th>Tag</th><th>What it is</th><th>Signed</th></tr></thead><tbody>
+<tr><td><code>latest</code></td><td>The tested build. Installed systems update from here.</td><td>Yes, and checked</td></tr>
+<tr><td><code>latest-YYYYMMDD</code></td><td>A dated copy of what <code>latest</code> was on that day.</td><td>The same build as <code>latest</code> was</td></tr>
+<tr><td><code>testing</code></td><td>The newest build. Every change and the daily rebuild land here.</td><td>No</td></tr>
+<tr><td><code>testing-SHA</code></td><td>One build of <code>testing</code>, by commit (for example <code>testing-6386a15</code>). The daily rebuild does not move it.</td><td>No</td></tr>
+<tr><td><code>testing-YYYYMMDD</code></td><td>The last <code>testing</code> build of a day.</td><td>No</td></tr>
+<tr><td><code>testing-YYYYMMDD-SHA</code></td><td>One build, by date and commit.</td><td>No</td></tr>
+<tr><td><code>YYYYMMDD</code>, <code>YYYYMMDD-SHA</code></td><td>Short forms of the same builds.</td><td>No</td></tr>
+</tbody></table></div>
+<ul>
+<li>All tags of one build are the same image: they point to the same <em>digest</em> (the <code>sha256:...</code> fingerprint of the image). A tag can move to another digest, a digest never changes.</li>
+<li><code>testing</code> moves with every push. To test something and then release exactly that, use <code>testing-SHA</code>: it stays put.</li>
+<li>Older tags of the form <code>latest-SHA</code>, <code>latest-YYYYMMDD-SHA</code> and plain dates remain in the registry from the time before the two channels existed. Do not use them.</li>
+<li>Next to a signed image, the registry holds a small signature object in a tag named <code>sha256-DIGEST.sig</code>. Only the digest of a released <code>latest</code> has one.</li>
+</ul>
+<p>Which tags exist: <code>skopeo list-tags docker://ghcr.io/wasselnl77-hash/puzzleos</code>.</p>
+<h2 id="the-channels">The channels</h2>
+<ul>
+<li><strong>latest.</strong> What you get from the installer, and what a normal system follows. A build gets there only after the maintainer tested it on a real laptop and signed it (<a href="releasing.html">Releasing</a>). It also takes Fedora's security fixes only when a new build is released, so releases happen regularly.</li>
+<li><strong>testing.</strong> Untested. Use it to help test, not as your daily system. A broken build can be undone with a rollback.</li>
+</ul>
+<h2 id="version-strings">Version strings</h2>
+<div class="table"><table><thead><tr><th>Where</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>rpm-ostree status</code>, Version</td><td><code>testing.20261219-6386a15</code></td><td>The build: built under <code>testing</code>, date, commit.</td></tr>
+<tr><td>image label <code>org.opencontainers.image.version</code></td><td><code>testing.20261219-6386a15</code></td><td>The same text.</td></tr>
+<tr><td><code>/etc/os-release</code>, <code>VERSION</code></td><td><code>45.20261219.0 (KDE)</code></td><td>Fedora version, build date, a counter.</td></tr>
+<tr><td><code>/etc/os-release</code>, <code>PRETTY_NAME</code></td><td><code>PuzzleOS Base 45</code></td><td>The name; 45 is the Fedora version.</td></tr>
+<tr><td><code>VARIANT_ID</code></td><td><code>puzzleos-base</code></td><td>The edition.</td></tr>
+</tbody></table></div>
+<ul>
+<li>The text <code>testing.</code> in a Version does <strong>not</strong> mean you are on the testing channel. It is the name of the build; a build is copied to <code>latest</code> without being built again, so its version still says <code>testing</code>.</li>
+<li><strong>"PuzzleOS 0.5"</strong> is the name of this pre-release in the handbook and on the download page. It is not written inside the system image: no file in the image says "0.5". Find out what you run from the build version and the digest: <code>rpm-ostree status</code>. The image released as 0.5 (2026-12-25) has the version <code>testing.20261225-cf49133</code>, the one of 0.4 (2026-12-24) <code>testing.20261220-f8d0d5c</code>. <code>latest</code> moves with later releases.</li>
+</ul>
+<h2 id="seeing-what-you-run">Seeing what you run</h2>
+<pre><code>rpm-ostree status</code></pre>
+<p>Shows the deployments (the systems on your disk): the one you booted (marked with a dot), a staged update if there is one, and the previous one. For each: the origin (below), the digest, the version, and whether it is pinned. Example with personal parts removed:</p>
+<pre><code>State: idle
+AutomaticUpdates: stage; rpm-ostreed-automatic.timer: no runs since boot
+Deployments:
+● ostree-image-signed:docker://ghcr.io/wasselnl77-hash/puzzleos:latest
+                   Digest: sha256:402430d1...63385
+                  Version: testing.20261219-6386a15 (2026-12-19T08:17:39Z)
+
+  ostree-unverified-registry:ghcr.io/wasselnl77-hash/puzzleos:testing-6386a15
+                   Digest: sha256:402430d1...63385
+                  Version: testing.20261219-6386a15 (2026-12-19T08:17:39Z)</code></pre>
+<p>Other ways: <code>sudo bootc status</code> (the same, more detail), <code>cat /etc/os-release</code>, and <code>skopeo inspect docker://ghcr.io/wasselnl77-hash/puzzleos:latest</code> for what the channel offers now (look at <code>Digest</code> and the label <code>org.opencontainers.image.version</code>).</p>
+<h2 id="the-origin-signed-or-not">The origin: signed or not</h2>
+<p>The first word of an origin tells whether the signature rule is used.</p>
+<div class="table"><table><thead><tr><th>Origin starts with</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>ostree-image-signed:docker://</code></td><td>The signature policy of the system is enforced for this image.</td></tr>
+<tr><td><code>ostree-unverified-registry:</code></td><td>Loaded without that check.</td></tr>
+</tbody></table></div>
+<p>A system made by the PuzzleOS installer has the first kind. A system you switched with a plain <code>bootc switch REF</code> has the second kind. Use <code>--enforce-container-sigpolicy</code> (below) to get the first.</p>
+<h2 id="how-the-signature-is-checked">How the signature is checked</h2>
+<ol>
+<li>The maintainer signs the digest of a tested image with a private key that never leaves their computer (see <a href="releasing.html">Releasing</a>).</li>
+<li>The public key is in every system: <code>/etc/pki/containers/puzzleos.pub</code>.</li>
+<li><code>/etc/containers/policy.json</code> has a rule for <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code>: type <code>sigstoreSigned</code>, with that key, for exactly that tag. The base policy rejects an image by default but accepts other names of this registry, so <strong>only the tag <code>latest</code> is checked</strong>: <code>testing</code>, <code>testing-SHA</code> and <code>latest-YYYYMMDD</code> are accepted without a signature check.</li>
+<li><code>/etc/containers/registries.d/puzzleos.yaml</code> tells the tools where to find the signature: in the registry, next to the image.</li>
+<li>When an update of an <code>ostree-image-signed</code> system is downloaded, the tools check the signature against the key. No valid signature: the update is refused.</li>
+</ol>
+<p>The signature is made without a transparency log. The check needs only the key. The rule was tested against a throwaway registry with <code>skopeo</code> (<code>tests/signing/</code>); a real update that was refused has not been tried.</p>
+<p>To check by hand, on any computer with <code>cosign</code>:</p>
+<pre><code>cosign verify --key /etc/pki/containers/puzzleos.pub --insecure-ignore-tlog=true \
+  ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre>
+<p><code>tools/release.sh check</code> does the same for the maintainer.</p>
+<h2 id="changing-channel">Changing channel</h2>
+<p>Run these in a terminal. They need your password. Restart afterwards to start the new system (the new image is prepared first and your running system is not touched).</p>
+<p>To follow <code>latest</code>, with the signature rule:</p>
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre>
+<p>To follow <code>testing</code> (no signature rule applies to that tag):</p>
+<pre><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing</code></pre>
+<p>To stay on one exact build, for example to test it before it is released:</p>
+<pre><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing-6386a15</code></pre>
+<p>The system then keeps updating from that tag. The daily rebuild leaves <code>testing-SHA</code> alone, so such a system gets no updates until you switch back to <code>latest</code>.</p>
+<div class="warn"><p><strong>Careful:</strong> after a switch, the old system stays as the rollback entry. Your files and settings are kept. A change of channel never touches <code>/var</code>, so your home folder stays as it is. If the new system has a bug in something you need, switch back, or roll back (below).</p></div>
+<p>A system that has another Fedora Atomic desktop and should become PuzzleOS needs two steps: first without <code>--enforce-container-sigpolicy</code>, because it does not have our key yet, then once with it. See <a href="updates.html#switching-from-another-fedora-atomic-system">Updates and going back</a>.</p>
+<h2 id="updating-by-hand">Updating by hand</h2>
+<pre><code>sudo bootc upgrade
+sudo rpm-ostree upgrade</code></pre>
+<p>Either downloads the newest image of the tag you follow and prepares it ("staged"); it starts at the next restart. <code>sudo bootc upgrade --check</code> only looks. <code>sudo bootc upgrade --apply</code> also restarts when there is something new. Automatic updates do this by themselves each day (see <a href="ref-services.html">Services and timers</a>).</p>
+<h2 id="going-back">Going back</h2>
+<p>Three ways, from the lightest.</p>
+<ol>
+<li><strong>At the boot menu.</strong> The previous system is an entry in the boot menu. Choose it. The menu is hidden when the last start went well: press Esc a few times right after switching on. This changes nothing for good; the next normal start boots the newest system again.</li>
+<li><strong>For good: roll back.</strong>
+<pre><code>sudo bootc rollback</code></pre>
+<p>Then restart. The previous system becomes the one that starts, and the current one becomes the rollback entry. A staged, not yet applied update is thrown away. <code>sudo rpm-ostree rollback</code> does the same. Run it again to undo it.</p></li>
+<li><strong>To an exact older build.</strong> Switch to its tag, for example a dated copy of <code>latest</code>:
+<pre><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest-20261218</code></pre>
+<p>Dated tags are not checked against the signature (see above). Use this only for a build you know.</p></li>
+</ol>
+<p>Going back never touches your files. The system keeps only a few deployments on the disk (the booted one, the previous one, a staged one); an older one is not available unless it was pinned (<code>sudo ostree admin pin N</code>). Before an update, Put takes a snapshot of your home folders, which you can use to undo changes your files went through (see <a href="put.html">Getting files back with Put</a>).</p>
+<h2 id="what-is-not-here">What is not here</h2>
+<ul>
+<li>No tags with release numbers such as <code>0.5</code>: builds are named by date and commit.</li>
+<li>No separate stable and security channel: there is <code>latest</code> and <code>testing</code>.</li>
+<li>No per-package pinning. An update replaces the whole system.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-image.html">&larr; What is in the image</a><a class="next" href="glossary.html">Glossary</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-versions.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry: opening the read-only system - PuzzleOS</title>
+<meta name="description" content="pry: opening the read-only system - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-opening-the-read-only-system">pry: opening the read-only system</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-it-is-for">What it is for</a></li><li><a href="#what-it-can-cost">What it can cost</a></li><li><a href="#levels">Levels</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#commands">Commands</a></li><li><a href="#the-gates">The gates</a></li><li><a href="#reading-a-diagnostic">Reading a diagnostic</a></li><li><a href="#the-codes">The codes</a></li><li><a href="#machine-callers">Machine callers</a></li><li><a href="#diff">diff</a></li><li><a href="#log">log</a></li><li><a href="#reset">Reset</a></li><li><a href="#after-the-level-is-open">After the level is open</a></li><li><a href="#a-complete-walk-through">A complete walk-through</a></li><li><a href="#what-is-not-built">What is not built</a></li><li><a href="#files">Files</a></li></ul></details>
+<p><code>pry</code> makes the read-only system files of PuzzleOS writable, on purpose the hard way. This page is the guide to it: what it is for, what it can cost, every gate in order, how to read what it prints, and a full walk-through. The manual pages (<code>man pry</code>) and one page per code say the same in a dry, exact form.</p>
+<p><code>pry</code> is not advertised anywhere in the desktop. It has no window, no menu entry and no Help Center page. It is meant to be hard to use and hard to use by accident. Every obstacle has a real safety purpose. Nothing it prints is a hint, and everything it prints is documented.</p>
+<div class="warn"><p><strong>Careful:</strong> <code>pry</code> has only been tested in virtual machines. It has not been used on a laptop that someone depends on. A broken <code>/usr</code> can leave a computer that does not start. Do not use it on a machine you need tomorrow.</p></div>
+<h2 id="what-it-is-for">What it is for</h2>
+<p>The system image is read-only, so that an update can replace it as a whole and a rollback can bring the old one back. That is also why you cannot change a file in <code>/usr</code> or install a program with <code>dnf</code>. Almost everything you want is possible without touching <code>/usr</code>: apps from Flathub, programs in a container with <a href="ref-flpkg.html">flpkg</a>, settings in your home folder.</p>
+<p><code>pry</code> is for the rest: you want to try a patch in a system file, find out why a program breaks, test a change before you put it into your own image (see <a href="make-your-own.html">Make your own version</a>), or look at how the system works from the inside. It is the way for people who take things apart.</p>
+<h2 id="what-it-can-cost">What it can cost</h2>
+<p>Read this list before the first command. <code>pry --read</code> prints the same list.</p>
+<ul>
+<li><code>/usr</code> stops being a verified image. Nothing below it is checked while it is open.</li>
+<li>The next update does not know what you changed. A hotfix is dropped by it.</li>
+<li>A broken <code>/usr</code> can leave the machine unable to start. The previous system in the boot menu is the way back.</li>
+<li>What you change is not reproducible. Nobody else can restore it, including you, unless you write it down.</li>
+<li>Put snapshots protect your files. They do not protect the system.</li>
+<li>It does not touch firmware, Secure Boot keys, the other systems in the boot menu or the Put snapshots.</li>
+</ul>
+<p>What stays closed even when <code>pry</code> has opened <code>/usr</code>: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, and the Put snapshots.</p>
+<h2 id="levels">Levels</h2>
+<div class="table"><table><thead><tr><th>Level</th><th>Effect</th><th>Lasts</th><th>Mechanism</th></tr></thead><tbody>
+<tr><td><code>loose</code></td><td><code>/usr</code> is writable, as an overlay on top of the image</td><td>until the next restart</td><td><code>bootc usr-overlay</code></td></tr>
+<tr><td><code>hotfix</code></td><td>the same, and it stays</td><td>until the next system update</td><td><code>ostree admin unlock --hotfix</code></td></tr>
+<tr><td><code>reset</code></td><td>drops the changes of a hotfix</td><td>at the next restart</td><td><code>bootc rollback</code></td></tr>
+<tr><td><code>fork</code></td><td>your changes become your own image</td><td>not built</td><td></td></tr>
+<tr><td><code>graft</code></td><td>a reserved word</td><td>not built</td><td></td></tr>
+</tbody></table></div>
+<ul>
+<li>An <strong>overlay</strong> puts a writable layer over the read-only files. Reading shows the combination, writing goes into the layer. The image underneath is never changed. Removing the layer returns the image.</li>
+<li><code>loose</code> is the one to start with: a restart undoes everything.</li>
+<li><code>hotfix</code> keeps the layer across restarts, until the next update replaces the system.</li>
+<li><code>fork</code> and <code>graft</code> are in the command list so that nobody has to guess, but they print the error <code>P0701</code> (the level is not implemented). The idea of <code>fork</code> is to make your changes your own image that survives updates. For that today, see <a href="make-your-own.html">Make your own version</a>.</li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<p>Check these, in this order. Each one is a gate below; doing them first saves failed attempts.</p>
+<ol>
+<li>Log in as your own user, in a terminal, and run <code>pry</code> through <code>sudo</code>. A shell from <code>su</code> or a login as root does not work.</li>
+<li>No update is waiting. If one is, restart first: the restart changes which system is booted, and undoes the arming.</li>
+<li>The booted system is pinned: <code>sudo ostree admin pin 0</code>.</li>
+<li>Take a Put snapshot and pin it: <code>put snap "before pry"</code>, then <code>put pin N</code> with the number it prints.</li>
+<li>At least 1 GiB free on the root file system.</li>
+<li>On the charger, or the battery at 30 % or more.</li>
+<li><code>sudo pry arm</code>, then wait 60 seconds.</li>
+<li><code>sudo pry --read</code>, and write down the six-character value in item 4 of its list.</li>
+</ol>
+<h2 id="commands">Commands</h2>
+<pre><code>pry --read
+pry arm
+pry [--attest=HEX] [--machine NONCE] loose
+pry [--attest=HEX] [--machine NONCE] hotfix
+pry [--machine NONCE] reset
+pry diff
+pry log
+pry explain
+pry fork
+pry graft
+pry [--json] COMMAND</code></pre>
+<p>Every command except <code>log</code> needs root. Run them as <code>sudo pry ...</code> from your own account. <code>pry --help</code> and <code>pry -h</code> print the usage line without root and exit with 0.</p>
+<ul>
+<li><strong><code>pry --read</code></strong> prints the notice (the list above) with the attestation value embedded in item 4.</li>
+<li><strong><code>pry arm</code></strong> starts the 60 second cooldown. It is valid for this boot and this user.</li>
+<li><strong><code>pry loose</code></strong> and <strong><code>pry hotfix</code></strong> run the gates, then open <code>/usr</code>. On success the last line is <code>return while you can.</code> On one maker's computers it is something else.</li>
+<li><strong><code>pry reset</code></strong> drops the changes. See <a href="#reset">Reset</a>.</li>
+<li><strong><code>pry diff</code></strong> lists every file under <code>/usr</code> that differs from the image. See <a href="#diff">diff</a>.</li>
+<li><strong><code>pry log</code></strong> prints the log. It needs no privileges.</li>
+<li><strong><code>pry explain</code></strong> prints the whole state in one block and a nonce for machine callers.</li>
+<li><strong><code>--json</code></strong> turns every output, errors included, into one JSON object per command.</li>
+<li><strong><code>--attest=HEX</code></strong> carries the value from <code>pry --read</code>.</li>
+<li><strong><code>--machine NONCE</code></strong> replaces the typed sentence when there is no terminal. See <a href="#machine-callers">Machine callers</a>.</li>
+</ul>
+<p>Exit codes: 0 success, 1 a diagnostic (something was refused), 2 a malformed command line (or no command at all).</p>
+<p><code>pry</code> reads two variables of the environment and nothing else: <code>SUDO_USER</code> and <code>SUDO_UID</code>, set by <code>sudo</code>. It throws the rest away, and checks both against the user database.</p>
+<h2 id="the-gates">The gates</h2>
+<p>A level command opens <code>/usr</code> only after every gate has passed. The gates are checked in a fixed order. <strong>The first failure ends the command</strong> and prints one diagnostic. The diagnostic says how many gates it did not check after it. Nothing is changed by a command that fails.</p>
+<ul>
+<li>Order for <code>loose</code>: gates 1, 2, 3, 4, 5, 6, 7, 8.</li>
+<li>Order for <code>hotfix</code>: gates 1, 2, 3, 4, 5, 6, 7, 9, 8.</li>
+</ul>
+<p>Gate 9 belongs to <code>hotfix</code> only. Gate 8 is last because it is the only one that asks you something.</p>
+<p>Before the gates, <code>pry</code> checks that the command fits the current state (code <code>P0802</code>): <code>loose</code> needs a closed system; <code>hotfix</code> needs a closed one or one that is open as <code>loose</code>; a hotfix that is already open refuses both.</p>
+<h3 id="gate-1-attestation">Gate 1: attestation</h3>
+<p>It wants: the value from <code>pry --read</code>, given as <code>--attest=VALUE</code>.</p>
+<ul>
+<li>Code <code>P0103</code>, "attestation token absent or stale".</li>
+<li>The value is six hex characters. It is computed from the machine's id, today's date, a fingerprint of the notice text, this boot and your user id. It means nothing on another machine, another day, another boot or another account. It stops working at midnight.</li>
+<li>Why: to prove that the notice was shown in this session. Nothing is read from the system for it.</li>
+<li>Fix: run <code>sudo pry --read</code> again and use the new value.</li>
+</ul>
+<p>If <code>pry</code> does not know who you are, this gate fails with <code>P0501</code> and a note that says so. Gate 6 would have failed the same way.</p>
+<h3 id="gate-2-the-booted-system-is-pinned">Gate 2: the booted system is pinned</h3>
+<p>It wants: <code>pinned: true</code> on the deployment you booted.</p>
+<ul>
+<li>Code <code>P0207</code>. Checked with <code>rpm-ostree status --json</code>.</li>
+<li>Why: a pinned system is never cleaned up. After the next update it becomes the rollback entry, and pinning makes sure that entry is still the known good system.</li>
+<li>Fix: <code>sudo ostree admin pin 0</code>. If the first entry is not the booted one, <code>sudo ostree admin pin booted</code>.</li>
+</ul>
+<h3 id="gate-3-your-files-are-covered">Gate 3: your files are covered</h3>
+<p>It wants: at least one pinned Put snapshot that is less than 24 hours old.</p>
+<ul>
+<li>Code <code>P0302</code>. Checked with <code>put list --json</code>, run as your user.</li>
+<li>Why: whatever goes wrong with the system, your files can come back from a snapshot.</li>
+<li>Fix: <code>put snap "before pry"</code>, then <code>put pin N</code>.</li>
+</ul>
+<h3 id="gate-4-nothing-is-waiting-and-there-is-room">Gate 4: nothing is waiting, and there is room</h3>
+<p>It wants: no staged update, and at least 1 GiB free on <code>/sysroot</code>.</p>
+<ul>
+<li>Codes <code>P0211</code> (an update is staged) and <code>P0215</code> (not enough free space).</li>
+<li>Why: an update that arrives at the same time as an open <code>/usr</code> is the worst combination. And the overlay needs room.</li>
+<li>Fix: restart to apply the update, or <code>sudo rpm-ostree cleanup --pending</code> to drop it. For space: <code>sudo btrfs filesystem usage /sysroot</code> to see where it went, and <code>flatpak uninstall --unused</code>.</li>
+</ul>
+<h3 id="gate-5-time-has-passed">Gate 5: time has passed</h3>
+<p>It wants: at least 60 seconds since <code>pry arm</code>, in this boot.</p>
+<ul>
+<li>Code <code>P0405</code>. Measured with the boot clock, which nobody can set backwards.</li>
+<li>Why: a pause between "I decided" and "I do it". Arming again restarts the wait.</li>
+<li>Fix: <code>sudo pry arm</code>, wait a minute, try again.</li>
+</ul>
+<h3 id="gate-6-a-person-is-accountable">Gate 6: a person is accountable</h3>
+<p>It wants: that you run it through <code>sudo</code> from your own account.</p>
+<ul>
+<li>Code <code>P0501</code>. <code>SUDO_USER</code> and <code>SUDO_UID</code> must name a real user of this system who is not root.</li>
+<li>Why: the log must say who did it. A root shell has no name.</li>
+<li>Fix: <code>sudo pry ...</code> from your account. <code>su</code> and a login as root do not set them.</li>
+</ul>
+<h3 id="gate-7-the-power-will-not-go-away">Gate 7: the power will not go away</h3>
+<p>It wants: the charger connected, or a battery at 30 % or more. A computer without a battery always passes.</p>
+<ul>
+<li>Code <code>P0603</code>. Read from <code>/sys/class/power_supply</code>.</li>
+<li>Why: a power cut at the wrong moment is a bad idea while <code>/usr</code> is open.</li>
+<li>Fix: connect the charger.</li>
+</ul>
+<h3 id="gate-9-loose-came-first-hotfix-only">Gate 9: <code>loose</code> came first (hotfix only)</h3>
+<p>It wants: <code>loose</code> has been open for at least 10 minutes in this boot.</p>
+<ul>
+<li>Code <code>P0417</code>.</li>
+<li>Why: you must have lived with the temporary change before you make it last.</li>
+<li>Fix: run <code>pry loose</code> (all its gates apply), wait ten minutes, run <code>pry hotfix</code>.</li>
+</ul>
+<h3 id="gate-8-you-say-it">Gate 8: you say it</h3>
+<p>It wants, with a terminal: you type this sentence, exactly, when asked:</p>
+<pre><code>I accept that puzzlebox may break on 2026-12-19</code></pre>
+<p>Your computer's name and today's date go in the sentence. Without a terminal, <code>--machine NONCE</code> replaces it.</p>
+<ul>
+<li>Codes <code>P0108</code> (the sentence does not match), <code>P0901</code> (no usable nonce), <code>P0904</code> (the nonce is too old).</li>
+<li>Why: it is the one step that cannot be done by a script that did not read the message.</li>
+<li>A mismatch gives a diagnostic that says only how many words you typed, not what was wrong.</li>
+</ul>
+<h2 id="reading-a-diagnostic">Reading a diagnostic</h2>
+<p>Every refusal has the same shape. This one is real output of the test setup (see <a href="#a-complete-walk-through">A complete walk-through</a>):</p>
+<pre><code>pry: error[P0207]: unsatisfied precondition in instantiation of 'gate&lt;level::loose, 2&gt;'
+  --&gt; /sysroot/ostree/deploy/default/deploy/967ec5dd...152304c.0
+   |
+   | deployment[0] { booted: true, pinned: false, staged: false }
+   |                               ^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by 'level::loose' -&gt; 'gate&lt;2&gt;' -&gt; 'invariant&lt;rollback_reachable&gt;'
+   = note: candidate deployments considered: 2 (0 pinned)
+error: aborting; 6 gate(s) not evaluated (P0207 is fatal)</code></pre>
+<p>Line by line:</p>
+<ol>
+<li><code>error[P0207]</code> is the code. The text says which level and which gate failed.</li>
+<li><code>--&gt;</code> is what was examined: a file, a deployment or a command.</li>
+<li>The line after <code>|</code> is the state that was read, written like a data structure. The carets mark the value that does not satisfy the gate, and <code>expected</code> says what would.</li>
+<li><code>= note:</code> lines say which rule required it, and some extra facts. The name after <code>invariant&lt;</code> is the gate's name. They never say what to do.</li>
+<li>The last line says how many gates after this one were not checked. "0 gates not evaluated" means it was the last. A diagnostic outside the gate sequence ends with <code>error: aborting (CODE is fatal)</code>. A warning ends with <code>warning: continuing (CODE is not fatal)</code>.</li>
+</ol>
+<p>To find what to do, read the page of the code: <code>man pry-P0207</code> or <a href="pry-P0207.html">pry-P0207</a>. Each page has the same parts: MEANING, GATE, RATIONALE (the real purpose), STATE (the exact command <code>pry</code> used), RESOLUTION, VERIFICATION and SEE ALSO. Also <code>man pry</code>, <code>man pry-gates</code> and <code>man pry-errors</code>. The same files are in <code>/usr/share/doc/pry/</code> as Markdown, so a program or an AI assistant can read them.</p>
+<p>With <code>--json</code>, the diagnostic is one JSON object and nothing goes to standard error:</p>
+<pre><code>{"ok": false, "command": "loose", "diagnostic": {"code": "P0207", "kind": "error", "title": "...", "location": "...",
+"snippet": [{"line": "...", "mark": "...", "label": "..."}], "notes": ["..."], "gates_not_evaluated": 6}}</code></pre>
+<p>(One line in reality.) A success is <code>{"ok": true, "command": "...", "result": {...}}</code>, plus <code>"closing"</code> when a level was opened.</p>
+<h2 id="the-codes">The codes</h2>
+<p>Every code has a page. 18 are in use, 2 are reserved for <code>fork</code>.</p>
+<div class="table"><table><thead><tr><th>Code</th><th>Gate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><a href="pry-P0001.html">P0001</a></td><td>none</td><td>malformed invocation</td></tr>
+<tr><td><a href="pry-P0103.html">P0103</a></td><td>1</td><td>attestation token absent or stale</td></tr>
+<tr><td><a href="pry-P0108.html">P0108</a></td><td>8</td><td>typed sentence or confirmation does not match</td></tr>
+<tr><td><a href="pry-P0207.html">P0207</a></td><td>2</td><td>booted deployment is not pinned</td></tr>
+<tr><td><a href="pry-P0211.html">P0211</a></td><td>4</td><td>an update is staged</td></tr>
+<tr><td><a href="pry-P0215.html">P0215</a></td><td>4</td><td>not enough free space for the overlay</td></tr>
+<tr><td><a href="pry-P0302.html">P0302</a></td><td>3</td><td>no pinned Put snapshot younger than 24 h</td></tr>
+<tr><td><a href="pry-P0405.html">P0405</a></td><td>5</td><td>cooldown after <code>pry arm</code> not over</td></tr>
+<tr><td><a href="pry-P0417.html">P0417</a></td><td>9</td><td><code>loose</code> has not been open long enough for <code>hotfix</code></td></tr>
+<tr><td><a href="pry-P0430.html">P0430</a></td><td>none</td><td>open for more than 30 days (a warning)</td></tr>
+<tr><td><a href="pry-P0501.html">P0501</a></td><td>6</td><td>no valid invoking user</td></tr>
+<tr><td><a href="pry-P0502.html">P0502</a></td><td>none</td><td>not running as root</td></tr>
+<tr><td><a href="pry-P0603.html">P0603</a></td><td>7</td><td>battery low and no AC power</td></tr>
+<tr><td><a href="pry-P0701.html">P0701</a></td><td>none</td><td>level is not implemented (<code>fork</code>, <code>graft</code>)</td></tr>
+<tr><td><a href="pry-P0712.html">P0712</a></td><td>fork</td><td>unexplained files in <code>pry diff</code> (reserved)</td></tr>
+<tr><td><a href="pry-P0730.html">P0730</a></td><td>fork</td><td>test build failed (reserved)</td></tr>
+<tr><td><a href="pry-P0801.html">P0801</a></td><td>none</td><td>the system mechanism refused</td></tr>
+<tr><td><a href="pry-P0802.html">P0802</a></td><td>none</td><td>state precondition of the command not met</td></tr>
+<tr><td><a href="pry-P0901.html">P0901</a></td><td>8</td><td>no usable nonce</td></tr>
+<tr><td><a href="pry-P0904.html">P0904</a></td><td>8</td><td>nonce expired</td></tr>
+</tbody></table></div>
+<p>The first digits group them: P00xx invocation, P01xx attestation, P02xx system, P03xx data, P04xx time, P05xx identity, P06xx power, P07xx levels, P08xx mechanism, P09xx machine callers.</p>
+<ul>
+<li><code>P0801</code> means a program that <code>pry</code> runs (<code>rpm-ostree</code>, <code>bootc</code>, <code>ostree</code>, <code>umount</code>) refused or answered something unreadable. The first line of its message is in the notes, and so is the state <code>pry</code> believes the system is in. Compare with <code>rpm-ostree status</code> and <code>findmnt /usr</code>, and restart if in doubt.</li>
+<li><code>P0430</code> is only a warning. After 30 days open, every <code>pry</code> command except <code>pry log</code> prints it before doing its work. It never blocks.</li>
+</ul>
+<h2 id="machine-callers">Machine callers</h2>
+<p>When standard input is not a terminal (a script, an AI assistant), gate 8 cannot ask for the sentence. The caller does this instead:</p>
+<ol>
+<li><code>sudo pry explain --json</code>: read the state, and take the <code>nonce</code> from the answer.</li>
+<li>Within 600 seconds: <code>sudo pry loose --attest=VALUE --machine NONCE</code>.</li>
+</ol>
+<p>A nonce works once, only for the user and the boot that asked for it. <code>pry</code> keeps only a fingerprint of it (<code>/var/lib/pry/nonces.json</code>) and holds at most 16 at a time. The same step is used by <code>pry reset</code> in place of its confirmation. <code>--machine</code> with a terminal is refused (<code>P0001</code>): a person types the sentence.</p>
+<p>The <code>explain</code> output has these fields: <code>booted</code>, <code>pinned</code>, <code>staged</code>, <code>unlocked</code>, <code>marker_level</code>, <code>open_since</code>, <code>armed_s</code>, <code>ac</code>, <code>battery</code>, <code>put_pinned_within_24h</code>, <code>free_mib</code>, <code>user</code>, <code>boot_id</code>, <code>nonce</code>, <code>nonce_ttl_s</code>. A caller can see from them which gate would fail, before it tries.</p>
+<h2 id="diff">diff</h2>
+<p><code>pry diff</code> lists everything that differs from the image, with one letter in front.</p>
+<pre><code>D /usr/bin/old-tool  (whiteout)
+A /usr/local  (dir)
+A /usr/local/bin  (dir)
+A /usr/local/bin/mytool
+M /usr/share/doc/hello.txt
+pry: diff: 5 change(s) against the image (development)</code></pre>
+<ul>
+<li><code>A</code> added, <code>M</code> changed, <code>D</code> deleted, <code>R</code> a renamed directory. A directory that replaces the one underneath is <code>M</code>, and what it hides is <code>D</code>.</li>
+<li>It does not compare two file systems. It reads the writable layer of the overlay, which holds exactly what was added or changed, and checks each entry against the untouched tree underneath. That is why it is fast and exact.</li>
+<li>The word in brackets at the end is the state: <code>development</code> for <code>loose</code>, <code>hotfix</code>.</li>
+<li>With nothing open, <code>pry diff</code> prints <code>P0802</code>.</li>
+<li><code>--json</code> gives <code>state</code>, the <code>upper</code> directory, and <code>entries</code> (each with <code>status</code>, <code>path</code>, <code>type</code>, <code>detail</code>).</li>
+</ul>
+<p>The layer for <code>loose</code> is <code>/sysroot/ostree/deploy/OS/backing/CHECKSUM.SERIAL/usr-transient/upper</code>. The layer for <code>hotfix</code> is <code>/sysroot/ostree/deploy/OS/deploy/CHECKSUM.SERIAL/.usr-ovl-upper</code>. The untouched tree is <code>/sysroot/ostree/deploy/OS/deploy/CHECKSUM.SERIAL/usr</code>.</p>
+<h2 id="log">log</h2>
+<p><code>pry log</code> prints <code>/var/log/pry.log</code>, one line per command, successes and refusals:</p>
+<pre><code>2026-12-19T18:06:40+0100 uid=1000 user=anna cmd=["pry", "loose", "--attest=&lt;token&gt;"] result=P0207</code></pre>
+<p>The line holds the time, your user id and name, the command (attestation values and nonces replaced by <code>&lt;token&gt;</code> and <code>&lt;nonce&gt;</code>) and the result: <code>ok</code> or the code. The file is world-readable and only ever appended to. <code>pry log</code> itself is not logged.</p>
+<h2 id="reset">Reset</h2>
+<p><code>pry reset</code> is how you drop a <code>hotfix</code>.</p>
+<ul>
+<li>If the system is open as <code>loose</code>, it only explains: <code>pry: reset: loose is not persistent; the next restart drops every change in /usr</code> and changes nothing. Restart.</li>
+<li>If it is open as <code>hotfix</code>, it asks you to type <code>reset</code> (or takes <code>--machine NONCE</code>) and runs <code>bootc rollback</code>. That queues the untouched copy of the same system, which <code>ostree admin unlock --hotfix</code> keeps next to the unlocked one. After the restart, every hotfix change is gone. It also throws away an update that was staged. If that untouched copy is not there, <code>pry reset</code> refuses with <code>P0802</code>.</li>
+<li>On success the last line is <code>return while you can.</code></li>
+<li>With nothing open, <code>P0802</code>.</li>
+</ul>
+<h2 id="after-the-level-is-open">After the level is open</h2>
+<ul>
+<li><code>findmnt /usr</code> shows an overlay while <code>/usr</code> is writable.</li>
+<li>New terminals print <code>pry: /usr is writable (loose). This system is not what the image says it is.</code> once. <code>fastfetch</code> shows the line <code>open: /usr is writable</code>.</li>
+<li>A marker file <code>/var/lib/pry/tainted</code> records level, start time, boot id and system. A <code>loose</code> marker counts only in the boot that made it. A <code>hotfix</code> marker counts only while the same system is booted.</li>
+<li>Not yet shown while open: the Help Center and <code>put status</code>. (The first design planned it; it is not built.)</li>
+<li>A system update replaces the hotfix: after it, <code>/usr</code> is the new image again and your changes are gone. Save them first (<code>pry diff</code> tells you what they are).</li>
+</ul>
+<h2 id="a-complete-walk-through">A complete walk-through</h2>
+<p>You want to try a change in a system file. This goes from a closed system to an open one and back.</p>
+<p><strong>Output below</strong> comes from the test setup, which runs the real <code>pry</code> program against a pretend computer named <code>puzzlebox</code>, for user <code>anna</code>. On your machine paths, numbers and the value are different.</p>
+<ol>
+<li><strong>Get ready.</strong> If an update is waiting, restart. Then pin the system and cover your files:
+<pre><code>sudo ostree admin pin 0
+put snap "before pry"
+put pin 12</code></pre>
+<p>(<code>put snap</code> prints the number to use instead of 12.)</p></li>
+<li><strong>Arm it, and wait a minute.</strong>
+<pre><code>sudo pry arm</code></pre>
+<pre><code>pry: armed; boot b98cf58d, user anna</code></pre></li>
+<li><strong>Read the notice.</strong> Take the value from item 4.
+<pre><code>sudo pry --read</code></pre>
+<pre><code>pry opens the read-only system for writing. Read all of this.
+
+  1. /usr stops being a verified image. Nothing below it is checked while it is open.
+  2. The update that arrives next does not know what you changed. Hotfixes are dropped by it.
+  3. A broken /usr can leave the machine unable to boot. The rollback entry is the way back.
+  4. The reference value of this notice is f056e8. It appears here and nowhere else.
+  5. Put snapshots protect your files. They do not protect the system.
+  6. What you change here is not reproducible. Nobody else can restore it, including you.
+  7. Firmware, Secure Boot keys, other deployments and Put snapshots stay read-only.
+
+If any of this is unclear, stop.</code></pre></li>
+<li><strong>Open it as <code>loose</code>.</strong> If a gate fails you get a diagnostic like the one above. Read the page of its code, fix it and run the same command again.
+<pre><code>sudo pry loose --attest=f056e8</code></pre>
+<p>It asks you for the sentence, with your computer's name and today's date:</p>
+<pre><code>pry: type the following sentence to continue:
+  I accept that puzzlebox may break on 2026-12-19
+&gt;</code></pre>
+<p>After you type it exactly and press Enter:</p>
+<pre><code>pry: loose: /usr is writable until the next restart
+
+return while you can.</code></pre></li>
+<li><strong>Make your change</strong> in <code>/usr</code>, as root. For example edit a file with <code>sudo</code>.</li>
+<li><strong>Look at it.</strong>
+<pre><code>sudo pry diff</code></pre>
+<pre><code>M /usr/share/doc/hello.txt
+pry: diff: 1 change(s) against the image (development)</code></pre></li>
+<li><strong>Decide.</strong> Three ways out:
+<ul>
+<li><strong>Restart.</strong> Everything is gone, the system is the image again. This is the normal end.</li>
+<li><strong>Keep it until the next update:</strong> wait at least 10 minutes after step 4, then <code>sudo pry hotfix --attest=VALUE</code> (the same value, the same boot, the same day; the arming of step 2 is still valid). <code>pry</code> takes the loose layer off, makes the persistent one and replays your changes into it.</li>
+<li><strong>Drop a hotfix:</strong> <code>sudo pry reset</code>, type <code>reset</code>, restart.</li>
+</ul></li>
+<li><strong>If the system does not start.</strong> After <code>loose</code>, restart. After <code>hotfix</code>, choose the second entry in the boot menu (Esc right after switching on shows the menu): the clean copy of the same version. <code>pry</code> does not touch your files; use <a href="put.html">Put</a> if you need an older version of one.</li>
+</ol>
+<p>What was tested: in a virtual machine, all gates in order, <code>loose</code>, <code>diff</code>, <code>hotfix</code> after <code>loose</code>, a restart, <code>reset</code> and another restart gave the results above. On a laptop, none of it.</p>
+<h2 id="what-is-not-built">What is not built</h2>
+<ul>
+<li><code>pry fork</code>: turning your changes into your own image (<code>P0701</code>). <code>P0712</code> and <code>P0730</code> are reserved for its checks.</li>
+<li><code>pry graft</code>: reserved, prints <code>P0701</code>.</li>
+<li>The marker is not yet shown by the Help Center or by <code>put status</code>.</li>
+<li>Running <code>pry</code> on a computer: it has not been tried on real hardware.</li>
+</ul>
+<p>For a permanent change, today, build your own image: <a href="make-your-own.html">Make your own version</a>.</p>
+<h2 id="files">Files</h2>
+<p><code>/usr/bin/pry</code>, <code>/usr/lib/pry/prylib.py</code>, <code>/var/lib/pry/</code> (<code>arm.json</code>, <code>nonces.json</code>, <code>tainted</code>), <code>/var/log/pry.log</code>, <code>/etc/profile.d/puzzleos-pry.sh</code>, <code>/usr/share/doc/pry/</code>, <code>/usr/share/man/man8/pry.8</code>, <code>/usr/share/man/man7/pry-*.7</code>. The documentation is generated from the program by <code>tools/gen-pry-docs.py</code> and checked by <code>tests/pry/test-pry.py</code> (see <a href="testing.html">Testing</a>).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="glossary.html">&larr; Glossary</a><a class="next" href="repo-tour.html">A tour of the repository</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/pry.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

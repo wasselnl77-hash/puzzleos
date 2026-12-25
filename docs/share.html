@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Share a puzzle - PuzzleOS</title>
+<meta name="description" content="Share a puzzle - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="share-a-puzzle">Share a puzzle</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-travels-and-what-does-not">What travels, and what does not</a></li><li><a href="#share-your-puzzle">Share your puzzle</a></li><li><a href="#publish-the-file">Publish the file</a></li><li><a href="#use-somebody-elses-puzzle">Use somebody else's puzzle</a></li><li><a href="#when-it-refuses">When it refuses</a></li></ul></details>
+<p>This page shows how to give somebody your puzzle as one small text file, and how to use a file somebody gave you. The exact rules of the file are in <a href="ref-share.html">Share: the file format and the commands</a>.</p>
+<div class="warn"><p><strong>Careful:</strong> This is new in 0.5. It was tried in a virtual machine: a puzzle fetched over https from a test server, then built and started. It has not been tried with GitHub or on a real computer.</p></div>
+<h2 id="what-travels-and-what-does-not">What travels, and what does not</h2>
+<p>A <em>puzzle</em> is one of your systems, built from a <a href="pieces.html#2-write-the-recipe">recipe</a>: a short list of names.</p>
+<p>The shared file holds that list and nothing else: the desktop, the shell, the extras, names of Fedora packages and names of Flathub apps. Plus a name, one line of description and the PuzzleOS version.</p>
+<p>It does <strong>not</strong> hold your files, your settings, your passwords or your Wi-Fi. <code>share</code> refuses your user or computer name in the name and the description; it does not check the package and app names, so read them. The file does not hold scripts. It is not a copy of your system: whoever gets it builds a fresh one from the same list.</p>
+<h2 id="share-your-puzzle">Share your puzzle</h2>
+<ol>
+<li>Open a terminal and go to a folder where you want the file, for example your home folder:</li>
+</ol>
+<pre><code>cd ~</code></pre>
+<ol start="2">
+<li>Run <code>puzzle share</code>. Without a name it takes the system you are running. With a name (see <code>pzmenu</code>) it takes that puzzle.</li>
+</ol>
+<pre><code>puzzle share --as tiny-games</code></pre>
+<p><code>--as</code> sets the name written into the file. It asks for one line of description, then shows the whole file:</p>
+<pre><code>This is the whole file:
+
+  | puzzleos-share 1
+  | name tiny-games
+  | description A small system for games.
+  | puzzleos 45.20261220.0
+  | recipe 1
+  | desktop tiny
+  | shell zsh
+  | piece gaming
+  | package htop
+  | flatpak org.gimp.GIMP
+...
+Write this to tiny-games.puzzle? [y/N]</code></pre>
+<ol start="3">
+<li><strong>Read it.</strong> When you publish it, everybody can read it. Type <code>y</code> and press Enter. The file is written; nothing is uploaded. An existing file is never overwritten.</li>
+</ol>
+<p>In the graphical screens: open <strong>Puzzles</strong>, choose your puzzle, then <strong>Share it</strong>.</p>
+<h3 id="if-you-made-your-own-pieces">If you made your own pieces</h3>
+<p>A <a href="pieces.html#your-own-piece">piece of your own</a> does not travel. <code>puzzle share</code> shows what is in it and asks whether its package and app names should be written as plain lines. Its files, its <code>build.sh</code>, its services and its removals are always left out, and the command tells you so. Tell the other person if the puzzle needs them.</p>
+<p>If your desktop or shell is your own piece, the puzzle cannot be shared.</p>
+<h2 id="publish-the-file">Publish the file</h2>
+<p>Put the file wherever you like. A USB stick works: copy the file onto it, and the other person gives the path, for example <code>puzzle get /run/media/anna/STICK/tiny-games.puzzle</code>.</p>
+<p>To give people a link, GitHub is one free way. The steps below describe GitHub's website; they were not tried with a PuzzleOS file, and GitHub may move its buttons.</p>
+<div class="warn"><p><strong>Careful:</strong> what you publish is public. It carries your GitHub user name, and others may keep a copy even if you delete it later.</p></div>
+<h3 id="a-repository-best-if-you-want-to-change-it-later">A repository (best if you want to change it later)</h3>
+<ol>
+<li>Make an account on <a href="https://github.com">https://github.com</a> if you have none, and sign in.</li>
+<li>Press the <strong>+</strong> at the top right, then <strong>New repository</strong>.</li>
+<li>Give it a name, for example <code>my-puzzles</code>. Choose <strong>Public</strong>. Tick <strong>Add a README file</strong>. Press <strong>Create repository</strong>.</li>
+<li>Press <strong>Add file</strong>, then <strong>Upload files</strong>. Drag <code>tiny-games.puzzle</code> into the page.</li>
+<li>Press <strong>Commit changes</strong>.</li>
+<li>Click the file in the list, then press the <strong>Raw</strong> button.</li>
+<li>Copy the address in the address bar. It starts with <code>https://raw.githubusercontent.com/</code>. That is the link to give away.</li>
+</ol>
+<p>If you edit the file, add no comments and no empty lines, or <code>puzzle get</code> refuses it. Windows line endings and a missing line break after the last line are fine.</p>
+<h3 id="a-gist-one-file-fewer-steps">A gist (one file, fewer steps)</h3>
+<ol>
+<li>Go to <a href="https://gist.github.com">https://gist.github.com</a> and sign in.</li>
+<li>Type <code>tiny-games.puzzle</code> as the file name and paste the content of the file.</li>
+<li>Press <strong>Create public gist</strong>.</li>
+<li>Press <strong>Raw</strong> and copy the address.</li>
+</ol>
+<h2 id="use-somebody-elses-puzzle">Use somebody else's puzzle</h2>
+<div class="warn"><p><strong>Careful:</strong> a package from Fedora or an app from Flathub can still do damage. Every package may run code as root while the system is built. Only build puzzles from people you trust.</p>
+<p>A puzzle you build and start is not shut off from the rest: like every puzzle it has your accounts and your home folder, so its programs can read your files. Flathub apps are installed for all puzzles and stay after <code>pzdrop</code>.</p></div>
+<ol>
+<li>Look first. This needs no password and saves nothing:</li>
+</ol>
+<pre><code>puzzle get https://raw.githubusercontent.com/USER/my-puzzles/main/tiny-games.puzzle --dry-run</code></pre>
+<ol start="2">
+<li>Read the whole output: the file, the list of everything that would be installed or removed, and <strong>Look carefully at</strong>. Search the web for names you do not know. A wrong name can look almost like a right one.</li>
+<li>Save it:</li>
+</ol>
+<pre><code>sudo puzzle get https://raw.githubusercontent.com/USER/my-puzzles/main/tiny-games.puzzle</code></pre>
+<p>It shows everything again and asks. Only <code>y</code> or <code>yes</code> saves:</p>
+<pre><code>Save it as the new puzzle 'tiny-games'? Nothing is built yet. [y/N]</code></pre>
+<p>If the name is taken, it offers <code>tiny-games-2</code>. <code>--as NAME</code> chooses another.</p>
+<ol start="4">
+<li>Nothing is built yet. It is listed as <code>not built yet</code> in <code>sudo pzmenu</code>. Build it, then put it in the boot menu:</li>
+</ol>
+<pre><code>sudo pzmk --puzzle tiny-games
+sudo pzsw --puzzle tiny-games --keep-default</code></pre>
+<p><code>pzmk</code> shows the plan and asks once more. See <a href="pieces.html">Building your own system from pieces</a> for disk space and time. If you change your mind, <code>sudo pzdrop tiny-games</code> throws the puzzle away.</p>
+<p>In the graphical screens: <strong>Puzzles</strong>, then <strong>Get a shared puzzle</strong>. You must scroll to the end before you can answer. The saved puzzle then shows in the list as <strong>not built yet</strong>: press Enter on it and choose <strong>Build it now</strong>, or <strong>Remove it</strong>. A failed build keeps the recipe.</p>
+<h2 id="when-it-refuses">When it refuses</h2>
+<p>It names the line and the reason, and saves nothing.</p>
+<div class="table"><table><thead><tr><th>Message</th><th>What it means</th></tr></thead><tbody>
+<tr><td><code>this is a web page, not the file itself</code></td><td>You copied the page address. Use the <strong>Raw</strong> button</td></tr>
+<tr><td><code>only https:// links are fetched</code></td><td>The link does not start with <code>https://</code>, or leads away from it</td></tr>
+<tr><td><code>unknown field</code> or <code>unknown key</code></td><td>The file holds something this version does not allow</td></tr>
+<tr><td><code>is a piece of your own</code> or <code>there is no piece</code></td><td>The file names a piece that your signed image does not have</td></tr>
+<tr><td><code>a carriage return</code></td><td>The file has old Mac line endings or a stray character. Save it with normal line endings</td></tr>
+<tr><td><code>does not say how long the file is</code></td><td>The server is unusual. Download the file with your browser and give the path</td></tr>
+<tr><td><code>there is already ...</code> or <code>not enough disk space</code></td><td>As in <code>pznew</code>: remove a puzzle or free space</td></tr>
+</tbody></table></div>
+<p>Behind a proxy that is needed to reach the web, download the file with your browser and give <code>puzzle get</code> the path.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pieces.html">&larr; Building your own system from pieces</a><a class="next" href="memory-and-battery.html">Memory, swap and battery</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/share.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

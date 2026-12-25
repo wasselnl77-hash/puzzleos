@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>The spare piece - PuzzleOS</title>
+<meta name="description" content="The spare piece - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="the-spare-piece">The spare piece</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#which-one-you-have">Which one you have</a></li><li><a href="#start-it">Start it</a></li><li><a href="#what-you-can-type">What you can type</a></li><li><a href="#when-it-starts-by-itself">When it starts by itself</a></li><li><a href="#how-it-is-updated">How it is updated</a></li><li><a href="#what-it-cannot-do">What it cannot do</a></li><li><a href="#what-protects-your-data-and-what-does-not">What protects your data, and what does not</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>A second, tiny system beside PuzzleOS, for the day PuzzleOS itself does not start or shows you nothing. It is a terminal and a few tools. It does not read your screen settings, so a wrong setting cannot blank it.</p>
+<div class="warn"><p><strong>Careful:</strong> The spare piece is new. It has been tried in a virtual machine (Secure Boot, encrypted disk, German keyboard), and it put itself on a real laptop, but <strong>nobody has started it on real hardware yet</strong>. Keep a USB stick with the installer at hand.</p></div>
+<h2 id="which-one-you-have">Which one you have</h2>
+<p>It puts itself on your computer after PuzzleOS has started properly once. In a terminal:</p>
+<pre><code>unstick spare</code></pre>
+<p>It says when your spare piece was built and with which kernel. If it says it is not on <code>/boot</code> yet, log in, wait a few minutes and ask again. It also says so when <code>/boot</code> is too full for it.</p>
+<h2 id="start-it">Start it</h2>
+<ol>
+<li>Switch the computer off (hold the power button if you have to) and on again.</li>
+<li>In the boot menu choose <strong>The spare piece</strong>. If the menu is hidden, tap Esc right after switching on. If you land at a <code>grub&gt;</code> line, type <code>normal</code>, press Enter, then tap Esc once.</li>
+<li>If your disk is encrypted, type the disk passphrase. Press Enter on an empty line to change the keyboard layout, restart or switch off.</li>
+<li>Type your account name and password.</li>
+</ol>
+<p>The keyboard layout is the system's one, not the one you chose in the desktop settings.</p>
+<p>It then says:</p>
+<pre><code>this is the spare. puzzleos is not running.
+type help.</code></pre>
+<p>The shell is <a href="https://github.com/wasselnl77-hash/flsh">flsh</a>, which comes from FreeLFS, a system its author no longer continues. It works much like bash.</p>
+<h2 id="what-you-can-type">What you can type</h2>
+<div class="table"><table><thead><tr><th>Type</th><th>What happens</th></tr></thead><tbody>
+<tr><td><code>unstick</code></td><td>The list of <a href="unstick.html">Unstick</a>: what changed. Type a number to put one thing back.</td></tr>
+<tr><td><code>unstick undo</code></td><td>Takes that back again.</td></tr>
+<tr><td><code>back</code></td><td>The previous version of PuzzleOS starts from now on. It names both versions and asks first. Administrator.</td></tr>
+<tr><td><code>look</code></td><td>Goes to your files and lists them. <code>look Documents</code> goes into a folder. You cannot change them.</td></tr>
+<tr><td><code>rootshell</code></td><td>A shell with all rights, after your password again. Administrator.</td></tr>
+<tr><td><code>help</code></td><td>This list.</td></tr>
+<tr><td><code>reboot</code>, <code>poweroff</code></td><td>Restart or switch off.</td></tr>
+<tr><td><code>exit</code></td><td>Back to the login.</td></tr>
+</tbody></table></div>
+<p>Everything is mounted read-only. It becomes writable for the moment of a change and then read-only again. The root shell starts read-only too and tells you the command to change that.</p>
+<h2 id="when-it-starts-by-itself">When it starts by itself</h2>
+<p>If a new version of PuzzleOS does not start twice, the previous version starts (<a href="unstick.html">Unstick</a>). If that one does not start twice either, the spare piece starts, says why and waits for a key.</p>
+<ul>
+<li><strong>Press any key</strong>: from now on it stays first in the menu until a start of PuzzleOS works or you choose something there. When you restart from it, it asks whether PuzzleOS may try again.</li>
+<li><strong>Nobody can press one</strong> (black screen, dead keyboard): hold the power button. The next starts try PuzzleOS again: twice the new version, twice the previous one, then the spare piece.</li>
+</ul>
+<p>You can always press Esc at startup and pick PuzzleOS in the menu. A start that works ends all of this.</p>
+<p>To switch both off (administrator password), in PuzzleOS or in the spare piece:</p>
+<pre><code>unstick auto off</code></pre>
+<p>"Start" means what Unstick means by it: two minutes logged in, or ten minutes with the login screen up. Switching off early several times after an update looks like failed starts.</p>
+<h2 id="how-it-is-updated">How it is updated</h2>
+<p>It is never updated together with PuzzleOS. A newer spare piece is copied to <code>/boot</code> only after the version that carries it has started properly. It is written beside the old one, checked, and only then does the menu point to it. The old one is removed at the next good start. If <code>/boot</code> is short of space, the old one stays, so that there is room for the next system update.</p>
+<h2 id="what-it-cannot-do">What it cannot do</h2>
+<ul>
+<li>Help with a dead or unplugged disk, or a damaged <code>/boot</code> partition or boot menu. Use a USB stick.</li>
+<li>Work without restarting the computer.</li>
+<li>Get files to another computer: it has no network.</li>
+<li>Open a disk without the passphrase or a recovery key. A TPM chip or security key alone does not open it.</li>
+<li>Let you in without a password of an account on this computer. A forgotten password stays forgotten here.</li>
+<li>Change anything while PuzzleOS is hibernated (asleep on the disk). Start PuzzleOS once and shut it down properly.</li>
+<li>Keyboards or disks it has no drivers for: Bluetooth keyboards, Thunderbolt docks, hardware RAID, network disks.</li>
+<li>A PuzzleOS installed on LVM or xfs.</li>
+<li>Logins that are not ordinary local accounts (for example company logins).</li>
+</ul>
+<h2 id="what-protects-your-data-and-what-does-not">What protects your data, and what does not</h2>
+<p>The spare piece asks for a password before it gives you anything, and a person without one finds no shell in it. That does not protect a computer someone else has in their hands:</p>
+<ul>
+<li>Without disk encryption, anybody can start a USB stick and read every file.</li>
+<li>Anybody at the keyboard can edit a boot entry in the GRUB menu (press <code>e</code>) and get a shell with all rights, in the spare piece or in PuzzleOS. That is how Linux boot menus work; PuzzleOS sets no GRUB password.</li>
+<li>With disk encryption your files stay closed without the passphrase.</li>
+<li>Secure Boot checks the spare piece's kernel, not the rest of it. The checksum of the copy on <code>/boot</code> finds a bad copy, not one that somebody changed on purpose.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="unstick.html">Unstick</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="unstick.html">&larr; Unstick: put back one change</a><a class="next" href="backups.html">Backups</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/spare-piece.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

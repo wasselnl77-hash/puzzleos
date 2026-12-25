@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Compared with other systems - PuzzleOS</title>
+<meta name="description" content="Compared with other systems - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="compared-with-other-systems">Compared with other systems</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#where-puzzleos-stands">Where PuzzleOS stands</a></li><li><a href="#fedora-kinoite">Fedora Kinoite</a></li><li><a href="#aurora">Aurora</a></li><li><a href="#bazzite">Bazzite</a></li><li><a href="#nixos">NixOS</a></li><li><a href="#classic-distributions">Classic distributions</a></li><li><a href="#where-puzzleos-is-the-wrong-choice">Where PuzzleOS is the wrong choice</a></li><li><a href="#where-puzzleos-may-fit">Where PuzzleOS may fit</a></li><li><a href="#measured">Measured</a></li></ul></details>
+<p>This page compares PuzzleOS with systems that are close to it or that people often choose instead. It says what each is for, where PuzzleOS is behind, and where it differs. The facts about other systems come from their own web pages (linked); where nothing could be confirmed, nothing is claimed.</p>
+<p>An <strong>atomic</strong> (or image-based) system, a word used below, is updated as one whole and can go back as one whole.</p>
+<div class="warn"><p><strong>Careful:</strong> PuzzleOS 0.5 is a pre-release used on one laptop. Older, larger systems are tested by far more people. If you need a system you can rely on today, that counts more than any feature below.</p></div>
+<h2 id="where-puzzleos-stands">Where PuzzleOS stands</h2>
+<p>PuzzleOS is built on the same base as several others. The differences are a small set of additions, not a different foundation.</p>
+<ul>
+<li><strong>Fedora Kinoite</strong>. Relation to PuzzleOS: PuzzleOS is built on it, through Universal Blue. Aim: KDE Plasma as an atomic desktop.</li>
+<li><strong>Aurora (Universal Blue)</strong>. Relation to PuzzleOS: same base family, KDE. Aim: daily use and development.</li>
+<li><strong>Bazzite (Universal Blue)</strong>. Relation to PuzzleOS: same base family, KDE or GNOME. Aim: gaming and handhelds.</li>
+<li><strong>NixOS</strong>. Relation to PuzzleOS: a different approach. Aim: the whole system described by a configuration.</li>
+<li><strong>Ubuntu, Linux Mint, Fedora Workstation, openSUSE and similar</strong>. Relation to PuzzleOS: the classic model. Aim: packages installed into the system.</li>
+</ul>
+<h2 id="fedora-kinoite">Fedora Kinoite</h2>
+<p>Fedora's own atomic KDE desktop (<a href="https://fedoraproject.org/atomic-desktops/kinoite/">fedoraproject.org/atomic-desktops/kinoite</a>). Updates apply as one unit at the next reboot, the previous version is kept, graphical apps come from Flatpak, development tools live in containers, and RPM packages can also be layered onto the system.</p>
+<p>PuzzleOS adds: a ready look and panel, Quick Settings, Put (snapshots of your files with a window), <code>flpkg</code>, Keep awake, <code>pry</code>, the console installer and a signing rule. Kinoite has Fedora's name, Fedora's team and a long track record. Layering RPMs onto PuzzleOS is not tested and not part of its design; use <code>flpkg</code> and Flatpak instead.</p>
+<h2 id="aurora">Aurora</h2>
+<p>Aurora is a community KDE Plasma system in the Universal Blue project, made for daily use, productivity and development (<a href="https://getaurora.dev/en">getaurora.dev</a>). According to its page it is image-based with background updates and rollback, ships a curated set of apps, integrates Flathub, includes Homebrew for command-line tools, has a developer edition (Docker, Podman, VS Code, DevContainers, JetBrains tools), and has Intel/AMD and NVIDIA editions.</p>
+<p>Aurora is the better choice if you need NVIDIA drivers, a developer edition, or a project with a community and forums. PuzzleOS is smaller and has one variant. PuzzleOS differs in its own look, Quick Settings, Put and the <code>flpkg</code> command.</p>
+<h2 id="bazzite">Bazzite</h2>
+<p>Bazzite is built for gaming and everyday use on desktops, laptops, handhelds and home-theatre PCs. It is based on Fedora Kinoite and Silverblue, with Steam and Lutris pre-installed; its handheld and home-theatre images start into Steam Gaming Mode (<a href="https://bazzite.gg/">bazzite.gg</a>). If gaming is your main use, especially on a handheld, Bazzite is built for it and PuzzleOS is not. See <a href="gaming.html">Games</a> for what PuzzleOS offers.</p>
+<h2 id="nixos">NixOS</h2>
+<p>NixOS builds the whole system from a configuration you write, with repeatable results and rollbacks (<a href="https://nixos.org/">nixos.org</a>). That is a different idea from a ready image: you describe your system, and you can reproduce it on another computer. PuzzleOS starts as a finished desktop. You can also build a system of your own from a short recipe file, see <a href="pieces.html">Pieces</a>, but a recipe is much simpler than a NixOS configuration: it picks a desktop, extras and packages, and it does not promise the same result down to the last file. <code>flpkg --from=nix</code> is reserved and does nothing but refuse.</p>
+<h2 id="classic-distributions">Classic distributions</h2>
+<p>On Ubuntu, Linux Mint, Fedora Workstation, openSUSE and the like, you install programs into the running system with a package manager, and a single update can change the system in place. The repositories are large and software that needs system-wide changes (drivers, kernel modules, system services) installs directly. In PuzzleOS such software has to be built into a <a href="pieces.html">system of your own</a>, which takes longer than one install command.</p>
+<p>In return, PuzzleOS updates as a whole and keeps the previous version. It is not the only one that can go back: openSUSE Tumbleweed does it with <a href="https://doc.opensuse.org/documentation/tumbleweed/snapper/">Btrfs snapshots</a>, and Linux Mint has <a href="https://linuxmint-installation-guide.readthedocs.io/en/latest/timeshift.html">Timeshift</a>, which you set up first.</p>
+<h2 id="where-puzzleos-is-the-wrong-choice">Where PuzzleOS is the wrong choice</h2>
+<ul>
+<li>You need NVIDIA's own graphics driver, your computer has only BIOS (no UEFI), or you want to keep Windows next to Linux.</li>
+<li>You need a system many other people have tested.</li>
+<li>You rely on software that must be installed into the system (some VPN clients, drivers, system services).</li>
+<li>You want a project with a support team. PuzzleOS has one maintainer.</li>
+</ul>
+<h2 id="where-puzzleos-may-fit">Where PuzzleOS may fit</h2>
+<ul>
+<li>You want a KDE desktop where a bad update is one command away from undone.</li>
+<li>You like having snapshots of your files with a simple window, without setting up a backup tool.</li>
+<li>You want one command (<code>flpkg</code>) that finds software across Flathub and three package families.</li>
+<li>You want to read how a system is put together: the repository is small and documented. See <a href="repo-tour.html">A tour of the repository</a>.</li>
+</ul>
+<h2 id="measured">Measured</h2>
+<p>Idle memory on the same laptop: PuzzleOS 1.3 to 1.4 GB, openSUSE Tumbleweed KDE live 1.38 GB. See <a href="memory-and-battery.html">Memory, swap and battery</a>. No other numbers were measured; the project makes no speed claims.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="privacy.html">&larr; What talks to the internet</a><a class="next" href="troubleshooting.html">Troubleshooting</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/compared.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>How the system works - PuzzleOS</title>
+<meta name="description" content="How the system works - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="how-the-system-works">How the system works</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#one-image-not-a-pile-of-packages">One image, not a pile of packages</a></li><li><a href="#what-is-read-only-and-what-is-not">What is read-only and what is not</a></li><li><a href="#where-your-things-are">Where your things are</a></li><li><a href="#the-disk">The disk</a></li><li><a href="#what-an-update-does">What an update does</a></li><li><a href="#where-programs-come-from">Where programs come from</a></li><li><a href="#the-look-is-files-not-a-fork">The look is files, not a fork</a></li><li><a href="#how-the-image-is-built">How the image is built</a></li><li><a href="#systems-you-build-yourself">Systems you build yourself</a></li><li><a href="#why-idfedora">Why <code>ID=fedora</code></a></li><li><a href="#where-to-read-more">Where to read more</a></li></ul></details>
+<p>This page explains the design behind PuzzleOS: why the system is read-only, where your data lives, what happens during an update and a rollback, and how the image is built and released. You do not need any of this for daily use.</p>
+<h2 id="one-image-not-a-pile-of-packages">One image, not a pile of packages</h2>
+<p>On a classic Linux system, programs are installed one by one into the running system, and an update changes thousands of files in place. If something stops half way, the system can be left in a state nobody tested.</p>
+<p>PuzzleOS works the other way round. The maintainer builds the <strong>whole system once</strong>, as a container image (a packaged set of files, the format that tools like Podman use), tests it, and signs it. Your computer stores that image on disk (in a format called OSTree) and starts from it. An update downloads the next image next to the current one. The old one is kept.</p>
+<p>The tools involved:</p>
+<ul>
+<li><strong>bootc</strong> and <strong>rpm-ostree</strong> download images, <em>stage</em> them (prepare them for the next start) and switch between them.</li>
+<li><strong>OSTree</strong> stores the image files on disk, de-duplicated, and builds the boot entries.</li>
+<li>The file system is <strong>btrfs</strong>, which also gives Put its snapshots.</li>
+</ul>
+<p>Words like these are explained in the <a href="glossary.html">Glossary</a>.</p>
+<h2 id="what-is-read-only-and-what-is-not">What is read-only and what is not</h2>
+<div class="table"><table><thead><tr><th>Path</th><th>State</th><th>Holds</th></tr></thead><tbody>
+<tr><td><code>/usr</code></td><td>read-only</td><td>programs, libraries, the desktop, PuzzleOS' own files</td></tr>
+<tr><td><code>/etc</code></td><td>writable</td><td>settings. A new image brings its own defaults; your changes are kept and merged</td></tr>
+<tr><td><code>/var</code></td><td>writable</td><td>data that stays: logs, <code>/var/home</code> (your files), containers, Flatpak</td></tr>
+<tr><td><code>/home</code></td><td>a link to <code>/var/home</code></td><td>your home folders</td></tr>
+<tr><td><code>/opt</code>, <code>/srv</code>, <code>/root</code>, <code>/mnt</code>, <code>/usr/local</code></td><td>links into <code>/var</code></td><td>so they are writable too</td></tr>
+</tbody></table></div>
+<p>The read-only <code>/usr</code> means a program cannot change the system programs, by mistake or on purpose, and that two computers with the same image have the same system files. <code>pry</code> can open <code>/usr</code> for changes, on purpose and with warnings. See <a href="pry.html">pry</a>.</p>
+<h2 id="where-your-things-are">Where your things are</h2>
+<div class="table"><table><thead><tr><th></th><th>Where</th></tr></thead><tbody>
+<tr><td><strong>your files</strong></td><td><code>/var/home/anna</code> (reached as <code>/home/anna</code> or <code>~</code>)</td></tr>
+<tr><td><strong>settings of programs</strong></td><td><code>~/.config</code>, <code>~/.local/share</code></td></tr>
+<tr><td><strong>Flatpak apps and their data</strong></td><td>the apps in <code>~/.local/share/flatpak</code> (your account) or <code>/var/lib/flatpak</code> (system), data in <code>~/.var/app</code></td></tr>
+<tr><td><strong>containers (<code>flpkg</code>, Distrobox)</strong></td><td><code>~/.local/share/containers</code></td></tr>
+<tr><td><strong>Put snapshots</strong></td><td><code>/var/home/.put/N</code></td></tr>
+<tr><td><strong>system settings you changed</strong></td><td><code>/etc</code></td></tr>
+</tbody></table></div>
+<p>Everything from this table survives an update and a rollback. The list of files is in <a href="ref-files.html">Files, settings and where they live</a>.</p>
+<h2 id="the-disk">The disk</h2>
+<p>The installer makes this layout (see <a href="before-you-install.html">Before you install</a>): an EFI partition (FAT32, 600 MiB), a <code>boot</code> partition (ext4, 2 GiB) with the kernels and boot menu, and one btrfs file system, optionally inside LUKS2 (disk encryption). In the btrfs there are two subvolumes: <code>root</code> (the system) and <code>home</code> (mounted at <code>/var/home</code>). Compression is zstd level 1.</p>
+<p><code>/var/home</code> being its own subvolume is what lets Put snapshot your files without the system, and lets a rollback of the system leave your files alone.</p>
+<h2 id="what-an-update-does">What an update does</h2>
+<ol>
+<li>A timer asks the registry whether the <code>latest</code> image changed. If so it downloads the new layers.</li>
+<li>It checks the signature (see <a href="security.html">Security, signatures and who you trust</a>).</li>
+<li>It writes the new system next to the current one as a <strong>staged deployment</strong>. Nothing running changes.</li>
+<li>Put sees the staged deployment and takes a snapshot of <code>/var/home</code>, "before update to VERSION".</li>
+<li>At the next shutdown or restart the boot entry for the new system is made the default and the computer starts from it. Your <code>/etc</code> changes are carried over; <code>/var</code> is shared.</li>
+<li>The previous deployment stays as a second boot entry.</li>
+</ol>
+<p>Rollback swaps the order of the two entries. See <a href="updates.html">Updates and going back</a>.</p>
+<h2 id="where-programs-come-from">Where programs come from</h2>
+<div class="table"><table><thead><tr><th>Source</th><th>Lives in</th><th>Updated by</th></tr></thead><tbody>
+<tr><td>the image</td><td><code>/usr</code></td><td>image updates</td></tr>
+<tr><td>Flatpak (Flathub)</td><td>the Flatpak folders</td><td>timers, Discover, <code>flpkg upgrade</code></td></tr>
+<tr><td>containers (Ubuntu, Arch, Fedora)</td><td><code>~/.local/share/containers</code></td><td><code>flpkg upgrade</code> or your own commands</td></tr>
+<tr><td>your own builds</td><td>your home folder</td><td>you</td></tr>
+</tbody></table></div>
+<p>Flatpak apps run in a <strong>sandbox</strong>: each has only the permissions its package asks for. A Distrobox container is <strong>not</strong> a sandbox: it shares your home, display and devices.</p>
+<h2 id="the-look-is-files-not-a-fork">The look is files, not a fork</h2>
+<p>KDE Plasma is stock. PuzzleOS adds: a Look-and-Feel package <code>org.puzzleos.base</code> (it builds the panel for a new user once), a Plasma theme <code>puzzleos</code>, the wallpapers, a widget (Quick Settings), kitty and fastfetch defaults, and a few settings written into <code>/etc/xdg</code>. Nothing patches KDE's code.</p>
+<h2 id="how-the-image-is-built">How the image is built</h2>
+<ol>
+<li>The build starts <code>FROM ghcr.io/ublue-os/kinoite-main:latest</code>.</li>
+<li><code>build_files/build.sh</code> copies <code>system_files/</code> into <code>/</code>, removes a few packages, installs a few (kitty, Dolphin, Distrobox, PyQt6 for the Help Center, JetBrains Mono, <code>power-profiles-daemon</code>, fastfetch), writes the defaults, installs the signature policy and enables the timers.</li>
+<li>GitHub Actions (GitHub's build service) builds this on every change and once a day, and pushes it as the <strong><code>testing</code></strong> tag.</li>
+<li>The maintainer tries a build on a real laptop. If it is good, they run <code>tools/release.sh</code> <strong>on their own computer</strong>. It signs the image with a private key that never leaves that computer. GitHub then attaches the signature and moves the <strong><code>latest</code></strong> tag.</li>
+<li>Installed systems follow <code>latest</code> only.</li>
+</ol>
+<p>One consequence: Fedora's own security fixes reach <code>latest</code> only when the maintainer promotes a new build, so how fast they arrive depends on the maintainer. See <a href="ref-versions.html">Versions and channels</a> and <a href="releasing.html">Releasing</a>.</p>
+<h2 id="systems-you-build-yourself">Systems you build yourself</h2>
+<p>The <code>pz</code> commands on an installed system build another image on your own computer, from a <em>recipe</em>: a short text file that names a desktop, a shell and extras. With the <code>plasma</code> desktop the build starts from the signed PuzzleOS image. With the other desktops it starts from a smaller Universal Blue image and copies the PuzzleOS tools in. You switch to the result with <code>bootc</code>, like to any other image. The image you built is not signed, it gets fixes only when it is rebuilt, and it is experimental. See <a href="pieces.html">Pieces</a>.</p>
+<h2 id="why-idfedora">Why <code>ID=fedora</code></h2>
+<p><code>/etc/os-release</code> says <code>NAME="PuzzleOS"</code> and <code>PRETTY_NAME="PuzzleOS Base 45"</code>, but keeps <code>ID=fedora</code> (and <code>ID_LIKE</code>). The Universal Blue base says <code>fedora-remix</code>, and the tool that builds the install disks only knows Fedora's package sources under the name <code>fedora-VERSION</code>. Programs that check <code>ID</code> treat PuzzleOS as Fedora.</p>
+<h2 id="where-to-read-more">Where to read more</h2>
+<ul>
+<li><a href="ref-image.html">What is in the image</a></li>
+<li><a href="ref-services.html">Services and timers</a></li>
+<li><a href="repo-tour.html">A tour of the repository</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="memory-and-battery.html">&larr; Memory, swap and battery</a><a class="next" href="security.html">Security, signatures and who you trust</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/how-it-works.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

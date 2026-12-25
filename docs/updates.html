@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Updates and going back - PuzzleOS</title>
+<meta name="description" content="Updates and going back - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="updates-and-going-back">Updates and going back</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#how-updates-work">How updates work</a></li><li><a href="#update-at-once">Update at once</a></li><li><a href="#going-back">Going back</a></li><li><a href="#is-an-update-genuine">Is an update genuine?</a></li><li><a href="#switching-from-another-fedora-atomic-system">Switching from another Fedora atomic system</a></li><li><a href="#the-testing-channel">The testing channel</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page explains how the system updates, how to update at once, how to go back to the previous version, and how PuzzleOS decides whether an update is genuine.</p>
+<h2 id="how-updates-work">How updates work</h2>
+<p>The system is one image. An update does not change files in place. It downloads the new image next to the current one, and at the next restart the computer starts from the new one. The old one stays on the disk.</p>
+<p>On PuzzleOS this happens in three parts:</p>
+<div class="table"><table><thead><tr><th></th><th>What</th><th>When</th></tr></thead><tbody>
+<tr><td><strong>System</strong></td><td><code>rpm-ostreed-automatic.timer</code> downloads and prepares the new image ("stages" it)</td><td>daily around 04:00 (up to 10 minutes random delay), and also about 1 hour after a start. A missed run is made up.</td></tr>
+<tr><td><strong>Flatpak apps (system-wide)</strong></td><td><code>flatpak-system-update.timer</code></td><td>2 minutes after boot, and daily around 04:00</td></tr>
+<tr><td><strong>Flatpak apps (your account)</strong></td><td><code>flatpak-user-update.timer</code></td><td>the same times</td></tr>
+</tbody></table></div>
+<ul>
+<li>The automatic policy is <code>stage</code>: it downloads and prepares the update, and does <strong>not</strong> restart for you. The new version starts the next time you restart or shut down and start again. Nobody forces a restart.</li>
+<li>Nothing needs to be clicked. Discover's update notifier is turned off on purpose.</li>
+<li><code>flpkg</code> containers (Ubuntu, Arch, Fedora) update only when you run <code>flpkg upgrade</code>.</li>
+<li>As soon as an update is staged, Put takes a snapshot of your home folder called "before update to VERSION" and keeps it for 14 days. See <a href="put.html">Getting files back with Put</a>.</li>
+</ul>
+<p>The system, apps and your files are separate. An update never touches your home folder or your Flatpak apps.</p>
+<h2 id="update-at-once">Update at once</h2>
+<p>To check whether a new image exists, without downloading it:</p>
+<pre><code>sudo bootc upgrade --check</code></pre>
+<p>To download and prepare it now:</p>
+<pre><code>sudo bootc upgrade</code></pre>
+<p>Then restart. The option <code>--apply</code> of the same command restarts for you if a new image was staged.</p>
+<p>To see the state of things:</p>
+<pre><code>rpm-ostree status</code></pre>
+<p>A shortened result looks like this:</p>
+<pre><code>State: idle
+AutomaticUpdates: stage; rpm-ostreed-automatic.timer: no runs since boot
+Deployments:
+● ostree-image-signed:docker://ghcr.io/wasselnl77-hash/puzzleos:latest
+                   Digest: sha256:...
+                  Version: ... (...)</code></pre>
+<p>The dot marks the version you are running. A second block above it, if present, is a staged update that starts at the next restart. A block below it is the previous version.</p>
+<h2 id="going-back">Going back</h2>
+<div class="warn"><p><strong>Careful:</strong> Going back changes the system only. Your files and apps stay as they are. If the new version changed something in your home folder (a program upgraded its settings), going back does not undo that. Put can.</p></div>
+<p>There are two ways you choose yourself, and one for when you cannot. The first two bring the previous system back:</p>
+<p><strong>From the terminal</strong></p>
+<pre><code>sudo bootc rollback</code></pre>
+<p>Then restart. The command makes the previous version the one that starts next. If an update was staged and not yet started, <code>rollback</code> discards it. To undo a rollback, run the same command again.</p>
+<p><strong>From the boot menu</strong></p>
+<ol>
+<li>Restart.</li>
+<li>The boot menu is normally hidden. If it does not appear, press Esc a few times right after switching on (this advice is from the Help Center and was not tested separately).</li>
+<li>Choose the older entry.</li>
+</ol>
+<p>This works even when the new version does not reach the desktop. It lasts for that start only; run <code>sudo bootc rollback</code> afterwards if you want to keep the older version.</p>
+<p><strong>With Unstick</strong></p>
+<p><code>unstick</code> lists the system version as one of the changes when it differs from the last session that worked. Picking it does the same as a rollback, and the version you left is not installed again by itself. <code>unstick undo</code> takes it back.</p>
+<p><strong>By itself, when a new version does not start</strong></p>
+<p>If a newer version that has never started properly fails twice in a row, the third start takes the previous version and you are told at the next login. The details, and how to switch this off (<code>unstick auto off</code>), are in <a href="unstick.html#when-a-new-version-does-not-start">Unstick</a>. Tried in a virtual machine, not on a real computer.</p>
+<p>If there is only one version on the disk, there is nothing to go back to.</p>
+<h2 id="is-an-update-genuine">Is an update genuine?</h2>
+<p>Installed systems take updates from <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code> and accept that image only if it carries the maintainer's signature. A different image with the same name is refused. In <code>rpm-ostree status</code> the line starts with <code>ostree-image-signed:</code> when the signature is checked, and with <code>ostree-unverified-registry:</code> when it is not.</p>
+<p>The <code>testing</code> image, which is built from every change and is not tested, has no such rule. The channels are explained in <a href="ref-versions.html">Versions and channels</a>, and the signature in <a href="security.html">Security, signatures and who you trust</a>.</p>
+<h2 id="switching-from-another-fedora-atomic-system">Switching from another Fedora atomic system</h2>
+<p>If you already run a Fedora atomic desktop (Silverblue, Kinoite or a Universal Blue image), you can switch to PuzzleOS without reinstalling. Your files and Flatpak apps stay.</p>
+<div class="warn"><p><strong>Careful:</strong> Switching replaces the system image. Packages you added with <code>rpm-ostree install</code> are not part of PuzzleOS, and <code>bootc</code> cannot update a system that has them. Remove them first with <code>rpm-ostree reset</code>. This route was not tested here with each of those systems; the previous image stays as a rollback.</p></div>
+<ol>
+<li>Switch, then restart:
+<pre><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre></li>
+<li>In PuzzleOS, switch on the signature check, then restart once more:
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre></li>
+</ol>
+<p>Two steps are needed because your old system does not know the PuzzleOS key. The key and the rule arrive with the first switch, so that first download is not checked against our signature.</p>
+<h3 id="systems-installed-before-the-signing-rule">Systems installed before the signing rule</h3>
+<p>If your PuzzleOS was installed before the signing rule existed, it follows <code>latest</code> without checking the signature. Run the second command above once. After that, <code>rpm-ostree status</code> shows <code>ostree-image-signed:</code>.</p>
+<h2 id="the-testing-channel">The testing channel</h2>
+<p><code>sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing</code> follows the untested builds. Go back with the command above. See <a href="ref-versions.html">Versions and channels</a> before you do this.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="troubleshooting.html#after-an-update-something-is-wrong">Troubleshooting</a></li>
+<li><a href="security.html">Security, signatures and who you trust</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="installing-software.html">&larr; Installing software</a><a class="next" href="put.html">Getting files back with Put</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/updates.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

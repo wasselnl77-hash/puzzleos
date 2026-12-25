@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Testing - PuzzleOS</title>
+<meta name="description" content="Testing - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="testing">Testing</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#where-tests-run">Where tests run</a></li><li><a href="#run-everything-that-needs-nothing-special">Run everything that needs nothing special</a></li><li><a href="#the-suites">The suites</a></li><li><a href="#what-is-not-tested-at-all">What is not tested at all</a></li><li><a href="#adding-a-test">Adding a test</a></li></ul></details>
+<p>This page lists every test suite in <code>tests/</code>: what it covers, how to run it, what it needs (a plain computer, a real PuzzleOS session, a virtual machine) and what it does not prove. The rule behind all of them: <strong>every check must be able to fail.</strong> For most suites a second script (a <em>negative control</em>) breaks the program one rule at a time and demands that the tests then fail.</p>
+<h2 id="where-tests-run">Where tests run</h2>
+<div class="table"><table><thead><tr><th>Level</th><th>What it means</th><th>Suites</th></tr></thead><tbody>
+<tr><td>Mock</td><td>Anywhere with bash and Python. No root, no network. Fake programs.</td><td>flpkg, Put, pry, installer, hint, docs</td></tr>
+<tr><td>Real session</td><td>A running PuzzleOS (KDE Plasma) session. Changes real settings for a moment.</td><td>keep-awake</td></tr>
+<tr><td>Container tools</td><td>Needs <code>podman</code>, <code>cosign</code>, <code>skopeo</code>, <code>jq</code>. Starts a throwaway registry on your computer.</td><td>signing</td></tr>
+<tr><td>Virtual machine</td><td>Makes loop devices and file systems. Run only in a VM, as root.</td><td>Put on real btrfs</td></tr>
+<tr><td>By eye</td><td>Renders pictures to look at.</td><td>Quick Settings</td></tr>
+</tbody></table></div>
+<p>GitHub runs the mock level on every push (<code>tests.yml</code>, see <a href="build.html">Building</a>). The other levels run only when a person runs them.</p>
+<h2 id="run-everything-that-needs-nothing-special">Run everything that needs nothing special</h2>
+<p>From the repository root:</p>
+<pre><code>bash tests/flpkg/test-flpkg.sh
+bash tests/pkg-hint/test-pkg-hint.sh
+bash tests/put/test-put.sh
+python3 tests/pry/test-pry.py
+python3 tools/gen-pry-docs.py --check
+python3 -W ignore tests/install/test_install.py
+bash tests/install/negative-control.sh
+python3 tests/docs/check-docs.py</code></pre>
+<p>Each prints one line per check and ends with PASS or a count. A non-zero exit code means a failure. <code>tests/install/run.sh</code> runs the installer's tests, its negative control and a syntax check of its scripts in one go.</p>
+<h2 id="the-suites">The suites</h2>
+<h3 id="flpkg-testsflpkgtest-flpkgsh">flpkg: <code>tests/flpkg/test-flpkg.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>bash tests/flpkg/test-flpkg.sh</code>. Another copy of the script can be tested with <code>FLPKG_UNDER_TEST=PATH</code>.</li>
+<li><strong>Needs:</strong> bash. Fake <code>flatpak</code> and <code>distrobox</code> programs log every call.</li>
+<li><strong>Covers:</strong> help and errors, <code>--from=nix</code>, an unknown source, install from Flathub per user, the search order, the question when two sources have the name, the preselection, the container question (no, yes, <code>--yes</code>), the three boxes and their images, the Fedora version fallback, recording what was installed, remove by recorded source, system-wide Flatpaks, upgrade of both installations, list, and the live-session warning in all four forms.</li>
+<li><strong>Result when run for this handbook:</strong> 29 checks, all pass.</li>
+<li><strong>Does not prove:</strong> that real Flathub, Distrobox or the three container images behave as the fakes do. <code>flpkg</code> has been tried on a real laptop in part only.</li>
+</ul>
+<h3 id="package-hint-testspkg-hinttest-pkg-hintsh">Package hint: <code>tests/pkg-hint/test-pkg-hint.sh</code></h3>
+<ul>
+<li><strong>Covers:</strong> <code>/etc/profile.d/puzzleos-pkg-hint.sh</code>: <code>sudo dnf install</code> and the others are blocked, the hint names the packages, read-only <code>dnf</code> commands and other <code>sudo</code> commands run the real program. <code>command</code> is replaced by a fake, so no real <code>dnf</code> or <code>sudo</code> runs.</li>
+<li><strong>Result:</strong> PASS.</li>
+</ul>
+<h3 id="first-apps-testspreinstalltest-preinstallsh">First apps: <code>tests/preinstall/test-preinstall.sh</code></h3>
+<ul>
+<li><strong>Covers:</strong> the apps are installed once on a new system, tried again after a failure, and never added to a system in use.</li>
+<li><strong>How:</strong> <code>bash tests/preinstall/test-preinstall.sh</code>. Uses a fake <code>flatpak</code>.</li>
+</ul>
+<h3 id="put-testsputtest-putsh-mock-and-testsputnegative-controlsh">Put: <code>tests/put/test-put.sh</code> (mock) and <code>tests/put/negative-control.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>bash tests/put/test-put.sh</code>.</li>
+<li><strong>Needs:</strong> Python 3. <code>PUT_MOCK=DIR</code> makes plain folders play the btrfs subvolume and its snapshots, so no root and no btrfs.</li>
+<li><strong>Covers:</strong> snapshot numbering (never reused), the pruning rules (24 hourly, 7 daily, 4 weekly, pinned, newest, update snapshots, low space), the prune with real calendar days, put back and undo, changed and deleted, the time words, the update snapshot, argument validation of the helper, the JSON and status output, and static checks of the files. About 150 checks.</li>
+<li><strong>Negative control:</strong> 12 mutations (a quota off by one, pinned snapshots can be pruned, the newest can be pruned, put back may overwrite, numbers are reused, <code>yesterday</code> means 24 hours ago, and others). Each must make the tests fail.</li>
+<li><strong>Result when run for this handbook, on the PuzzleOS laptop:</strong> 149 pass, <strong>1 fails</strong>: "pkexec: a snap goes to the real path and fails here, the mock stays untouched". The test assumes that the real Put path is unusable on the machine that runs it, as on a GitHub runner. On PuzzleOS, <code>/var/home/.put</code> exists, so the helper gets as far as the lock file and stops with a permission error (an <code>OSError</code>, where the test waits for a refusal). The program behaves correctly (it does not take a snapshot as a normal user); the test is wrong for this machine. Because of it, the negative control also says "unbroken copy: FAIL (control is meaningless)" on PuzzleOS. On a GitHub runner both pass.</li>
+<li><strong>Does not prove:</strong> anything about real btrfs, <code>pkexec</code> or the window. See the next suite.</li>
+</ul>
+<h3 id="put-on-real-btrfs-testsputvm-btrfssh">Put on real btrfs: <code>tests/put/vm-btrfs.sh</code></h3>
+<ul>
+<li><strong>How:</strong> as root, in a virtual machine only: <code>sudo PUT_VM_TEST=yes bash tests/put/vm-btrfs.sh</code>. It refuses to run outside a VM unless <code>PUT_FORCE=yes</code>.</li>
+<li><strong>Needs:</strong> <code>mkfs.btrfs</code>, <code>btrfs</code>, <code>losetup</code>, <code>mkfs.ext4</code>, <code>runuser</code>, Python 3, root.</li>
+<li><strong>What it does:</strong> copies Put's code, points the copy at a throwaway btrfs on a loop file (not at <code>/var/home</code>), and drives the root helper directly. At the end it prints what to check by hand for <code>pkexec</code> and polkit.</li>
+<li><strong>Status:</strong> the script itself has not been run. Put on a real btrfs home folder was seen working on one laptop (hourly snapshots, manual snapshots, <code>put list</code>). Not tested: the polkit prompts, the Dolphin menus, the window, the free-space numbers after deleting snapshots.</li>
+</ul>
+<h3 id="pry-testsprytest-prypy-and-testsprynegative-controlsh">pry: <code>tests/pry/test-pry.py</code> and <code>tests/pry/negative-control.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>python3 tests/pry/test-pry.py</code>. <code>UPDATE_GOLDEN=1</code> rewrites the golden files.</li>
+<li><strong>Needs:</strong> Python 3. <code>PRY_MOCK=DIR</code> plays the file system and the machine (clock, deployments, Put, power, users); every state-changing command is only recorded.</li>
+<li><strong>Covers:</strong> every gate passing and failing, the order of the gates and the "not evaluated" counts, the hardening for root (environment, paths, refusing test hooks), nonces, the parsing of the overlay for <code>diff</code> with whiteouts, <code>--json</code> everywhere, full success with the marker, the log and <code>reset</code>, and that the documentation is complete both ways and generated from one source. 11 golden diagnostics in <code>tests/pry/golden/</code> are compared character by character.</li>
+<li><strong>Result when run for this handbook:</strong> 163 checks, all pass.</li>
+<li><strong>Negative control:</strong> 35 mutations, each must make the tests fail. It takes about 8 minutes. Run for this handbook: all 35 caught.</li>
+<li><strong>Does not prove:</strong> how <code>bootc</code> and <code>ostree</code> behave on a real system. That was seen in a virtual machine (all gates, <code>loose</code>, <code>diff</code>, <code>hotfix</code> after <code>loose</code>, <code>reset</code>, with restarts), not on a laptop.</li>
+<li><strong>Documentation:</strong> <code>python3 tools/gen-pry-docs.py --check</code> fails if a committed manual page differs from what the program would generate, or if a code has no page.</li>
+</ul>
+<h3 id="installer-testsinstallrunsh-testinstallpy-negative-controlsh">Installer: <code>tests/install/run.sh</code>, <code>test_install.py</code>, <code>negative-control.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>bash tests/install/run.sh</code> (everything below), or <code>python3 -W ignore tests/install/test_install.py</code>.</li>
+<li><strong>Needs:</strong> Python 3. No disk is touched.</li>
+<li><strong>Covers:</strong> the exact list of commands the install makes, NVMe partition names, encryption, the signature rule for the official image only, a custom image updating from itself, the image stored on the new disk and not in RAM, the home subvolume, the skipped first-run wizard, that every placeholder is resolved, that a password never appears in a command line or in the environment or in the log, the keyboard being asked before every password, that nothing is erased if the image cannot be installed, the disk filter and its reasons for refusing, the input rules for user and computer names and passwords, every keyboard and language entry, parsing of Wi-Fi lists, and the policy check.</li>
+<li><strong>Result when run for this handbook:</strong> 38 tests, all pass.</li>
+<li><strong>Negative control:</strong> 35 mutations, each must make the tests fail. Run for this handbook: all 35 caught (<code>tests/install/run.sh</code>: ALL OK).</li>
+<li><strong>Does not prove:</strong> a real install. The install was run in a virtual machine (with Secure Boot and with encryption), not on a physical disk, and Wi-Fi was never tested.</li>
+</ul>
+<h3 id="install-by-hand-testmanualpy-negative-control-manualsh">Install by hand: <code>test_manual.py</code>, <code>negative-control-manual.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>python3 -B -W ignore tests/install/test_manual.py</code> and <code>bash tests/install/negative-control-manual.sh</code> (both also run by <code>tests/install/run.sh</code>).</li>
+<li><strong>Needs:</strong> Python 3. A fake machine answers <code>findmnt</code>, <code>blkid</code>, <code>efibootmgr</code>, <code>cryptsetup</code> and <code>podman</code>. No disk is touched.</li>
+<li><strong>Covers:</strong> every diagnostic with a case that raises it and a case that does not, the key fingerprint, the kernel command line checks, <code>pzarg</code> rewriting only the <code>options</code> line, the checks of <code>pzck</code> (boot entry, firmware entry in both spellings of <code>efibootmgr</code>, accounts, sudoers, fstab, Put's subvolume), the 5 minute window and the changed-state check of <code>pzseal</code>, release of the disk before <code>gg.</code>, what <code>pzdd</code> refuses and the exact <code>bootc</code> command, what it writes into the new system, <code>pzroot</code> mounting in a private namespace and unmounting in reverse order, <code>lsdk</code> and <code>wlctl</code> against fake tools, and that every code has a man page and a Markdown page.</li>
+<li><strong>Result when run for this handbook:</strong> 73 tests, all pass. Negative control: every mutation caught (<code>tests/install/negative-control-manual.sh</code>).</li>
+<li><strong>Also:</strong> the pieces tests (<code>tests/pieces/test_pieces.py</code>) check the disk rule of <code>pzmk</code> on the console.</li>
+</ul>
+<h3 id="install-manual-testhellpy-negative-control-hellsh">Install manual: <code>test_hell.py</code>, <code>negative-control-hell.sh</code></h3>
+<ul>
+<li><strong>How:</strong> <code>python3 -B -W ignore tests/install/test_hell.py</code> and <code>bash tests/install/negative-control-hell.sh</code> (both also run by <code>tests/install/run.sh</code>).</li>
+<li><strong>Needs:</strong> Python 3. The same fake machine. No disk and no network is touched.</li>
+<li><strong>Covers:</strong> the mode (the policy swapped for one that rejects everything and put back, never a written one for <code>puzzle install base</code>, NetworkManager stopped and started), every refusal, each new diagnostic of <code>pzck</code> and that it writes nothing, the changed-state check of <code>pzseal</code>, and <code>pzup</code> from a Containerfile: what it pulls, when it rebuilds, that a failed build, pull or check changes nothing, and that a file others may write is refused.</li>
+<li><strong>Result when run for this handbook:</strong> 61 tests, all pass. Negative control: all 76 mutations caught.</li>
+<li><strong>Does not prove:</strong> that <code>podman</code>, <code>bootc</code> and SELinux behave as the fake ones do. That is the virtual machine run.</li>
+</ul>
+<h4 id="the-virtual-machine-run">The virtual machine run</h4>
+<p>An install by hand was done in a virtual machine (Secure Boot on, an encrypted disk, the <code>tiny</code> desktop, a 60 GB disk, 2 GB of memory), with the commands of <a href="install-by-hand.html">Install by hand</a>, on the old console image with the new programs copied in over HTTP. What happened:</p>
+<ul>
+<li><code>pzmk</code> built the image on the disk (about 19 GB of downloads and layers).</li>
+<li><code>pzdd</code> installed it with <code>bootc</code>; <code>pzck</code> listed <code>I0104</code>, <code>I0217</code>, <code>I0331</code> before the fixes and passed after them.</li>
+<li><code>pzseal</code> after more than 5 minutes refused with <code>I0490</code>; a new <code>pzck</code> and <code>pzseal</code> ended with <code>gg.</code> and the disk was closed.</li>
+<li>The system started with Secure Boot, asked for the disk passphrase, the user logged in, <code>sudo</code> worked for a member of <code>wheel</code>, <code>bootc status</code> showed the local image with the signature policy and <code>bootc upgrade --check</code> said no changes.</li>
+<li>The test also found that a boot entry file written by hand is not kept by ostree, and that a new deployment keeps the kernel arguments of the booted entry.</li>
+<li>Not tested: the new console image itself (it needs a build on GitHub from a pushed commit), Wi-Fi with <code>wlctl</code>, real hardware, a desktop other than <code>tiny</code>, an unencrypted disk, and a real update after the install.</li>
+</ul>
+<h4 id="the-manual-mode-in-a-virtual-machine">The manual mode in a virtual machine</h4>
+<p>Run on 2026-12-24 and 25: the released console image, with the new files copied into the running system over the network, on a 60 GB disk with encryption and Secure Boot, typing the commands of <a href="install-manual.html">Install manual</a>. The released PuzzleOS image has no tools for this yet, so the build folder carried the new ones as <code>overlay/</code>.</p>
+<ul>
+<li>The mode rejected every image, stopped NetworkManager, and <code>pzinit</code> and <code>pzmk</code> answered <code>I0100</code> and <code>I0102</code>. A cable set up by hand (DHCP, then a static address) worked, the signed images were pulled under a policy written by hand, and <code>puzzle install</code> brought the console's policy and NetworkManager back.</li>
+<li>The hand-written <code>Containerfile</code> built the <code>tiny</code> desktop and <code>bootc</code> installed it. <code>setfiles -n</code> listed wrong labels on the copied <code>/etc/puzzle/hand</code>, on <code>/var/home</code> and on the image store, so step 12 is needed.</li>
+<li><code>pzck</code> listed <code>I0331</code>, <code>I0354</code> and <code>I0502</code> for three things broken on purpose, then <code>pzck: 0 diagnostics</code> and <code>gg.</code>.</li>
+<li>The system started with Secure Boot, asked for the disk passphrase, the user logged in, <code>sudo</code> and <code>bootc status</code> worked, SELinux was enforcing.</li>
+<li>In the installed system <code>pzup</code> built from the changed <code>/etc/puzzle/hand/Containerfile</code>, passed its five checks and staged the result, and that system started. A second <code>pzup</code> started meanwhile did nothing. A first try failed on a Fedora mirror, and the running system stayed as it was.</li>
+<li>The run found mistakes in the handbook, now corrected: the names <code>D</code> and <code>V</code> were not handed to the shell of step 10, a shell left in the build folder made <code>pzseal</code> fail with <code>I0495</code>, and without <code>--layers=false</code> the build took more than half an hour for its first lines.</li>
+<li>Not tested: a console image that already contains the mode, Wi-Fi, real hardware, a desktop other than <code>tiny</code>, an unencrypted disk.</li>
+</ul>
+<h3 id="keep-awake-testskeep-awaketest-keep-awakesh">Keep awake: <code>tests/keep-awake/test-keep-awake.sh</code></h3>
+<ul>
+<li><strong>How:</strong> from a terminal <strong>inside a running Plasma session on the real system, not in a box</strong>. Turn your own inhibitors (video players, other keep-awake tools) off first.</li>
+<li><strong>Needs:</strong> KDE Plasma, PyQt6, <code>systemd-inhibit</code>. It installs nothing: it puts a copy of the service in the runtime folder and removes it at the end.</li>
+<li><strong>Covers:</strong> it starts off; on; on twice stays on with one sleep lock; the lid is ignored while on; off gives the lock and the lid setting back; toggle; killing the service with <code>KILL</code> leaves nothing behind; and the Quick Settings tile's backend (<code>KeepAwakeBackend.qml</code>) switches the service.</li>
+<li><strong>Changes while it runs:</strong> it changes <code>LidAction</code> in your PowerDevil settings for a moment and puts it back.</li>
+<li><strong>Result:</strong> not run for this handbook (it needs a session).</li>
+</ul>
+<h3 id="signing-testssigningtest-signingsh">Signing: <code>tests/signing/test-signing.sh</code></h3>
+<ul>
+<li><strong>How:</strong> on the real system, not in a box: <code>bash tests/signing/test-signing.sh</code>. The port can be set with <code>PORT</code> (default 5077).</li>
+<li><strong>Needs:</strong> <code>podman</code>, <code>cosign</code>, <code>skopeo</code>, <code>jq</code>, a registry image from Docker Hub (it starts one on <code>127.0.0.1</code>).</li>
+<li><strong>Covers:</strong> <code>tools/release.sh</code> and the policy rule end to end against a throwaway registry and a throwaway key: no release without a key, <code>keygen</code> never replaces a key, <code>testing</code> needs no signature, a release signs and promotes, a signed <code>latest</code> is accepted, an unsigned one and one signed with a foreign key are refused, <code>check</code> says signed or not signed, and releasing again with our key works. No real key and no <code>ghcr.io</code>.</li>
+<li><strong>Result:</strong> not run for this handbook.</li>
+</ul>
+<h3 id="quick-settings-testsquicksettingsrunpy">Quick Settings: <code>tests/quicksettings/run.py</code></h3>
+<ul>
+<li><strong>How:</strong> <code>python3 tests/quicksettings/run.py --shots DIR</code>.</li>
+<li><strong>Needs:</strong> PySide6 (not in the image). It uses Qt's software renderer, so no screen.</li>
+<li><strong>What it does:</strong> copies the widget's QML, swaps in fake backends, renders the popup to PNG files and records the open and close animation frame by frame. You look at the pictures. It does not decide pass or fail. Its header refers to a <code>README</code> in that folder that does not exist.</li>
+<li><strong>Does not prove:</strong> the Wi-Fi, Bluetooth, volume and battery tiles; these can only be tested on real hardware.</li>
+</ul>
+<h3 id="the-handbook-testsdocscheck-docspy">The handbook: <code>tests/docs/check-docs.py</code></h3>
+<ul>
+<li><strong>How:</strong> <code>python3 tests/docs/check-docs.py</code>. With <code>--pages a.md,b.md</code> for some pages only. <code>--self-test</code> proves that the check catches a broken copy.</li>
+<li><strong>Checks:</strong> every page of <code>docs/manual/pages.txt</code> exists; links and <code>#anchors</code> resolve (anchors are made as <code>tools/build-site.py</code> makes them); no line is over 120 characters; no em dash; no personal data (paths of other users than <code>anna</code>, e-mail addresses); one title per page; tables and wrapped list items are shaped as the site builder needs; and that every command and option of <code>put</code>, <code>flpkg</code>, <code>keep-awake</code> and <code>puzzle</code>, and every command and code of <code>pry</code>, is mentioned on its reference page. The list of commands is read from the code, so a new command without documentation fails the check.</li>
+<li><strong>Not in <code>tests.yml</code> yet.</strong></li>
+</ul>
+<h2 id="what-is-not-tested-at-all">What is not tested at all</h2>
+<p>Plain words, so that nobody assumes:</p>
+<ul>
+<li>Wi-Fi, Bluetooth, volume, brightness and battery tiles of Quick Settings on hardware other than one laptop.</li>
+<li>Intel graphics, NVIDIA, several screens, printers, touch screens.</li>
+<li>The animated wallpaper on real hardware, and the lock screen.</li>
+<li>An update from a real signed <code>latest</code> that is refused for a bad signature.</li>
+<li><code>pry</code> on a laptop.</li>
+<li>The console installer on a real disk, and with Wi-Fi. The same for the install by hand.</li>
+</ul>
+<p>See <a href="known-problems.html">Known problems</a> for what is known to be wrong.</p>
+<h2 id="adding-a-test">Adding a test</h2>
+<p>A new feature comes with a test that can fail. Add it to the suite of the part it belongs to; if there is a negative control for that part, add a mutation that breaks the new rule, and run the whole control. Details: <a href="contributing.html">Contributing</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="build.html">&larr; Building the image and the ISOs</a><a class="next" href="releasing.html">Releasing</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/testing.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

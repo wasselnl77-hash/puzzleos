@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Games - PuzzleOS</title>
+<meta name="description" content="Games - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="games">Games</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#install-steam">Install Steam</a></li><li><a href="#what-the-system-provides">What the system provides</a></li><li><a href="#more-game-launchers">More game launchers</a></li><li><a href="#other-drives-for-your-game-library">Other drives for your game library</a></li><li><a href="#controllers">Controllers</a></li><li><a href="#disk-space-and-put">Disk space and Put</a></li><li><a href="#memory-and-power">Memory and power</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>PuzzleOS has no game launcher built in. You install Steam or another launcher as a Flatpak (an app from Flathub). This page says how to install Steam, what is in the system for games, and what was not tested. Games were not tested by the project at all, so expect to find things out yourself.</p>
+<h2 id="install-steam">Install Steam</h2>
+<p>In Discover, search for Steam and press <strong>Install</strong>. Or in the terminal:</p>
+<pre><code>flpkg install steam</code></pre>
+<p>This installs <code>com.valvesoftware.Steam</code> from Flathub for your account. Flatpak also downloads the runtimes it needs (shared parts), including a 32-bit one, which takes time and disk space. Then start Steam from the application menu. If it does not start, type <code>flatpak run com.valvesoftware.Steam</code> in the terminal and read the error.</p>
+<p>Windows games run through <strong>Proton</strong>, Steam's tool for that (Steam's compatibility settings). Whether it works for your games on PuzzleOS was not tested.</p>
+<h2 id="what-the-system-provides">What the system provides</h2>
+<ul>
+<li><strong>Graphics drivers for AMD and Intel</strong>: the open-source Mesa drivers, as in Fedora. Flatpak apps get their own matching copy through Flatpak's graphics runtime.</li>
+<li><strong>Codecs</strong>: the Universal Blue base brings ffmpeg from a multimedia repository, so common video and audio formats play.</li>
+<li><strong>GameMode</strong> (<code>gamemode</code>, a service that a game can ask for more performance): installed in the image. Whether a Flatpak game picks it up by itself was not tested.</li>
+<li><strong>Wayland and Plasma</strong>: games run in the Plasma session. Variable refresh rate and HDR depend on your display and on Plasma's display settings. Not tested by the project.</li>
+<li><strong>NVIDIA</strong>: NVIDIA's own driver is not in the image and there is no NVIDIA variant yet. An NVIDIA card gets only the open drivers that Fedora ships. Games on NVIDIA were not tested.</li>
+</ul>
+<h2 id="more-game-launchers">More game launchers</h2>
+<p>These exist on Flathub (checked): Lutris (<code>net.lutris.Lutris</code>), Heroic Games Launcher (<code>com.heroicgameslauncher.hgl</code>) and Bottles (<code>com.usebottles.bottles</code>). Install them with <code>flpkg install lutris</code> and so on. PuzzleOS has not tested them.</p>
+<h2 id="other-drives-for-your-game-library">Other drives for your game library</h2>
+<p>A Flatpak app sees only what it is allowed to. To let Steam use a second disk, mounted for example at <code>/run/media/anna/GAMES</code>:</p>
+<pre><code>flatpak override --user --filesystem=/run/media/anna/GAMES com.valvesoftware.Steam</code></pre>
+<p>Then add the folder as a library in Steam's storage settings. A disk mounted with <code>noexec</code> will not run games. This comes from the Flatpak documentation of Steam and was not tested here.</p>
+<h2 id="controllers">Controllers</h2>
+<p>The Steam Flatpak page says that most controllers need udev rules on the host system, which the Flatpak cannot install itself, and that on Fedora they come from the <code>steam-devices</code> package of RPM Fusion. PuzzleOS does not include that package. Whether your controller works without it was not tested. If it does not, see <a href="troubleshooting.html#a-game-controller-is-not-found">Troubleshooting</a>.</p>
+<h2 id="disk-space-and-put">Disk space and Put</h2>
+<p>Game files in your home folder (including <code>~/.var/app/com.valvesoftware.Steam</code>) are part of the hourly Put snapshots. Deleting a game does not free its space at once: the automatic snapshots keep it for up to four weeks (manual and pinned snapshots longer), or until Put needs the space because less than 10 percent of the disk is free. See <a href="put.html#what-it-costs-on-disk">Getting files back with Put</a>. If you keep the library on a separate disk, this does not apply.</p>
+<h2 id="memory-and-power">Memory and power</h2>
+<p>Use the <strong>Performance</strong> power mode in <a href="quick-settings.html">Quick Settings</a> while you play on AC power, and turn <a href="keep-awake.html">Keep awake</a> on for long sessions.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="installing-software.html">Installing software</a></li>
+<li><a href="memory-and-battery.html">Memory, swap and battery</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="look.html">&larr; Wallpaper, colours and the terminal</a><a class="next" href="development.html">Programming on PuzzleOS</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/gaming.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

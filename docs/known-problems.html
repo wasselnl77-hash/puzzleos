@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Known problems - PuzzleOS</title>
+<meta name="description" content="Known problems - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="known-problems">Known problems</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#installing">Installing</a></li><li><a href="#using-it">Using it</a></li><li><a href="#your-own-pieces-and-puzzles">Your own pieces and puzzles</a></li><li><a href="#not-tested-enough">Not tested enough</a></li></ul></details>
+<p>What we know is wrong or odd in PuzzleOS 0.5, and in older installers that people may still have. If you find something that is not here, please <a href="https://github.com/wasselnl77-hash/puzzleos/issues">report it</a>.</p>
+<h2 id="installing">Installing</h2>
+<ul>
+<li><strong>Ventoy and Secure Boot.</strong> Starting the ISO from a Ventoy stick with Secure Boot on ends in "Security Violation". Turn Secure Boot off while installing, or write the ISO directly to the stick. See <a href="before-you-install.html">Before you install</a>.</li>
+<li><strong>0.4 removes the start entry of a Fedora on another disk.</strong> Installing PuzzleOS 0.4 deletes every entry in the firmware's start list that is named <code>Fedora</code>, also on disks you did not choose. This concerns you if Fedora (or Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched; only the entry is gone. See <a href="#get-a-fedora-entry-back">Get a Fedora entry back</a>.</li>
+<li><strong>The installer erases the whole disk you choose.</strong> There is no way to keep Windows or another system on it.</li>
+<li><strong>0.4 cannot install without encryption over an encrypted system.</strong> It stops with "unknown filesystem type 'crypto_LUKS'". Use the 0.5 ISO.</li>
+<li><strong>0.4 can fail with "no space left on device"</strong> on a computer with little memory (seen with 2 GB), because it unpacks the system in memory. Use the 0.5 ISO.</li>
+<li><strong>0.4 may not restart after you pull the stick.</strong> On the last screen it says to remove the stick and press Enter, but it can still need the stick: you see "Bus error". The installation is finished; switch the computer off and on.</li>
+<li><strong>In 0.4 the entry in your computer's boot menu is called "Fedora"</strong>, because the signed boot files come from Fedora.</li>
+</ul>
+<h3 id="get-a-fedora-entry-back">Get a Fedora entry back</h3>
+<ol>
+<li>Start that Fedora once from the firmware: in its setup or boot menu choose "boot from file" (the name differs between computers), pick the EFI partition of Fedora's disk and open <code>EFI</code>, <code>fedora</code>, <code>shimx64.efi</code>. Not every firmware has this; choosing Fedora's disk itself in the boot menu often works too.</li>
+<li>In the running Fedora, find its EFI partition:</li>
+</ol>
+<pre><code>findmnt -no SOURCE /boot/efi</code></pre>
+<ol start="3">
+<li>Add the entry again. For <code>/dev/nvme1n1p1</code> the disk is <code>/dev/nvme1n1</code> and the partition is <code>1</code>; for <code>/dev/sdb1</code> they are <code>/dev/sdb</code> and <code>1</code>. Use yours:</li>
+</ol>
+<pre><code>sudo efibootmgr --create --disk /dev/nvme1n1 --part 1 --label Fedora --loader '\EFI\fedora\shimx64.efi'</code></pre>
+<p><code>efibootmgr</code> then lists it first, so the computer starts Fedora by default. To start PuzzleOS by default again, change the order in the firmware setup.</p>
+<h2 id="using-it">Using it</h2>
+<ul>
+<li><strong>An app in a Distrobox container survives "end process".</strong> Mission Center ends only the small program that started it. Use the app's own Quit.</li>
+<li><strong>KDE Connect starts by itself in accounts made with 0.1</strong>, and listens on the local network. New accounts do not have this. To stop it, see <a href="desktop.html#what-was-turned-off-and-how-to-turn-it-on">The desktop</a>.</li>
+<li><strong><code>grub-boot-success</code> can show as failed</strong> after the first login, and <code>systemd-remount-fs</code> after an installation with our old graphical ISO. We know of no harm from them.</li>
+<li><strong>Two programs are called "Help Center"</strong> when you search the menu: ours (the purple lifebuoy) and the one of KDE.</li>
+<li><strong><code>mcelog</code> shows as failed in virtual machines.</strong> It watches real hardware and has nothing to do there.</li>
+<li><strong>No boot menu appears?</strong> It is hidden when the last start went well. Press Esc a few times right after switching on.</li>
+</ul>
+<h2 id="your-own-pieces-and-puzzles">Your own pieces and puzzles</h2>
+<p>This part is experimental. A <em>puzzle</em> is one of several systems on the same computer, see <a href="pieces.html#the-puzzle-menu">Pieces</a>.</p>
+<ul>
+<li><strong>A browser can log you out of websites</strong> when puzzles with different desktops share it: the desktops keep its key in different places. Use a browser profile of its own in each. This follows from how Chromium browsers store logins and was not tested with every browser.</li>
+<li><strong>A puzzle is updated only while it runs.</strong> A system built from pieces gets fixes only when it is rebuilt.</li>
+<li><strong>The boot menu cannot be reordered.</strong> The puzzle that starts by default is first. There is room for about six.</li>
+<li><strong>Some desktops have no password storage</strong> (tiny, Sway, niri, COSMIC, none). This is on purpose; you add it yourself.</li>
+<li><strong>niri shows a black screen</strong> in a virtual machine without a graphics chip. It has not been tried on real hardware.</li>
+</ul>
+<h2 id="not-tested-enough">Not tested enough</h2>
+<ul>
+<li>PuzzleOS runs every day on one laptop (HP, AMD graphics). Intel graphics, NVIDIA cards, desktops, several screens, printers and touch screens: nobody has told us yet.</li>
+<li><code>pry</code> has only run in virtual machines. Do not try it on a computer you need tomorrow.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="troubleshooting.html">&larr; Troubleshooting</a><a class="next" href="faq.html">Questions and answers</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/known-problems.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

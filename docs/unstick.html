@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Unstick: put back one change - PuzzleOS</title>
+<meta name="description" content="Unstick: put back one change - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="unstick-put-back-one-change">Unstick: put back one change</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-four-rules">The four rules</a></li><li><a href="#use-it">Use it</a></li><li><a href="#when-you-cannot-see-anything">When you cannot see anything</a></li><li><a href="#undo">Undo</a></li><li><a href="#what-last-worked-means">What "last worked" means</a></li><li><a href="#what-it-can-put-back">What it can put back</a></li><li><a href="#what-it-does-not-see">What it does not see</a></li><li><a href="#when-a-new-version-does-not-start">When a new version does not start</a></li><li><a href="#where-it-keeps-things">Where it keeps things</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>You changed something and now it is wrong: the screen stays black, the panel is gone, the keyboard types other letters. <code>unstick</code> shows what changed since things last worked and puts back the one you pick.</p>
+<div class="warn"><p><strong>Careful:</strong> Unstick is new. It was tried in a virtual machine with PuzzleOS: putting changes back from the desktop and from the boot menu, and going back after two failed starts. It has not been tried on a real computer.</p></div>
+<h2 id="the-four-rules">The four rules</h2>
+<ol>
+<li>If you can answer, it asks. Nothing changes behind your back.</li>
+<li>It acts on its own only when you are stuck: a new system version failed to start twice in a row.</li>
+<li>It takes back one change. There is no "reset all settings".</li>
+<li>It says what it did, and <code>unstick undo</code> brings the change back.</li>
+</ol>
+<p>It does not guess what is broken. It only shows what is different.</p>
+<h2 id="use-it">Use it</h2>
+<p>Open a terminal and type:</p>
+<pre><code>unstick</code></pre>
+<p>or press <strong>Meta+Ctrl+Backspace</strong> (Plasma; the Meta key is the one with the logo), or open <strong>Unstick</strong> from the application menu. You see a numbered list: settings first, newest first, then files Unstick has no name for (mostly what programs note down for themselves). This is real output of the program, from its automatic tests (a made-up computer, not a real one):</p>
+<pre><code>changed since it last worked (yesterday 23:09):
+   1  theme     colours BreezeLight -&gt; BreezeDark  today 00:08
+   2  display   60 Hz -&gt; 100 Hz                    today 00:08
+   3  keyboard  de -&gt; us                           today 00:08
+   4  panel     moved to the left                  yesterday 23:59
+put back which?</code></pre>
+<ul>
+<li>Type a number and press Enter to put that one back. It answers with what it did, for example <code>display is at 60 Hz. your 100 Hz is kept: unstick undo</code>.</li>
+<li>Press Enter alone to change nothing.</li>
+<li>If <code>(o: look further back)</code> is shown, type <code>o</code> to compare with the working session before that one.</li>
+</ul>
+<p>To only look, without being asked:</p>
+<pre><code>unstick list</code></pre>
+<p><code>unstick list --back 1</code> compares with one working session further back, <code>--back 2</code> with two, and so on. <code>unstick --help</code> and <code>man unstick</code> list everything.</p>
+<p>Some changes are visible only after you log out and in. Unstick says so.</p>
+<h2 id="when-you-cannot-see-anything">When you cannot see anything</h2>
+<p>The screen is black, or the desktop does not start.</p>
+<ol>
+<li>Switch the computer off (hold the power button if you have to) and on again.</li>
+<li>In the boot menu choose <a href="spare-piece.html"><strong>The spare piece</strong></a>. If the menu is hidden, press Esc a few times right after switching on.</li>
+<li>If your disk is encrypted, type the disk passphrase.</li>
+<li>Log in with <strong>your name and password</strong>.</li>
+<li>Type <code>unstick</code>. It is the same list as above.</li>
+</ol>
+<p>The spare piece is a system of its own, so it works when PuzzleOS does not. On a new computer it is there after the first start that worked. Until then, and while <code>/boot</code> has no room for it, the menu has an entry <strong>Unstick</strong> instead, which starts PuzzleOS without its desktop and shows the same list.</p>
+<p>If the desktop is still running and only the picture is wrong, <strong>Ctrl+Alt+F3</strong> gives a text console where you can log in and type <code>unstick</code>. That is ordinary Linux. A running desktop may refuse a display change from there; Unstick then says so and changes nothing, and you use the spare piece.</p>
+<h2 id="undo">Undo</h2>
+<pre><code>unstick undo</code></pre>
+<p>brings back the last thing you put back, with the same bytes, owner and permissions. Run it again for the one before. If the file was changed again in the meantime, Unstick keeps your later changes where it can tell them apart. Where it cannot, it asks first.</p>
+<h2 id="what-last-worked-means">What "last worked" means</h2>
+<p>A session <strong>worked</strong> if you were logged in to the desktop for at least 5 minutes and it ended with a logout or a normal shutdown. A session that ended with the power button held down does not count. Unstick compares the files as they are now with your files as they were when that session <strong>began</strong>: the newest <a href="put.html">Put</a> snapshot from before it.</p>
+<p>So:</p>
+<ul>
+<li>Changes you made during the last working session are still listed, even if they seemed fine.</li>
+<li>The snapshot can be up to an hour older than the session. A file not touched since the session began is left out; one written again since may still show a change you made shortly before it.</li>
+<li>After your very first login there is no older desktop to compare with, so the list can also show what the desktop set up itself. It gets shorter after the next working session.</li>
+<li>If no session is recorded yet (new system, or a desktop that does not report its sessions), Unstick compares with the last snapshot before this start and says so.</li>
+<li>If Put has no snapshot that old, home settings cannot be compared. It says so. It does not guess.</li>
+</ul>
+<p>Plasma reports its sessions. The <strong>tiny</strong> desktop does not, so there Unstick compares with the last snapshot before this start. Other desktops were not tested.</p>
+<h2 id="what-it-can-put-back">What it can put back</h2>
+<div class="table"><table><thead><tr><th>Shown as</th><th>What it is</th><th>Old version from</th></tr></thead><tbody>
+<tr><td>display</td><td>resolution, refresh rate, scale, rotation, arrangement, on/off (Plasma)</td><td>Put</td></tr>
+<tr><td>panel, desktop</td><td>panel position and size, widgets, wallpaper, desktop layout (Plasma)</td><td>Put</td></tr>
+<tr><td>keyboard, mouse, shortcuts</td><td>layouts, pointer settings, global shortcuts (Plasma)</td><td>Put</td></tr>
+<tr><td>theme, fonts</td><td>colours, icons, cursor, style, fonts</td><td>Put</td></tr>
+<tr><td>sound</td><td>default output device, volume and port (PipeWire)</td><td>Put</td></tr>
+<tr><td>autostart, service, shell, x11</td><td>your autostart entries, user services, shell and X11 startup files</td><td>Put</td></tr>
+<tr><td>a file name</td><td>any other settings file it watches</td><td>Put</td></tr>
+<tr><td>network and other <code>/etc</code> entries</td><td>system settings, network connections</td><td>previous system, or <code>/usr/etc</code></td></tr>
+<tr><td>system</td><td>the system version</td><td>the versions on the disk</td></tr>
+</tbody></table></div>
+<p>A file in <code>/etc</code> that is exactly what the running system ships is not listed: an update brought it. The same goes for a file that is gone because the new system does not ship it, unless you had changed it. For <code>/etc</code>, "old" means the copy the previous system version still has. If that copy is the same as now, it is the one in <code>/usr/etc</code>, which is how the system ships the file. Parts of the system (<code>/etc</code> and the system version) need an administrator account. In a terminal you are asked for the password. Some <code>/etc</code> files, network connections among them, can only be compared by an administrator: without it they are not listed, and <code>sudo unstick</code> shows them by name.</p>
+<h2 id="what-it-does-not-see">What it does not see</h2>
+<ul>
+<li>Your documents. Use <a href="put.html">Put</a> for them.</li>
+<li>Settings that GNOME and Cinnamon keep in their settings database (dconf).</li>
+<li>Settings of most applications: browsers, chat programs, games. Unstick reads only a fixed list of folders.</li>
+<li>Anything kept in wallets, keyrings, or files named like tokens, passwords or keys. These are never listed.</li>
+<li><code>/etc/passwd</code>, <code>/etc/shadow</code> and the other account files, and SSH host keys.</li>
+<li>A change made and taken back between two Put snapshots.</li>
+</ul>
+<p>Unstick never prints what is inside a file. It shows values only for the settings in the table, and names otherwise.</p>
+<h2 id="when-a-new-version-does-not-start">When a new version does not start</h2>
+<p>This is the one thing Unstick does without asking, because nobody can be asked.</p>
+<ul>
+<li>It applies only to a version that is <strong>newer</strong> than the one you ran before and has <strong>never</strong> started properly. A version without Unstick in it (another image you switched to) is never counted.</li>
+<li>"Started properly" means a login session lasting 2 minutes, or 10 minutes of running with the login screen up.</li>
+<li>If the new version fails to do that twice, the third start takes the previous version and makes it the default.</li>
+<li>At the next login a notification says so. <code>unstick</code> in a terminal says it too.</li>
+<li>The previous version is counted the same way. If it does not start properly twice either, the third start takes <a href="spare-piece.html">the spare piece</a>.</li>
+<li><code>unstick undo</code> makes the new version the default again. It then gets two new tries.</li>
+<li>The failed version is not installed again by the daily update. A newer one is.</li>
+</ul>
+<div class="warn"><p><strong>Careful:</strong> Switching the computer off early twice, right after an update, looks like two failed starts. You are told, and <code>unstick undo</code> gives you the update back. Twice more on the previous version starts the spare piece.</p></div>
+<p>It does not touch your files, removes no system version (pinned ones included) and does not swing back and forth.</p>
+<p>To switch it off (administrator password):</p>
+<pre><code>unstick auto off</code></pre>
+<p><code>unstick auto on</code> switches it on again, <code>unstick auto</code> shows which it is.</p>
+<p>It cannot help when the boot menu itself does not work, or for the very update that first brings Unstick to your computer, because the old system did not count yet.</p>
+<h2 id="where-it-keeps-things">Where it keeps things</h2>
+<div class="table"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody>
+<tr><td><code>~/.local/state/unstick/</code></td><td>working sessions, and the replaced files of your home folder (the last 20)</td></tr>
+<tr><td><code>/var/lib/unstick/</code></td><td>the same for the system (readable by root only where it matters), and the start counter</td></tr>
+<tr><td>marked blocks in <code>/boot/grub2/custom.cfg</code></td><td>the boot entry of the spare piece (or <strong>Unstick</strong>), and the counter while a version is on trial</td></tr>
+<tr><td><code>/boot/flshbos/</code></td><td>the spare piece itself</td></tr>
+</tbody></table></div>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="spare-piece.html">The spare piece</a></li>
+<li><a href="updates.html">Updates and going back</a></li>
+<li><a href="put.html">Getting files back with Put</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="put.html">&larr; Getting files back with Put</a><a class="next" href="spare-piece.html">The spare piece</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/unstick.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

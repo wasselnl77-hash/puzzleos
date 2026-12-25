@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>What is in the image - PuzzleOS</title>
+<meta name="description" content="What is in the image - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="what-is-in-the-image">What is in the image</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-chain">The chain</a></li><li><a href="#packages-removed">Packages removed</a></li><li><a href="#packages-added">Packages added</a></li><li><a href="#files-copied-in">Files copied in</a></li><li><a href="#defaults-changed">Defaults changed</a></li><li><a href="#services-turned-on">Services turned on</a></li><li><a href="#from-flathub">From Flathub</a></li><li><a href="#what-is-not-in-it">What is not in it</a></li><li><a href="#other-images-in-the-repository">Other images in the repository</a></li></ul></details>
+<p>This page lists what the PuzzleOS system image is made of: the chain of images it builds on, every package PuzzleOS adds or removes and why, every default it changes, and what is installed from Flathub. Everything here is read from <code>Containerfile</code> and <code>build_files/build.sh</code> on the main branch, and checked on a running system where it says so.</p>
+<p>The image is <code>ghcr.io/wasselnl77-hash/puzzleos</code>. It is a <em>bootc</em> image: a normal container image that can also be started as a whole operating system (see <a href="how-it-works.html">How the system works</a>).</p>
+<h2 id="the-chain">The chain</h2>
+<p>From the bottom up:</p>
+<ol>
+<li><strong>Fedora 45.</strong> The packages. The system reports <code>VERSION_ID=45</code>.</li>
+<li><strong>Fedora Atomic Desktops, KDE edition (Kinoite).</strong> Fedora's own image-based system with KDE Plasma 6. In this base (Fedora Remix Atomic Desktops) <code>os-release</code> said <code>ID=fedora-remix</code>; PuzzleOS changes that (see below).</li>
+<li><strong>Universal Blue <code>kinoite-main</code></strong>, <code>ghcr.io/ublue-os/kinoite-main:latest</code>. Universal Blue adds video and audio codecs, drivers and some helper packages to Fedora. Its images are signed; the policy that checks them is in the image.</li>
+<li><strong>PuzzleOS Base.</strong> <code>Containerfile</code> starts with <code>FROM ghcr.io/ublue-os/kinoite-main:latest</code>, copies <code>system_files/</code> over <code>/</code>, and runs <code>build_files/build.sh</code>.</li>
+</ol>
+<p><code>bootc container lint</code> runs at the end of the build and fails it if the image breaks a rule for bootable images.</p>
+<p>A running PuzzleOS 0.5 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version 6.8, and the login screen is Plasma Login Manager (not SDDM). The image of 0.5 downloads as about 3.5 GB (compressed, 128 layers). The layers are cut by <code>chunkah</code> so that an update downloads only the layers that changed.</p>
+<h2 id="packages-removed">Packages removed</h2>
+<p>Removed with <code>dnf5 remove -y --no-autoremove</code>, so nothing else is removed with them. The reason is memory. Together with the other "lean" changes below, idle memory on the HP laptop went from about 1620 MB to 1313 to 1389 MB.</p>
+<div class="table"><table><thead><tr><th>Package</th><th>Why it is gone</th></tr></thead><tbody>
+<tr><td><code>tuned</code>, <code>tuned-ppd</code></td><td>Two Python programs, about 80 MB. <code>power-profiles-daemon</code> does the same job.</td></tr>
+<tr><td><code>xwaylandvideobridge</code></td><td>About 39 MB, keeps Xwayland running. Only lets X11 apps see windows in a screen share.</td></tr>
+</tbody></table></div>
+<p>After the removals, the build checks that none of the three is back. A change of the base image cannot bring them back unnoticed: the build fails.</p>
+<h2 id="packages-added">Packages added</h2>
+<p>Installed with <code>dnf5 install -y</code> (up to three tries with fresh metadata, because a mirror sometimes serves a damaged file).</p>
+<div class="table"><table><thead><tr><th>Package</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>kitty</code></td><td>The terminal pinned in the panel. Konsole stays installed as a fallback.</td></tr>
+<tr><td><code>python3-pyqt6</code></td><td>Runs the Help Center and the Put window (Qt Quick and QML; no compiler needed).</td></tr>
+<tr><td><code>distrobox</code></td><td>The containers behind <code>flpkg</code>. Podman was already in the image.</td></tr>
+<tr><td><code>btrfs-progs</code></td><td>Put calls <code>btrfs subvolume snapshot</code>. It was already there; it is listed so it stays.</td></tr>
+<tr><td><code>dolphin</code></td><td>The base ships no file manager, and Put's menus live in Dolphin.</td></tr>
+<tr><td><code>jetbrains-mono-fonts</code></td><td>The font of kitty.</td></tr>
+<tr><td><code>power-profiles-daemon</code></td><td>The power mode, in place of <code>tuned</code>. Same D-Bus interface, so Quick Settings works.</td></tr>
+<tr><td><code>fastfetch</code></td><td>System summary with the PuzzleOS logo.</td></tr>
+</tbody></table></div>
+<h2 id="files-copied-in">Files copied in</h2>
+<p>All of <code>system_files/</code> is copied over <code>/</code>. The list, file by file, with the purpose of each, is <a href="ref-files.html">Files, settings and where they live</a>. In short:</p>
+<ul>
+<li>the look: Look-and-Feel package, Plasma theme, wallpapers, Quick Settings, icons, kitty and fastfetch settings;</li>
+<li>the tools: <code>flpkg</code>, Put, <code>keep-awake</code>, <code>pry</code> with its manual, the Help Center;</li>
+<li>the <a href="pieces.html">pieces</a> and the <code>pz</code> commands that build from them, with the puzzle menu;</li>
+<li>the units and policies for them;</li>
+<li>the signing key and the update policy;</li>
+<li>memory settings.</li>
+</ul>
+<p>After copying, <code>build.sh</code> makes the scripts executable (the copy can lose the executable bit, and Plasma ignores Dolphin service menus that are not executable).</p>
+<h2 id="defaults-changed">Defaults changed</h2>
+<div class="table"><table><thead><tr><th>What</th><th>New value</th></tr></thead><tbody>
+<tr><td><code>os-release</code></td><td><code>ID=fedora</code>, <code>NAME="PuzzleOS"</code>, <code>PRETTY_NAME="PuzzleOS Base N"</code>, <code>VARIANT="Base"</code>, <code>VARIANT_ID=puzzleos-base</code>, own URLs</td></tr>
+<tr><td>Fedora's logo pictures</td><td>Replaced with the PuzzleOS logo (<code>brand-logos.py</code>). Since 0.5</td></tr>
+<tr><td>Plasma look for new users</td><td>Look-and-Feel <code>org.puzzleos.base</code>, accent <code>154,79,207</code>, theme <code>puzzleos</code></td></tr>
+<tr><td>Login and lock screen</td><td>The Facets wallpaper</td></tr>
+<tr><td>Autostart</td><td>KDE Connect daemon and Discover's notifier hidden</td></tr>
+<tr><td>File search (Baloo)</td><td>Names only, no content index (the content index took 215 MB with a big home folder)</td></tr>
+<tr><td>On-screen keyboard</td><td>Off (about 86 MB). Touch devices turn it on in System Settings.</td></tr>
+<tr><td>Root file system for installs</td><td>btrfs</td></tr>
+<tr><td>Boot</td><td><code>rhgb quiet</code> kernel arguments</td></tr>
+<tr><td>Swap</td><td>zram with zstd, size <code>min(ram, 8192)</code> MiB, <code>vm.swappiness=180</code></td></tr>
+<tr><td>Updates</td><td><code>:latest</code> accepted only with the PuzzleOS signature</td></tr>
+</tbody></table></div>
+<p>Each of these is explained in <a href="ref-files.html">Files</a>.</p>
+<p>The name of <code>ID</code>: the disk image builder only knows Fedora's package sources under <code>fedora-VERSION</code>. With <code>ID=fedora-remix</code> the ISO builds failed with <code>requested repository not found: for distribution "fedora-remix-45"</code>. <code>ID_LIKE="fedora"</code> stays too.</p>
+<h2 id="services-turned-on">Services turned on</h2>
+<p><code>puzzleos-flatpak-preinstall.service</code>, <code>podman.socket</code>, <code>put-auto.timer</code>, <code>put-update.path</code> and <code>power-profiles-daemon.service</code>. See <a href="ref-services.html">Services and timers</a>.</p>
+<h2 id="from-flathub">From Flathub</h2>
+<p>These are installed from Flathub, system-wide, by <code>puzzleos-flatpak-preinstall.service</code> at the first start with internet (branch <code>stable</code>):</p>
+<div class="table"><table><thead><tr><th>App</th><th>ID</th><th>Why</th></tr></thead><tbody>
+<tr><td>Firefox</td><td><code>org.mozilla.firefox</code></td><td>a fresh system needs a browser</td></tr>
+<tr><td>Okular</td><td><code>org.kde.okular</code></td><td>PDF, KDE's default</td></tr>
+<tr><td>Gwenview</td><td><code>org.kde.gwenview</code></td><td>pictures, KDE's default</td></tr>
+<tr><td>Mission Center</td><td><code>io.missioncenter.MissionCenter</code></td><td>system monitor; Fedora has no RPM</td></tr>
+</tbody></table></div>
+<p>A system that already had its first start never gets apps added by an update.</p>
+<p>The Flathub remote <code>flathub</code> is set up for the system installation. Everything else you install yourself, with Discover or with <code>flpkg</code>.</p>
+<h2 id="what-is-not-in-it">What is not in it</h2>
+<ul>
+<li>No office suite and no media player. Install them (see <a href="first-hour.html">Your first hour</a>).</li>
+<li>No NVIDIA driver. An NVIDIA variant (<code>puzzleos-nvidia</code>) is planned and not built.</li>
+<li>No Nix. <code>flpkg</code> has no Nix source yet.</li>
+</ul>
+<h2 id="other-images-in-the-repository">Other images in the repository</h2>
+<p>These are not PuzzleOS Base and never reach an installed system:</p>
+<div class="table"><table><thead><tr><th>Directory</th><th>What it builds</th></tr></thead><tbody>
+<tr><td><code>console_files/</code></td><td>The console installer ISO, from <code>quay.io/fedora/fedora-bootc:45</code>. See <a href="ref-puzzle.html">puzzle</a>.</td></tr>
+<tr><td><code>live_files/</code></td><td>A graphical live ISO on top of the PuzzleOS image. A test tool only.</td></tr>
+<tr><td><code>disk_config/</code></td><td>Settings for the disk image builder (qcow2 and Anaconda ISO).</td></tr>
+</tbody></table></div>
+<p>How they are built: <a href="build.html">Building the image and the ISOs</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-services.html">&larr; Services and timers</a><a class="next" href="ref-versions.html">Versions and channels</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-image.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

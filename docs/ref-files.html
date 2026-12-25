@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Files, settings and where they live - PuzzleOS</title>
+<meta name="description" content="Files, settings and where they live - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="files-settings-and-where-they-live">Files, settings and where they live</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#how-the-file-system-is-divided">How the file system is divided</a></li><li><a href="#identity-and-signatures">Identity and signatures</a></li><li><a href="#install-and-boot-defaults">Install and boot defaults</a></li><li><a href="#memory">Memory</a></li><li><a href="#the-desktop-look">The desktop look</a></li><li><a href="#shell-and-terminal">Shell and terminal</a></li><li><a href="#commands-and-apps">Commands and apps</a></li><li><a href="#units">Units</a></li><li><a href="#what-puzzleos-writes-outside-the-image">What PuzzleOS writes outside the image</a></li><li><a href="#what-survives-what">What survives what</a></li></ul></details>
+<p>This page lists every file that PuzzleOS adds to its base image or changes in it, what it is for, and how you override it. The services are on <a href="ref-services.html">Services and timers</a>, the packages on <a href="ref-image.html">What is in the image</a>.</p>
+<h2 id="how-the-file-system-is-divided">How the file system is divided</h2>
+<div class="table"><table><thead><tr><th>Place</th><th>Behaviour</th></tr></thead><tbody>
+<tr><td><code>/usr</code></td><td>Read-only. Part of the signed image. An update replaces it as a whole.</td></tr>
+<tr><td><code>/etc</code></td><td>Writable. Starts as a copy of the image's <code>/etc</code>. Your changes stay.</td></tr>
+<tr><td><code>/var</code></td><td>Writable. An update never touches it. Logs, caches, Flatpak, containers, your homes.</td></tr>
+<tr><td><code>/var/home/USER</code></td><td>Your home folder (<code>/home</code> is a link to it). Its own btrfs subvolume, so Put can snapshot it.</td></tr>
+</tbody></table></div>
+<ul>
+<li>You cannot change <code>/usr</code>. <code>pry</code> can open it (see <a href="pry.html">pry</a>).</li>
+<li>On an update, ostree compares three versions of <code>/etc</code>: the old image's, the new image's and yours. A file you did not change follows the new image. A file you changed keeps your version, even if the new image changed it too. To see what you changed, run <code>sudo ostree admin config-diff</code>.</li>
+<li>Your home folder survives updates and rollbacks.</li>
+</ul>
+<p>The rule of thumb for settings: <strong>a file in <code>/etc</code> or <code>/usr</code> is a default for everybody. The same setting in your home folder (usually below <code>~/.config</code>) wins for you and survives everything.</strong> Put your own changes in your home folder.</p>
+<h2 id="identity-and-signatures">Identity and signatures</h2>
+<h3 id="usrlibos-release">/usr/lib/os-release</h3>
+<p>Changed from the base. <code>ID=fedora</code>, <code>NAME="PuzzleOS"</code>, <code>PRETTY_NAME="PuzzleOS Base N"</code> (N is the Fedora version), <code>HOME_URL</code>, <code>BUG_REPORT_URL</code>, <code>VARIANT="Base"</code>, <code>VARIANT_ID=puzzleos-base</code>, <code>ID_LIKE="fedora"</code>.</p>
+<ul>
+<li>Not meant to be changed.</li>
+<li><code>ID</code> stays <code>fedora</code> because the ISO builder only knows Fedora's package sources under that name.</li>
+</ul>
+<h3 id="etcpkicontainerspuzzleospub">/etc/pki/containers/puzzleos.pub</h3>
+<p>The public half of the PuzzleOS signing key (cosign). Replace it only in your own image (see <a href="make-your-own.html">Make your own version</a>).</p>
+<h3 id="etccontainerspolicyjson">/etc/containers/policy.json</h3>
+<p>The base's policy plus one rule: <code>ghcr.io/wasselnl77-hash/puzzleos:latest</code> needs a <code>sigstoreSigned</code> signature made with the key above. Other tags, such as <code>testing</code>, follow the base rules.</p>
+<ul>
+<li>It is a file in <code>/etc</code>, so your changes stay. Weakening it removes the protection.</li>
+</ul>
+<h3 id="etccontainersregistriesdpuzzleosyaml">/etc/containers/registries.d/puzzleos.yaml</h3>
+<p>Says that the signatures of <code>ghcr.io/wasselnl77-hash/puzzleos</code> are stored next to the image in the registry (<code>use-sigstore-attachments: true</code>).</p>
+<h2 id="install-and-boot-defaults">Install and boot defaults</h2>
+<ul>
+<li><code>/usr/lib/bootc/install/00-puzzleos.toml</code>: <code>[install.filesystem.root] type = "btrfs"</code>. The root file system for <code>bootc install</code> and for the disk image builder. The base declares none.</li>
+<li><code>/usr/lib/bootc/kargs.d/10-puzzleos.toml</code>: the kernel arguments <code>rhgb</code> and <code>quiet</code>: the boot splash instead of scrolling text, and a proper window for a disk passphrase. Press Esc to see the messages.</li>
+</ul>
+<p>To change kernel arguments on an installed system, use <code>rpm-ostree kargs</code> (see its manual). Do not edit these files.</p>
+<h2 id="memory">Memory</h2>
+<ul>
+<li><code>/etc/systemd/zram-generator.conf</code>: one zram device <code>zram0</code>, size <code>min(ram, 8192)</code> (MiB), compression <code>zstd</code>. The base uses lzo-rle. Edit the file; your version survives updates.</li>
+<li><code>/usr/lib/sysctl.d/70-puzzleos-zram.conf</code>: <code>vm.swappiness = 180</code> and <code>vm.page-cluster = 0</code>. To change, add <code>/etc/sysctl.d/99-mine.conf</code> with your own values; later files win.</li>
+</ul>
+<p>See <a href="memory-and-battery.html">Memory, swap and battery</a>.</p>
+<h2 id="the-desktop-look">The desktop look</h2>
+<p>All of these are read-only parts of the image, below <code>/usr/share</code>. They are defaults for new users.</p>
+<ul>
+<li><code>plasma/look-and-feel/org.puzzleos.base/</code>: the Plasma Look-and-Feel package "PuzzleOS Base". <code>contents/defaults</code> sets the Breeze widget style, the <code>BreezeDark</code> colours, accent <code>154,79,207</code>, <code>breeze-dark</code> icons, the Plasma theme <code>puzzleos</code>, the wallpaper <code>PuzzleOS-Facets</code>, the Breeze cursors, window decoration and splash. <code>contents/layouts/org.kde.plasma.desktop-layout.js</code> builds the panel (below).</li>
+<li><code>plasma/desktoptheme/puzzleos/</code>: the Plasma theme <code>puzzleos</code>: Breeze Dark colours with a flat, solid panel without outline or shadow.</li>
+<li><code>wallpapers/PuzzleOS-Facets/</code>: the wallpaper, a 3840 by 2160 picture. The login and lock screens use it too.</li>
+<li><code>plasma/wallpapers/org.puzzleos.facets.animated/</code>: the animated version (GPU shaders <code>facets.frag</code> and <code>ids.frag</code> with compiled <code>.qsb</code> files). Off by default. Settings: seconds per loop (90) and pause while a window covers it (on).</li>
+<li><code>plasma/plasmoids/org.puzzleos.quicksettings/</code>: the Quick Settings panel widget (QML). Settings: open on hover (off) and own animation (off).</li>
+<li><code>icons/hicolor/scalable/apps/</code>: <code>puzzleos-logo.svg</code> (menu button), <code>puzzleos.svg</code> (app icon), <code>put.svg</code>, <code>puzzle-help.svg</code>.</li>
+<li><code>puzzleos/fastfetch-logo.txt</code>: the ASCII logo used by fastfetch.</li>
+</ul>
+<p><strong>The panel.</strong> The layout script builds one solid panel, 48 pixels wide, on the left edge. From top to bottom: Quick Settings, a spacer, the pinned apps (Help Center, Firefox, Discover, Mission Center, kitty), a spacer, the system tray with only the network icon visible, the clock (time only), and the menu button with the logo. The script runs <strong>once for a new user</strong>. An existing user keeps their own panel, and you can change yours freely.</p>
+<h3 id="system-wide-defaults-written-by-the-image-build">System-wide defaults written by the image build</h3>
+<p>These were written with <code>kwriteconfig6</code> while the image was built. A file of the same name in your <code>~/.config</code> overrides them.</p>
+<ul>
+<li><code>/etc/xdg/kdeglobals</code>: <code>[KDE] LookAndFeelPackage=org.puzzleos.base</code> and <code>[General] AccentColor=154,79,207</code>.</li>
+<li><code>/etc/xdg/plasmarc</code>: <code>[Theme] name=puzzleos</code>.</li>
+<li><code>/etc/xdg/kscreenlockerrc</code>: the lock screen wallpaper (<code>Image</code> and <code>PreviewImage</code>) is the Facets wallpaper.</li>
+<li><code>/etc/xdg/baloofilerc</code>: <code>only basic indexing=true</code>. File search by names only, not by contents.</li>
+<li><code>/usr/share/kde-settings/kde-profile/default/xdg/kwinrc</code>: <code>[Wayland] VirtualKeyboardEnabled=false</code>, and the <code>InputMethod</code> line removed.</li>
+<li><code>/usr/lib/plasmalogin/defaults.conf</code>: the login screen wallpaper (<code>Image</code> and <code>PreviewImage</code>) is the Facets wallpaper. Plasma Login Manager also reads <code>/etc/plasmalogin.conf</code> and <code>/etc/plasmalogin.conf.d/</code>. Overriding there is not tested.</li>
+<li><code>/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop</code> and <code>org.kde.discover.notifier.desktop</code>: <code>Hidden=true</code>. They are not started at login. To start one again, copy it to <code>~/.config/autostart/</code> without that line.</li>
+</ul>
+<h2 id="shell-and-terminal">Shell and terminal</h2>
+<h3 id="etcxdgkittykittyconf">/etc/xdg/kitty/kitty.conf</h3>
+<p>The kitty look: JetBrains Mono 11, a window of 100 by 30 characters, a beam cursor, tabs at the top in powerline style, Breeze-dark greys with the purple accent.</p>
+<ul>
+<li><code>~/.config/kitty/kitty.conf</code> <strong>replaces</strong> this file completely. To start from it: <code>cp /etc/xdg/kitty/kitty.conf ~/.config/kitty/</code>.</li>
+</ul>
+<h3 id="etcxdgfastfetchconfigjsonc">/etc/xdg/fastfetch/config.jsonc</h3>
+<p>What fastfetch shows, and the logo. It includes a line "open: /usr is writable" while the system is pried open.</p>
+<ul>
+<li><code>~/.config/fastfetch/config.jsonc</code> replaces it.</li>
+</ul>
+<h3 id="etcprofiledpuzzleos-pkg-hintsh">/etc/profile.d/puzzleos-pkg-hint.sh</h3>
+<p>In an interactive shell, <code>dnf</code>, <code>dnf5</code>, <code>yum</code>, <code>apt</code>, <code>apt-get</code>, <code>pacman</code> and <code>zypper</code> (also after <code>sudo</code>) print how to use <code>flpkg</code> and Discover instead, and return 1, when they would change the system. Read-only <code>dnf</code> commands (<code>search</code>, <code>info</code>, <code>list</code> and others) run normally.</p>
+<ul>
+<li>It is a file in <code>/etc</code>. To run the real program once, put <code>command</code> in front, for example <code>command dnf5 install ...</code>. On the read-only system it fails anyway.</li>
+</ul>
+<h3 id="etcprofiledpuzzleos-prysh">/etc/profile.d/puzzleos-pry.sh</h3>
+<p>In a new interactive terminal, one line on standard error while <code>/usr</code> is writable: <code>pry: /usr is writable (LEVEL). This system is not what the image says it is.</code> It is silent otherwise. It is a warning, not meant to be removed.</p>
+<h2 id="commands-and-apps">Commands and apps</h2>
+<ul>
+<li><code>/usr/bin/flpkg</code>: the software command (<a href="ref-flpkg.html">flpkg</a>).</li>
+<li><code>/usr/bin/put</code>, <code>/usr/lib/put/putlib.py</code>, <code>/usr/libexec/put/put-helper</code>: Put (<a href="ref-put.html">put</a>).</li>
+<li><code>/usr/bin/put-gui</code>, <code>/usr/share/put/main.qml</code>, <code>/usr/share/put/put-gui.py</code>: the Put window.</li>
+<li><code>/usr/share/applications/put.desktop</code>: the <strong>Put</strong> menu entry.</li>
+<li><code>/usr/share/kio/servicemenus/put.desktop</code> and <code>put-folder.desktop</code>: Dolphin's "Older versions..." on files and "Show deleted files here" on folders.</li>
+<li><code>/usr/share/polkit-1/actions/org.puzzleos.put.policy</code>: Put's polkit actions.</li>
+<li><code>/usr/bin/unstick</code>, <code>/usr/lib/unstick/</code>, <code>/usr/libexec/unstick/unstick-helper</code>: Unstick (<a href="unstick.html">Unstick</a>), with <code>/usr/share/man/man1/unstick.1</code>, <code>/usr/share/applications/org.puzzleos.unstick.desktop</code> (menu entry and Meta+Ctrl+Backspace), <code>/usr/share/polkit-1/actions/org.puzzleos.unstick.policy</code>, <code>/etc/xdg/autostart/unstick-notice.desktop</code> and <code>/etc/profile.d/puzzleos-unstick.sh</code> (the notices).</li>
+<li><code>/usr/lib/flshbos/</code>: <a href="spare-piece.html">the spare piece</a>. <code>payload/</code> holds its kernel (the image's own), its initramfs and <code>version.json</code>; the other files are its code and <code>sparehost.py</code>, which copies it to <code>/boot</code>.</li>
+<li><code>/usr/bin/keep-awake</code>, <code>/usr/share/applications/keep-awake.desktop</code>: Keep awake (<a href="ref-keep-awake.html">keep-awake</a>).</li>
+<li><code>/usr/bin/pry</code>, <code>/usr/lib/pry/prylib.py</code>: pry (<a href="pry.html">pry</a>).</li>
+<li><code>/usr/share/man/man8/pry.8</code>, <code>/usr/share/man/man7/pry-*.7</code> and <code>/usr/share/doc/pry/*.md</code>: the manual pages of pry and their Markdown copies. 23 pages: the overview, the gates, the list of diagnostics and one page for each of the 20 codes.</li>
+<li><code>/usr/bin/puzzle-help</code>, <code>/usr/share/puzzle-help/</code>, <code>/usr/share/applications/puzzle-help.desktop</code>: the Help Center app (PyQt6 and QML). Its texts are in <code>/usr/share/puzzle-help/content/en/</code>.</li>
+<li><code>/usr/libexec/puzzleos-flatpak-preinstall</code>: the script behind the Flatpak install at the first start.</li>
+<li><code>/usr/share/flatpak/preinstall.d/puzzleos.preinstall</code>: the Flatpak apps a new system gets: Firefox, Okular, Gwenview and Mission Center, branch <code>stable</code>.</li>
+</ul>
+<h2 id="units">Units</h2>
+<p><code>/usr/lib/systemd/system/put-auto.timer</code>, <code>put-auto.service</code>, <code>put-update.path</code>, <code>put-update.service</code>, <code>puzzleos-flatpak-preinstall.service</code>, <code>unstick-boot.service</code>, <code>unstick-ok.timer</code> and <code>.service</code>, <code>unstick-held.path</code> and <code>.service</code>, <code>unstick.target</code>, <code>unstick-screen.service</code>, <code>/usr/lib/systemd/user/unstick-session.service</code>, <code>/usr/lib/systemd/user/puzzleos-keep-awake.service</code> and <code>/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop</code>. All are described on <a href="ref-services.html">Services and timers</a>.</p>
+<h2 id="what-puzzleos-writes-outside-the-image">What PuzzleOS writes outside the image</h2>
+<div class="table"><table><thead><tr><th>Path</th><th>Written by</th></tr></thead><tbody>
+<tr><td><code>/var/home/.put/</code></td><td>Put: the snapshots.</td></tr>
+<tr><td><code>~/.local/state/unstick/</code>, <code>/var/lib/unstick/</code></td><td>Unstick: working sessions, replaced files, the start counter.</td></tr>
+<tr><td><code>/boot/grub2/custom.cfg</code>, marked blocks</td><td>The boot entry of the spare piece (or of Unstick) and the count of failed starts.</td></tr>
+<tr><td><code>/boot/flshbos/BUILT/</code></td><td>The spare piece: <code>vmlinuz</code>, <code>initramfs.img</code>, <code>version.json</code>. About 50 MB, twice that between an update and the next good start.</td></tr>
+<tr><td><code>/var/lib/unstick/spare.json</code></td><td>Why the spare piece was not copied, if it was not.</td></tr>
+<tr><td><code>~/.local/state/put/restores.jsonl</code></td><td><code>put back</code> and <code>put undo</code>: the log of put-backs.</td></tr>
+<tr><td><code>~/.local/state/flpkg/</code></td><td><code>flpkg</code>: what it installed.</td></tr>
+<tr><td><code>~/.local/bin/</code>, <code>~/.local/share/applications/</code></td><td><code>flpkg</code>, through Distrobox: commands and menu entries.</td></tr>
+<tr><td><code>~/.local/share/containers/</code></td><td>Podman: the boxes and their images.</td></tr>
+<tr><td><code>~/.local/state/puzzleos-keep-awake-lid.json</code></td><td><code>keep-awake</code>: the lid settings from before.</td></tr>
+<tr><td><code>~/.config/powerdevilrc</code></td><td><code>keep-awake</code>, temporarily: <code>LidAction</code> of three power profiles.</td></tr>
+<tr><td><code>/var/lib/puzzleos/flatpak-preinstall.sha</code></td><td>The preinstall script: the first apps were installed (when).</td></tr>
+<tr><td><code>/var/lib/pry/</code></td><td><code>pry</code>: <code>arm.json</code>, <code>nonces.json</code>, and the marker <code>tainted</code> while the system is open.</td></tr>
+<tr><td><code>/var/log/pry.log</code></td><td><code>pry</code>: one line per command.</td></tr>
+</tbody></table></div>
+<h2 id="what-survives-what">What survives what</h2>
+<div class="table"><table><thead><tr><th></th><th>Update</th><th>Rollback</th><th>Reinstall</th></tr></thead><tbody>
+<tr><td><code>/usr</code> (the system)</td><td>replaced</td><td>the old one comes back</td><td>replaced</td></tr>
+<tr><td>your changes in <code>/etc</code></td><td>kept (merged)</td><td>the old deployment's <code>/etc</code> is used</td><td>lost</td></tr>
+<tr><td><code>/var</code>, Flatpak apps, boxes</td><td>kept</td><td>kept</td><td>lost</td></tr>
+<tr><td>your home folder</td><td>kept</td><td>kept</td><td>lost</td></tr>
+<tr><td><code>pry</code> hotfix changes</td><td>dropped by the update</td><td>the old <code>/usr</code> is untouched</td><td>lost</td></tr>
+<tr><td><code>pry</code> loose changes</td><td>until the restart</td><td>until the restart</td><td>lost</td></tr>
+</tbody></table></div>
+<p>"Reinstall" means the console installer: it erases the whole disk. Details of updates and going back: <a href="updates.html">Updates and going back</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-kernel-by-hand.html">&larr; A kernel of your own: options and checks</a><a class="next" href="ref-services.html">Services and timers</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-files.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

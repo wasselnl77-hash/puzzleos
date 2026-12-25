@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Getting files back with Put - PuzzleOS</title>
+<meta name="description" content="Getting files back with Put - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="getting-files-back-with-put">Getting files back with Put</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#get-a-file-back">Get a file back</a></li><li><a href="#how-it-works-in-one-paragraph">How it works in one paragraph</a></li><li><a href="#when-put-works">When Put works</a></li><li><a href="#when-put-says-it-cannot-be-used">When Put says it cannot be used</a></li><li><a href="#the-window">The window</a></li><li><a href="#in-dolphin">In Dolphin</a></li><li><a href="#what-is-kept-and-for-how-long">What is kept, and for how long</a></li><li><a href="#what-it-costs-on-disk">What it costs on disk</a></li><li><a href="#limits">Limits</a></li><li><a href="#terminal">Terminal</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>Put keeps old versions of the files in your home folder (your Documents, Pictures, Downloads and so on), so that you can get back a file you deleted or saved over. It works by itself. This page covers the window, the Dolphin menus, what is kept and for how long, the limits, and the terminal use. The complete command list is in <a href="ref-put.html">put</a>.</p>
+<figure><img src="../img/put.png" alt="Put with the slider moved back: a deleted file is there again" loading="lazy"><figcaption>Put with the slider moved back: a deleted file is there again</figcaption></figure>
+<div class="warn"><p><strong>Careful:</strong> Put protects against mistakes, not against a broken disk. Its snapshots are on the same disk as your files. For anything you cannot lose, keep a copy somewhere else. See <a href="backups.html">Backups</a>.</p></div>
+<h2 id="get-a-file-back">Get a file back</h2>
+<ol>
+<li>Open <strong>Put</strong> from the application menu (the P&gt; button, type <code>put</code>).</li>
+<li>Click through the list to the folder where the file was.</li>
+<li>Drag the slider at the top to a time when the file was as you want it. A file that was deleted shows up again in the list. (Or turn on <strong>Ghost files</strong> at the right: it lists deleted files, marked <code>(deleted)</code>.)</li>
+<li>Right-click the file and choose <strong>Put back</strong>. For a ghost file, a double-click does the same.</li>
+</ol>
+<p>You should see <code>Your old version is next to the current one:</code> and a name. The old version is now a new file in the same folder; nothing of yours was replaced. It is named after the time of the snapshot, with the short weekday, for example <code>report (Tue 14:00).odt</code>. A second copy of the same time becomes <code>report (Tue 14:00) 2.odt</code>. Double endings stay whole: <code>backup (Tue 14:00).tar.gz</code>.</p>
+<p>If the file is at no point on the slider, it was made and lost between two snapshots, or it is older than the oldest snapshot Put still has. Put cannot get it back; look in the Trash and in your <a href="backups.html">backup</a>.</p>
+<p>If the slider is on <strong>Now</strong>, Put back takes the newest older version that differs from the current file. If the current file is gone, it takes the newest version that exists.</p>
+<p>Only files can be put back. For a folder, the entry is greyed out; open the folder and put back its files, or use ghost files.</p>
+<h2 id="how-it-works-in-one-paragraph">How it works in one paragraph</h2>
+<p>A <strong>snapshot</strong> is a kept copy of how your files were at one moment. Your home folders are stored so that a snapshot takes an instant: btrfs, the file system (the way the disk is organised), shares unchanged data between the copy and the original, and only changed data takes extra space. (The home folders are in their own btrfs subvolume, <code>/var/home</code>.) Put takes a read-only snapshot every hour and before each system update, and keeps them by a fixed schedule. To get a file back, Put copies its old version out of a snapshot into your folder, <strong>next to the current file</strong>. It never overwrites and never deletes anything of yours.</p>
+<h2 id="when-put-works">When Put works</h2>
+<p>Put needs two things: <code>/var/home</code> is on btrfs, and it is a separate subvolume. The installer makes it so. To check, type this in a terminal (the kitty icon in the panel):</p>
+<pre><code>put status</code></pre>
+<p>When it works you read <code>Put is working.</code>, the number of snapshots, the free disk space in percent, and the newest snapshot. For example:</p>
+<pre><code>Put is working. 17 snapshots, 76.1% of the disk free.
+Newest: Sat 19 Dec 17:21 (before update to testing.20261219-6386a15)</code></pre>
+<h2 id="when-put-says-it-cannot-be-used">When Put says it cannot be used</h2>
+<p>The window and <code>put status</code> give one of these reasons, in plain words:</p>
+<ul>
+<li><strong>This system has no /var/home folder</strong>. Reason: not a layout Put knows.</li>
+<li><strong>Your home folders are not on a btrfs disk</strong>. Reason: wrong file system.</li>
+<li><strong>Your home folders (/var/home) are not a separate btrfs subvolume</strong>. Reason: the installer or you did not make a <code>home</code> subvolume.</li>
+<li><strong>The btrfs tools are missing</strong>. Reason: <code>btrfs</code> is not installed.</li>
+<li><strong>Your home folder (..) is not inside /var/home</strong>. Reason: your home is somewhere else.</li>
+</ul>
+<p>The window adds that nothing is wrong with your files: they are only not covered by Put.</p>
+<h2 id="the-window">The window</h2>
+<ul>
+<li><strong>The slider</strong> at the top is the timeline. Each notch is one snapshot, the oldest at the left and <strong>Now</strong> at the right end. Pinned snapshots have a taller purple notch.</li>
+<li><strong>The line under the slider</strong> says when: for example <code>Sat 19 Dec 2026, 15:00  -  hourly</code>, plus the name if the snapshot has one, plus <code>(pinned)</code>. Without any snapshots it says <code>No snapshots yet. Put takes one every hour, so the first appears soon.</code></li>
+<li><strong>The path bar</strong> shows <code>Home / folder / folder</code>. Click a part to go there.</li>
+<li><strong>The list</strong> shows the files and folders as they were at the time on the slider: name, size, last change. Folders come first. Double-click a folder to open it.</li>
+<li><strong>Ghost files</strong> (switch at the right): also shows files that exist in older snapshots but not now, faded and marked <code>(deleted)</code>.</li>
+<li><strong>What changed?</strong> opens a dialog (below).</li>
+</ul>
+<h3 id="what-changed">What changed?</h3>
+<p>The dialog has two lists, <strong>From</strong> and <strong>to</strong>, filled with the snapshots plus <strong>Now</strong>. It shows the files that are new, changed or deleted between the two times, for the folder you were in (or "your home folder"). Up to 2000 lines are shown. A right-click on a file or folder, then <strong>Show what changed here</strong>, opens the dialog for that folder.</p>
+<h3 id="pin-rename">Pin, rename</h3>
+<p>Right-click on the slider near a notch:</p>
+<div class="table"><table><thead><tr><th>Item</th><th>Does</th></tr></thead><tbody>
+<tr><td>Pin</td><td>keeps this snapshot for good</td></tr>
+<tr><td>Rename...</td><td>gives it a name (up to 80 characters), for example "before the move"</td></tr>
+<tr><td>Unpin</td><td>lets it be cleaned up again</td></tr>
+</tbody></table></div>
+<p>These need no password for the user who is logged in at the computer. Deleting a snapshot needs the administrator password and is only available in the terminal (<code>put delete N</code>).</p>
+<h2 id="in-dolphin">In Dolphin</h2>
+<div class="table"><table><thead><tr><th></th><th>What happens</th></tr></thead><tbody>
+<tr><td><strong>right-click a file</strong>. Menu entry: <strong>Older versions..</strong></td><td>opens Put on that file's folder with the file selected, at the newest older version that differs</td></tr>
+<tr><td><strong>right-click a folder</strong>. Menu entry: <strong>Show deleted files here</strong></td><td>opens Put in that folder with Ghost files on</td></tr>
+</tbody></table></div>
+<p>If there is no older version of the file, the window opens at Now and says <code>I found no older version of this file.</code> The menu entries need the file to be inside your home folder.</p>
+<h2 id="what-is-kept-and-for-how-long">What is kept, and for how long</h2>
+<p>Every hour, on the hour (plus up to 2 minutes), a timer takes a snapshot and then cleans up. If the computer was off at the hour, one snapshot is taken at the next start instead of none.</p>
+<div class="table"><table><thead><tr><th>Kind</th><th>Rule</th></tr></thead><tbody>
+<tr><td>hourly</td><td>the <strong>latest 24</strong> automatic snapshots (not 24 hours: the 24 most recent)</td></tr>
+<tr><td>daily</td><td>the first snapshot of each of the last <strong>7 days</strong></td></tr>
+<tr><td>weekly</td><td>the first snapshot of each of the last <strong>4 weeks</strong> (weeks start on Monday, this one included)</td></tr>
+<tr><td>update</td><td>the snapshot taken when a system update was staged: <strong>14 days</strong>, then deleted</td></tr>
+<tr><td>manual</td><td>taken with <code>put snap</code>: kept until the disk is short of space</td></tr>
+<tr><td>pinned</td><td>kept until you unpin it</td></tr>
+</tbody></table></div>
+<p>Always kept: pinned snapshots and the newest snapshot. A snapshot that falls out of the hourly 24 can turn into a daily or weekly one, and then shows that kind.</p>
+<p><strong>When the disk is nearly full.</strong> If less than 10 percent of the disk is free after the clean-up, Put deletes the oldest snapshots that are not pinned, automatic ones first, manual ones last, until 10 percent is free again. The newest is never deleted.</p>
+<h2 id="what-it-costs-on-disk">What it costs on disk</h2>
+<p>A snapshot costs only the data that changed since. But deleted or replaced files stay on the disk as long as one snapshot holds them: up to four weeks for the automatic snapshots, and longer if a manual or pinned snapshot holds them. If you delete 20 GB of videos, the free space does <strong>not</strong> grow until the snapshots that contain them are gone. Put frees space itself when less than 10 percent is free. To free space earlier, delete snapshots (<code>put list</code>, then <code>put delete N</code>, which asks for the administrator password).</p>
+<div class="warn"><p><strong>Careful:</strong> A deleted snapshot is gone, with every old version only it held.</p></div>
+<p>Snapshots contain the whole of <code>/var/home</code>, so <code>~/.cache</code>, Flatpak data in <code>~/.var/app</code> and containers in <code>~/.local/share/containers</code> are part of them. These folders are hidden from the Put window and from <code>put changed</code> and <code>put deleted</code>: <code>.cache</code>, <code>.local/share/Trash</code> and <code>.put</code>. You cannot put back files in those.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Only your home folders are covered. The system, <code>/etc</code> and everything outside <code>/var/home</code> is not.</li>
+<li>Only regular files are put back, not folders or links.</li>
+<li>Files that changed between two snapshots are only seen at the snapshot times. A file that existed for 20 minutes between two hourly snapshots has no old version.</li>
+<li>Put needs a snapshot to exist. Right after the install there is none for up to an hour. <code>put snap</code> makes one at once.</li>
+<li>There is no search through time yet, and no side-by-side comparison.</li>
+<li>Several users on one computer share the same snapshots. Home folders are normally private to their owner, so you cannot read another user's files in them either.</li>
+<li>If you have not logged in at the computer itself (for example over SSH), the polkit rule that allows <code>put snap</code> without a password does not apply, and you are asked for the administrator password. Not tested.</li>
+</ul>
+<h2 id="terminal">Terminal</h2>
+<p>All commands work without administrator rights, except those that change or delete snapshots (those ask through the graphical password prompt, <code>pkexec</code>). Add <code>--json</code> for machine-readable output. See <a href="ref-put.html">put</a> for every option.</p>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>put list</code></td><td>lists the snapshots: number, date, kind, reason</td></tr>
+<tr><td><code>put status</code></td><td>state of Put</td></tr>
+<tr><td><code>put back FILE</code></td><td>puts back the newest older version</td></tr>
+<tr><td><code>put back FILE --from yesterday</code></td><td>puts back the version from a time</td></tr>
+<tr><td><code>put undo</code></td><td>moves the last put-back copy to the trash</td></tr>
+<tr><td><code>put changed yesterday</code></td><td>what is new, changed or deleted between yesterday and now</td></tr>
+<tr><td><code>put deleted FOLDER</code></td><td>files that are in snapshots but gone now</td></tr>
+<tr><td><code>put snap "note"</code></td><td>takes a snapshot now</td></tr>
+<tr><td><code>put pin 12 "name"</code>, <code>put unpin 12</code></td><td>keep or release snapshot 12</td></tr>
+<tr><td><code>put rename 12 "name"</code></td><td>names a snapshot</td></tr>
+<tr><td><code>put delete 12</code></td><td>deletes snapshot 12, asks for the administrator password</td></tr>
+</tbody></table></div>
+<p>Times you can use after <code>--from</code> and in <code>put changed</code>: a snapshot number, <code>now</code>, <code>yesterday</code> (the end of yesterday), <code>2h ago</code>, <code>30m ago</code>, <code>3d ago</code>, <code>1w ago</code>, <code>before update</code> (the newest update snapshot), or a date like <code>2026-12-10</code> (meaning the end of that day) or <code>2026-12-10T14:00</code>.</p>
+<p><code>put list</code> prints one line per snapshot. A shortened real result:</p>
+<pre><code>  13  2026-12-19 15:00  hourly  hourly
+  14  2026-12-19 16:00  hourly  hourly
+  15  2026-12-19 16:25  update  before update to testing.20261219-6386a15
+  16  2026-12-19 17:05  hourly  hourly</code></pre>
+<p>After <code>put back</code> you read <code>Put back as:</code> and the full path of the new file, then <code>(from ...)</code>. Every put-back is logged in <code>~/.local/state/put/restores.jsonl</code>, which <code>put undo</code> uses. <code>put undo</code> moves the copy to the trash; it never deletes.</p>
+<p>Errors start with <code>put:</code>, exit code 1. Common ones: <code>I found no older version of this file.</code>, <code>There is no snapshot that old. The oldest is from ...</code>, <code>Permission was not given.</code> (you declined the password prompt).</p>
+<p>The snapshots are ordinary folders, readable by you for your own files: <code>/var/home/.put/N/YOUR-NAME/</code>. You can browse them in Dolphin or copy from them by hand. They are read-only. This is also the most reliable source for a backup copy (see <a href="backups.html">Backups</a>).</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="updates.html">Updates and going back</a> for the update snapshot</li>
+<li><a href="troubleshooting.html#put-says-it-cannot-be-used">Troubleshooting</a></li>
+<li><a href="how-it-works.html">How the system works</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="updates.html">&larr; Updates and going back</a><a class="next" href="unstick.html">Unstick: put back one change</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/put.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

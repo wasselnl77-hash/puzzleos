@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Quick Settings - PuzzleOS</title>
+<meta name="description" content="Quick Settings - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="quick-settings">Quick Settings</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#opening-and-closing">Opening and closing</a></li><li><a href="#the-main-page">The main page</a></li><li><a href="#settings-of-the-widget">Settings of the widget</a></li><li><a href="#what-to-do-if-something-is-missing">What to do if something is missing</a></li></ul></details>
+<p>Quick Settings is the popup behind the small arrow at the top of the panel. It is where you change volume, brightness, Wi-Fi and similar things. This page describes every control, what a click and a right-click do, and when a control disappears.</p>
+<p>The usual way: click the arrow, drag a slider or click a tile (a square button), then click anywhere else to close it.</p>
+<figure><img src="../img/quick-settings.png" alt="Quick Settings in a virtual machine: Keep awake is on. A laptop shows more tiles." loading="lazy"><figcaption>Quick Settings in a virtual machine: Keep awake is on. A laptop shows more tiles.</figcaption></figure>
+<p>The widget is a PuzzleOS package (<code>org.puzzleos.quicksettings</code>). It has been used on one laptop, and not every tile was checked one by one (see <a href="testing.html">Testing</a>). The details below are read from its code.</p>
+<h2 id="opening-and-closing">Opening and closing</h2>
+<div class="table"><table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody>
+<tr><td>Click the arrow button</td><td>opens the popup to the right of the panel. The arrow turns around while it is open.</td></tr>
+<tr><td>Click the arrow again, press Esc, or click elsewhere</td><td>closes it</td></tr>
+<tr><td>Esc inside the notifications or sound output page</td><td>goes back to the main page first</td></tr>
+<tr><td>Space or Enter on the focused arrow button</td><td>opens or closes it</td></tr>
+<tr><td>the shortcut "Activate Quick Settings"</td><td>opens or closes it. No key is assigned by default.</td></tr>
+<tr><td>the gear button at the bottom right</td><td>opens System Settings and closes the popup</td></tr>
+</tbody></table></div>
+<p>The popup is 372 pixels wide. Each time it opens it starts on the main page.</p>
+<h2 id="the-main-page">The main page</h2>
+<p>From top to bottom:</p>
+<ol>
+<li>Volume slider and sound output</li>
+<li>Brightness slider</li>
+<li>Tiles in two columns: Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Airplane mode, Keep awake</li>
+<li>Battery and power mode</li>
+<li>Media player</li>
+<li>Notifications row and the gear button</li>
+</ol>
+<p>Every part hides itself when the computer cannot do what it controls. On a desktop PC without Wi-Fi you will not see the Wi-Fi tile, and a computer without a battery shows no battery percentage.</p>
+<h3 id="volume">Volume</h3>
+<div class="table"><table><thead><tr><th>Action</th><th>Result</th></tr></thead><tbody>
+<tr><td>Drag or click on the slider</td><td>sets the volume from 0 to 100 percent. Moving it above 0 also un-mutes.</td></tr>
+<tr><td>Click the speaker icon at the left end</td><td>mutes or un-mutes. The slider turns grey while muted.</td></tr>
+<tr><td>Left or Right arrow key on the focused slider</td><td>changes the volume by 5 points</td></tr>
+<tr><td>Space on the focused slider</td><td>mute or un-mute</td></tr>
+</tbody></table></div>
+<p>The icon shows muted, low (under 34 percent), medium (under 67) or high. The percentage is written at the right end. The slider appears only if a sound output exists that is not the dummy output.</p>
+<h3 id="sound-output">Sound output</h3>
+<p>Below the volume slider, the outputs are shown like this:</p>
+<div class="table"><table><thead><tr><th>Number of outputs</th><th>What you see</th></tr></thead><tbody>
+<tr><td>0</td><td>nothing</td></tr>
+<tr><td>1</td><td>a pill with the device name. Click it to open the output page.</td></tr>
+<tr><td>2 or 3</td><td>one-click buttons side by side. Click one to switch.</td></tr>
+<tr><td>4 or more</td><td>a pill with the name of the current output. Click it to open the output page.</td></tr>
+</tbody></table></div>
+<p>If there are 2 or more outputs, a small menu button at the right opens the page "Sound output" with the full list. On that page, click a row (or press Space or Enter on it) to make it the default. The current one has a tick. The back arrow returns to the main page.</p>
+<p>An output with several ports (for example the speakers and the headphone jack of one sound chip) is listed as one entry per port, so you switch between speakers and headphones with one click. Virtual and inactive devices are left out. A name that contains "head" gets a headphones icon, all others a speaker icon.</p>
+<h3 id="brightness">Brightness</h3>
+<p>A slider like the volume slider, shown only when the system can control the screen brightness. If the computer has a built-in display, only that display is changed. Without one (a desktop with external monitors), every controllable display is changed together. The icon at the left does nothing.</p>
+<h3 id="tiles">Tiles</h3>
+<p>Each tile has an icon in a round badge, a name and a second line. A lit (purple) tile means the feature is on. A click switches it. A <strong>right-click, or a long press, opens the matching System Settings page.</strong> The keyboard works too: Tab to a tile, then Space or Enter.</p>
+<ul>
+<li><strong>Wi-Fi</strong>. Second line: <code>Off</code>, <code>Airplane mode</code>, or the name of the connection (<code>On</code> if none). Click: turns Wi-Fi on or off. Does nothing in airplane mode. Right-click: the network settings (Wi-Fi &amp; Networking). Tile is hidden when: there is no Wi-Fi card, or its hardware switch is off.</li>
+<li><strong>Bluetooth</strong>. Second line: <code>Off</code>, <code>On</code>, the name of the one connected device, or <code>2 devices</code> and so on. Click: turns Bluetooth on or off. Right-click: Bluetooth settings. Tile is hidden when: there is no Bluetooth adapter and it is not blocked.</li>
+<li><strong>Night Light</strong>. Second line: <code>Set up</code>, <code>On</code>, <code>Off</code>. Click: see below. Right-click: Night Light settings. Tile is hidden when: the desktop does not offer Night Light.</li>
+<li><strong>Do Not Disturb</strong>. Second line: <code>On</code>, <code>Off</code>. Click: turns notification pop-ups off or on. Right-click: Notification settings. Tile is hidden when: the notification service is not running.</li>
+<li><strong>Airplane mode</strong> (all radios off). Second line: <code>On</code>, <code>Off</code>. Click: turns airplane mode on or off. Right-click: nothing. Tile is hidden when: there is no Wi-Fi card and no mobile modem.</li>
+<li><strong>Keep awake</strong>. Second line: <code>On</code>, <code>Off</code>. Click: turns <a href="keep-awake.html">Keep awake</a> on or off. Right-click: Power Management settings. Tile is hidden when: never.</li>
+</ul>
+<p>Details that are not obvious:</p>
+<ul>
+<li><strong>Night Light.</strong> If Night Light is not set up (switched off in System Settings), the second line says <code>Set up</code> and a click opens its settings page. Once set up, a click pauses or resumes it (it switches off until you click again, it does not change the schedule). The tile is lit when Night Light is active now.</li>
+<li><strong>Do Not Disturb.</strong> Turning it on silences pop-ups for one year ("until turned off"). Turning it off also removes silencing set by applications.</li>
+<li><strong>Airplane mode.</strong> It uses the same airplane-mode switch as Plasma's network applet. While it is on, the Wi-Fi tile says <code>Airplane mode</code> and ignores clicks.</li>
+<li><strong>Keep awake.</strong> The tile is lit while the Keep awake service is running. A click starts or stops that service.</li>
+</ul>
+<h3 id="battery-and-power-mode">Battery and power mode</h3>
+<p>A card shows the battery icon, the percentage and one line:</p>
+<div class="table"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Charging, 1 h 20 min until full</code></td><td>charging, with the estimate if the system has one</td></tr>
+<tr><td><code>2 h 5 min left</code></td><td>on battery, with an estimate</td></tr>
+<tr><td><code>On battery</code>, <code>Charging</code></td><td>no estimate yet</td></tr>
+<tr><td><code>Fully charged</code></td><td>full</td></tr>
+<tr><td><code>Plugged in</code>, <code>Not charging</code></td><td>plugged in but not charging, or not plugged in and not discharging</td></tr>
+</tbody></table></div>
+<p>Below it, three buttons choose the power mode: <strong>Saver</strong> (battery lasts longer), <strong>Balanced</strong>, <strong>Performance</strong> (faster, uses more power). They come from the system service <code>power-profiles-daemon</code>. Only the modes the computer supports are shown; the card needs at least two. A computer without a battery shows the title "Power profile" and the buttons only. A computer with a battery but without power modes shows only the battery. If it has neither, the card is hidden.</p>
+<h3 id="media">Media</h3>
+<p>A card with cover art, track, artist (or the player's name) and three buttons: previous, play or pause, next. It appears while a media player (a program that tells the desktop what it plays: browsers, Spotify, VLC and others) is playing or paused, and disappears when the player stops or quits. Previous and next are dimmed when the player cannot skip.</p>
+<h3 id="notifications">Notifications</h3>
+<p>The row below shows <code>No notifications</code>, <code>1 notification</code> or <code>N notifications</code>. A click opens the notifications page:</p>
+<ul>
+<li>a list of the latest notifications (up to 60, newest first, including ones that already expired or were dismissed), with application name, title and up to two lines of text;</li>
+<li>the <strong>x</strong> button on a row removes it;</li>
+<li>the clear button at the top right removes all of them;</li>
+<li>the back arrow returns to the main page.</li>
+</ul>
+<p>The row is hidden if the notification service is not running.</p>
+<h2 id="settings-of-the-widget">Settings of the widget</h2>
+<p>Right-click the arrow button and choose <strong>Configure Quick Settings</strong>. There are two options, both off by default:</p>
+<ul>
+<li><strong>Open on hover.</strong> The popup opens after the pointer rests on the button for 0.2 seconds. It closes 0.4 seconds after the pointer has left both the button and the popup. A popup you opened with a click stays open.</li>
+<li><strong>Animate inside the popup instead of the window manager's popup effect.</strong> Changes only how the popup opens. By default the desktop animates the whole window, which is the smoother of the two.</li>
+</ul>
+<h2 id="what-to-do-if-something-is-missing">What to do if something is missing</h2>
+<div class="table"><table><thead><tr><th>Missing</th><th>Likely reason</th></tr></thead><tbody>
+<tr><td>no Wi-Fi tile</td><td>no Wi-Fi card detected, or a hardware switch or key is off. <code>nmcli device</code> lists the cards.</td></tr>
+<tr><td>no brightness slider</td><td>the display cannot be controlled by software (some external monitors)</td></tr>
+<tr><td>no media card</td><td>nothing is playing</td></tr>
+<tr><td>no battery card</td><td>desktop computer, or the power service does not run</td></tr>
+<tr><td>the arrow button does nothing</td><td>see <a href="troubleshooting.html#quick-settings-does-not-open">Troubleshooting</a></td></tr>
+</tbody></table></div>
+<p>If a part of the widget fails to load, only its tile or card disappears. The rest keeps working, and the widget writes a warning that starts with <code>[quicksettings]</code> to the log. To see it (not tested here):</p>
+<pre><code>journalctl --user -b | grep quicksettings</code></pre>
+<nav class="pager" aria-label="Pages"><a class="prev" href="desktop.html">&larr; The desktop</a><a class="next" href="installing-software.html">Installing software</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/quick-settings.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

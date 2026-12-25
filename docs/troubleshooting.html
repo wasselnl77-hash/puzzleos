@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Troubleshooting - PuzzleOS</title>
+<meta name="description" content="Troubleshooting - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="troubleshooting">Troubleshooting</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-screen-is-black-or-something-is-wrong-after-a-setting">The screen is black or something is wrong after a setting</a></li><li><a href="#puzzleos-does-not-start-at-all">PuzzleOS does not start at all</a></li><li><a href="#i-am-on-the-previous-version-although-i-updated">I am on the previous version although I updated</a></li><li><a href="#the-computer-does-not-boot-from-the-stick">The computer does not boot from the stick</a></li><li><a href="#the-installer-shows-no-disk">The installer shows no disk</a></li><li><a href="#the-installer-says-nothing-was-installed">The installer says nothing was installed</a></li><li><a href="#the-installation-stopped-in-the-middle">The installation stopped in the middle</a></li><li><a href="#wi-fi-in-the-installer-does-not-connect">Wi-Fi in the installer does not connect</a></li><li><a href="#the-computer-does-not-start-after-the-install">The computer does not start after the install</a></li><li><a href="#i-forgot-the-disk-passphrase-or-my-password">I forgot the disk passphrase or my password</a></li><li><a href="#quick-settings-does-not-open">Quick Settings does not open</a></li><li><a href="#there-is-no-sound-or-the-wrong-output">There is no sound, or the wrong output</a></li><li><a href="#the-clock-is-wrong">The clock is wrong</a></li><li><a href="#a-program-from-flpkg-will-not-start">A program from flpkg will not start</a></li><li><a href="#a-browser-does-not-find-a-folder-or-an-unpacked-extension">A browser does not find a folder or an unpacked extension</a></li><li><a href="#dnf-install-says-it-cannot-install-here"><code>dnf install</code> says it cannot install here</a></li><li><a href="#firefox-okular-gwenview-or-mission-center-is-missing">Firefox, Okular, Gwenview or Mission Center is missing</a></li><li><a href="#put-says-it-cannot-be-used">Put says it cannot be used</a></li><li><a href="#the-disk-is-full-but-i-deleted-files">The disk is full but I deleted files</a></li><li><a href="#after-an-update-something-is-wrong">After an update something is wrong</a></li><li><a href="#an-update-does-not-arrive">An update does not arrive</a></li><li><a href="#a-game-controller-is-not-found">A game controller is not found</a></li><li><a href="#the-computer-feels-slow-or-hot">The computer feels slow or hot</a></li><li><a href="#the-panel-or-desktop-looks-wrong-after-a-change">The panel or desktop looks wrong after a change</a></li><li><a href="#the-terminal-prints-pry-usr-is-writable">The terminal prints <code>pry: /usr is writable</code></a></li></ul></details>
+<p>This page lists problems by what you see, with the cause and the steps. Known unfixed problems are on <a href="known-problems.html">Known problems</a>. If your problem is not here, ask at <a href="https://github.com/wasselnl77-hash/puzzleos/issues">https://github.com/wasselnl77-hash/puzzleos/issues</a> and say what you did, what you expected and what happened.</p>
+<p>For a system report, run these two commands and paste the result:</p>
+<pre><code>rpm-ostree status</code></pre>
+<pre><code>journalctl -b -p warning --no-pager | tail -50</code></pre>
+<h2 id="the-screen-is-black-or-something-is-wrong-after-a-setting">The screen is black or something is wrong after a setting</h2>
+<p>Restart, choose <strong>The spare piece</strong> in the boot menu, log in with your name and password, type <code>unstick</code> and pick the change to put back. In a working desktop, type <code>unstick</code> in a terminal. See <a href="spare-piece.html">The spare piece</a> and <a href="unstick.html">Unstick</a>. Unstick was tried in a virtual machine, the spare piece not yet, and neither on a real computer.</p>
+<h2 id="puzzleos-does-not-start-at-all">PuzzleOS does not start at all</h2>
+<p>Choose <strong>The spare piece</strong> in the boot menu. <code>unstick</code> shows changes, <code>back</code> makes the previous version the default. If the menu or <code>/boot</code> is damaged, or the disk is dead, only a USB stick helps.</p>
+<h2 id="i-am-on-the-previous-version-although-i-updated">I am on the previous version although I updated</h2>
+<p>Run <code>unstick</code>. If the new version did not start twice in a row, it says so, and <code>unstick undo</code> tries it again. See <a href="unstick.html#when-a-new-version-does-not-start">When a new version does not start</a>.</p>
+<h2 id="the-computer-does-not-boot-from-the-stick">The computer does not boot from the stick</h2>
+<ul>
+<li>Check that the computer starts in <strong>UEFI</strong> mode and that the stick is chosen in the boot menu of the computer (a function key right after power on).</li>
+<li>With <strong>Secure Boot</strong> on, a plain-written ISO works in a virtual machine. A <strong>Ventoy</strong> stick needs Secure Boot off, or Ventoy's key approved when the blue screen of the key tool appears.</li>
+<li>If the screen stays black after the PuzzleOS boot menu, restart and choose <code>PuzzleOS console (safe graphics mode)</code>.</li>
+</ul>
+<h2 id="the-installer-shows-no-disk">The installer shows no disk</h2>
+<p>The list leaves out any disk that is smaller than 24 GB, in use (mounted), read-only, a virtual device, or the stick you started from. In the console:</p>
+<pre><code>lsblk</code></pre>
+<p>If a disk of enough size appears with a folder under MOUNTPOINTS, type <code>umount</code> and that folder (for example <code>umount /mnt</code>) and start the installer again. The stick you started from cannot be installed to.</p>
+<p>If <code>lsblk</code> shows only your stick and no disk of the computer at all, the firmware may run the disk in a RAID mode (Intel RST or VMD). It can often be switched to AHCI in the firmware settings. Windows on that disk may not start any more after the switch, so save your files first. This case was not tested with PuzzleOS.</p>
+<h2 id="the-installer-says-nothing-was-installed">The installer says nothing was installed</h2>
+<p>The first check failed and the disk was not touched. The text under the message names the reason:</p>
+<div class="table"><table><thead><tr><th></th><th>What to do</th></tr></thead><tbody>
+<tr><td><strong><code>PuzzleOS could not be reached. Is the internet connection working?</code></strong></td><td>check the cable or Wi-Fi; try <code>ping -c 3 ghcr.io</code></td></tr>
+<tr><td><strong><code>The current PuzzleOS release is not signed, so it will not be installed.</code></strong></td><td>the maintainer has not released a signed image yet. Do not work around it; report it.</td></tr>
+<tr><td><strong><code>Refusing to install: this console image has no signature rule</code></strong></td><td>this ISO was built without the key. Get a released ISO.</td></tr>
+</tbody></table></div>
+<h2 id="the-installation-stopped-in-the-middle">The installation stopped in the middle</h2>
+<p>Read the log before you restart (<code>less /var/log/puzzle-install.log</code>; <code>q</code> leaves). The installer has already unmounted the disk. Run <code>puzzle install base</code> again. If the same step fails twice, report it with the last 20 lines of the log.</p>
+<h2 id="wi-fi-in-the-installer-does-not-connect">Wi-Fi in the installer does not connect</h2>
+<ul>
+<li>Check the password: only ASCII characters can be typed in the installer.</li>
+<li>Hidden networks and company networks (WPA-Enterprise) are not supported. Use a cable or a phone hotspot.</li>
+<li>A network that asks for a login on a web page counts as "no internet".</li>
+<li>Wi-Fi in the installer was not tested on real hardware.</li>
+</ul>
+<h2 id="the-computer-does-not-start-after-the-install">The computer does not start after the install</h2>
+<ol>
+<li>Remove the USB stick and check the boot order in the firmware: the new entry (named <code>PuzzleOS</code>; installed with 0.4 it is named <code>Fedora</code>) should come first.</li>
+<li>With encryption, a passphrase prompt appears with the boot splash. It uses the keyboard layout you chose in the installer, so type the passphrase the way you did there.</li>
+<li>Press Esc during the boot splash to see the messages.</li>
+<li>Choose the older entry in the boot menu if there is one (only after an update).</li>
+</ol>
+<h2 id="i-forgot-the-disk-passphrase-or-my-password">I forgot the disk passphrase or my password</h2>
+<p>The disk passphrase cannot be recovered. There is no recovery key. For the login password there is no documented reset path in this handbook.</p>
+<h2 id="quick-settings-does-not-open">Quick Settings does not open</h2>
+<ul>
+<li>Click the arrow once and wait a moment; the popup is built once and kept ready.</li>
+<li>If a tile is missing, its hardware is missing (see <a href="quick-settings.html#what-to-do-if-something-is-missing">Quick Settings</a>).</li>
+<li>If the arrow button itself is gone, the widget may have been removed from the panel. Right-click the panel, choose edit mode, add the widget "Quick Settings".</li>
+<li>Restart the panel: <code>systemctl --user restart plasma-plasmashell.service</code>. This was not tested here.</li>
+</ul>
+<h2 id="there-is-no-sound-or-the-wrong-output">There is no sound, or the wrong output</h2>
+<p>Open Quick Settings and click the output you want. With four or more outputs, open the <strong>Sound output</strong> page by clicking the name below the volume slider. Check that the volume is not muted (the speaker icon is greyed).</p>
+<h2 id="the-clock-is-wrong">The clock is wrong</h2>
+<p>Automatic time setting may be off. That happened on a computer installed with our old graphical installer. Turn it on:</p>
+<pre><code>sudo timedatectl set-ntp true</code></pre>
+<p>Check the time zone in System Settings, Date and Time, too. If the clock is wrong, secure web pages and signature checks can fail.</p>
+<h2 id="a-program-from-flpkg-will-not-start">A program from flpkg will not start</h2>
+<ul>
+<li>A command from a container is in <code>~/.local/bin</code>. Open a <strong>new</strong> terminal, or run <code>export PATH=$PATH:~/.local/bin</code>.</li>
+<li>Test the container: <code>distrobox enter puzzleos-apt</code> (or <code>-pacman</code>, <code>-dnf</code>). If that fails, run <code>distrobox list</code> and <code>podman ps -a</code>.</li>
+<li>Run <code>flpkg list</code> to see what flpkg recorded.</li>
+<li>For a Flatpak: <code>flatpak run APP-ID</code> in a terminal shows the error.</li>
+</ul>
+<h2 id="a-browser-does-not-find-a-folder-or-an-unpacked-extension">A browser does not find a folder or an unpacked extension</h2>
+<p>Browsers from Flathub see only a few folders, usually Downloads. An extension loaded from another folder ("Load unpacked") disappears at the next start. Either move its folder to Downloads, or let the browser read that one folder, then restart it and load the extension again:</p>
+<pre><code>flatpak override --user --filesystem=/var/home/anna/my-extension:ro com.brave.Browser</code></pre>
+<h2 id="dnf-install-says-it-cannot-install-here"><code>dnf install</code> says it cannot install here</h2>
+<p>That is on purpose. See <a href="installing-software.html#why-not-dnf-install">Installing software</a>.</p>
+<h2 id="firefox-okular-gwenview-or-mission-center-is-missing">Firefox, Okular, Gwenview or Mission Center is missing</h2>
+<p>They are installed in the background after the first start with a network. Wait a few minutes, check <code>flatpak list --app</code>. If the computer was offline, it retries every 5 minutes. To see the service:</p>
+<pre><code>systemctl status puzzleos-flatpak-preinstall.service</code></pre>
+<h2 id="put-says-it-cannot-be-used">Put says it cannot be used</h2>
+<p>Run <code>put status</code>. It names the reason. The usual one on a system not installed by the PuzzleOS installer is that <code>/var/home</code> is not its own btrfs subvolume. Put only works with the layout in <a href="before-you-install.html">Before you install</a>. The table of messages is in <a href="put.html#when-put-says-it-cannot-be-used">Getting files back with Put</a>.</p>
+<h2 id="the-disk-is-full-but-i-deleted-files">The disk is full but I deleted files</h2>
+<p>Put keeps deleted files: automatic snapshots up to four weeks, manual and pinned ones longer. See <a href="put.html#what-it-costs-on-disk">Getting files back with Put</a>. Check:</p>
+<pre><code>put list</code></pre>
+<p>and delete old snapshots with <code>put delete N</code> (it asks for the administrator password), or let Put do it when less than 10 percent is free. Also check <code>~/.local/share/containers</code> and <code>~/.var/app</code>:</p>
+<pre><code>du -sh ~/.local/share/containers ~/.var/app</code></pre>
+<h2 id="after-an-update-something-is-wrong">After an update something is wrong</h2>
+<ol>
+<li>Roll back: <code>sudo bootc rollback</code> and restart, or choose the older entry in the boot menu. See <a href="updates.html">Updates and going back</a>.</li>
+<li>If your files changed, Put has a snapshot "before update to VERSION" for 14 days. See <a href="put.html">Getting files back with Put</a>.</li>
+<li>Report it with <code>rpm-ostree status</code> output.</li>
+</ol>
+<h2 id="an-update-does-not-arrive">An update does not arrive</h2>
+<pre><code>sudo bootc upgrade --check</code></pre>
+<p>Updates are staged daily and applied at the next restart; if you never restart, you never get it. Updates only follow <code>latest</code>, which moves when the maintainer promotes a build. A system installed before the signing rule needs the one-time switch in <a href="updates.html#systems-installed-before-the-signing-rule">Updates and going back</a>.</p>
+<h2 id="a-game-controller-is-not-found">A game controller is not found</h2>
+<p>The Steam Flatpak page says that most controllers need udev rules on the host, which Flatpak cannot install, and PuzzleOS does not ship them. Whether this is the cause was not tested. See <a href="gaming.html">Games</a>.</p>
+<h2 id="the-computer-feels-slow-or-hot">The computer feels slow or hot</h2>
+<ul>
+<li>Open Mission Center to see what uses the processor and memory.</li>
+<li>Keep awake on with the lid closed makes a laptop run hot in a bag: turn it off. See <a href="keep-awake.html">Keep awake</a>.</li>
+<li>The animated wallpaper uses the GPU: set the wallpaper back to the static one.</li>
+<li>Check the power mode in Quick Settings; Performance uses more power.</li>
+<li>Check the memory with <code>free -m</code>; zram swap is described in <a href="memory-and-battery.html">Memory, swap and battery</a>.</li>
+</ul>
+<h2 id="the-panel-or-desktop-looks-wrong-after-a-change">The panel or desktop looks wrong after a change</h2>
+<p>Type <code>unstick</code>: it lists what changed and puts back the one you pick (<a href="unstick.html">Unstick</a>).</p>
+<p>The panel is made once for a new user and then belongs to you. A new user account gets the standard layout.</p>
+<h2 id="the-terminal-prints-pry-usr-is-writable">The terminal prints <code>pry: /usr is writable</code></h2>
+<p>The system was opened with <code>pry</code>. It stays that way until the next restart (for <code>loose</code>) or the next update (for <code>hotfix</code>). See <a href="pry.html">pry</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="compared.html">&larr; Compared with other systems</a><a class="next" href="known-problems.html">Known problems</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/troubleshooting.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

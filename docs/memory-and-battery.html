@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Memory, swap and battery - PuzzleOS</title>
+<meta name="description" content="Memory, swap and battery - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="memory-swap-and-battery">Memory, swap and battery</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#how-much-memory-the-desktop-uses">How much memory the desktop uses</a></li><li><a href="#what-was-made-lean">What was made lean</a></li><li><a href="#swap-zram">Swap: zram</a></li><li><a href="#battery">Battery</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page gives the measured memory use of the desktop, explains the compressed swap (zram) that PuzzleOS sets up, and lists what saves battery. There is nothing you have to set up. To make the battery last longer, go to <a href="#battery">Battery</a>.</p>
+<h2 id="how-much-memory-the-desktop-uses">How much memory the desktop uses</h2>
+<p>Measured on one laptop with 7 GB of RAM, right after login with nothing open, read as "used" from <code>free -m</code>:</p>
+<div class="table"><table><thead><tr><th>System</th><th>Idle memory</th></tr></thead><tbody>
+<tr><td>PuzzleOS before the lean settings</td><td>about 1620 MB</td></tr>
+<tr><td>PuzzleOS with them</td><td>1.3 to 1.4 GB (1313 to 1389 MB over several runs)</td></tr>
+<tr><td>openSUSE Tumbleweed KDE live image, same laptop</td><td>1.38 GB</td></tr>
+</tbody></table></div>
+<p>So PuzzleOS Base is not heavier than another plain KDE system. In the PuzzleOS number, the Plasma shell takes about 235 MB and the Quick Settings widget about 6 MB.</p>
+<p>Do not compare these with your own reading unless you also take it right after login without Mission Center or other programs open: every open program adds its own memory, also Mission Center (the program that shows memory use).</p>
+<p>Memory use has not been measured on computers with less than 7 GB. With 1.3 GB at idle, 4 GB is likely workable for light use, but that is a guess, not a test.</p>
+<h2 id="what-was-made-lean">What was made lean</h2>
+<p>The build removed or switched off these (details in <a href="desktop.html#what-was-turned-off-and-how-to-turn-it-on">The desktop</a>):</p>
+<ul>
+<li><code>tuned</code> and <code>tuned-ppd</code> replaced by <code>power-profiles-daemon</code> (about 80 MB less)</li>
+<li><code>xwaylandvideobridge</code> removed (about 39 MB and it kept Xwayland running)</li>
+<li>the Discover update notifier is not started at login</li>
+<li>the on-screen keyboard is off (about 86 MB)</li>
+<li>file search indexes names only (the full index took 215 MB with a big home folder)</li>
+<li>KDE Connect is not started at login (about 15 MB)</li>
+</ul>
+<h2 id="swap-zram">Swap: zram</h2>
+<p>PuzzleOS uses <strong>zram</strong>: swap space that is compressed memory instead of a disk file. Moving rarely used data there frees real memory, and it is much faster than swapping to a disk.</p>
+<p>The settings, from <code>/etc/systemd/zram-generator.conf</code> and <code>/usr/lib/sysctl.d/70-puzzleos-zram.conf</code>:</p>
+<div class="table"><table><thead><tr><th>Setting</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>zram-size</code></td><td><code>min(ram, 8192)</code></td><td>as large as the RAM, at most 8192 MB</td></tr>
+<tr><td><code>compression-algorithm</code></td><td><code>zstd</code></td><td>packs tighter than Fedora's default (lzo-rle)</td></tr>
+<tr><td><code>vm.swappiness</code></td><td><code>180</code></td><td>the kernel moves unused data into zram early, since zram is fast</td></tr>
+<tr><td><code>vm.page-cluster</code></td><td><code>0</code></td><td>reads back one page at a time instead of groups of eight</td></tr>
+</tbody></table></div>
+<p>The usual value of <code>vm.swappiness</code> is 60; 180 is higher on purpose (the range is 0 to 200).</p>
+<p>To look at it, type in a terminal:</p>
+<pre><code>zramctl</code></pre>
+<p>Real output from a laptop with 7 GB of RAM:</p>
+<pre><code>NAME       ALGORITHM DISKSIZE   DATA COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram0 zstd            7G 357.1M 78.4M 81.6M         [SWAP]</code></pre>
+<p>Here 357 MB of data are held in 78 MB of real memory. <code>free -m</code> shows the swap line.</p>
+<p>There is no swap file or swap partition on the disk, so hibernation (suspend to disk) is not set up.</p>
+<h2 id="battery">Battery</h2>
+<p>What helps (the order is not a measurement):</p>
+<ol>
+<li><strong>Power mode.</strong> Choose <strong>Saver</strong> in <a href="quick-settings.html">Quick Settings</a> when you want the battery to last. The mode is set by <code>power-profiles-daemon</code>. <strong>Performance</strong> uses more power.</li>
+<li><strong>Screen brightness.</strong> Usually the largest consumer. The slider is in Quick Settings.</li>
+<li><strong>Keep awake</strong> off. While it is on, the computer neither sleeps nor dims. See <a href="keep-awake.html">Keep awake</a>.</li>
+<li><strong>The wallpaper.</strong> The animated wallpaper is drawn by the GPU. It is off by default, and it pauses while a maximized window covers it. See <a href="look.html">Wallpaper, colours and the terminal</a>.</li>
+<li><strong>Wi-Fi, Bluetooth</strong> off when not needed: tiles in Quick Settings. Airplane mode switches the wireless off.</li>
+</ol>
+<p><strong>Night Light</strong> only makes the picture warmer; it saves no power.</p>
+<p>The Quick Settings battery card shows the percentage and the time left or until full, from the system's estimate.</p>
+<p>Battery life on PuzzleOS was not measured against other systems.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="compared.html">Compared with other systems</a></li>
+<li><a href="troubleshooting.html#the-computer-feels-slow-or-hot">Troubleshooting</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="share.html">&larr; Share a puzzle</a><a class="next" href="how-it-works.html">How the system works</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/memory-and-battery.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>A kernel of your own: reference - PuzzleOS</title>
+<meta name="description" content="A kernel of your own: reference - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="a-kernel-of-your-own-reference">A kernel of your own: reference</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#options-the-system-needs">Options the system needs</a></li><li><a href="#what-is-checked">What is checked</a></li><li><a href="#files-and-names">Files and names</a></li><li><a href="#commands">Commands</a></li></ul></details>
+<p>The options, checks and files of <a href="kernel-by-hand.html">A kernel of your own</a>. That chapter is not tested yet.</p>
+<h2 id="options-the-system-needs">Options the system needs</h2>
+<p>"Seen" says what was found on a running PuzzleOS 45 (kernel 7.3.9): in <code>/usr/lib/modules/*/config</code>, <code>lsmod</code>, <code>findmnt</code> and the files of <code>dracut</code> and <code>ostree</code>. All names without <code>CONFIG_</code>.</p>
+<div class="table"><table><thead><tr><th>Options</th><th>Why</th><th>Seen</th></tr></thead><tbody>
+<tr><td><code>BTRFS_FS</code></td><td>the root, <code>/var</code> and your home are btrfs</td><td><code>findmnt /sysroot</code></td></tr>
+<tr><td><code>EXT4_FS</code></td><td><code>/boot</code></td><td>mounted as ext4</td></tr>
+<tr><td><code>VFAT_FS</code>, <code>FAT_FS</code>, <code>NLS_CODEPAGE_437</code>, <code>NLS_ASCII</code></td><td>the EFI partition and its mount options</td><td><code>codepage=437,iocharset=ascii</code></td></tr>
+<tr><td><code>EFI</code>, <code>EFI_STUB</code>, <code>EFIVAR_FS</code>, <code>EFI_PARTITION</code></td><td>start by UEFI firmware, read its variables, GPT</td><td><code>=y</code></td></tr>
+<tr><td><code>BLK_DEV_DM</code>, <code>DM_CRYPT</code></td><td>the encrypted disk</td><td><code>DM_CRYPT=m</code></td></tr>
+<tr><td><code>CRYPTO_XTS</code>, <code>CRYPTO_AES</code>, <code>CRYPTO_AES_NI_INTEL</code></td><td>the default cipher of LUKS, and its fast version</td><td><code>=y</code></td></tr>
+<tr><td><code>CRYPTO_SHA256</code>, <code>CRYPTO_SHA512</code>, <code>CRYPTO_USER_API_HASH</code>, <code>CRYPTO_USER_API_SKCIPHER</code></td><td><code>cryptsetup</code></td><td><code>=y</code></td></tr>
+<tr><td><code>CRYPTO_ADIANTUM</code></td><td>only if you chose that cipher</td><td><code>=m</code></td></tr>
+<tr><td><code>EROFS_FS</code>, <code>EROFS_FS_XATTR</code>, <code>EROFS_FS_SECURITY</code>, <code>EROFS_FS_POSIX_ACL</code></td><td>the image of the root (<em>composefs</em>) with its labels</td><td><code>erofs</code> loaded</td></tr>
+<tr><td><code>EROFS_FS_BACKED_BY_FILE</code></td><td>that image is mounted from a file, without a loop device</td><td><code>=y</code>, <code>loop</code> not loaded</td></tr>
+<tr><td><code>OVERLAY_FS</code></td><td>the root is an overlay over the image and the object store</td><td><code>overlay composefs</code>, <code>composefs.enabled = yes</code></td></tr>
+<tr><td><code>FS_VERITY</code></td><td>checks file contents; this system does not demand it (<code>yes</code>, not <code>verity</code>)</td><td><code>=y</code>, objects not protected</td></tr>
+<tr><td><code>BLK_DEV_LOOP</code></td><td>not needed for the root; keep it for other tools that mount image files</td><td><code>=m</code></td></tr>
+<tr><td><code>SECURITY</code>, <code>SECURITY_SELINUX</code>, <code>SECURITY_SELINUX_BOOTPARAM</code>, <code>DEFAULT_SECURITY_SELINUX</code>, <code>AUDIT</code></td><td>SELinux</td><td>enforcing labels</td></tr>
+<tr><td><code>BLK_DEV_NVME</code></td><td>NVMe disks</td><td><code>=m</code></td></tr>
+<tr><td><code>SATA_AHCI</code>, <code>ATA</code>, <code>BLK_DEV_SD</code></td><td>SATA disks</td><td><code>=y</code></td></tr>
+<tr><td><code>VIRTIO_BLK</code>, <code>VIRTIO_PCI</code></td><td>the disk of a virtual machine</td><td><code>=y</code></td></tr>
+<tr><td><code>MMC_BLOCK</code></td><td>eMMC disks and card readers</td><td>not looked at</td></tr>
+<tr><td><code>USB_XHCI_HCD</code>, <code>USB_STORAGE</code>, <code>USB_UAS</code></td><td>USB, sticks and disks</td><td><code>=y</code>, <code>=m</code></td></tr>
+<tr><td><code>USB_HID</code>, <code>HID_GENERIC</code>, <code>KEYBOARD_ATKBD</code>, <code>SERIO_I8042</code>, <code>I2C_HID_ACPI</code></td><td>the keyboard that types the passphrase</td><td><code>i2c_hid_acpi</code> loaded</td></tr>
+<tr><td><code>SYSFB_SIMPLEFB</code>, <code>DRM_SIMPLEDRM</code>, your graphics driver</td><td>a picture while the passphrase is asked</td><td><code>=y</code>, <code>amdgpu=m</code></td></tr>
+<tr><td><code>TCG_TPM</code>, <code>TCG_CRB</code>, <code>TCG_TIS</code></td><td>the TPM chip; the initramfs carries its tools</td><td><code>20-atomic-tpm-luks.conf</code></td></tr>
+<tr><td><code>BLK_DEV_INITRD</code>, <code>RD_ZSTD</code></td><td>the initramfs, compressed with zstd</td><td><code>10-compression.conf</code></td></tr>
+<tr><td><code>DEVTMPFS</code>, <code>TMPFS</code>, <code>TMPFS_XATTR</code>, <code>CGROUPS</code>, <code>BPF_SYSCALL</code>, <code>CGROUP_BPF</code>, <code>SECCOMP_FILTER</code></td><td><code>systemd</code></td><td><code>=y</code></td></tr>
+<tr><td><code>NAMESPACES</code>, <code>USER_NS</code>, <code>AUTOFS_FS</code>, <code>FHANDLE</code>, <code>TIMERFD</code>, <code>SIGNALFD</code>, <code>EPOLL</code>, <code>INOTIFY_USER</code>, <code>UNIX</code></td><td><code>systemd</code>, <code>podman</code></td><td><code>=y</code></td></tr>
+<tr><td><code>ZRAM</code>, <code>ZSMALLOC</code>, <code>ZRAM_BACKEND_ZSTD</code></td><td>compressed swap in memory</td><td>swap is <code>/dev/zram0</code></td></tr>
+<tr><td><code>MODULE_SIG</code>, <code>MODULE_SIG_ALL</code></td><td>signed modules</td><td><code>=y</code></td></tr>
+<tr><td><code>SECURITY_LOCKDOWN_LSM</code>, <code>LOCK_DOWN_KERNEL_FORCE_INTEGRITY</code></td><td>lockdown, see below</td><td>Fedora uses its own option</td></tr>
+</tbody></table></div>
+<p>Where Fedora's configuration differs from kernel.org:</p>
+<ul>
+<li><code>LOCK_DOWN_IN_EFI_SECURE_BOOT</code> exists in Fedora's kernel only. <code>olddefconfig</code> drops it without a word.</li>
+<li>Fedora signs modules with <code>MODULE_SIG_KEY_TYPE_MLDSA_87</code>. A version that does not know it picks another kind.</li>
+<li><code>RUST=y</code> is dropped if the build has no Rust compiler. The stages of the chapter install none.</li>
+<li><code>MODULE_COMPRESS_ALL</code> is off in Fedora's file (Fedora compresses when it packages). You may turn it on.</li>
+</ul>
+<h2 id="what-is-checked">What is checked</h2>
+<p>The same checks run in two places:</p>
+<ul>
+<li><code>pzup</code>, on the image it has just built, when that image holds a kernel that is not Fedora's, or more than one. It asks the running computer about Secure Boot, the trusted keys and the disk. A failed check stops the update: nothing is staged. With Fedora's kernel <code>pzup</code> only looks at the folder name.</li>
+<li><code>pzck</code>, from the console stick, on a system made by hand, during an installation.</li>
+</ul>
+<p>On the stick each code also has a page, <code>man pzinstall-CODE</code>. The installed system has no such pages: use this table.</p>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th><th>Judged for</th></tr></thead><tbody>
+<tr><td><code>I0601</code></td><td>The image holds more than one kernel.</td><td>any kernel</td></tr>
+<tr><td><code>I0602</code></td><td>A kernel is without its modules.</td><td>any kernel</td></tr>
+<tr><td><code>I0603</code></td><td>The kernel was built without something this system starts with.</td><td>yours</td></tr>
+<tr><td><code>I0604</code></td><td>The kernel is not signed and Secure Boot is on.</td><td>any kernel</td></tr>
+<tr><td><code>I0605</code></td><td>This computer does not trust the signature of the kernel.</td><td>yours</td></tr>
+<tr><td><code>I0606</code></td><td>Modules of the kernel are not signed and Secure Boot is on.</td><td>yours</td></tr>
+<tr><td><code>I0607</code></td><td>A private signing key is inside the image.</td><td>any kernel</td></tr>
+</tbody></table></div>
+<p>"Yours" means a version name without <code>.fc</code> and a number.</p>
+<p>A certificate that is only waiting to be enrolled (<code>MokNew</code>) counts. <code>pzup</code> then says that you must confirm it at the next start.</p>
+<p>What the checks do not see:</p>
+<ul>
+<li>They do not verify a signature. They look whether there is one, and whether a trusted certificate is inside it.</li>
+<li>They read a sample of the modules, not all of them.</li>
+<li>They do not open the initramfs.</li>
+<li>They look for a key in the finished system, not in the older layers of an image. An encrypted key is only noticed beside the <code>Containerfile</code>.</li>
+<li>A few options only: the disk, the file systems, encryption, SELinux, the initramfs. A kernel without your Wi-Fi driver passes.</li>
+<li><code>pzck</code> needs a disk with exactly one version, so it does not run after updates.</li>
+</ul>
+<h2 id="files-and-names">Files and names</h2>
+<div class="table"><table><thead><tr><th>Name</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>/var/lib/containers/kernel/Containerfile.kernel</code></td><td>how your kernel is built</td></tr>
+<tr><td><code>/var/lib/containers/kernel/config</code></td><td>your configuration</td></tr>
+<tr><td><code>/var/lib/containers/kernel/MOK.pem</code></td><td>the public certificate, for the build</td></tr>
+<tr><td><code>/var/roothome/kernel-key/MOK.key</code></td><td>the private key. Never in an image.</td></tr>
+<tr><td><code>/var/roothome/kernel-key/MOK.der</code></td><td>the certificate in the form <code>mokutil</code> reads</td></tr>
+<tr><td><code>localhost/kernel-tools</code></td><td>the compiler and the source</td></tr>
+<tr><td><code>localhost/own-kernel:VERSION-own1</code></td><td>the finished, signed kernel</td></tr>
+<tr><td><code>/usr/lib/modules/VERSION/</code></td><td>in the system: <code>vmlinuz</code>, <code>initramfs.img</code>, <code>config</code>, the modules</td></tr>
+</tbody></table></div>
+<h2 id="commands">Commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>gpg --locate-keys</code>, <code>--fingerprint</code>, <code>--verify</code></td><td>get a key, show it, check the source</td></tr>
+<tr><td><code>make olddefconfig</code>, <code>localmodconfig</code>, <code>listnewconfig</code>, <code>menuconfig</code></td><td>the configuration</td></tr>
+<tr><td><code>make -j N</code>, <code>modules_install</code>, <code>-s kernelrelease</code></td><td>compile, install modules, print the version</td></tr>
+<tr><td><code>openssl req</code>, <code>openssl x509</code></td><td>make the key, convert the certificate</td></tr>
+<tr><td><code>sbsign</code>, <code>sbverify</code></td><td>sign the kernel, check the signature</td></tr>
+<tr><td><code>depmod -a</code>, <code>dracut</code></td><td>module index, initramfs</td></tr>
+<tr><td><code>mokutil --import</code>, <code>--list-new</code>, <code>--test-key</code>, <code>--delete</code>, <code>--export</code></td><td>the keys the computer trusts</td></tr>
+<tr><td><code>ostree admin pin</code>, <code>bootc rollback</code></td><td>keep a version, start the previous one</td></tr>
+</tbody></table></div>
+<p>A certificate whose <code>extendedKeyUsage</code> is <code>1.3.6.1.4.1.2312.16.1.2</code> is for modules only: the boot loader refuses a kernel signed with it.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-install-manual.html">&larr; Install manual: commands and diagnostics</a><a class="next" href="ref-files.html">Files, settings and where they live</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-kernel-by-hand.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

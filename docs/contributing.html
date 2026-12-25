@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Contributing - PuzzleOS</title>
+<meta name="description" content="Contributing - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="contributing">Contributing</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#reporting-a-problem">Reporting a problem</a></li><li><a href="#sending-a-change">Sending a change</a></li><li><a href="#rules-for-the-code">Rules for the code</a></li><li><a href="#ai-written-code">AI-written code</a></li><li><a href="#licence">Licence</a></li><li><a href="#where-to-read-more">Where to read more</a></li></ul></details>
+<p>This page says how to report a problem, how to send a change, which rules the code follows, how AI-written code is treated here, and under which licence your work is used. Everything is in one public repository: <a href="https://github.com/wasselnl77-hash/puzzleos">https://github.com/wasselnl77-hash/puzzleos</a></p>
+<p>PuzzleOS is a small project, made by one person and an AI. There is no mailing list, no chat and no formal code of conduct yet: issues and pull requests on GitHub are the whole of it. Be kind and be exact.</p>
+<h2 id="reporting-a-problem">Reporting a problem</h2>
+<p>Open an issue: <a href="https://github.com/wasselnl77-hash/puzzleos/issues">https://github.com/wasselnl77-hash/puzzleos/issues</a></p>
+<p>First look at <a href="known-problems.html">Known problems</a> and <a href="troubleshooting.html">Troubleshooting</a>: your problem may be there.</p>
+<p>A good report has:</p>
+<ol>
+<li><strong>What you did</strong>, step by step, so that someone else can do it again.</li>
+<li><strong>What you expected</strong>, and <strong>what happened instead</strong>. A photo of the screen is fine; a copy of the message is better.</li>
+<li><strong>Which version:</strong> the output of
+<pre><code>rpm-ostree status</code></pre>
+<p>(the Version line and the Digest) and which channel you follow. See <a href="ref-versions.html">Versions and channels</a>.</p></li>
+<li><strong>Your computer:</strong> make and model, the graphics (AMD, Intel, NVIDIA), and whether it is a laptop. Many problems depend on hardware, and PuzzleOS has been tried on one laptop only.</li>
+<li><strong>Logs, if you have them:</strong> for a service, <code>journalctl -u NAME</code> or <code>journalctl --user -u NAME</code>; for the installer, <code>/var/log/puzzle-install.log</code> (copy it before you restart; the console ISO forgets it).</li>
+</ol>
+<p>Before you post anything, <strong>remove personal data</strong>: your user name, the computer's name, addresses, serial numbers, passwords, tokens and keys. Look through logs and screenshots. The examples in this handbook use the user <code>anna</code> and the computer <code>puzzlebox</code> for that reason.</p>
+<p>One problem per issue. If you are not sure it is a bug, report it anyway and say so.</p>
+<h3 id="a-security-problem">A security problem</h3>
+<p>There is no separate security address yet. If you find a way to get around the signature check, the read-only system or the privileged parts (Put's helper, pry), open an issue that says only that you found something of that kind, with no details, and wait to be told where to send them. Do not post a working exploit in public.</p>
+<p>If you find that a private key or a password was published, say so at once in the same careful way.</p>
+<h2 id="sending-a-change">Sending a change</h2>
+<ol>
+<li>Fork the repository on GitHub and make a branch.</li>
+<li>Change one thing. A small change that does one job is reviewed quickly.</li>
+<li>Run the tests that apply (see <a href="testing.html">Testing</a>) and the handbook check:
+<pre><code>python3 tests/docs/check-docs.py</code></pre></li>
+<li>Open a pull request. Say what it changes and why, how you tested it, and what you could <strong>not</strong> test. "Not tested on real hardware" is a useful sentence.</li>
+</ol>
+<p>Before you start something big, open an issue and ask. The look of the desktop and the way things work for a beginner are decided by the maintainer: please ask before a change that users will see.</p>
+<p>GitHub builds a pull request and runs the tests (<code>tests.yml</code>). It does not publish anything from a pull request.</p>
+<h2 id="rules-for-the-code">Rules for the code</h2>
+<p>These are what the existing code does. New code does the same.</p>
+<ul>
+<li><strong>Licence header.</strong> New scripts start with <code>SPDX-License-Identifier: Apache-2.0</code> in a comment.</li>
+<li><strong>Languages.</strong> <code>flpkg</code> and small hooks are bash. Put, pry and the installer are Python 3 with only the standard library. Windows are Python with PyQt6 and QML. The Plasma parts are QML. Do not add a dependency for a small job.</li>
+<li><strong>No more privilege than needed.</strong> A tool runs as the user. If part of it must run as root, keep that part small: validate every argument, compile the paths in, clear the environment, and never take a path or a command from the caller. Put's helper and pry are the examples.</li>
+<li><strong>No secret on a command line or in a log.</strong> Passwords go in on standard input. The installer shows how.</li>
+<li><strong>Read-only and reversible.</strong> A tool that changes things says before the step what can be lost and how to undo it. Put never overwrites a file. Anything that deletes asks, and prefers the trash.</li>
+<li><strong>Plain words.</strong> Messages are short sentences that say what happened and what to do. The exception is <code>pry</code>, which is terse on purpose and documents every message.</li>
+<li><strong>Every check can fail.</strong> A test that cannot fail proves nothing. Write the test, then break the code and see it fail. Where there is a negative control (<code>tests/put/negative-control.sh</code> and the others), add a mutation for the new rule.</li>
+<li><strong>Say what is not tested.</strong> In the code comments, in the pull request and in the handbook.</li>
+<li><strong>Shell style.</strong> <code>bash -n</code> passes, <code>just lint</code> (ShellCheck) passes, <code>just format</code> (shfmt) has been run.</li>
+<li><strong>Generated files are not edited by hand.</strong> The manual pages of pry and of the installation by hand are generated. Change the generator or the code list (<code>tools/gen-pry-docs.py</code> and <code>prylib.py</code>, or <code>tools/gen-install-docs.py</code> and <code>icodes.py</code>), run the generator with <code>python3</code>, and commit the result. CI runs both with <code>--check</code>.</li>
+<li><strong>No secrets, no personal data in the repository.</strong> Never commit <code>cosign.key</code>, a token, a password or your own home path. <code>.gitignore</code> helps, it does not replace care.</li>
+<li><strong>The handbook.</strong> Pages follow <code>docs/manual/STYLE.md</code>: true first, plain words, no promises, real output, the risk before the step, 120 characters per line, no em dashes. Anything you describe must be checked against the code or a running system. A new command or option needs an entry on its reference page; <code>tests/docs/check-docs.py</code> fails if it is missing.</li>
+</ul>
+<h2 id="ai-written-code">AI-written code</h2>
+<p>Most of the code of PuzzleOS was written by AI assistants that the maintainer directs. That is normal here and nobody needs to hide it. How it works:</p>
+<ul>
+<li>A person, the maintainer, decides what is built and how it should look and behave.</li>
+<li>AI assistants (mainly Anthropic's Claude) write the code, the tests and the handbook.</li>
+<li>One assistant coordinates the others, reviews their work and the screenshots, and commits and pushes to the main branch. The maintainer has allowed this for this repository.</li>
+<li>The maintainer tries releases on a real laptop and signs them. Only a signed build reaches installed systems, and the signing key and its password stay with the maintainer.</li>
+<li>The maintainer does not read every line. Tests, other assistants that review, and use on a real laptop stand in for that, and they miss things.</li>
+<li>The repository has a file, <code>CLAUDE.md</code>, with notes for the assistant: decisions already made, the state of the work, and what to do next. Read it if you work with an assistant too.</li>
+</ul>
+<p>What this means for you:</p>
+<ul>
+<li>You may send code that an AI helped to write. You are responsible for it as if you had written every line: read it, understand it, run the tests, and say in the pull request that an assistant helped.</li>
+<li>It is reviewed like any other change, and not more or less strictly. "The assistant wrote it" is not an argument for or against.</li>
+<li>Do not paste secrets, tokens, keys or other people's personal data into an assistant.</li>
+<li>An assistant tends to describe things as done that are not. The rule of the handbook applies: say what was tested, and what was not.</li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>PuzzleOS's own files are under the Apache License 2.0 (<code>LICENSE</code>, <code>NOTICE</code>). If you send a change, you offer it under the same licence (section 5 of the licence says so, unless you state otherwise). Do not send code that you may not license that way, such as code copied from a project with an incompatible licence.</p>
+<p>The software inside the image (Fedora, KDE and the rest) keeps its own licences.</p>
+<h2 id="where-to-read-more">Where to read more</h2>
+<ul>
+<li><a href="repo-tour.html">A tour of the repository</a>: where things are.</li>
+<li><a href="build.html">Building the image and the ISOs</a>: how to build.</li>
+<li><a href="testing.html">Testing</a>: the tests.</li>
+<li><a href="make-your-own.html">Make your own version</a>: if you want your own changes to stay yours.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="make-your-own.html">&larr; Make your own version</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/contributing.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

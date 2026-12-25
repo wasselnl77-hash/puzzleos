@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Backups - PuzzleOS</title>
+<meta name="description" content="Backups - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="backups">Backups</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-protects-what">What protects what</a></li><li><a href="#what-to-copy">What to copy</a></li><li><a href="#a-copy-with-rsync">A copy with rsync</a></li><li><a href="#encrypting-the-copy">Encrypting the copy</a></li><li><a href="#other-tools">Other tools</a></li><li><a href="#how-often">How often</a></li><li><a href="#restoring">Restoring</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page says what PuzzleOS protects and what it does not, what to copy, and how to make a copy with the tools that are on the system. PuzzleOS has no backup program of its own.</p>
+<div class="warn"><p><strong>Careful:</strong> A rollback protects the system, not your files. Put protects against deleting or overwriting a file, not against a broken disk, theft or a mistake in the disk setup. Only a copy on <strong>another disk</strong> covers those.</p></div>
+<h2 id="what-protects-what">What protects what</h2>
+<div class="table"><table><thead><tr><th>Event</th><th>System rollback</th><th>Put</th><th>Copy on another disk</th></tr></thead><tbody>
+<tr><td>a bad system update</td><td>yes</td><td>no need</td><td>no need</td></tr>
+<tr><td>you delete or overwrite a file</td><td>no</td><td>yes, while a snapshot holds it</td><td>yes</td></tr>
+<tr><td>you reinstall and erase the disk</td><td>no</td><td>no</td><td>yes</td></tr>
+<tr><td>the disk fails</td><td>no</td><td>no</td><td>yes</td></tr>
+<tr><td>the computer is stolen or burns</td><td>no</td><td>no</td><td>yes, if the copy is elsewhere</td></tr>
+</tbody></table></div>
+<p>See <a href="updates.html">Updates and going back</a> and <a href="put.html">Getting files back with Put</a>.</p>
+<h2 id="what-to-copy">What to copy</h2>
+<p>Everything that you made lives under your home folder (<code>/var/home/anna</code>, shown as <code>~</code>).</p>
+<div class="table"><table><thead><tr><th>Where</th><th>What</th><th>Copy it?</th></tr></thead><tbody>
+<tr><td><code>~/Documents</code>, <code>~/Pictures</code>, <code>~/Music</code> and so on</td><td>your files</td><td>yes</td></tr>
+<tr><td><code>~/.config</code>, <code>~/.local/share</code></td><td>settings and data of programs</td><td>yes, mostly</td></tr>
+<tr><td><code>~/.var/app/APP-ID</code></td><td>data of Flatpak apps (browser profiles, chat history)</td><td>yes</td></tr>
+<tr><td><code>~/.ssh</code>, <code>~/.gnupg</code></td><td>keys. Keep these copies private.</td><td>yes, encrypted</td></tr>
+<tr><td><code>~/.local/share/containers</code></td><td>the containers behind <code>flpkg</code> and Distrobox</td><td>no, they are big and can be made again</td></tr>
+<tr><td><code>~/.cache</code></td><td>temporary files</td><td>no</td></tr>
+</tbody></table></div>
+<p>The list of Flatpak apps can be saved with <code>flatpak list --app --columns=application</code> and installed again later. The system itself and the programs in the image do not need a backup: they come back with the install.</p>
+<h2 id="a-copy-with-rsync">A copy with rsync</h2>
+<p><code>rsync</code> is a copy program that is part of the system. You need an external disk formatted with a Linux file system (ext4 or btrfs), because FAT and exFAT, which most disks come with, cannot keep file permissions.</p>
+<div class="warn"><p><strong>Careful:</strong> Formatting a disk erases everything on it, and Windows cannot read ext4 or btrfs. To format one, use <strong>KDE Partition Manager</strong> and check twice that you chose the external disk.</p></div>
+<ol>
+<li>Plug in the disk and click it in the left column of Dolphin. It now appears under <code>/run/media/anna/NAME</code>, where NAME is the disk's name. Below, the name is <code>BACKUP</code>; use yours.</li>
+<li>Open a terminal and type this as one line:
+<pre><code>rsync -a --info=progress2 --exclude=.cache --exclude=.local/share/containers ~/ /run/media/anna/BACKUP/anna-home/</code></pre></li>
+<li>A line shows how much is copied. When the prompt comes back with no error above it, the copy is done. Then eject the disk in Dolphin before you unplug it.</li>
+</ol>
+<p>If you get <code>No such file or directory</code>, the disk is not mounted or its name is different: look in <code>/run/media/anna/</code>, and put the path in quotes if the name has spaces. If you get <code>No space left on device</code>, the disk is too small and the copy is not complete. A <code>Permission denied</code> line means that this one file or folder was not copied.</p>
+<p>The trailing slash on <code>~/</code> matters: it copies the contents of the folder. Running the same command again copies only what changed. The command does not delete anything on the disk (there is no <code>--delete</code>).</p>
+<p>For a copy that does not change while it runs, copy from a Put snapshot instead of from the live folder. The newest one is listed by <code>put list</code>. Take a fresh one with <code>put snap "backup"</code>, then use <code>/var/home/.put/N/anna/</code> as the source, where N is its number. This is the same data in a frozen state. It was not tested end to end.</p>
+<h2 id="encrypting-the-copy">Encrypting the copy</h2>
+<p>An external disk is not encrypted unless you encrypt it. If the disk can be lost, set up encryption on it before the first copy: KDE Partition Manager can format a disk with LUKS (Linux disk encryption). This erases the disk. A lost encrypted disk shows nothing without its passphrase, and neither can you if you forget it.</p>
+<h2 id="other-tools">Other tools</h2>
+<p>Backup programs with a graphical interface are available from Flathub (search for them in Discover). PuzzleOS does not test or recommend one. Look for one that can keep several versions and can encrypt.</p>
+<h2 id="how-often">How often</h2>
+<p>There is no schedule on PuzzleOS for external copies. A reminder in your calendar is enough: for a laptop used every day, once a week.</p>
+<h2 id="restoring">Restoring</h2>
+<ol>
+<li>Install PuzzleOS (<a href="install.html">Install PuzzleOS, screen by screen</a>). Use the same user name, so file ownership fits.</li>
+<li>Plug in the disk and copy the folder back:
+<pre><code>rsync -a --info=progress2 /run/media/anna/BACKUP/anna-home/ ~/</code></pre>
+<p>A file with the same name in your home folder is replaced by the one from the disk. Then log out and in again.</p></li>
+<li>Reinstall your Flatpak apps (<code>flpkg install NAME</code> or Discover). Their data returns with <code>~/.var/app</code>.</li>
+</ol>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="put.html">Getting files back with Put</a></li>
+<li><a href="memory-and-battery.html">Memory, swap and battery</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="spare-piece.html">&larr; The spare piece</a><a class="next" href="keep-awake.html">Keep awake</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/backups.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

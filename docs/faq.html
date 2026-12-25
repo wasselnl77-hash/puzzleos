@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Questions and answers - PuzzleOS</title>
+<meta name="description" content="Questions and answers - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="questions-and-answers">Questions and answers</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#basics">Basics</a></li><li><a href="#installing">Installing</a></li><li><a href="#software">Software</a></li><li><a href="#updates-and-safety">Updates and safety</a></li><li><a href="#files">Files</a></li><li><a href="#desktop">Desktop</a></li><li><a href="#help">Help</a></li></ul></details>
+<p>Short answers, each with a link to the page that explains it.</p>
+<h2 id="basics">Basics</h2>
+<p><strong>Is PuzzleOS ready for daily use?</strong> It is a pre-release. One laptop has used it every day. Keep backups. See <a href="what-is-puzzleos.html">What PuzzleOS is</a>.</p>
+<p><strong>Is it Fedora?</strong> It is built on Fedora's KDE atomic desktop (a system that is updated as one whole image) through the Universal Blue project, with PuzzleOS additions. <code>/etc/os-release</code> says PuzzleOS and keeps <code>ID=fedora</code>. See <a href="how-it-works.html">How the system works</a>.</p>
+<p><strong>What does it cost, and who makes it?</strong> It is free (Apache License 2.0) and made by one maintainer. There is no paid support.</p>
+<p><strong>How much disk and memory do I need?</strong> At least 24 GB of disk. Idle memory was 1.3 to 1.4 GB; plan with 4 GB of memory or more. It started in a virtual machine with 2.4 GB, but nobody has used it on a real computer with less than 7 GB yet. See <a href="before-you-install.html">Before you install</a>.</p>
+<p><strong>Does it run on BIOS computers, ARM computers or 32-bit?</strong> No. It needs a 64-bit Intel or AMD computer that starts with UEFI. See <a href="before-you-install.html">Before you install</a>.</p>
+<p><strong>Will my Windows programs run?</strong> Not directly: a <code>.exe</code> installer does not work. Look for a Linux version or a similar app in Discover. Some Windows games run through Steam (not tested here, see <a href="gaming.html">Games</a>).</p>
+<p><strong>Does it have a web browser?</strong> Yes, Firefox. It is downloaded at the first start with a network. See <a href="first-hour.html">Your first hour</a>.</p>
+<h2 id="installing">Installing</h2>
+<p><strong>Can I install next to Windows or Linux?</strong> No. The installer erases the whole disk you choose. See <a href="install.html">Install PuzzleOS, screen by screen</a>.</p>
+<p><strong>Can I try it without installing?</strong> Not with the download from the releases page: that ISO only installs. The source code can also build a "live" ISO that runs from the stick (the README describes it), but it is a test tool and this handbook does not cover it.</p>
+<p><strong>How long does the install take?</strong> About 15 minutes in a virtual machine. The installer says 15 to 40 minutes, most of it for the download of about 3.5 GB.</p>
+<p><strong>Can I install without internet?</strong> No. The system is downloaded during the install.</p>
+<p><strong>Does it work with Secure Boot?</strong> Yes, tested on one HP laptop and in a virtual machine. NVIDIA with Secure Boot is untested. See <a href="security.html#secure-boot">Security, signatures and who you trust</a>.</p>
+<p><strong>Why is my disk missing in the installer?</strong> See <a href="troubleshooting.html#the-installer-shows-no-disk">Troubleshooting</a>.</p>
+<p><strong>Can I use a password with ä or ß in the installer?</strong> No: the installer's text fields take plain ASCII only. Choose a password without such characters.</p>
+<h2 id="software">Software</h2>
+<p><strong>How do I install a program?</strong> Open Discover, search and press Install. Or type <code>flpkg install NAME</code> in a terminal. See <a href="installing-software.html">Installing software</a>.</p>
+<p><strong>Why does <code>sudo dnf install</code> fail?</strong> The system is read-only on purpose. See <a href="installing-software.html#why-not-dnf-install">Installing software</a>.</p>
+<p><strong>Can I install a <code>.rpm</code>, <code>.deb</code> or AppImage?</strong> Not the classic way: a downloaded <code>.rpm</code> or <code>.deb</code> file cannot simply be opened and installed. Look for the same program in Discover, or install it by name with <code>flpkg install --from=apt NAME</code> or <code>--from=dnf NAME</code>. An AppImage is a single file that you can make executable and run from your home folder; AppImages were not tested here.</p>
+<p><strong>Where is Steam?</strong> Install it as a Flatpak. See <a href="gaming.html">Games</a>.</p>
+<p><strong>Can I use Docker?</strong> Podman is installed; Docker is not. See <a href="development.html">Programming on PuzzleOS</a>.</p>
+<p><strong>Can I change system files?</strong> Settings in <code>/etc</code>, yes, with <code>sudo</code>. The programs of the system are read-only; changing them takes <code>pry</code>, which is made hard on purpose. See <a href="pry.html">pry</a>.</p>
+<h2 id="updates-and-safety">Updates and safety</h2>
+<p><strong>When do updates happen?</strong> They download daily around 04:00 and start at the next restart. See <a href="updates.html">Updates and going back</a>.</p>
+<p><strong>How do I go back after a bad update?</strong> In a terminal, type <code>sudo bootc rollback</code>, then restart. See <a href="updates.html#going-back">Updates and going back</a>.</p>
+<p><strong>Are updates signed?</strong> Yes. An installed system takes a new <code>latest</code> version only if it carries the maintainer's signature. See <a href="security.html">Security, signatures and who you trust</a>.</p>
+<p><strong>Does it send data about me?</strong> PuzzleOS adds no telemetry. See <a href="privacy.html">What talks to the internet</a>.</p>
+<p><strong>Does a rollback bring back deleted files?</strong> No. Use Put for files. See <a href="put.html">Getting files back with Put</a>.</p>
+<h2 id="files">Files</h2>
+<p><strong>I deleted a file. Can I get it back?</strong> Probably, if it existed for an hour or more: open Put. See <a href="put.html">Getting files back with Put</a>.</p>
+<p><strong>Is Put a backup?</strong> No. It is on the same disk. See <a href="backups.html">Backups</a>.</p>
+<p><strong>Why did the free space not grow when I deleted big files?</strong> Put's snapshots still hold them: the automatic ones for up to four weeks, manual and pinned ones longer. See <a href="put.html#what-it-costs-on-disk">Getting files back with Put</a>.</p>
+<h2 id="desktop">Desktop</h2>
+<p><strong>Where is the taskbar? Can I move the panel?</strong> It is on the left. Right-click an empty part of it and choose <strong>Show Panel Configuration</strong>. See <a href="desktop.html">The desktop</a>.</p>
+<p><strong>How do I change the volume or Wi-Fi?</strong> Click the arrow at the top of the panel. See <a href="quick-settings.html">Quick Settings</a>.</p>
+<p><strong>How do I stop the laptop from sleeping?</strong> Keep awake. See <a href="keep-awake.html">Keep awake</a>.</p>
+<p><strong>Can I change the accent colour?</strong> The default is <code>#9a4fcf</code>. Changing it was not tested. See <a href="look.html">Wallpaper, colours and the terminal</a>.</p>
+<p><strong>Where is the on-screen keyboard, or file content search?</strong> They are off by default and can be turned on. See <a href="desktop.html#what-was-turned-off-and-how-to-turn-it-on">The desktop</a>.</p>
+<p><strong>Which keyboard shortcuts does the terminal have?</strong> kitty's defaults. See <a href="look.html#the-terminal-kitty">Wallpaper, colours and the terminal</a>.</p>
+<h2 id="help">Help</h2>
+<p><strong>Where do I report a problem?</strong> <a href="https://github.com/wasselnl77-hash/puzzleos/issues">https://github.com/wasselnl77-hash/puzzleos/issues</a>. See also <a href="troubleshooting.html">Troubleshooting</a> and <a href="known-problems.html">Known problems</a>.</p>
+<p><strong>Where are the exact commands and files?</strong> In the reference pages, starting with <a href="ref-flpkg.html">flpkg</a>, and the <a href="glossary.html">Glossary</a> for words.</p>
+<p><strong>How do I help?</strong> See <a href="contributing.html">Contributing</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="known-problems.html">&larr; Known problems</a><a class="next" href="ref-flpkg.html">flpkg</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/faq.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

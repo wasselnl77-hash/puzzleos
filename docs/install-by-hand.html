@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install by hand - PuzzleOS</title>
+<meta name="description" content="Install by hand - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-by-hand">Install by hand</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#1-network">1. Network</a></li><li><a href="#2-the-disk">2. The disk</a></li><li><a href="#3-the-recipe">3. The recipe</a></li><li><a href="#4-build">4. Build</a></li><li><a href="#5-write-it-to-the-disk">5. Write it to the disk</a></li><li><a href="#6-finish-the-system-from-inside">6. Finish the system from inside</a></li><li><a href="#7-the-last-steps">7. The last steps</a></li><li><a href="#8-check-and-seal">8. Check and seal</a></li><li><a href="#what-was-tested">What was tested</a></li></ul></details>
+<p>This page installs PuzzleOS the way Arch and Gentoo are installed: with the ordinary Linux tools and a few commands of our own, one step at a time. Nothing is done for you and the last steps are hard on purpose. If you want a finished desktop in a few questions, use <a href="install.html">the guided installer</a> instead.</p>
+<div class="warn"><p><strong>Careful:</strong> These commands are on the console ISO since version 0.5; older ones do not have them. The test behind this page used an older console image with the new programs copied into it, see <a href="testing.html#the-virtual-machine-run">Testing</a>. It has not been tried on a real computer.</p></div>
+<div class="warn"><p><strong>Careful:</strong> These steps erase the disk you choose. <code>fdisk</code> and <code>mkfs</code> do not ask twice. Check the name with <code>lsdk</code> and think before you press Enter.</p></div>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The console stick, started in UEFI mode, and a network connection (cable or Wi-Fi). The system is downloaded.</li>
+<li>A disk of at least 40 GB. The build needs about 19 GB free and the system about 7 GB (the figures <code>pzmk</code> printed for the tiny desktop). <code>pzmk</code> checks the free space and refuses before it builds anything.</li>
+<li>At least 2 GB of memory. The build itself runs on the disk, not in memory.</li>
+<li>Time. The test install of this page took about two hours on a 6 MB/s line, nearly all of it downloading.</li>
+</ul>
+<p>You are root on the console and no password is asked. Every diagnostic that these commands print has a page: <code>man pzinstall-I0217</code> for <code>error[I0217]</code>, and the same text in <code>/usr/share/doc/puzzle/</code>. The list is in <a href="ref-install-by-hand.html#the-diagnostics">the reference</a>.</p>
+<h2 id="1-network">1. Network</h2>
+<p>A cable needs no steps. For Wi-Fi:</p>
+<pre><code>wlctl dev
+wlctl scan wlan0
+wlctl ls wlan0
+wlctl assoc wlan0 MyWifi</code></pre>
+<p><code>assoc</code> asks for the passphrase and does not show it. Then check:</p>
+<pre><code>ping -c 3 ghcr.io</code></pre>
+<p>Wi-Fi was not tested: the test machine had a cable only. The <code>wlctl</code> commands are a thin layer over NetworkManager and are checked with a fake <code>nmcli</code> only.</p>
+<h2 id="2-the-disk">2. The disk</h2>
+<p><code>lsdk</code> lists the disks and says why it would not offer one (the stick, a mounted disk).</p>
+<pre><code>lsdk</code></pre>
+<p>Make three partitions with <code>fdisk</code>: an EFI system partition of 600 MiB (type <code>EFI System</code>), a 2 GiB partition for <code>/boot</code>, and the rest for the root. Press <code>g</code> for a new GPT, then <code>n</code> three times, <code>t</code> once to set the type of the first one, and <code>w</code> to write.</p>
+<pre><code>fdisk /dev/vda</code></pre>
+<p>Encryption is optional. If you want it, encrypt the third partition and open it. The name <code>root</code> is yours to choose. The prompt for the passphrase at every start reads a US keyboard, whatever layout you set later in step 6.</p>
+<pre><code>cryptsetup luksFormat /dev/vda3
+cryptsetup open /dev/vda3 root</code></pre>
+<p>Make the file systems. Use <code>/dev/vda3</code> instead of <code>/dev/mapper/root</code> if you did not encrypt.</p>
+<pre><code>mkfs.fat -F32 /dev/vda1
+mkfs.ext4 /dev/vda2
+mkfs.btrfs /dev/mapper/root</code></pre>
+<p>The root must be btrfs and <code>/boot</code> must be ext4. <code>pzdd</code> refuses anything else (<code>I0121</code>, <code>I0122</code>, <code>I0123</code>). ext4 or xfs as the root are not offered: Put needs btrfs, and nobody has installed and booted the others.</p>
+<p>Make two subvolumes, <code>root</code> for the system and <code>scratch</code> for the build:</p>
+<pre><code>mount /dev/mapper/root /mnt
+btrfs subvolume create /mnt/root /mnt/scratch
+umount /mnt</code></pre>
+<p>Mount everything. The order matters.</p>
+<pre><code>mount -o subvol=root,compress=zstd:1 /dev/mapper/root /mnt
+mount --mkdir /dev/vda2 /mnt/boot
+mount --mkdir /dev/vda1 /mnt/boot/efi
+mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/containers</code></pre>
+<p>The last line matters most. The console runs from memory. <code>pzmk</code> builds the system in <code>/var/lib/containers</code>, and several gigabytes would fill the memory. With this mount the build lands on your disk. <code>pzmk</code> refuses to start if <code>/var/lib/containers</code> is not a disk (<code>I0118</code>).</p>
+<p>If you want Put, make a third subvolume <code>home</code> in the same way and write its line into the new system's <code>fstab</code> in step 6. Without it Put cannot work, and <code>pzck</code> says so (<code>I0360</code>) if <code>put</code> is in your recipe.</p>
+<h2 id="3-the-recipe">3. The recipe</h2>
+<pre><code>pzinit</code></pre>
+<p><code>pzinit</code> asks for a desktop, a shell and extra pieces, and shows only pieces that exist. The first choice is the recommended one. <code>pzls</code> lists the pieces with the memory each desktop used in our tests, <code>pzcat tiny</code> shows what a piece contains, <code>pzadd</code> and <code>pzrm</code> change the recipe, <code>pzdump</code> shows what it leads to. The details are in <a href="pieces.html">Pieces</a> and <a href="ref-pieces.html">the pieces reference</a>.</p>
+<h2 id="4-build">4. Build</h2>
+<pre><code>pzmk</code></pre>
+<p><code>pzmk</code> shows the plan, asks, downloads the base images (signature checked) and builds the system into the image storage on your disk. It takes the longest. It prints what it checked at the end. Nothing is written to the target yet.</p>
+<h2 id="5-write-it-to-the-disk">5. Write it to the disk</h2>
+<pre><code>pzdd /mnt</code></pre>
+<p><code>pzdd</code> checks the mounts, then installs the image you built with <code>bootc install to-filesystem</code>, the same tool that <code>puzzle install base</code> uses. It puts the boot loader only on the partition mounted at <code>/mnt/boot/efi</code>, which must be empty (<code>I0125</code>), and adds a firmware start entry named PuzzleOS; no other entry is removed. It then writes your recipe and the build state into the new system, adds the fstab line for <code>/var/lib/containers</code> (and the crypttab line if the disk is encrypted), and turns every service off except those a system cannot start or be logged in to without. The network is off too.</p>
+<p>The new system does not boot yet: <code>pzdd</code> leaves out the kernel arguments only you know.</p>
+<h2 id="6-finish-the-system-from-inside">6. Finish the system from inside</h2>
+<pre><code>pzroot /mnt</code></pre>
+<p>You are in the new system now, as root. Everything you change here is in the new system. <code>exit</code> leaves it, and <code>pzroot</code> then sets the security labels of what you changed.</p>
+<p>Make a user. A new user has no administrator rights:</p>
+<pre><code>useradd -m anna
+passwd anna
+usermod -aG wheel anna
+visudo</code></pre>
+<p><code>visudo</code> only shows you the rules (the line for the group <code>wheel</code> is already active). Without a member of <code>wheel</code> with a password, or a root password, nobody can administer the system and <code>pzck</code> says so (<code>I0331</code>).</p>
+<p>Turn on what you want. All services are off after <code>pzdd</code>. For the tiny desktop that is the login screen and the network:</p>
+<pre><code>systemctl enable greetd NetworkManager</code></pre>
+<p>If you skip the second one the system starts without a network. Nothing warns you.</p>
+<p>Language, keyboard and time zone. The defaults are English, a US keyboard and UTC:</p>
+<pre><code>systemd-firstboot --force --locale=en_US.UTF-8 --keymap=us --timezone=UTC
+exit</code></pre>
+<h2 id="7-the-last-steps">7. The last steps</h2>
+<p>These three are done outside <code>pzroot</code>.</p>
+<p><strong>The key.</strong> <code>pzkey</code> wants the fingerprint of the PuzzleOS signing key from a place that is not this stick and not the image. The web site does not print it. The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key, and the key is the file <code>system_files/etc/pki/containers/puzzleos.pub</code> in the source repository. Work it out on another computer, then type it:</p>
+<pre><code>pzkey -f</code></pre>
+<p>It compares what you typed with the key that the new system's signature policy demands. If they differ, stop: the image is not the one you meant (<code>I0104</code>).</p>
+<p><strong>The kernel command line.</strong> <code>pzdd</code> could not know how your disk is laid out, so you tell the new system. You need the UUID of the root file system from <code>blkid</code>, and for an encrypted disk the UUID of the encrypted partition.</p>
+<pre><code>blkid /dev/mapper/root /dev/vda3
+pzarg "root=UUID=ROOT-UUID rw rootflags=subvol=root,compress=zstd:1 rd.luks.uuid=LUKS-UUID"</code></pre>
+<p>Leave <code>rd.luks.uuid</code> out if the disk is not encrypted. <code>pzarg</code> checks the line against the real disk and refuses a line that does not lead to the root (<code>I0217</code>). It replaces the arguments of the same name in the <code>options</code> line of the boot entry that ostree wrote, and ostree copies that line into every later deployment. Without <code>rootflags</code> the system starts at the top of the disk instead of in the subvolume <code>root</code> and stops in an emergency shell.</p>
+<p><strong>The firmware entry.</strong> <code>pzdd</code> has already added one, named PuzzleOS. Look at it:</p>
+<pre><code>efibootmgr -v</code></pre>
+<p>If the list has no entry that starts <code>\EFI\fedora\shimx64.efi</code> on your first partition (a firmware that refused or forgets it, a disk moved to another machine), write it yourself:</p>
+<pre><code>efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'</code></pre>
+<p>A boot entry file that you write by hand into <code>/boot/loader/entries</code> does not work: <code>/boot</code> is read-only on a running system, and in our test ostree counted such a file as a second deployment of the same system. The kernel arguments and the firmware entry are what you can write.</p>
+<h2 id="8-check-and-seal">8. Check and seal</h2>
+<pre><code>pzck</code></pre>
+<p><code>pzck</code> runs every check and lists every failed diagnostic, not only the first. Fix them and run it again. When it prints <code>pzck: 0 diagnostics</code>, you have 5 minutes:</p>
+<pre><code>pzseal</code></pre>
+<p><code>pzseal</code> refuses after 5 minutes (<code>I0490</code>) and refuses if anything it checked has changed since (<code>I0492</code>). It writes a seal into the new system, releases the disk (it unmounts everything and closes the encrypted device), and prints one last line:</p>
+<pre><code>gg.</code></pre>
+<p>Now <code>reboot</code> and remove the stick. The disk passphrase is asked first if you encrypted it.</p>
+<h2 id="what-was-tested">What was tested</h2>
+<p>See <a href="testing.html#the-virtual-machine-run">Testing</a> for what ran and what did not.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="install.html">&larr; Install PuzzleOS, screen by screen</a><a class="next" href="install-manual.html">Install manual: nothing is done for you</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/install-by-hand.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

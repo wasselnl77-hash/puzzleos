@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install by hand: reference - PuzzleOS</title>
+<meta name="description" content="Install by hand: reference - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-by-hand-reference">Install by hand: reference</h1>
+<p>The commands of <a href="install-by-hand.html">Install by hand</a>, their arguments, their exit codes, the files they use and every diagnostic. They exist on the console stick only, since version 0.5. The tools <code>pzinit</code>, <code>pzls</code>, <code>pzcat</code>, <code>pzadd</code>, <code>pzrm</code>, <code>pzdump</code> and <code>pzmk</code> are the ones described in <a href="ref-pieces.html">the pieces reference</a>; this page says what is different on the stick.</p>
+<h2 id="commands">Commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th><th>Root</th></tr></thead><tbody>
+<tr><td><code>puzzle install</code></td><td>Prints the steps in order and does nothing else.</td><td>no</td></tr>
+<tr><td><code>lsdk</code></td><td>Lists the disks. Says why a disk would not be offered by the guided installer (the stick, mounted).</td><td>no</td></tr>
+<tr><td><code>wlctl dev</code></td><td>Lists Wi-Fi devices.</td><td>no</td></tr>
+<tr><td><code>wlctl scan DEVICE</code></td><td>Asks the card to scan.</td><td>yes</td></tr>
+<tr><td><code>wlctl ls DEVICE</code></td><td>Lists the networks found, strongest first.</td><td>no</td></tr>
+<tr><td><code>wlctl assoc DEVICE SSID</code></td><td>Asks for the passphrase and connects. A wrong passphrase leaves nothing behind.</td><td>yes</td></tr>
+<tr><td><code>pzmk</code></td><td>Builds the image. On the stick it refuses unless <code>/var/lib/containers</code> is a disk mount (<code>I0118</code>).</td><td>yes</td></tr>
+<tr><td><code>pzdd TARGET</code></td><td>Writes the built image to the mounted target and prepares the new system.</td><td>yes</td></tr>
+<tr><td><code>pzroot TARGET [COMMAND ...]</code></td><td>Enters the new system with <code>chroot</code> and the usual mounts. Without a command: a login shell.</td><td>yes</td></tr>
+<tr><td><code>pzkey -f [FINGERPRINT]</code></td><td>Compares a typed fingerprint with the signing key of the new system.</td><td>yes</td></tr>
+<tr><td><code>pzarg "ARGUMENT ..."</code></td><td>Sets kernel arguments of the new system after checking them against the disk.</td><td>yes</td></tr>
+<tr><td><code>pzck [TARGET]</code></td><td>Checks everything and lists every failed diagnostic.</td><td>yes</td></tr>
+<tr><td><code>pzseal</code></td><td>Seals the new system and releases the disk.</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Every command exits with 0 on success and 1 on a diagnostic. <code>pzroot</code> exits with the status of the command it ran. <code>pzck</code> uses <code>/mnt</code> unless you give a <code>TARGET</code>. <code>pzkey</code> and <code>pzarg</code> always work on <code>/mnt</code>. <code>pzseal</code> uses the target of the last passing <code>pzck</code>.</p>
+<h3 id="pzdd">pzdd</h3>
+<p>Checks, in this order: root user, <code>TARGET</code> is a mount point, it is btrfs, <code>TARGET/boot</code> is ext4, <code>TARGET/boot/efi</code> is vfat, <code>/var/lib/containers</code> is a mount of a disk file system on the same file system as the target, the target holds nothing but the mount points, <code>pzmk</code> built and checked an image, the recipe is the one it was built from, the stick was started with UEFI (<code>I0126</code>), the EFI partition holds no files and can be identified (<code>I0125</code>). Only then it runs:</p>
+<pre><code>podman run --rm --privileged --pid=host --net=host --security-opt label=disable -v /dev:/dev
+  -v /var/lib/containers:/var/lib/containers -v TARGET:/target localhost/puzzleos-custom:current
+  bootc install to-filesystem --target-transport containers-storage
+  --target-imgref localhost/puzzleos-custom:current --enforce-container-sigpolicy --skip-finalize
+  --root-mount-spec UUID=... --bootloader none --karg systemd.gpt_auto=0 /target</code></pre>
+<p>and then, in the same kind of container, <code>bootupctl backend install --write-uuid /target</code>, which writes the boot loader to the mounted EFI partition only. <code>systemd.gpt_auto=0</code> keeps systemd from using the swap or <code>/home</code> of another Linux on the same disk; swap of your own belongs into <code>/etc/fstab</code>.</p>
+<p>Afterwards it writes into the new system: <code>/etc/puzzle/recipe</code>, <code>/var/lib/puzzle/state.json</code> (the build state with a <code>switched</code> entry, so that <code>pzup</code> works) and <code>/var/lib/puzzle/build/</code>, a line in <code>/etc/fstab</code> for the build storage, a line in <code>/etc/crypttab</code> if the root is encrypted. It turns off every enabled service except units whose names begin with <code>systemd-</code>, <code>dbus</code>, <code>getty</code>, <code>autovt</code>, <code>console-getty</code>, <code>serial-getty</code>, <code>ostree-</code>, <code>plymouth</code>, <code>auditd</code>, <code>selinux-</code>; units that the image enables by a link below <code>/usr</code> are masked. It sets the security labels (<code>setfiles</code> with the policy of the new system) on <code>/etc</code>, <code>/var/lib/puzzle</code> and <code>/var/lib/containers</code>. If there is another EFI partition, <code>/boot/efi</code> is added to the new system's fstab and the boot loader is updated only while it is mounted. Last, <code>efibootmgr --create</code> adds the firmware entry PuzzleOS; if the firmware refuses it, <code>pzdd</code> says so and finishes all the same. The log is <code>/var/log/puzzle-install.log</code>.</p>
+<h3 id="pzroot">pzroot</h3>
+<p>Mounts, in this order, below the deployment directory: <code>/var</code> (the state of the system), <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, a fresh <code>/run</code>, <code>/boot</code> (with the EFI partition). Then <code>chroot</code>. At the end it unmounts them in reverse order, also after an error, and sets the labels of <code>/etc</code> and <code>/var/home</code>. The network of the stick is not available inside.</p>
+<h3 id="pzkey">pzkey</h3>
+<p>The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key. Spaces and colons in what you type are ignored. The key is the file that <code>transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"]</code> of the new system's <code>/etc/containers/policy.json</code> names. It must also be the key that the console itself carries (<code>I0106</code>). The pass is recorded in <code>/run/puzzle/key.json</code> and is part of what <code>pzseal</code> checks.</p>
+<h3 id="pzck-and-pzseal">pzck and pzseal</h3>
+<p><code>pzck</code> checks: the key (<code>I0104</code>), the kernel arguments of the boot entry that ostree wrote (<code>I0217</code>), the entry and the files it names (<code>I0223</code>), the firmware entry (<code>I0226</code>), who can administer (<code>I0331</code>), who can log in (<code>I0332</code>), the UUIDs in <code>fstab</code> (<code>I0351</code>), <code>/var/home</code> for Put (<code>I0360</code>), the recipe (<code>I0151</code>). A pass is written to <code>/run/puzzle/ck.json</code> with the boot time and a SHA-256 over the files named in <code>pzinstall-I0492</code>.</p>
+<p><code>pzseal</code> needs that file, not older than 300 seconds of boot time, and the same hash now. It writes <code>/etc/puzzle/sealed</code> into the new system, runs <code>sync</code>, unmounts the target and <code>/var/lib/containers</code>, closes the encrypted device and prints <code>gg.</code> as the last line. If anything fails it prints a diagnostic and no <code>gg.</code></p>
+<h2 id="files">Files</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What</th></tr></thead><tbody>
+<tr><td><code>/etc/puzzle/live</code></td><td>Marks the console stick. Its presence turns on the disk check of <code>pzmk</code>.</td></tr>
+<tr><td><code>/etc/puzzle/recipe</code></td><td>The recipe, on the stick (memory) and in the new system.</td></tr>
+<tr><td><code>/var/lib/containers</code></td><td>Image storage of the build. On the stick it must be a disk mount.</td></tr>
+<tr><td><code>/var/lib/containers/pz-tmp</code></td><td>Where <code>podman</code> unpacks downloads on the stick (<code>TMPDIR</code>).</td></tr>
+<tr><td><code>/run/puzzle/key.json</code>, <code>/run/puzzle/ck.json</code></td><td>The records of <code>pzkey</code> and <code>pzck</code>. In memory, gone after a restart.</td></tr>
+<tr><td><code>/var/log/puzzle-install.log</code></td><td>What <code>pzdd</code> ran and its output.</td></tr>
+</tbody></table></div>
+<h2 id="the-diagnostics">The diagnostics</h2>
+<p>Dry, one line of what is wrong, a place, notes with facts. No hints. Each code has a page on the stick: <code>man pzinstall-CODE</code> and <code>/usr/share/doc/puzzle/pzinstall-CODE.md</code>. <code>man pzinstall-errors</code> lists them.</p>
+<div class="table"><table><thead><tr><th>Code</th><th>Title</th><th>Step</th></tr></thead><tbody>
+<tr><td><code>I0001</code></td><td>malformed invocation</td><td>any</td></tr>
+<tr><td><code>I0002</code></td><td>not running as root</td><td>any</td></tr>
+<tr><td><code>I0010</code></td><td>no wireless device</td><td>wlctl</td></tr>
+<tr><td><code>I0011</code></td><td>network not in the scan results</td><td>wlctl</td></tr>
+<tr><td><code>I0012</code></td><td>association failed</td><td>wlctl</td></tr>
+<tr><td><code>I0104</code></td><td>trust anchor not established</td><td>pzkey</td></tr>
+<tr><td><code>I0106</code></td><td>signing key of the console differs from the key of the new system</td><td>pzkey</td></tr>
+<tr><td><code>I0111</code></td><td>target is not a mount point</td><td>pzdd, pzroot, pzarg, pzck, pzseal</td></tr>
+<tr><td><code>I0112</code></td><td>no built image</td><td>pzdd</td></tr>
+<tr><td><code>I0113</code></td><td>recipe changed since the build</td><td>pzdd</td></tr>
+<tr><td><code>I0118</code></td><td>build storage is not on a disk file system</td><td>pzmk, pzdd</td></tr>
+<tr><td><code>I0119</code></td><td>build storage and target are on different file systems</td><td>pzdd</td></tr>
+<tr><td><code>I0121</code></td><td>root file system of the target is not btrfs</td><td>pzdd</td></tr>
+<tr><td><code>I0122</code></td><td>/boot of the target is not a separate ext4 file system</td><td>pzdd</td></tr>
+<tr><td><code>I0123</code></td><td>/boot/efi of the target is not a FAT file system</td><td>pzdd</td></tr>
+<tr><td><code>I0124</code></td><td>target is not empty</td><td>pzdd</td></tr>
+<tr><td><code>I0125</code></td><td>the EFI partition of the target cannot be used</td><td>pzdd</td></tr>
+<tr><td><code>I0126</code></td><td>the console was not started in UEFI mode</td><td>pzdd</td></tr>
+<tr><td><code>I0130</code></td><td>bootc install failed</td><td>pzdd</td></tr>
+<tr><td><code>I0140</code></td><td>no deployment found at the target</td><td>pzroot, pzarg, pzck</td></tr>
+<tr><td><code>I0151</code></td><td>recipe of the new system differs from the recipe that was built</td><td>pzck</td></tr>
+<tr><td><code>I0217</code></td><td>kernel command line does not resolve a root</td><td>pzarg, pzck</td></tr>
+<tr><td><code>I0223</code></td><td>no bootable entry references the deployed kernel</td><td>pzck</td></tr>
+<tr><td><code>I0226</code></td><td>no firmware boot entry loads the boot loader</td><td>pzck</td></tr>
+<tr><td><code>I0331</code></td><td>no principal can elevate</td><td>pzck</td></tr>
+<tr><td><code>I0332</code></td><td>no account has a usable password</td><td>pzck</td></tr>
+<tr><td><code>I0351</code></td><td>fstab entry does not resolve</td><td>pzck</td></tr>
+<tr><td><code>I0360</code></td><td>put is in the recipe, /var/home is not a subvolume</td><td>pzck</td></tr>
+<tr><td><code>I0490</code></td><td>verification stale (seal window elapsed)</td><td>pzseal</td></tr>
+<tr><td><code>I0491</code></td><td>no passing verification</td><td>pzseal</td></tr>
+<tr><td><code>I0492</code></td><td>state changed since verification</td><td>pzseal</td></tr>
+<tr><td><code>I0495</code></td><td>target could not be released</td><td>pzseal</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-puzzle.html">&larr; puzzle (the console ISO)</a><a class="next" href="ref-install-manual.html">Install manual: commands and diagnostics</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-install-by-hand.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Your first hour - PuzzleOS</title>
+<meta name="description" content="Your first hour - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="your-first-hour">Your first hour</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#1-look-around-5-minutes">1. Look around (5 minutes)</a></li><li><a href="#2-connect-to-the-network">2. Connect to the network</a></li><li><a href="#3-wait-for-the-first-apps">3. Wait for the first apps</a></li><li><a href="#4-install-the-other-apps-you-need">4. Install the other apps you need</a></li><li><a href="#5-make-put-work-for-you">5. Make Put work for you</a></li><li><a href="#6-check-for-updates-and-know-how-to-go-back">6. Check for updates and know how to go back</a></li><li><a href="#7-bring-your-files-over">7. Bring your files over</a></li><li><a href="#8-things-you-may-want-to-change">8. Things you may want to change</a></li><li><a href="#if-something-is-wrong">If something is wrong</a></li></ul></details>
+<p>This page lists what to do after the first start, in a sensible order, and what you should see at each step.</p>
+<p>Some steps use the <strong>terminal</strong>, a window where you type a command and press Enter. Open it with the kitty icon in the panel. A command that starts with <code>sudo</code> runs with administrator rights: it asks for your password, and nothing appears while you type it. That is normal.</p>
+<h2 id="1-look-around-5-minutes">1. Look around (5 minutes)</h2>
+<ul>
+<li>The panel (the taskbar) is on the left edge. Top: a small arrow button (Quick Settings). Middle: Help Center, Firefox, Discover, Mission Center, kitty. Bottom: network icon, clock, and the P&gt; menu button, which works like the Windows Start button. See <a href="desktop.html">The desktop</a>.</li>
+<li>Click the arrow at the top. A popup opens to the right with volume, brightness, Wi-Fi and more. See <a href="quick-settings.html">Quick Settings</a>.</li>
+<li>Open the <strong>Help Center</strong> (lifebuoy icon). It has six short pages.</li>
+</ul>
+<h2 id="2-connect-to-the-network">2. Connect to the network</h2>
+<p>If you installed over a cable you are online already. For Wi-Fi: click the network icon in the panel, click your network, press <strong>Connect</strong> and type the password. The Wi-Fi from the installer was not kept.</p>
+<p>You should see the network name in the Wi-Fi tile of Quick Settings. If the tile is missing, there is no Wi-Fi card or its switch is off. If it does not connect, check the password and that Airplane mode is off.</p>
+<h2 id="3-wait-for-the-first-apps">3. Wait for the first apps</h2>
+<p>On the first start with a network, the system downloads four apps from Flathub in the background: <strong>Firefox</strong> (web), <strong>Okular</strong> (PDF), <strong>Gwenview</strong> (pictures) and <strong>Mission Center</strong> (processor, memory and disks). That takes a few minutes. Until then the Firefox and Mission Center icons in the panel are blank or do nothing. If the computer was offline, the download is tried again every 5 minutes.</p>
+<p>To see whether they have arrived, open the menu and look for them, or type this in the terminal:</p>
+<pre><code>flatpak list --app</code></pre>
+<p>You should see four lines, one for each. If some are still missing after a while, see <a href="troubleshooting.html#firefox-okular-gwenview-or-mission-center-is-missing">Troubleshooting</a>.</p>
+<p>You can uninstall any of them in Discover. They are not put back.</p>
+<h2 id="4-install-the-other-apps-you-need">4. Install the other apps you need</h2>
+<ul>
+<li>In <strong>Discover</strong> (the app store): search for the app and press Install. The app then appears in the menu. Discover installs from Flathub, the main collection of Linux apps.</li>
+<li>Or in the terminal, for example a video player:</li>
+</ul>
+<pre><code>flpkg install vlc</code></pre>
+<p>The last line should say <code>installed</code>. Read <a href="installing-software.html#flpkg-how-it-decides">the warning about names</a> before you use <code>flpkg</code> for something else.</p>
+<p>There is no office suite and no media player application. Install them the same way.</p>
+<h2 id="5-make-put-work-for-you">5. Make Put work for you</h2>
+<p>Put takes a snapshot (a kept copy of how your files were) of your home folder every hour. The first one appears within about an hour of the first start (the timer runs on the hour plus up to two minutes). To see it, type in the terminal:</p>
+<pre><code>put status</code></pre>
+<p>You should read <code>Put is working.</code>, the number of snapshots and the free space of the disk. If it says <code>Put cannot be used here.</code>, see <a href="put.html#when-put-says-it-cannot-be-used">Getting files back with Put</a>.</p>
+<p>To take the first snapshot at once:</p>
+<pre><code>put snap "fresh install"</code></pre>
+<p>It answers <code>Snapshot 1 taken.</code> (or a higher number).</p>
+<h2 id="6-check-for-updates-and-know-how-to-go-back">6. Check for updates and know how to go back</h2>
+<p>Updates download by themselves around 04:00 and start at the next restart. To see the state now:</p>
+<pre><code>rpm-ostree status</code></pre>
+<p>The entry with the dot is the version you are running.</p>
+<p>Learn the two ways back (the boot menu, and the command <code>sudo bootc rollback</code>) before you need them: <a href="updates.html">Updates and going back</a>.</p>
+<h2 id="7-bring-your-files-over">7. Bring your files over</h2>
+<p>Open <strong>Dolphin</strong> (the file manager, like the Windows Explorer) from the menu. Plug in the drive with your files, click it in the left column, and copy them into your folders (Documents, Pictures and so on). Do a first backup soon. See <a href="backups.html">Backups</a>.</p>
+<h2 id="8-things-you-may-want-to-change">8. Things you may want to change</h2>
+<div class="table"><table><thead><tr><th></th><th>Where</th></tr></thead><tbody>
+<tr><td><strong>Keep the laptop awake during a download</strong></td><td><a href="keep-awake.html">Keep awake</a></td></tr>
+<tr><td><strong>Moving wallpaper</strong></td><td><a href="look.html">Wallpaper, colours and the terminal</a></td></tr>
+<tr><td><strong>Steam and games</strong></td><td><a href="gaming.html">Games</a></td></tr>
+<tr><td><strong>Compilers, git, containers</strong></td><td><a href="development.html">Programming on PuzzleOS</a></td></tr>
+<tr><td><strong>Touch screen keyboard, searching file contents, KDE Connect</strong></td><td><a href="desktop.html#what-was-turned-off-and-how-to-turn-it-on">The desktop</a></td></tr>
+</tbody></table></div>
+<h2 id="if-something-is-wrong">If something is wrong</h2>
+<p>See <a href="troubleshooting.html">Troubleshooting</a> and <a href="known-problems.html">Known problems</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="kernel-by-hand.html">&larr; A kernel of your own (not tested yet)</a><a class="next" href="desktop.html">The desktop</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/first-hour.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

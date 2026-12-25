@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-gates(7): the gates of pry - PuzzleOS</title>
+<meta name="description" content="pry-gates(7): the gates of pry - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-gates7-the-gates-of-pry">pry-gates(7): the gates of pry</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#description">DESCRIPTION</a></li><li><a href="#the-gates">The gates</a></li><li><a href="#session">Session</a></li><li><a href="#failure-examples">Failure examples</a></li><li><a href="#after-success">After success</a></li></ul></details>
+<h2 id="description">DESCRIPTION</h2>
+<p>A level command (<code>loose</code>, <code>hotfix</code>) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.</p>
+<p>Order for <code>loose</code>: 1 2 3 4 5 6 7 8 (8 gates).</p>
+<p>Order for <code>hotfix</code>: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before gate 8 because gate 8 is the only one that asks a question.</p>
+<h2 id="the-gates">The gates</h2>
+<ul>
+<li>1  attestation: <code>--attest=</code> carries the value from <code>pry --read</code> (P0103)</li>
+<li>2  the booted deployment is pinned (P0207)</li>
+<li>3  a pinned Put snapshot younger than 24 hours exists (P0302)</li>
+<li>4  no staged update (P0211) and at least 1 GiB free (P0215)</li>
+<li>5  at least 60 seconds since <code>pry arm</code>, measured with CLOCK_BOOTTIME (P0405)</li>
+<li>6  run through sudo by a real user (P0501)</li>
+<li>7  AC power, or battery of at least 30 % (P0603)</li>
+<li>9  hotfix only: <code>loose</code> active for at least 10 minutes in this boot (P0417)</li>
+<li>8  the typed sentence, or <code>--machine NONCE</code> without a terminal (P0108, P0901, P0904)</li>
+</ul>
+<p>Gates 1 and 3 need to know who the invoking user is. If that is not established, gate 1 fails with P0501 and says so in a note; gate 6 would have failed the same way.</p>
+<h2 id="session">Session</h2>
+<p>An attestation token and an arm record are valid for one session: this boot and this user. They cannot be used after a restart or by another account. A nonce from <code>pry explain</code> is valid for 600 seconds, one use.</p>
+<h2 id="failure-examples">Failure examples</h2>
+<pre><code>pry: error[P0207]: unsatisfied precondition in instantiation of 'gate&lt;level::loose, 2&gt;'
+  --&gt; /sysroot/ostree/deploy/default/deploy/&lt;checksum&gt;.0
+   |
+   | deployment[0] { booted: true, pinned: false, staged: false }
+   |                               ^^^^^^^^^^^^^ expected `true`
+   |
+   = note: required by 'level::loose' -&gt; 'gate&lt;2&gt;' -&gt; 'invariant&lt;rollback_reachable&gt;'
+   = note: candidate deployments considered: 2 (0 pinned)
+error: aborting; 6 gate(s) not evaluated (P0207 is fatal)</code></pre>
+<h2 id="after-success">After success</h2>
+<p>The level is applied by the system's own mechanism, a marker is written (see pry(8)), and the last line printed, alone, is:</p>
+<pre><code>return while you can.</code></pre>
+<p>It is printed after a successful <code>loose</code>, <code>hotfix</code>, and the reset of a hotfix, never after a failure.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Services and timers - PuzzleOS</title>
+<meta name="description" content="Services and timers - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="services-and-timers">Services and timers</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#looking-at-units">Looking at units</a></li><li><a href="#turning-units-off">Turning units off</a></li><li><a href="#what-puzzleos-adds">What PuzzleOS adds</a></li><li><a href="#other-units-puzzleos-turns-on">Other units PuzzleOS turns on</a></li><li><a href="#updates-the-timers-of-the-base-that-matter">Updates: the timers of the base that matter</a></li><li><a href="#other-timers-you-will-see">Other timers you will see</a></li><li><a href="#services-puzzleos-makes-quiet">Services PuzzleOS makes quiet</a></li></ul></details>
+<p>This page lists every systemd unit and timer that PuzzleOS adds or turns on, and the timers of the base system that decide when updates happen. It also shows how to look at them and how to turn them off.</p>
+<p>Words used here: a <strong>service</strong> is a program that systemd runs. A <strong>timer</strong> starts a service at a set time. A <strong>path</strong> unit starts a service when a file changes. A <strong>user</strong> unit runs inside your login session; the others run for the whole computer. See the <a href="glossary.html">glossary</a>.</p>
+<h2 id="looking-at-units">Looking at units</h2>
+<pre><code>systemctl list-timers
+systemctl status put-auto.timer
+systemctl cat put-auto.timer
+journalctl -u put-auto.service
+systemctl --user list-timers
+journalctl --user -u puzzleos-keep-awake.service</code></pre>
+<p><code>systemctl cat</code> shows the real unit files, including the drop-in files that change them. Reading never needs a password. Changing a system unit needs <code>sudo</code>.</p>
+<h2 id="turning-units-off">Turning units off</h2>
+<p>The units live in <code>/usr</code>, which is read-only, but enabling and disabling only makes links in <code>/etc</code>, which is writable. These changes survive updates.</p>
+<pre><code>sudo systemctl disable --now put-auto.timer
+sudo systemctl enable --now put-auto.timer
+sudo systemctl mask put-update.path
+sudo systemctl unmask put-update.path</code></pre>
+<p><code>disable</code> stops it from starting at boot. <code>mask</code> makes it impossible to start, even by another unit. <code>--now</code> also stops it right away. To turn off a user unit, leave out <code>sudo</code> and add <code>--user</code>.</p>
+<div class="warn"><p><strong>Careful:</strong> turning off the Put timer means no snapshots of your files, and turning off the update path means no snapshot before an update. Nothing warns you afterwards. Check <code>put status</code> once in a while.</p></div>
+<h2 id="what-puzzleos-adds">What PuzzleOS adds</h2>
+<h3 id="put">Put</h3>
+<div class="table"><table><thead><tr><th>Unit</th><th>Enabled</th><th>Runs</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>put-auto.timer</code></td><td>yes</td><td>every hour</td><td>Starts <code>put-auto.service</code>.</td></tr>
+<tr><td><code>put-auto.service</code></td><td>by the timer</td><td>root</td><td><code>put-helper auto</code>: a snapshot, then cleaning.</td></tr>
+<tr><td><code>put-update.path</code></td><td>yes</td><td>root</td><td>Watches <code>/run/ostree/staged-deployment</code>.</td></tr>
+<tr><td><code>put-update.service</code></td><td>by the path</td><td>root</td><td><code>put-helper update</code>: a snapshot before the update.</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>put-auto.timer</code>: <code>OnCalendar=hourly</code>, <code>Persistent=true</code> (a missed hour is made up at the next start), <code>RandomizedDelaySec=120</code>. It is part of <code>timers.target</code>.</li>
+<li><code>put-auto.service</code>: <code>Type=oneshot</code>, <code>Nice=19</code>, idle I/O scheduling, so it does not get in your way. It only runs if <code>/var/home</code> exists.</li>
+<li><code>put-update.path</code>: <code>PathChanged=/run/ostree/staged-deployment</code>. The file is in <code>/run</code>, so it is gone after the restart that applies the update. It is part of <code>paths.target</code>.</li>
+<li><code>put-update.service</code>: <code>Type=oneshot</code>. It only runs if the staged file and <code>/var/home</code> exist.</li>
+</ul>
+<p>Details of what they do: <a href="ref-put.html">put</a>.</p>
+<h3 id="unstick">Unstick</h3>
+<div class="table"><table><thead><tr><th>Unit</th><th>Enabled</th><th>Runs</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>unstick-boot.service</code></td><td>yes</td><td>root</td><td>At startup and at shutdown: keeps the boot entry right and starts the count.</td></tr>
+<tr><td><code>unstick-ok.timer</code>, <code>unstick-ok.service</code></td><td>yes</td><td>root</td><td>Every 2 minutes until this start has worked, then copies a newer spare piece to <code>/boot</code> and stops.</td></tr>
+<tr><td><code>unstick-held.path</code>, <code>unstick-held.service</code></td><td>yes</td><td>root</td><td>Removes a staged version that did not start before.</td></tr>
+<tr><td><code>unstick.target</code>, <code>unstick-screen.service</code></td><td>by the boot entry</td><td>root</td><td>The text screen, used only while there is no spare piece on <code>/boot</code>. It asks for your password.</td></tr>
+<tr><td><code>unstick-session.service</code> (user)</td><td>with the desktop</td><td>you</td><td>Notes when a session began and ended.</td></tr>
+</tbody></table></div>
+<p>All are short jobs (<code>Type=oneshot</code>): nothing keeps running. See <a href="unstick.html">Unstick</a>. <code>unstick auto off</code> is the way to stop the automatic going back.</p>
+<h3 id="first-start-flatpak-install">First-start Flatpak install</h3>
+<p><code>puzzleos-flatpak-preinstall.service</code> (enabled, <code>WantedBy=multi-user.target</code>) installs the Flatpak apps in <code>/usr/share/flatpak/preinstall.d/</code> (Firefox, Okular, Gwenview, Mission Center) once the computer is online.</p>
+<ul>
+<li><code>Wants</code> and <code>After</code> <code>network-online.target</code>. <code>Type=oneshot</code>.</li>
+<li>It runs <code>/usr/libexec/puzzleos-flatpak-preinstall</code>. If <code>/var/lib/puzzleos/flatpak-preinstall.sha</code> exists, it does nothing. Otherwise it makes sure the <code>flathub</code> remote exists for the system installation, runs <code>flatpak preinstall -y --system</code>, installs any app of the list that is still missing (after an interrupted download), and writes that file.</li>
+<li>If it fails (no network at the first start), systemd tries again every 5 minutes without a limit (<code>Restart=on-failure</code>, <code>RestartSec=300</code>, <code>StartLimitIntervalSec=0</code>).</li>
+<li>It installs once per system. An update never adds apps, and an app you removed is not put back.</li>
+</ul>
+<p>To look at it: <code>systemctl status puzzleos-flatpak-preinstall.service</code>.</p>
+<h3 id="keep-awake">Keep awake</h3>
+<p><code>puzzleos-keep-awake.service</code> is a <strong>user</strong> unit. It is <strong>not enabled</strong>: it runs only while Keep awake is on, and ends at logout. The autostart entry <code>/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop</code> runs <code>keep-awake reset</code> at login. See <a href="ref-keep-awake.html">keep-awake</a>.</p>
+<h2 id="other-units-puzzleos-turns-on">Other units PuzzleOS turns on</h2>
+<p>The image build runs <code>systemctl enable</code> for these two as well:</p>
+<div class="table"><table><thead><tr><th>Unit</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>podman.socket</code></td><td>Lets tools talk to Podman (it runs the <code>flpkg</code> boxes). Podman starts only when asked.</td></tr>
+<tr><td><code>power-profiles-daemon.service</code></td><td>The power mode. It replaces <code>tuned</code> (see <a href="ref-image.html">the image</a>).</td></tr>
+</tbody></table></div>
+<h2 id="updates-the-timers-of-the-base-that-matter">Updates: the timers of the base that matter</h2>
+<p>PuzzleOS does not change these. They come from the base image. The times below are from a running PuzzleOS system.</p>
+<div class="table"><table><thead><tr><th>Unit</th><th>Enabled</th><th>When</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>rpm-ostreed-automatic.timer</code></td><td>yes</td><td>1 hour after boot, daily at 4:00</td><td>Starts the system update.</td></tr>
+<tr><td><code>flatpak-system-update.timer</code></td><td>yes</td><td>2 min after boot, daily at 4:00</td><td>Updates system-wide Flatpaks.</td></tr>
+<tr><td><code>flatpak-user-update.timer</code> (user)</td><td>yes</td><td>2 min after login, daily at 4:00</td><td>Updates your Flatpaks.</td></tr>
+<tr><td><code>bootc-fetch-apply-updates.timer</code></td><td>no</td><td></td><td>Not used.</td></tr>
+</tbody></table></div>
+<p>All have <code>RandomizedDelaySec=10m</code> (a random delay of up to 10 minutes) and <code>Persistent=true</code> (a missed run happens at the next start). The base sets the 4:00 time.</p>
+<p><strong>The system update.</strong> <code>rpm-ostreed-automatic.service</code> runs <code>rpm-ostree upgrade --quiet --trigger-automatic-update-policy</code>. The policy in <code>/etc/rpm-ostreed.conf</code> is <code>AutomaticUpdatePolicy=stage</code>: the new system is downloaded and prepared in the background, and takes over at the next restart. It is never applied while you work. A staged update also triggers Put's <code>put-update.path</code>.</p>
+<p><strong>Metered connections.</strong> Both <code>rpm-ostreed-automatic.service</code> and <code>flatpak-system-update.service</code> start only if NetworkManager says the connection is not metered (value "no" or "guess no"). On a mobile hotspot marked as metered, nothing is downloaded automatically.</p>
+<p><strong>Flatpak.</strong> <code>flatpak-system-update.service</code> first removes unused runtimes (<code>flatpak --system uninstall --unused</code>), then updates, then runs <code>flatpak --system repair</code>.</p>
+<p>To check or run an update yourself:</p>
+<pre><code>rpm-ostree status
+systemctl list-timers rpm-ostreed-automatic.timer
+sudo rpm-ostree upgrade</code></pre>
+<p>To stop automatic system updates: <code>sudo systemctl disable --now rpm-ostreed-automatic.timer</code>. You then update by hand with the command above. Fedora's security fixes reach you only through updates.</p>
+<p>The update path, rollback and signatures are explained in <a href="updates.html">Updates and going back</a> and <a href="ref-versions.html">Versions and channels</a>.</p>
+<h2 id="other-timers-you-will-see">Other timers you will see</h2>
+<p><code>systemctl list-timers</code> also shows timers that are normal on Fedora and not PuzzleOS's:</p>
+<ul>
+<li><code>fstrim.timer</code> (weekly, tells the disk which blocks are free), <code>logrotate.timer</code>, <code>systemd-tmpfiles-clean.timer</code>, <code>unbound-anchor.timer</code>, <code>raid-check.timer</code>, <code>dnf-makecache.timer</code> (listed, but not active).</li>
+<li><code>rpm-ostree-countme.timer</code> (enabled; 5 minutes after boot, then every 3 days): runs <code>rpm-ostree countme</code>, which lets Fedora count how many systems use its update servers. It is Fedora's, not ours. To turn it off: <code>sudo systemctl disable --now rpm-ostree-countme.timer</code>. See <a href="privacy.html">What talks to the internet</a>.</li>
+<li>For your user: <code>drkonqi-coredump-cleanup.timer</code> and <code>grub-boot-success.timer</code>.</li>
+</ul>
+<h2 id="services-puzzleos-makes-quiet">Services PuzzleOS makes quiet</h2>
+<p>These are not units, but they change what runs after login:</p>
+<ul>
+<li>KDE Connect's daemon and Discover's update notifier are not started at login (<code>Hidden=true</code> autostart entries).</li>
+<li>The on-screen keyboard is off.</li>
+<li>File search keeps names only.</li>
+</ul>
+<p>See <a href="ref-files.html#system-wide-defaults-written-by-the-image-build">Files</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-files.html">&larr; Files, settings and where they live</a><a class="next" href="ref-image.html">What is in the image</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-services.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-P0108(7): typed sentence or confirmation does not match - PuzzleOS</title>
+<meta name="description" content="pry-P0108(7): typed sentence or confirmation does not match - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-p01087-typed-sentence-or-confirmation-does-not-match">pry-P0108(7): typed sentence or confirmation does not match</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#meaning">MEANING</a></li><li><a href="#gate">GATE</a></li><li><a href="#rationale">RATIONALE</a></li><li><a href="#state">STATE</a></li><li><a href="#resolution">RESOLUTION</a></li><li><a href="#verification">VERIFICATION</a></li><li><a href="#see-also">SEE ALSO</a></li></ul></details>
+<h2 id="meaning">MEANING</h2>
+<p>Gate 8 failed, or <code>pry reset</code> was not confirmed: the line read from standard input is not the required line.</p>
+<h2 id="gate">GATE</h2>
+<p>Gate 8, the typed sentence, or a nonce for callers without a terminal (<code>invariant&lt;consent_given&gt;</code>).</p>
+<h2 id="rationale">RATIONALE</h2>
+<p>Typing a sentence that contains the host name and today's date cannot be done by accident, by a paste from a previous session, or by a script that does not know which machine it is on.</p>
+<p>For <code>pry reset</code> the line is the word <code>reset</code>.</p>
+<h2 id="state">STATE</h2>
+<p>pry reads: the line read from standard input.</p>
+<p>Level commands: the line must be exactly <code>I accept that HOSTNAME may break on YYYY-MM-DD</code>, where HOSTNAME is the kernel node name and the date is the local date. <code>pry reset</code>: the line must be exactly <code>reset</code>.</p>
+<h2 id="resolution">RESOLUTION</h2>
+<p>Run the command again from a terminal and type the sentence that pry prints, character for character. Callers without a terminal use gate 8 through <code>--machine</code> (see P0901).</p>
+<h2 id="verification">VERIFICATION</h2>
+<p><code>hostname</code> and <code>date +%F</code> show the two variable parts.</p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><code>pry</code>(8), <code>pry-gates</code>(7), <code>pry-errors</code>(7).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>What PuzzleOS is - PuzzleOS</title>
+<meta name="description" content="What PuzzleOS is - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="what-puzzleos-is">What PuzzleOS is</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-short-version">The short version</a></li><li><a href="#what-it-is-built-from">What it is built from</a></li><li><a href="#what-puzzleos-adds">What PuzzleOS adds</a></li><li><a href="#what-it-is-not">What it is not</a></li><li><a href="#where-it-comes-from">Where it comes from</a></li><li><a href="#next">Next</a></li></ul></details>
+<p>PuzzleOS is a Linux desktop system that updates as one piece and can go back to the version before. You can take the finished KDE Plasma desktop or build your own system from pieces. This page says what it is made of, what PuzzleOS itself adds, and how far along it is.</p>
+<div class="warn"><p><strong>Careful:</strong> This handbook documents PuzzleOS 0.5, a pre-release. One laptop has used it every day so far. Keep backups of anything you cannot lose (see <a href="backups.html">Backups</a>).</p></div>
+<h2 id="the-short-version">The short version</h2>
+<ul>
+<li>PuzzleOS Base is a ready desktop: you install it, log in and have KDE Plasma 6 with its own look. You do not need a terminal for everyday use.</li>
+<li>The whole system is one <em>image</em>: one finished package with every system file in it. An update replaces it as a whole, and the version before stays on the disk, so you can go back. See <a href="updates.html">Updates and going back</a>.</li>
+<li>The system files are read-only. You install programs as Flatpak apps (Discover) or with the <code>flpkg</code> command, never into the system itself. See <a href="installing-software.html">Installing software</a>.</li>
+<li>PuzzleOS is made by one person and an AI: AI assistants write most of the code, the person decides, tests and signs releases (see <a href="contributing.html#ai-written-code">Contributing</a>). It is not a company product and nobody promises support. Problems go to <a href="https://github.com/wasselnl77-hash/puzzleos/issues">https://github.com/wasselnl77-hash/puzzleos/issues</a>.</li>
+</ul>
+<h2 id="what-it-is-built-from">What it is built from</h2>
+<div class="table"><table><thead><tr><th></th><th>What it is</th><th>Who makes it</th></tr></thead><tbody>
+<tr><td><strong>Base image</strong></td><td><code>ghcr.io/ublue-os/kinoite-main</code>, Fedora's KDE atomic desktop with codecs and drivers added</td><td>Universal Blue and Fedora</td></tr>
+<tr><td><strong>Update engine</strong></td><td>bootc and rpm-ostree, which swap whole images</td><td>Fedora and the bootc project</td></tr>
+<tr><td><strong>Desktop</strong></td><td>KDE Plasma 6 on Wayland</td><td>KDE</td></tr>
+<tr><td><strong>PuzzleOS layer</strong></td><td>look, panel, Quick Settings, Help Center, Put, <code>flpkg</code>, keep-awake, <code>pry</code>, the installer</td><td>PuzzleOS</td></tr>
+</tbody></table></div>
+<p>The build starts from the Universal Blue image and adds the PuzzleOS files and a few packages (kitty, Dolphin, Distrobox, fastfetch and others). The exact steps are in <code>build_files/build.sh</code> in the repository. The system reports itself as "PuzzleOS Base" with the Fedora release number: <code>PRETTY_NAME="PuzzleOS Base 45"</code> at the time of writing. Its <code>ID</code> stays <code>fedora</code>, because the tool that builds disk images only knows Fedora under that name.</p>
+<h2 id="what-puzzleos-adds">What PuzzleOS adds</h2>
+<ul>
+<li><strong>The look.</strong> A solid panel on the left edge, a purple low-poly wallpaper ("Facets") and the purple accent <code>#9a4fcf</code>. See <a href="desktop.html">The desktop</a> and <a href="look.html">Wallpaper, colours and the terminal</a>.</li>
+<li><strong>Quick Settings.</strong> One popup for volume, brightness, Wi-Fi, Bluetooth, battery and more. See <a href="quick-settings.html">Quick Settings</a>.</li>
+<li><strong>Help Center.</strong> A small built-in help app with short pages.</li>
+<li><strong>Put.</strong> Hourly snapshots of your home folder and a window to get old versions back. See <a href="put.html">Getting files back with Put</a>.</li>
+<li><strong>Pieces.</strong> Build your own system from a recipe, and keep several systems to choose from at startup. See <a href="pieces.html">Pieces</a>.</li>
+<li><strong>flpkg.</strong> One command that looks for a program on Flathub first and then in Ubuntu, Arch or Fedora containers (separate small Linux systems next to yours).</li>
+<li><strong>Keep awake.</strong> One switch that stops sleep, screen-off and lock. See <a href="keep-awake.html">Keep awake</a>.</li>
+<li><strong>pry.</strong> A deliberately hard way to make the read-only system writable. See <a href="pry.html">pry</a>.</li>
+<li><strong>A console installer.</strong> A small ISO that downloads the system while it installs. See <a href="install.html">Install PuzzleOS, screen by screen</a>.</li>
+<li><strong>Signed updates.</strong> Systems accept the <code>latest</code> image only with the maintainer's signature. See <a href="security.html">Security, signatures and who you trust</a>.</li>
+</ul>
+<p>The full list, including what is missing, is in <a href="features.html">What it has, and what it does not have</a>.</p>
+<h2 id="what-it-is-not">What it is not</h2>
+<ul>
+<li>It is not a new kernel or a new desktop. Almost everything is Fedora and KDE software.</li>
+<li>It does not come with an office suite or a media player application. You install them yourself (see <a href="first-hour.html">Your first hour</a>).</li>
+<li>Building your own system from <a href="pieces.html">pieces</a> is experimental. It was tried mostly in virtual machines; one system with the Cinnamon desktop was built and started on a real laptop.</li>
+<li>The guided installer installs PuzzleOS Base only. <a href="install-by-hand.html">Installing by hand</a>, where you choose the pieces from the stick, was tried in a virtual machine only.</li>
+<li>There is no NVIDIA variant yet. NVIDIA graphics with Secure Boot have not been tested.</li>
+</ul>
+<h2 id="where-it-comes-from">Where it comes from</h2>
+<p>PuzzleOS is the successor of FreeLFS, a project by the same maintainer that was discontinued on 2026-12-18. The PuzzleOS files are under the Apache License 2.0.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="before-you-install.html">Before you install</a></li>
+<li><a href="how-it-works.html">How the system works</a> if you want to know why things are the way they are</li>
+<li><a href="compared.html">Compared with other systems</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="next" href="features.html">What it has, and what it does not have</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/what-is-puzzleos.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>A tour of the repository - PuzzleOS</title>
+<meta name="description" content="A tour of the repository - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="a-tour-of-the-repository">A tour of the repository</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-big-picture">The big picture</a></li><li><a href="#top-level">Top level</a></li><li><a href="#buildfiles">build_files/</a></li><li><a href="#systemfiles">system_files/</a></li><li><a href="#consolefiles">console_files/</a></li><li><a href="#livefiles">live_files/</a></li><li><a href="#diskconfig">disk_config/</a></li><li><a href="#branding">branding/</a></li><li><a href="#tools">tools/</a></li><li><a href="#tests">tests/</a></li><li><a href="#docs">docs/</a></li><li><a href="#site">site/</a></li><li><a href="#githubworkflows">.github/workflows/</a></li><li><a href="#where-to-start-reading">Where to start reading</a></li></ul></details>
+<p>This page walks through the PuzzleOS repository, folder by folder, so you know where to look. The repository is <a href="https://github.com/wasselnl77-hash/puzzleos">https://github.com/wasselnl77-hash/puzzleos</a> and everything in it is under the Apache License 2.0 (see <a href="contributing.html">Contributing</a>).</p>
+<p>PuzzleOS started from Universal Blue's <em>image-template</em>, a starting repository for people who make their own system image. A few files still come from it and are marked below.</p>
+<h2 id="the-big-picture">The big picture</h2>
+<p>The system image is built from three things:</p>
+<ol>
+<li><code>Containerfile</code>: says which base image to start from and runs the build script.</li>
+<li><code>build_files/build.sh</code>: the build script. It installs and removes packages and sets defaults.</li>
+<li><code>system_files/</code>: files that are copied into the image as they are. A file at <code>system_files/etc/foo</code> lands at <code>/etc/foo</code> in the image.</li>
+</ol>
+<p>Everything else is for building ISOs, testing, releasing and documentation.</p>
+<pre><code>Containerfile              the image: base, build script, lint
+build_files/               the build script, the signing rule
+system_files/              what goes into the image, as /etc, /usr
+console_files/             the console installer ISO (puzzle)
+live_files/                the graphical live ISO (test tool)
+disk_config/               settings of the disk image builder
+branding/                  logo and wallpaper sources
+tools/                     release, promote, site and doc generators
+tests/                     all tests
+docs/                      the handbook, the specs, the plan
+site/                      the website's own pages
+.github/workflows/         what GitHub builds and tests
+Justfile, image-template.env   local builds with just and podman</code></pre>
+<h2 id="top-level">Top level</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>Containerfile</code></td><td><code>FROM ghcr.io/ublue-os/kinoite-main:latest</code>, runs <code>build_files/build.sh</code>, then the lint.</td></tr>
+<tr><td><code>Justfile</code></td><td>Recipes for local builds (<code>just build</code>, <code>just build-qcow2</code>, ...). From the image-template, extended.</td></tr>
+<tr><td><code>image-template.env</code></td><td>The image's name, owner, description and default tag (<code>testing</code>). The Justfile reads it.</td></tr>
+<tr><td><code>README.md</code></td><td>The front page on GitHub.</td></tr>
+<tr><td><code>CONTRIBUTING.md</code>, <code>SECURITY.md</code></td><td>Short pointers into this handbook.</td></tr>
+<tr><td><code>CLAUDE.md</code></td><td>Notes for the AI assistant that helps maintain the project: decisions, state, next steps.</td></tr>
+<tr><td><code>LICENSE</code>, <code>NOTICE</code></td><td>Apache License 2.0 and its notice (who must be credited).</td></tr>
+<tr><td><code>artifacthub-repo.yml</code></td><td>Template leftover for the ArtifactHub index. It still holds placeholder values.</td></tr>
+<tr><td><code>.gitignore</code></td><td>Ignores build output and <code>cosign.key</code> (so a signing key can never be committed by accident).</td></tr>
+</tbody></table></div>
+<h2 id="buildfiles">build_files/</h2>
+<ul>
+<li><code>build.sh</code>: copies <code>system_files/</code> over <code>/</code>, renames the system, removes and installs packages, sets the defaults, installs the signature policy, enables services, and then checks the result. See <a href="ref-image.html">What is in the image</a>.</li>
+<li><code>signing-policy.jq</code>: the one rule that makes <code>:latest</code> need our signature (a <code>jq</code> filter applied to <code>/etc/containers/policy.json</code>).</li>
+<li><code>puzzleos-registry.yaml</code>: tells the tools where the signatures are stored.</li>
+</ul>
+<h2 id="systemfiles">system_files/</h2>
+<p>The image's own files. See <a href="ref-files.html">Files, settings and where they live</a> for every file with its purpose. The shape:</p>
+<div class="table"><table><thead><tr><th>Path</th><th>Content</th></tr></thead><tbody>
+<tr><td><code>etc/</code></td><td><code>profile.d</code> scripts, kitty and fastfetch defaults, zram, autostart, the public signing key.</td></tr>
+<tr><td><code>usr/bin/</code></td><td><code>flpkg</code>, <code>put</code>, <code>put-gui</code>, <code>keep-awake</code>, <code>pry</code>, <code>puzzle-help</code>, the <code>pz...</code> commands of pieces and puzzles.</td></tr>
+<tr><td><code>usr/lib/put/</code>, <code>usr/lib/pry/</code></td><td>The Python libraries behind Put and pry.</td></tr>
+<tr><td><code>usr/lib/puzzle/pz/</code></td><td>The Python code behind the <code>pz</code> commands and the puzzle screens, and the logo script.</td></tr>
+<tr><td><code>usr/share/puzzle/pieces/</code></td><td>The pieces: one folder each, with a <code>piece.toml</code> and sometimes files and a script.</td></tr>
+<tr><td><code>usr/libexec/</code></td><td>The root helper of Put and the Flatpak preinstall script.</td></tr>
+<tr><td><code>usr/lib/systemd/</code></td><td>The units of Put, the preinstall, Keep awake and the puzzles (menu, password sync, weekly update).</td></tr>
+<tr><td><code>usr/lib/bootc/</code></td><td>Install defaults and kernel arguments.</td></tr>
+<tr><td><code>usr/share/plasma/</code></td><td>The Look-and-Feel package, the theme, the Quick Settings widget, the animated wallpaper.</td></tr>
+<tr><td><code>usr/share/put/</code>, <code>usr/share/puzzle-help/</code></td><td>The windows of Put and the Help Center (QML and Python).</td></tr>
+<tr><td><code>usr/share/doc/pry/</code>, <code>usr/share/man/</code></td><td>The generated manual of pry. Do not edit by hand.</td></tr>
+<tr><td><code>usr/share/polkit-1/</code>, <code>usr/share/kio/</code></td><td>Put's polkit actions and Dolphin menus.</td></tr>
+</tbody></table></div>
+<p><code>.gitkeep</code> files keep otherwise empty folders in git.</p>
+<h2 id="consolefiles">console_files/</h2>
+<p>The console installer ISO: a small text-only system with the <code>puzzle</code> program. It is built from Fedora's own minimal bootc image, not from PuzzleOS. See <a href="ref-puzzle.html">puzzle</a>.</p>
+<ul>
+<li><code>Containerfile</code>, <code>build.sh</code>, <code>iso.yaml</code>: how the ISO's system is made and its boot menu.</li>
+<li><code>usr/bin/puzzle</code>: the entry point.</li>
+<li><code>usr/lib/puzzle/puzzlelib/</code>: the installer in Python (<code>cli.py</code> commands, <code>tui.py</code> screens, <code>engine.py</code> the plan of commands, <code>disks.py</code> which disks may be erased, <code>validate.py</code> input rules, <code>wifi.py</code>, <code>data.py</code> the lists, <code>inst.py</code> the programs for installing by hand, <code>icodes.py</code> their diagnostics).</li>
+<li><code>usr/share/man/</code>, <code>usr/share/doc/puzzle/</code>: generated pages for those diagnostics. Do not edit by hand.</li>
+<li>The build also copies the <code>pz</code> code and pieces from <code>system_files/</code>, so the stick has <code>pzmk</code> and friends.</li>
+<li><code>usr/lib/puzzle/check-image.sh</code>, <code>post-install.sh</code>: the check before erasing, and the set-up of the new system.</li>
+<li><code>system_files/</code>: automatic login and the first screen.</li>
+</ul>
+<h2 id="livefiles">live_files/</h2>
+<p>A graphical live ISO: the whole PuzzleOS desktop on a USB stick with the Anaconda installer. It is a test tool of the maintainers and not the way to install. It never reaches an installed system.</p>
+<h2 id="diskconfig">disk_config/</h2>
+<p><code>disk.toml</code> and <code>iso.toml</code> configure the <em>bootc image builder</em>, which turns the image into a virtual machine disk (qcow2) or an Anaconda ISO.</p>
+<h2 id="branding">branding/</h2>
+<p>The sources of the look, not part of the image:</p>
+<ul>
+<li><code>logo.svg</code>, <code>logo-dark.svg</code>: the logo (a P and a chevron with a round socket).</li>
+<li><code>facets.py</code>: makes the low-poly wallpaper <code>facets.svg</code> from a few numbers. The PNG in <code>system_files/usr/share/wallpapers/</code> is rendered from it.</li>
+<li><code>fastfetch-logo.py</code>: makes the ASCII logo from the real logo.</li>
+</ul>
+<h2 id="tools">tools/</h2>
+<div class="table"><table><thead><tr><th>File</th><th>Job</th></tr></thead><tbody>
+<tr><td><code>release.sh</code></td><td>Signs a tested image on the maintainer's computer (<a href="releasing.html">Releasing</a>).</td></tr>
+<tr><td><code>promote.sh</code></td><td>Runs on GitHub (and in a test): checks the signature and moves <code>latest</code>.</td></tr>
+<tr><td><code>gen-pry-docs.py</code></td><td>Writes pry's manual pages from the program's own list of codes. <code>--check</code> finds drift.</td></tr>
+<tr><td><code>gen-install-docs.py</code></td><td>The same for the diagnostics of the installation by hand.</td></tr>
+<tr><td><code>compile-shaders.sh</code></td><td>Compiles the animated wallpaper's shaders to <code>.qsb</code> files after you edit them.</td></tr>
+<tr><td><code>build-site.py</code></td><td>Builds the website from <code>site/</code> and <code>docs/manual/</code>. Stops on a link that leads nowhere.</td></tr>
+</tbody></table></div>
+<h2 id="tests">tests/</h2>
+<p>One folder per part: <code>flpkg</code>, <code>put</code>, <code>pry</code>, <code>pieces</code>, <code>install</code>, <code>keep-awake</code>, <code>preinstall</code>, <code>signing</code>, <code>pkg-hint</code>, <code>quicksettings</code>, <code>docs</code>. What they cover and how to run them: <a href="testing.html">Testing</a>.</p>
+<h2 id="docs">docs/</h2>
+<ul>
+<li><code>manual/</code>: this handbook. <code>STYLE.md</code> has the rules, <code>pages.txt</code> the list of pages in order.</li>
+<li><code>INSTALL-SPEC.md</code>: the design of the installer, including parts that are not built (such as the AI install).</li>
+<li><code>PIECES-SPEC.md</code>, <code>MENU-SPEC.md</code>: the design of pieces and of the puzzle menu.</li>
+<li><code>PRY-SPEC.md</code>: the design of pry. The handbook page is <a href="pry.html">pry</a>.</li>
+<li><code>PLAN.md</code>: the phases of the project.</li>
+</ul>
+<p>The specs are design notes, not documentation. Where they differ from the handbook or the code, they are out of date.</p>
+<h2 id="site">site/</h2>
+<p>The pages of the website that are not part of the handbook: the home page and the download page, with a style and a template. <code>tools/build-site.py</code> joins them with the handbook. Publishing is not done by a workflow in this repository yet.</p>
+<h2 id="githubworkflows">.github/workflows/</h2>
+<div class="table"><table><thead><tr><th>Workflow</th><th>When it runs</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>build.yml</code></td><td>every push to main, every day, by hand</td><td>Builds the image and pushes it as <code>testing</code>.</td></tr>
+<tr><td><code>tests.yml</code></td><td>every push and pull request</td><td>Runs the tests that need no PuzzleOS system.</td></tr>
+<tr><td><code>promote.yml</code></td><td>started by <code>tools/release.sh</code></td><td>Checks the signature and makes the build <code>latest</code>.</td></tr>
+<tr><td><code>build-console.yml</code></td><td>by hand</td><td>Builds the console ISO.</td></tr>
+<tr><td><code>build-live.yml</code></td><td>by hand</td><td>Builds the graphical live ISO.</td></tr>
+<tr><td><code>build-disk.yml</code></td><td>by hand</td><td>Builds a qcow2 disk and an Anaconda ISO from <code>latest</code>.</td></tr>
+</tbody></table></div>
+<p><code>dependabot.yml</code> and <code>renovate.json5</code> keep the pinned versions of the workflow steps up to date. Details of the workflows: <a href="build.html">Building the image and the ISOs</a>.</p>
+<h2 id="where-to-start-reading">Where to start reading</h2>
+<ul>
+<li>Want to know how a command works? Its script is in <code>system_files/usr/bin/</code>, its logic in <code>system_files/usr/lib/</code>.</li>
+<li>Want to change the look? <code>system_files/usr/share/plasma/</code> and <code>branding/</code>.</li>
+<li>Want to add a package? <code>build_files/build.sh</code>.</li>
+<li>Want to add or change a piece? <code>system_files/usr/share/puzzle/pieces/</code> and <a href="ref-pieces.html">the reference</a>.</li>
+<li>Want to make your own version? <a href="make-your-own.html">Make your own version</a>.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry: opening the read-only system</a><a class="next" href="build.html">Building the image and the ISOs</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/repo-tour.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

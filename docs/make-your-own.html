@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Make your own version - PuzzleOS</title>
+<meta name="description" content="Make your own version - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="make-your-own-version">Make your own version</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#1-fork">1. Fork</a></li><li><a href="#2-change-the-names">2. Change the names</a></li><li><a href="#3-make-your-own-signing-key">3. Make your own signing key</a></li><li><a href="#4-add-packages">4. Add packages</a></li><li><a href="#5-add-files-and-settings">5. Add files and settings</a></li><li><a href="#6-build">6. Build</a></li><li><a href="#7-switch-a-computer-to-it">7. Switch a computer to it</a></li><li><a href="#8-release-your-latest">8. Release your <code>latest</code></a></li><li><a href="#9-keep-it-updated">9. Keep it updated</a></li><li><a href="#10-your-own-installer-iso">10. Your own installer ISO</a></li><li><a href="#licence">Licence</a></li></ul></details>
+<p>This page shows how to make your own system image from PuzzleOS: fork the repository, change the names, make your own signing key, add packages and files, build it on GitHub, switch a computer to it, and keep it updated. PuzzleOS is made for this: the image is built from a few plain files that you can change.</p>
+<div class="warn"><p><strong>Not tested end to end.</strong> Nobody has yet built a fork, switched a computer to it and updated it for this handbook. The steps come from reading the files of the repository, and each one says which file to open. If one does not work, please report it (see <a href="contributing.html">Contributing</a>).</p></div>
+<p>Building your own system "piece by piece" with a recipe is possible without editing the repository: see <a href="pieces.html">Pieces</a> on a running system, <a href="install-by-hand.html">Install by hand</a> from the stick, or a <code>Containerfile</code> of your own with <a href="install-manual.html">Install manual</a>. Making your own <em>version</em> of PuzzleOS, with your own image and key, still means editing the repository.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A GitHub account. The images are built by GitHub Actions and stored in GitHub's container registry (<code>ghcr.io</code>). No server of your own.</li>
+<li>A computer with PuzzleOS (or another Fedora atomic system) to try the image on. A virtual machine does it too.</li>
+<li><code>git</code>. For the signing key: <code>cosign</code>, <code>skopeo</code> and <code>python3</code> (all in PuzzleOS).</li>
+<li>Patience for the first build: it downloads the base image and installs packages.</li>
+</ul>
+<h2 id="1-fork">1. Fork</h2>
+<p>On <a href="https://github.com/wasselnl77-hash/puzzleos">https://github.com/wasselnl77-hash/puzzleos</a> press <strong>Fork</strong>. In your fork open the <strong>Actions</strong> tab and allow workflows. Clone it to your computer.</p>
+<p><code>build.yml</code> then builds the image on every push to <code>main</code> and every day. It needs no secrets: it uses the token that GitHub gives every run.</p>
+<h2 id="2-change-the-names">2. Change the names</h2>
+<p>Search for the owner name to find the places:</p>
+<pre><code>grep -rn wasselnl77-hash --exclude-dir=.git .</code></pre>
+<p>The ones that matter, in order:</p>
+<ul>
+<li><code>image-template.env</code>: <code>IMAGE_NAME</code> (your image's name, lower case), <code>REPO_ORGANIZATION</code> (your GitHub name), the description and keywords.</li>
+<li><code>build_files/build.sh</code>: the <code>os-release</code> lines (<code>NAME</code>, <code>PRETTY_NAME</code>, <code>HOME_URL</code>, <code>BUG_REPORT_URL</code>, <code>VARIANT</code>) and the signing step: the image name after <code>jq --arg s</code>.</li>
+<li><code>build_files/puzzleos-registry.yaml</code>: the registry path of your image (<code>ghcr.io/YOU/NAME</code>).</li>
+<li><code>tools/release.sh</code>: the default <code>IMAGE</code>, and the repository in the <code>api.github.com/repos/...</code> address.</li>
+<li><code>.github/workflows/promote.yml</code>: it builds the image path with the fixed name <code>puzzleos</code>. Change it if your image is called otherwise.</li>
+<li><code>disk_config/iso.toml</code>: the image that the Anaconda ISO switches to.</li>
+<li><code>console_files/build.sh</code> and <code>console_files/usr/lib/puzzle/puzzlelib/engine.py</code>: the official image of the console installer (<code>OFFICIAL_IMAGE</code>) and its signing rule. Only if you make your own installer ISO.</li>
+<li><code>NOTICE</code> and <code>LICENSE</code>: keep them (see <a href="#licence">Licence</a>). Add your own name and say what you changed.</li>
+</ul>
+<p>Also the Plasma packages have <code>Website</code> entries and the polkit policy has a vendor URL; and <code>README.md</code> and the handbook speak of PuzzleOS. The parts of the system that say "PuzzleOS" (name, wallpaper, logo, Help Center texts) are yours to change or remove. <code>ID=fedora</code> in <code>os-release</code> must stay (see <a href="ref-image.html">What is in the image</a>).</p>
+<p>Names in the tests (<code>tests/install/test_install.py</code>, <code>tests/signing/test-signing.sh</code>) mention the image; update them or the tests fail.</p>
+<h2 id="3-make-your-own-signing-key">3. Make your own signing key</h2>
+<p>Without your own key, your systems would trust the PuzzleOS key and your image could never be <code>latest</code>. So:</p>
+<pre><code>tools/release.sh keygen</code></pre>
+<ul>
+<li>It makes the key pair in <code>~/.config/puzzleos-signing</code> (change with <code>PUZZLEOS_KEYDIR</code>) and copies the public half to <code>system_files/etc/pki/containers/puzzleos.pub</code>. Rename that file if you like, and change the paths in <code>build.sh</code>.</li>
+<li><strong>Back up the private key outside GitHub and never upload it or its password.</strong> See <a href="releasing.html">Releasing</a>.</li>
+<li>Commit the public key. The next build puts it into the image and adds the rule that your <code>:latest</code> needs it.</li>
+</ul>
+<p>The rule in <code>build.sh</code> is for the tag <code>latest</code> of your image only. Other tags are not checked.</p>
+<h2 id="4-add-packages">4. Add packages</h2>
+<p>Open <code>build_files/build.sh</code>. The packages are installed in one place:</p>
+<pre><code>dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon fastfetch</code></pre>
+<p>Add yours to that line, or make a second <code>dnf5 install -y NAME</code> line next to it. To take one out, use <code>dnf5 remove -y --no-autoremove NAME</code> (see how <code>tuned</code> is removed above it).</p>
+<ul>
+<li>Packages come from Fedora and RPM Fusion (enabled in the base). Other repositories can be added in the script before the install.</li>
+<li>Packages that write into <code>/opt</code> need the line <code>RUN rm /opt &amp;&amp; mkdir /opt</code> in the <code>Containerfile</code>; it is there, commented out, with the reason.</li>
+<li>The loop that installs retries up to three times, because a mirror sometimes serves a damaged file.</li>
+<li>Desktop apps are better installed from Flathub than baked into the image. To have an app on every new system, add a <code>.preinstall</code> file to <code>system_files/usr/share/flatpak/preinstall.d/</code> (see <code>puzzleos.preinstall</code> there, and <a href="ref-services.html">Services and timers</a>).</li>
+</ul>
+<p>Another base image is possible: change the <code>FROM</code> line of the <code>Containerfile</code>. Universal Blue lists its images. The rest of the scripts assume KDE Plasma and Fedora.</p>
+<h2 id="5-add-files-and-settings">5. Add files and settings</h2>
+<p>Everything under <code>system_files/</code> is copied over <code>/</code> of the image, keeping the path.</p>
+<ul>
+<li>A file at <code>system_files/etc/foo.conf</code> becomes <code>/etc/foo.conf</code>. A user can still change it.</li>
+<li>A file at <code>system_files/usr/bin/mytool</code> becomes <code>/usr/bin/mytool</code> (read-only). Make it executable: add it to the <code>chmod +x</code> line in <code>build.sh</code>, because the copy can lose the executable bit.</li>
+<li>Services: add <code>systemctl enable NAME</code> in the "Services" part of <code>build.sh</code>, and the unit file under <code>system_files/usr/lib/systemd/system/</code>.</li>
+<li>Kernel arguments: a file in <code>system_files/usr/lib/bootc/kargs.d/</code>, like <code>10-puzzleos.toml</code>.</li>
+<li>KDE settings for everybody: <code>kwriteconfig6 --file /etc/xdg/FILE ...</code> in <code>build.sh</code>, like the accent colour.</li>
+<li>The look: the Plasma packages under <code>system_files/usr/share/plasma/</code> and the wallpaper. Regenerate the wallpaper with <code>branding/facets.py</code>.</li>
+<li>Add a check at the end of <code>build.sh</code> (see "Check the lean set") so that a change in the base cannot undo your choice without the build failing.</li>
+</ul>
+<p>Where every existing file lives and how users override it: <a href="ref-files.html">Files, settings and where they live</a>.</p>
+<h2 id="6-build">6. Build</h2>
+<p>Push to <code>main</code>. The Actions tab shows the <strong>Build container image</strong> run. When it is green, your image exists as <code>ghcr.io/YOU/NAME:testing</code> and the other tags (see <a href="ref-versions.html">Versions and channels</a>).</p>
+<p><strong>Make the package public</strong> or computers cannot pull it without a login: on GitHub open your profile, <strong>Packages</strong>, the image, <strong>Package settings</strong>, and change the visibility to public.</p>
+<p>To build on your own computer first: <a href="build.html">Building the image and the ISOs</a>.</p>
+<h2 id="7-switch-a-computer-to-it">7. Switch a computer to it</h2>
+<p>On a PuzzleOS or other Fedora atomic computer (a virtual machine is safer for the first time):</p>
+<pre><code>sudo bootc switch ghcr.io/YOU/NAME:testing</code></pre>
+<p>Restart. The new system starts; the old one stays as the rollback entry. Your files are kept. To follow a released, signed <code>latest</code> of your own image, after your first release (below):</p>
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/YOU/NAME:latest</code></pre>
+<p>To go back to PuzzleOS:</p>
+<pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest</code></pre>
+<p>or <code>sudo bootc rollback</code> right after the first restart. See <a href="ref-versions.html#going-back">Versions and channels</a>.</p>
+<p>An image you built locally with Podman lives in your own container storage, not in root's. The <code>Justfile</code> copies it to root's storage for the disk builder (the recipe <code>_rootful_load_image</code>, with <code>podman image scp</code>). For <code>sudo bootc switch --transport containers-storage localhost/NAME:testing</code> you would do the same by hand. That route is not tested. A developer mode (<code>pzdev</code>) that automates it is planned and not built.</p>
+<h2 id="8-release-your-latest">8. Release your <code>latest</code></h2>
+<p>Your own <code>latest</code> works the same way as PuzzleOS's: test a <code>testing-SHA</code> build, then <code>tools/release.sh testing-SHA</code> (with your changes to <code>tools/release.sh</code> and <code>promote.yml</code> from step 2). Read <a href="releasing.html">Releasing</a>, and start the token step carefully: the token must be allowed to start workflows in your repository.</p>
+<p>Until you release, follow <code>testing</code> or a <code>testing-SHA</code> tag.</p>
+<h2 id="9-keep-it-updated">9. Keep it updated</h2>
+<ul>
+<li><strong>The base.</strong> <code>build.yml</code> rebuilds every day at 10:05 UTC from the newest Universal Blue base, so Fedora's fixes reach your <code>testing</code> daily. They reach <code>latest</code> only when you release, so release regularly. Computers update themselves at 4:00 (see <a href="ref-services.html">Services and timers</a>).</li>
+<li><strong>PuzzleOS's changes.</strong> Add the original as a second remote and merge:
+<pre><code>git remote add upstream https://github.com/wasselnl77-hash/puzzleos
+git fetch upstream
+git merge upstream/main</code></pre>
+<p>Expect conflicts in the files you renamed. The tests tell you if something broke.</p></li>
+<li><strong>The actions in the workflows</strong> are pinned to exact versions; Renovate and Dependabot (set up in <code>.github/</code>) open pull requests to move them when you enable them in your fork.</li>
+</ul>
+<h2 id="10-your-own-installer-iso">10. Your own installer ISO</h2>
+<p>The console ISO in <code>console_files/</code> installs <code>OFFICIAL_IMAGE</code> and checks its signature with the key it carries. For your own: change the names in <code>engine.py</code>, <code>console_files/build.sh</code> and <code>iso.yaml</code>, put your public key in, run <strong>Build console ISO</strong>. See <a href="ref-puzzle.html">puzzle</a>. Not tested for a fork.</p>
+<h2 id="licence">Licence</h2>
+<p>PuzzleOS's own files are under the Apache License 2.0. You may use, change and share them, also commercially. You must:</p>
+<ul>
+<li>keep <code>LICENSE</code> and <code>NOTICE</code>,</li>
+<li>mark the files you changed,</li>
+<li>not suggest that the original authors made or approve your version. The licence does not give you the name PuzzleOS or its logo: use your own name and logo.</li>
+</ul>
+<p>The software inside the image (Fedora, KDE, the kernel) has its own licences, which stay as they are.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="releasing.html">&larr; Releasing</a><a class="next" href="contributing.html">Contributing</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/make-your-own.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

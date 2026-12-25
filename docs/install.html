@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install PuzzleOS, screen by screen - PuzzleOS</title>
+<meta name="description" content="Install PuzzleOS, screen by screen - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-puzzleos-screen-by-screen">Install PuzzleOS, screen by screen</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#keys">Keys</a></li><li><a href="#1-start-the-stick">1. Start the stick</a></li><li><a href="#2-hello-step-1">2. Hello (step 1)</a></li><li><a href="#3-language-step-2">3. Language (step 2)</a></li><li><a href="#4-keyboard-step-3">4. Keyboard (step 3)</a></li><li><a href="#5-network-step-4">5. Network (step 4)</a></li><li><a href="#6-disk-step-5">6. Disk (step 5)</a></li><li><a href="#7-encrypt-the-disk-step-6">7. Encrypt the disk? (step 6)</a></li><li><a href="#8-time-zone-step-7">8. Time zone (step 7)</a></li><li><a href="#9-your-account-step-8">9. Your account (step 8)</a></li><li><a href="#10-ready-to-install-step-9">10. Ready to install (step 9)</a></li><li><a href="#11-the-installation-last-step">11. The installation (last step)</a></li><li><a href="#if-it-stops">If it stops</a></li><li><a href="#after-the-restart">After the restart</a></li></ul></details>
+<p>This page walks through the console installer in the order of its screens, with the texts you will see and what each choice does. Read <a href="before-you-install.html">Before you install</a> first: the installer erases a whole disk.</p>
+<p>The installer is a text program (<code>puzzle install base</code>). It is used with the keyboard only.</p>
+<h2 id="keys">Keys</h2>
+<div class="table"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Up, Down</td><td>move in a list (the letters <code>k</code> and <code>j</code> do the same)</td></tr>
+<tr><td>Page Up, Page Down, Home, End</td><td>move faster in a long list</td></tr>
+<tr><td>Enter</td><td>choose, or accept what you typed</td></tr>
+<tr><td>Esc</td><td>go back one step</td></tr>
+<tr><td>a letter</td><td>jump to the next entry that starts with it (not for <code>j</code> and <code>k</code>, which move)</td></tr>
+<tr><td>Backspace, Ctrl+U</td><td>in a text field: delete one character, or the whole line</td></tr>
+</tbody></table></div>
+<p>At the top of every screen the installer shows <code>PuzzleOS installer</code> and the step, for example <code>step 4 of 10</code>. Under each screen a line names the keys that work there.</p>
+<div class="warn"><p><strong>Careful:</strong> Text fields accept only the printable ASCII characters (letters without accents, digits and the usual signs). A character such as <code>ä</code>, <code>ß</code> or <code>é</code> is refused with a message and not added. Choose passwords without such characters.</p></div>
+<h2 id="1-start-the-stick">1. Start the stick</h2>
+<ol>
+<li>Start the computer from the USB stick in UEFI mode.</li>
+<li>A boot menu appears for 5 seconds with three entries. The first starts automatically:
+<ul>
+<li><code>PuzzleOS console</code></li>
+<li><code>PuzzleOS console (also on the serial port)</code></li>
+<li><code>PuzzleOS console (safe graphics mode)</code>, which adds <code>nomodeset</code>. Use it if the screen stays black or garbled.</li>
+</ul></li>
+<li>The system starts into a text console and logs in as <code>root</code> by itself. No password is asked. You see the P&gt; logo and this text:</li>
+</ol>
+<pre><code>PuzzleOS
+
+  puzzle install base     the ready-made desktop: a few questions, done in 15 to 40 minutes
+  puzzle install          build your own system by hand, piece by piece
+  puzzle install manual   the same with nothing done for you: a Containerfile, podman, bootc
+  puzzle wifi             connect to Wi-Fi (the installer asks too)
+  puzzle help             all commands
+
+root@puzzleos ~ #</code></pre>
+<ol start="4">
+<li>Type this and press Enter:</li>
+</ol>
+<pre><code>puzzle install base</code></pre>
+<figure><img src="../img/console.png" alt="The first screen" loading="lazy"><figcaption>The first screen</figcaption></figure>
+<p>Notes on that screen:</p>
+<ul>
+<li><code>puzzle install</code> without <code>base</code> prints the steps of the manual installation and does nothing else. They are on the page <a href="install-by-hand.html">Install by hand</a>.</li>
+<li><code>puzzle install manual</code> is the installation where nothing is done for you: <a href="install-manual.html">Install manual</a>. <code>puzzle install</code> leaves that mode again.</li>
+<li><code>puzzle help</code> prints a short list of the commands. Of this handbook, only the two pages of <code>puzzle install manual</code> are on the stick.</li>
+<li>Ctrl+Alt+F2 to F6 open more consoles: log in as <code>root</code>, there is no password on the stick.</li>
+<li>Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it prints <code>Refusing to install: this console image has no signature rule ...</code> and changes nothing.</li>
+</ul>
+<h2 id="2-hello-step-1">2. Hello (step 1)</h2>
+<p>The text says it installs PuzzleOS Base, that it takes 15 to 40 minutes, most of it for the download, that you need an internet connection, and that Esc goes one step back. Press Enter.</p>
+<p>(If the installer was started with the hidden test option <code>--image</code>, a red warning says the image is installed without the signature check. Do not use that option for a normal install.)</p>
+<h2 id="3-language-step-2">3. Language (step 2)</h2>
+<p>Fourteen entries, from English (United States) to Turkish, for example English (United Kingdom), Deutsch (Deutschland), Francais, Espanol, Italiano, Nederlands, Polski. The highlight starts on <strong>English (United States)</strong>. This sets the system language (<code>LANG</code>). The installer itself stays in English.</p>
+<p>Your choice also moves the highlight in the next lists: it suggests a keyboard and a time zone that fit the language. They are only suggestions, and once you have chosen a keyboard, changing the language no longer moves them.</p>
+<h2 id="4-keyboard-step-3">4. Keyboard (step 3)</h2>
+<p>The installer asks for the keyboard this early, because every password after this is typed with it. The list has 19 entries: German (QWERTZ), US English, UK English, German without dead keys, Swiss German, French (AZERTY), Spanish, Italian, Dutch, Polish, Portuguese, Portuguese (Brazil), Swedish, Norwegian, Danish, Finnish, Czech, Turkish and Russian.</p>
+<ul>
+<li>The highlight starts on the keyboard that fits your language. Check it.</li>
+<li>The layout takes effect on the console at once (<code>loadkeys</code>), so you can test it in the next screens.</li>
+<li>The same layout is written into the installed system: for the console, for Plasma, and for the disk passphrase prompt at start.</li>
+</ul>
+<h2 id="5-network-step-4">5. Network (step 4)</h2>
+<p>If the computer is already online, this step is skipped. "Online" means it can open a connection to <code>ghcr.io</code> on port 443 within 5 seconds.</p>
+<p>If not, a menu offers:</p>
+<div class="table"><table><thead><tr><th></th><th>What happens</th></tr></thead><tbody>
+<tr><td><strong>Connect to a Wi-Fi network</strong></td><td>scans, lists networks (name, signal in %, <code>open</code> or <code>locked</code>), you pick one</td></tr>
+<tr><td><strong>I connected a cable: check again</strong></td><td>tests the connection again</td></tr>
+<tr><td><strong>Skip (I know what I do)</strong></td><td>continues without a connection. The install then stops at its first step, before the disk is touched.</td></tr>
+</tbody></table></div>
+<p>Wi-Fi details:</p>
+<ul>
+<li>For a locked network you type the password (shown as <code>*</code>). The installer saves the connection in <code>/etc/NetworkManager/system-connections/</code> on the stick's running system, and tries to connect for up to 60 seconds.</li>
+<li>Messages: <code>Connected.</code>, <code>Could not connect. Is the password right?</code> (the saved connection is removed again), <code>Connected to Wi-Fi but no internet. Try another network.</code>, <code>No Wi-Fi card found. Plug in a network cable, then choose 'check again'.</code>, <code>No Wi-Fi networks found. Move closer to the router and try again.</code></li>
+<li>Not supported: hidden networks, company networks with a user name (WPA-Enterprise), and networks that need a web page login first (they count as "no internet").</li>
+<li>The saved Wi-Fi connection is <strong>not</strong> copied to the installed system. You connect again after the first start.</li>
+<li>Wi-Fi in the installer has not been tested on real hardware. Plug in a cable if you can.</li>
+<li>Outside the installer, <code>puzzle wifi</code> lists the networks with numbers and asks for the number and the password.</li>
+</ul>
+<h2 id="6-disk-step-5">6. Disk (step 5)</h2>
+<p>The list shows whole disks that may be erased, with name, size and model. A disk is left out if it is smaller than 24 GB, read-only, in use (mounted), a virtual device, or the stick you started from. Disks connected by USB are marked <code>(USB)</code>. If nothing is left the installer says <code>I found no disk I may install to</code> and goes back; nothing was changed.</p>
+<p>To find the right one, unplug every other USB drive first. The computer's own disk is usually called <code>nvme0n1</code> or <code>sda</code>, and its size matches what the computer was sold with. If you are not sure, press Esc and stop here.</p>
+<p>After you choose a disk, a second screen shows:</p>
+<ul>
+<li>the disk, its size and model,</li>
+<li>up to four lines of what is on it now (partitions, file systems and labels),</li>
+<li>the sentence <code>EVERYTHING on it will be erased and cannot be brought back.</code></li>
+</ul>
+<p>To go on you must <strong>type the name of the disk</strong>, for example <code>nvme0n1</code> or <code>sda</code>, exactly as shown, and press Enter. A different text gives <code>Not erased: That was not the name. Nothing was changed.</code> Esc returns to the list.</p>
+<p>Nothing is written to the disk during these screens. The first change happens when you start the install at the end. If the chosen disk is no longer as it was at that moment (a disk plugged in or out changes the names), nothing is written.</p>
+<h2 id="7-encrypt-the-disk-step-6">7. Encrypt the disk? (step 6)</h2>
+<div class="table"><table><thead><tr><th>Choice</th><th>Result</th></tr></thead><tbody>
+<tr><td>No (default)</td><td>the disk is not encrypted</td></tr>
+<tr><td>Yes, lock the disk with a passphrase</td><td>you type a passphrase twice; the third partition becomes LUKS2</td></tr>
+</tbody></table></div>
+<p>What you must know before saying yes:</p>
+<ul>
+<li>You type the passphrase at <strong>every start</strong>, before the desktop appears.</li>
+<li>If you forget it, the files are gone for good. There is no recovery key and no second way in.</li>
+<li>Passphrase: at least 4 characters, ASCII only. Use a longer one in practice.</li>
+<li>It protects the data if the computer is lost or stolen while off. It does not protect a running, unlocked computer.</li>
+<li>The boot partition is not encrypted (see <a href="before-you-install.html">Before you install</a>).</li>
+</ul>
+<p>If the two entries do not match you see <code>The two did not match. Try again.</code></p>
+<h2 id="8-time-zone-step-7">8. Time zone (step 7)</h2>
+<p>First the region (Europe, America, Asia, ... and <code>UTC</code>), then the city. The list comes from the system's zone table, so you pick the city next to you. The highlight starts on the city that fits your language. Choosing <code>UTC</code> skips the city question.</p>
+<h2 id="9-your-account-step-8">9. Your account (step 8)</h2>
+<p>Three questions in a row:</p>
+<ol>
+<li><strong>User name.</strong> Small letters a to z, digits, <code>-</code> and <code>_</code>, starting with a letter, at most 32 characters. Names the system uses (<code>root</code>, <code>wheel</code>, <code>nobody</code> and a few more) are refused with a message.</li>
+<li><strong>Password</strong>, typed twice. At least 4 characters, ASCII only. You use it to log in and for administrator tasks.</li>
+<li><strong>Computer name.</strong> Small letters, digits and <code>-</code>, not starting or ending with <code>-</code>, at most 63 characters. Default <code>puzzleos</code>. This is the name on the network.</li>
+</ol>
+<p>The account is a member of the <code>wheel</code> group, which is the administrator group. The installer sets no separate password for <code>root</code>.</p>
+<h2 id="10-ready-to-install-step-9">10. Ready to install (step 9)</h2>
+<figure><img src="../img/installer.png" alt="The summary before anything is erased" loading="lazy"><figcaption>The summary before anything is erased</figcaption></figure>
+<p>A summary lists: disk (will be erased), encryption yes or no, keyboard, time zone, language, user, computer.</p>
+<ul>
+<li><strong>Install PuzzleOS now</strong> starts the install.</li>
+<li><strong>Go back and change something</strong> returns one step.</li>
+</ul>
+<h2 id="11-the-installation-last-step">11. The installation (last step)</h2>
+<p>The screen shows a stage name, a bar with a percentage, and a line of detail. Do not switch the computer off.</p>
+<div class="table"><table><thead><tr><th></th><th>What it does</th></tr></thead><tbody>
+<tr><td><strong>Checking that PuzzleOS can be downloaded</strong></td><td>asks the server for the image and for its signature. <strong>This runs before the disk is touched.</strong></td></tr>
+<tr><td><strong>Preparing the disk, Partitioning the disk</strong></td><td>wipes old signatures, writes the new partition table</td></tr>
+<tr><td><strong>Formatting the boot partitions</strong></td><td>FAT32 and ext4</td></tr>
+<tr><td><strong>Encrypting the disk, Unlocking the disk</strong></td><td>only with encryption</td></tr>
+<tr><td><strong>Creating the file system</strong></td><td>btrfs with subvolumes <code>root</code> and <code>home</code>, compression zstd level 1</td></tr>
+<tr><td><strong>Mounting the new system</strong></td><td>mounts everything under <code>/mnt</code></td></tr>
+<tr><td><strong>Downloading PuzzleOS</strong></td><td>the image goes to the new disk, not into memory. The line shows <code>x of y GB</code> and an estimate of the minutes left. If nothing moves for two minutes, or the connection breaks, the installer starts the download again by itself, up to ten times, and keeps the parts it already has.</td></tr>
+<tr><td><strong>Installing PuzzleOS</strong></td><td><code>bootc install to-filesystem</code>, with the signature check for the official image</td></tr>
+<tr><td><strong>Installing the boot loader</strong></td><td>the start files, on the EFI partition of the chosen disk only</td></tr>
+<tr><td><strong>Setting up your account</strong></td><td>user, name, language, keyboard, time zone, <code>/var/home</code></td></tr>
+<tr><td><strong>Finishing</strong></td><td>unmounts and closes everything</td></tr>
+<tr><td><strong>Adding the start entry</strong></td><td>a firmware start entry named PuzzleOS; no other entry is removed, also not one left from an earlier installation</td></tr>
+</tbody></table></div>
+<p>The download stage is about 40 percent of the bar and the install stage another 40 percent. The time estimate for the download is a guess from the bytes received, so it never shows 100 percent before the stage is done.</p>
+<p>The first stage is the safety check. If the network is down, the server cannot be reached, or the image has no signature, you get <code>Nothing was installed</code> with the reason, and the disk is untouched.</p>
+<p>When it finishes you see <code>PuzzleOS is installed</code>. Remove the USB stick, then press Enter. The computer restarts.</p>
+<h2 id="if-it-stops">If it stops</h2>
+<div class="table"><table><thead><tr><th></th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td><strong><code>Nothing was installed</code></strong></td><td>the first check failed (no network, server unreachable, image not signed)</td><td>nothing was changed. Fix the connection, run <code>puzzle install base</code> again.</td></tr>
+<tr><td><strong><code>Installed, without a start entry</code></strong></td><td>the firmware did not take the new entry</td><td>PuzzleOS is on the disk. Remove the stick and type <code>reboot</code>. If it does not start, choose the disk in the firmware's boot menu, or "boot from file" (<code>EFI/fedora/shimx64.efi</code>).</td></tr>
+<tr><td><strong><code>The installation stopped</code> with an error and a few lines of output</strong></td><td>a later step failed</td><td>the installer unmounts and closes the disk by itself, so it is offered again. Run <code>puzzle install base</code> again.</td></tr>
+<tr><td><strong>The screen is black after the boot menu</strong></td><td>graphics problem</td><td>restart and choose the safe graphics entry</td></tr>
+<tr><td><strong>No disk in the list</strong></td><td>all disks are too small or in use</td><td>see <a href="troubleshooting.html#the-installer-shows-no-disk">Troubleshooting</a></td></tr>
+</tbody></table></div>
+<p>The full log of the failed run is in <code>/var/log/puzzle-install.log</code>. That file lives in memory on the stick's system, so it is gone after a restart. Read it before you restart: type <code>less /var/log/puzzle-install.log</code> at the console prompt (press <code>q</code> to leave). The log has the commands and their output, never passwords.</p>
+<p>After an error the installer leaves to the console prompt. Before the install stage nothing is written to any disk, so you can switch the computer off at any screen up to "Ready to install" without a trace.</p>
+<h2 id="after-the-restart">After the restart</h2>
+<ol>
+<li>If you chose encryption, a passphrase prompt appears with the boot splash. Type the passphrase.</li>
+<li>The login screen shows the PuzzleOS wallpaper. Log in with the user name and password you chose.</li>
+<li>Plasma's first-run wizard does not appear; the installer already answered its questions.</li>
+<li>On the first start with a network, <strong>Firefox</strong>, <strong>Okular</strong>, <strong>Gwenview</strong> and <strong>Mission Center</strong> are downloaded in the background. Their icons work after that.</li>
+</ol>
+<p>Continue with <a href="first-hour.html">Your first hour</a>. If the computer does not start, see <a href="troubleshooting.html#the-computer-does-not-start-after-the-install">Troubleshooting</a>.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="before-you-install.html">&larr; Before you install</a><a class="next" href="install-by-hand.html">Install by hand</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/install.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.5 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>
