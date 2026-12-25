@@ -2,7 +2,7 @@
 
 This page lists what the PuzzleOS system image is made of: the chain of images it builds on, every package PuzzleOS
 adds or removes and why, every default it changes, and what is installed from Flathub. Everything here is read from
-`Containerfile` and `build_files/build.sh`, and checked on a running system where it says so.
+`Containerfile` and `build_files/build.sh` on the main branch, and checked on a running system where it says so.
 
 The image is `ghcr.io/wasselnl77-hash/puzzleos`. It is a *bootc* image: a normal container image that can also be
 started as a whole operating system (see [How the system works](how-it-works.md)).
@@ -23,8 +23,8 @@ From the bottom up:
 `bootc container lint` runs at the end of the build and fails it if the image breaks a rule for bootable images.
 
 A running PuzzleOS 0.4 system has about 1900 packages (RPM) and uses the kernel of Fedora 45. KDE Plasma is version
-6.8, and the login screen is Plasma Login Manager (not SDDM). The image downloads as about 3.5 GB (compressed, 129
-layers). The layers are cut by `chunkah` so that an update downloads only the layers that changed.
+6.8, and the login screen is Plasma Login Manager (not SDDM). The image of 0.4 downloads as about 3.5 GB (compressed,
+128 layers). The layers are cut by `chunkah` so that an update downloads only the layers that changed.
 
 ## Packages removed
 
@@ -62,6 +62,7 @@ All of `system_files/` is copied over `/`. The list, file by file, with the purp
 
 - the look: Look-and-Feel package, Plasma theme, wallpapers, Quick Settings, icons, kitty and fastfetch settings;
 - the tools: `flpkg`, Put, `keep-awake`, `pry` with its manual, the Help Center;
+- the [pieces](pieces.md) and the `pz` commands that build from them, with the puzzle menu;
 - the units and policies for them;
 - the signing key and the update policy;
 - memory settings.
@@ -73,7 +74,8 @@ Dolphin service menus that are not executable).
 
 | What | New value |
 |---|---|
-| `os-release` | `ID=fedora`, `NAME="PuzzleOS"`, `PRETTY_NAME="PuzzleOS Base N"`, `VARIANT_ID=puzzleos-base`, own URLs |
+| `os-release` | `ID=fedora`, `NAME="PuzzleOS"`, `PRETTY_NAME="PuzzleOS Base N"`, `VARIANT="Base"`, `VARIANT_ID=puzzleos-base`, own URLs |
+| Fedora's logo pictures | Replaced with the PuzzleOS logo (`brand-logos.py`). On the main branch, newer than 0.4 |
 | Plasma look for new users | Look-and-Feel `org.puzzleos.base`, accent `154,79,207`, theme `puzzleos` |
 | Login and lock screen | The Facets wallpaper |
 | Autostart | KDE Connect daemon and Discover's notifier hidden |

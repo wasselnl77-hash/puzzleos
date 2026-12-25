@@ -1,21 +1,24 @@
 # What PuzzleOS is
 
-PuzzleOS is a Linux desktop system for people who want a finished KDE Plasma desktop that updates as one piece and can
-go back to the version before. This page says what it is made of, what PuzzleOS itself adds, and how far along it is.
+PuzzleOS is a Linux desktop system that updates as one piece and can go back to the version before. You can take the
+finished KDE Plasma desktop or build your own system from pieces. This page says what it is made of, what PuzzleOS
+itself adds, and how far along it is.
 
-> **Careful:** This handbook documents PuzzleOS 0.4, a pre-release. One laptop has used it every day so far. Keep
-> backups of anything you cannot lose (see [Backups](backups.md)).
+> **Careful:** This handbook documents PuzzleOS 0.4, a pre-release, and in a few marked places what is newer on the
+> main branch. One laptop has used it every day so far. Keep backups of anything you cannot lose
+> (see [Backups](backups.md)).
 
 ## The short version
 
 - PuzzleOS Base is a ready desktop: you install it, log in and have KDE Plasma 6 with its own look. You do not need a
   terminal for everyday use.
-- The whole system is one image. An update replaces the image as a whole, and the version before stays on the disk, so
-  you can go back. See [Updates and going back](updates.md).
+- The whole system is one *image*: one finished package with every system file in it. An update replaces it as a
+  whole, and the version before stays on the disk, so you can go back. See [Updates and going back](updates.md).
 - The system files are read-only. You install programs as Flatpak apps (Discover) or with the `flpkg` command, never
   into the system itself. See [Installing software](installing-software.md).
-- PuzzleOS is a project of one maintainer. It is not a company product and nobody promises support. Problems go to
-  https://github.com/wasselnl77-hash/puzzleos/issues.
+- PuzzleOS is made by one person and an AI: AI assistants write most of the code, the person decides, tests and signs
+  releases (see [Contributing](contributing.md#ai-written-code)). It is not a company product and nobody promises
+  support. Problems go to https://github.com/wasselnl77-hash/puzzleos/issues.
 
 ## What it is built from
 
@@ -40,7 +43,10 @@ Its `ID` stays `fedora`, because the tool that builds disk images only knows Fed
 - **Help Center.** A small built-in help app with short pages.
 - **Put.** Hourly snapshots of your home folder and a window to get old versions back. See
   [Getting files back with Put](put.md).
-- **flpkg.** One command that looks for a program on Flathub first and then in Ubuntu, Arch or Fedora containers.
+- **Pieces.** Build your own system from a recipe, and keep several systems to choose from at startup. See
+  [Pieces](pieces.md).
+- **flpkg.** One command that looks for a program on Flathub first and then in Ubuntu, Arch or Fedora containers
+  (separate small Linux systems next to yours).
 - **Keep awake.** One switch that stops sleep, screen-off and lock. See [Keep awake](keep-awake.md).
 - **pry.** A deliberately hard way to make the read-only system writable. See [pry](pry.md).
 - **A console installer.** A small ISO that downloads the system while it installs. See
@@ -55,8 +61,10 @@ The full list, including what is missing, is in [What it has, and what it does n
 - It is not a new kernel or a new desktop. Almost everything is Fedora and KDE software.
 - It does not come with an office suite or a media player application. You install them yourself
   (see [Your first hour](first-hour.md)).
-- Building your own system from pieces exists ([Pieces](pieces.md), [Install by hand](install-by-hand.md)). It has been
-  tried in virtual machines only.
+- Building your own system from [pieces](pieces.md) is experimental. It was tried mostly in virtual machines; one
+  system with the Cinnamon desktop was built and started on a real laptop.
+- The console installer of 0.4 installs PuzzleOS Base only. [Installing by hand](install-by-hand.md), where you choose
+  the pieces from the stick, is on the main branch, not on the 0.4 ISO, and was tried in a virtual machine only.
 - There is no NVIDIA variant yet. NVIDIA graphics with Secure Boot have not been tested.
 
 ## Where it comes from

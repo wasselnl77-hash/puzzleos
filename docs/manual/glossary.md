@@ -7,6 +7,7 @@ have their own entry.
 
 - **AC power:** the charger. A laptop is "on AC" when the charger is connected.
 - **Anaconda:** the installer program of Fedora. The older graphical PuzzleOS ISOs use it. The console ISO does not.
+- **Artifact:** a file that a *workflow* run keeps for you to download, as a zip file.
 - **Atomic system:** a system that is replaced as a whole when it is updated, instead of package by package. Either
   the new system is complete and starts, or the old one stays. PuzzleOS is an atomic system.
 - **Attestation:** in *pry*, the proof that you read the warning. You copy a short value out of the notice and give it
@@ -131,6 +132,8 @@ have their own entry.
 - **Panel:** the bar at the left edge of the PuzzleOS desktop.
 - **Partition:** a part of a disk that is used on its own. The installer makes three: boot files, `/boot`, and the
   rest.
+- **Piece:** a small folder that describes one thing you can put into your own system: a desktop, a shell or extras.
+  See [Pieces](pieces.md).
 - **Pin (a deployment):** keep a system on disk and never clean it up: `ostree admin pin`.
 - **Pin (a snapshot):** keep a *Put* snapshot for good.
 - **pkexec, polkit:** the part of the system that decides whether a program may do something that needs more rights, and
@@ -138,6 +141,10 @@ have their own entry.
 - **Podman:** the program that runs *containers*, without a background service that has more rights than you.
 - **Promote:** to make a tested build the new `latest`. Done by `promote.yml`.
 - **pry:** the deliberately difficult tool that makes `/usr` writable.
+- **Puzzle:** one of several systems kept side by side on a computer, chosen at startup. See
+  [the puzzle menu](pieces.md#the-puzzle-menu).
+- **pz commands:** `pzinit`, `pzmk`, `pzsw` and the others: they write a *recipe*, build from it and switch to the
+  result.
 - **Put:** PuzzleOS's tool that takes *snapshots* of your files and puts old versions back.
 
 ## Q
@@ -149,6 +156,7 @@ have their own entry.
 ## R
 
 - **Rechunk:** cut an image into many layers so that an update downloads only what changed.
+- **Recipe:** the text file that says which *pieces* your own system is made of.
 - **Registry:** a server that stores container images. `ghcr.io` is one.
 - **Rollback:** go back to the previous system: `sudo bootc rollback` and restart.
 - **Root:** the administrator account, which may change everything. Also `/`, the top of the folder tree.
@@ -178,6 +186,8 @@ have their own entry.
 
 ## U
 
+- **UEFI:** the firmware of current computers, the program that starts before any system. PuzzleOS needs it; the old
+  BIOS is not supported.
 - **Unit:** one thing that systemd manages: a service, a timer, a path.
 - **Universal Blue:** a project that adds codecs and drivers to Fedora's atomic images. PuzzleOS is built on its image.
 - **`/usr`:** the folder with the programs and libraries of the system. It is read-only on PuzzleOS.

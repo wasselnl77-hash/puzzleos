@@ -1,35 +1,35 @@
 # Programming on PuzzleOS
 
-The system is read-only and has no compilers, no git and no language toolchains. This page shows how to get a working
-development environment without touching the system image: containers with Distrobox, a few commands through `flpkg`,
-and tools that live in your home folder.
+The system is read-only and has git, but no compilers and no other language toolchains. This page shows how to get a
+working development environment without touching the system image: containers with Distrobox (a tool that runs another
+Linux next to yours), a few commands through `flpkg`, and tools that live in your home folder.
 
 ## What the system has
 
-Checked on an installed system:
+Checked on an installed 0.4 system:
 
 | Tool | State |
 |---|---|
 | `python3` | present (the version of the Fedora release) |
+| `git`, `wget` | present |
 | `bash`, `vim`, `nano`, `curl`, `jq`, `rsync`, `tar`, `zstd`, `zip`, `unzip` | present |
 | `podman` and `distrobox` | present; `toolbox` is also installed |
 | `flatpak` | present |
-| `git`, `gcc`, `make`, `wget` | **not** present |
+| `gcc`, `make` | **not** present |
 | Docker | not present. Podman is the container tool. |
 
 `python3` is for the system's own tools. For your own projects, use a virtual environment (`python3 -m venv`) in your
 home folder, or a container.
 
-## The simplest way: git through flpkg
+## A single command: flpkg
 
 ```
-flpkg install --from=dnf git
+flpkg install --from=dnf btop
 ```
 
-The first time, `flpkg` asks before it creates a Fedora container (about 75 MB to download) and then installs `git` in
-it. It puts a launcher named `git` into `~/.local/bin`, so `git` works in any terminal, and it sees your home folder.
-The same works for other commands (`flpkg install --from=dnf htop`, `--from=apt ...`). See
-[Installing software](installing-software.md).
+The first time, `flpkg` asks before it creates a Fedora container (about 75 MB to download) and then installs `btop` in
+it. It puts a launcher named `btop` into `~/.local/bin`, so the command works in any terminal, and it sees your home
+folder. The same works with `--from=apt` and `--from=pacman`. See [Installing software](installing-software.md).
 
 This is the right tool for single commands. A meta package such as `build-essential` has no command of its own, so
 nothing is exported. For a full compiler environment use your own container.
@@ -88,8 +88,15 @@ Podman runs rootless:
 podman run --rm -it docker.io/library/alpine:latest sh
 ```
 
-The Podman socket is enabled for the system (`podman.socket`), so tools that talk to a Docker-compatible socket can use
-it. Whether rootless networking and storage work for all your cases was not tested here.
+Some tools talk to a Docker-compatible socket. The image enables the system's `podman.socket`, which only root can
+use. For your own user, turn on your own socket:
+
+```
+systemctl --user enable --now podman.socket
+```
+
+It is at `$XDG_RUNTIME_DIR/podman/podman.sock`. Neither this nor rootless networking and storage for all cases was
+tested here.
 
 ## Changing the system itself
 

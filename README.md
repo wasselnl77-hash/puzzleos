@@ -8,124 +8,100 @@
 
 # PuzzleOS
 
+A Linux desktop based on Fedora 45 that updates as one piece: take the finished KDE Plasma desktop, or build your own
+system from pieces.
+
 **[Website](https://wasselnl77-hash.github.io/puzzleos/)** · **[Download](https://wasselnl77-hash.github.io/puzzleos/download.html)** ·
-**[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[What it has and what it does not](docs/manual/features.md)**
+**[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[Features](docs/manual/features.md)** ·
+**[Known problems](docs/manual/known-problems.md)**
 
-An atomic Linux desktop you can **build from pieces**: start from a finished desktop, or put your own system together.
+> **Status: version 0.4, a pre-release.** One laptop uses it every day. The installer has only been tested in virtual
+> machines, and it **erases the whole disk you choose**. Building your own system is experimental. Use a spare computer
+> or a virtual machine, and keep backups.
 
-> **Early work.** One laptop uses it every day so far. Expect rough edges and keep backups.
+![Put, the tool for old versions of your files, open on the PuzzleOS desktop with its panel on the left](site/img/put.png)
 
-## PuzzleOS Base
+## Who it is for
 
-The ready-made system: you boot it and get a full KDE Plasma desktop with its own PuzzleOS look. No terminal needed.
+- People who want a ready desktop, and an update they can take back if they do not like it.
+- People who like to put their system together themselves and still want that way back.
 
-- Built on [Universal Blue](https://universal-blue.org/) (Fedora atomic with codecs and drivers included).
-- **Atomic updates:** the whole system is one image. An update swaps it for the newest one and keeps your files; if
-  something breaks, start the previous version from the boot menu or run `sudo bootc rollback`. Secure Boot works.
-- The desktop: a solid panel on the left edge with Help Center, Firefox, Discover, Mission Center and kitty pinned
-  in the middle, the network icon and clock at the bottom, and the PuzzleOS logo as the menu button in the bottom-left
-  corner, on the purple "Facets" wallpaper. The arrow button at the top of the panel opens **Quick Settings** (volume
-  with one-click speaker/headphone switching, brightness, Wi-Fi, Bluetooth, Night Light, Do Not Disturb, Keep
-  awake, battery and power mode, media, notifications). A built-in Help Center explains the basics.
-- Apps come from Flathub (Discover), so they never touch the system image.
+The system is *atomic*: it is one finished image with read-only system files. An update replaces the whole image at the
+next restart and keeps the one before.
 
-### Animated wallpaper (optional)
+## What is special
 
-There is an animated version of the Facets wallpaper: the same low-poly mesh, with a colour wave that slowly
-sweeps left to right, then top to bottom, in a calm loop. It is off by default. To turn it on, right-click the
-desktop, choose Desktop and Wallpaper, set Wallpaper type to "PuzzleOS Facets (animated)" and press Apply. There you can
-also set the seconds per loop (default 90) and whether it pauses while a maximized or full-screen window covers
-it. It is drawn by the GPU (shaders in
-`system_files/usr/share/plasma/wallpapers/org.puzzleos.facets.animated/`; recompile them after editing with
-`tools/compile-shaders.sh`).
+- **PuzzleOS Base**, the ready desktop: KDE Plasma 6 with its own look and a Help Center. Everyday use needs no
+  terminal, and apps come from Flathub. [The desktop](docs/manual/desktop.md)
+- **Your own system from pieces**: choose a desktop (Plasma, GNOME, Cinnamon, Xfce, COSMIC, Sway, niri, the small
+  "tiny", or none), a shell, extras and any Fedora package or Flathub app. It is built on your own computer. You can keep
+  several such systems and choose one at startup. [Pieces](docs/manual/pieces.md)
+- **Going back**: choose the previous version in the boot menu, or run `sudo bootc rollback`. Installed systems accept
+  the `latest` image only with the PuzzleOS signature, and the signing key is not on GitHub.
+  [Updates](docs/manual/updates.md), [security](docs/manual/security.md)
+- **Put**: a snapshot of your home folder every hour and before every system update. Drag a slider back in time and put
+  a file back next to the current one. It lives on the same disk, so it is not a backup. [Put](docs/manual/put.md)
+- **flpkg**: `flpkg install NAME` looks on Flathub first, then in Ubuntu, Arch and Fedora containers. The system itself
+  stays unchanged. [Installing software](docs/manual/installing-software.md)
+- **pry**: opens the read-only system for people who want to take it apart. It is hard on purpose and has only run in
+  virtual machines. [pry](docs/manual/pry.md)
 
-### Installing software
+## Ways to install
 
-- **Apps:** open Discover and press Install (Flathub).
-- **Everything else:** `flpkg install NAME` in a terminal. It looks on Flathub first (installed for your account only,
-  no root). If Flathub does not have it, it can use a Distrobox container with Ubuntu (`apt`), Arch (`pacman`) or
-  Fedora (`dnf`). A container is created only after asking, with a download notice, and the system image is never
-  touched. Apps from a container show up in the menu; commands land in `~/.local/bin`.
-  Also: `flpkg remove`, `flpkg upgrade`, `flpkg search`, `flpkg list`, `flpkg help`; `--from=flatpak|apt|pacman|dnf`
-  picks the source.
+| Way | What you get | State |
+|---|---|---|
+| Console ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases), then `puzzle install base` | PuzzleOS Base on a whole disk | In 0.4. Tested in virtual machines, with Secure Boot and encryption. Not on a real disk, Wi-Fi not tried. |
+| Switch from another Fedora atomic system (below) | PuzzleOS Base, your files stay | Not tested with each of those systems |
+| [Pieces](docs/manual/pieces.md) on a running PuzzleOS | Your own system, next to or instead of Base | In 0.4, experimental. Virtual machines; one Cinnamon system on a real laptop. |
+| [`puzzle install`, by hand](docs/manual/install-by-hand.md) | Your own system straight onto a disk | On `main`, **not on the 0.4 ISO**. Tried in a virtual machine only. |
 
-### Getting files back (Put)
+For the console ISO you need a 64-bit PC with UEFI, a disk of at least 24 GB and an internet connection (about 3.5 GB
+are downloaded during the installation). Read [Before you install](docs/manual/before-you-install.md), then
+[Install, screen by screen](docs/manual/install.md).
 
-**Put** is PuzzleOS's own tool for "put it back". The system takes a read-only btrfs snapshot of the home folders every
-hour and one before each system update. Open **Put**, drag the slider back in time, right-click a file and choose
-**Put back**: the old version appears next to the current one (`report (Tue 14:00).odt`), nothing is overwritten.
-Dolphin has **Older versions…** (files) and **Show deleted files here** (folders).
+## Switch from another Fedora atomic system
 
-- Keeps 24 hourly, 7 daily and 4 weekly snapshots; pinned snapshots and update snapshots (14 days) are kept; the oldest
-  unpinned go first when less than 10 % of the disk is free.
-- Terminal: `put list`, `put status`, `put back FILE [--from N|yesterday|2h ago|before update]`, `put undo`,
-  `put changed A [B]`, `put deleted [FOLDER]`, `put snap`, `put pin N`, `put unpin N`; every command takes `--json`.
-- Needs `/var/home` to be its own btrfs subvolume (the installers make one); otherwise `put status` and the window say so.
-- Put protects against mistakes. It is not a backup: it lives on the same disk.
+For Silverblue, Kinoite and Universal Blue images. Your files and Flatpak apps stay. Packages you added with
+`rpm-ostree install` are not part of PuzzleOS, and `bootc` cannot update a system that has them, so remove them first.
+This route was not tested with each of those systems.
 
-### Switch an existing Fedora atomic system to PuzzleOS
+1. Switch, then restart:
 
-```bash
-sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
-```
+   ```bash
+   sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:latest
+   ```
 
-Restart. Then switch on the signature check (your old system did not know our key yet) and restart once more:
+2. Switch on the signature check, then restart once more:
 
-```bash
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
-```
+   ```bash
+   sudo bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest
+   ```
 
-### Channels
+The second step is needed because your old system does not know the PuzzleOS key yet, so the first download is not
+checked against it. To go back to your old system right after the first restart: `sudo bootc rollback`.
 
-| Tag | What it is |
-|---|---|
-| `latest` | Tested builds. Installed systems update from here. |
-| `testing` | Every change and the daily rebuild, untested. |
+There is also a `testing` channel with untested builds: [Versions and channels](docs/manual/ref-versions.md).
 
-Try the testing channel with `sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing` and go back with the command
-above. Maintainers sign and release a tested build with `tools/release.sh`. Systems accept `latest` only with the PuzzleOS
-signature; the signing key is not on GitHub, so access to this repository is not enough to ship an update.
+## Read on
 
-### Install it (console ISO)
+- [What PuzzleOS is](docs/manual/what-is-puzzleos.md) and [how the system works](docs/manual/how-it-works.md)
+- [Building the image and the ISOs](docs/manual/build.md), [a tour of the repository](docs/manual/repo-tour.md),
+  [make your own version](docs/manual/make-your-own.md)
+- [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
+- What is planned or in work, none of it released: [docs/PLAN.md](docs/PLAN.md)
 
-A small ISO (about 1.2 GB) that starts in a text console. Type `puzzle install base` and answer a few questions: disk,
-encryption, keyboard, time zone, language, your account. It downloads the current release (about 3.5 GB) straight onto
-the new disk. Before anything is erased it checks that the release can be downloaded and is signed.
+## Made by one person and an AI
 
-- Take the ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases). `puzzle wifi` connects to
-  Wi-Fi. Every screen is explained in the [handbook](docs/manual/install.md).
-- Tested in a virtual machine, with Secure Boot. Building your own system piece by piece (`puzzle install`) is planned.
-- Files: `console_files/`, tests in `tests/install/`.
+PuzzleOS is made by one person, [wasselnl77-hash](https://github.com/wasselnl77-hash), and an AI. AI assistants write
+most of the code and this documentation. The person decides what is built, tries releases on a real laptop and signs
+them. It is a hobby project: there is no support team. [How the AI is used](docs/manual/contributing.md#ai-written-code)
 
-### Try it without installing (live ISO)
+## License and credits
 
-Boot PuzzleOS from a USB stick without touching your disk, look around, and install from there if you like it.
+PuzzleOS's own files are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)): use, change and share
+them, with credit. The software inside the image keeps its own licenses.
 
-- Run the **Build live ISO** workflow (Actions tab, manual start) and download the `puzzleos-live` artifact:
-  `puzzleos-live-x86_64.iso` plus a `.sha256` file. Check it with `sha256sum -c puzzleos-live-x86_64.iso.sha256`.
-- Write it to a USB stick (Fedora Media Writer, `dd`, or copy it onto a Ventoy stick) and boot it in UEFI mode.
-  The first menu entry starts the desktop; "Safe Graphics Mode" helps if the screen stays black.
-- You are logged in as `liveuser` into the normal PuzzleOS desktop. **Install PuzzleOS** is on the
-  desktop. Nothing is saved on the stick, everything you change in the live session is gone after
-  a restart.
-- The installer (Anaconda web interface) puts the PuzzleOS image that is already on the stick onto the disk, so the
-  install itself needs no internet. Updates come from ghcr.io afterwards like on any PuzzleOS.
-- The ISO is large (about 4 GB) because it carries the whole system twice: once to run, once to install.
-- Built with [Titanoboa](https://github.com/ublue-os/titanoboa), the way Aurora builds its ISOs; the live-only parts
-  are in `live_files/` and never end up in an installed system.
-
-### For people who take things apart (pry)
-
-The system is read-only on purpose. `pry` opens it anyway. It is meant to be hard, it explains nothing by itself, and
-everything it prints is documented. `man pry`.
-
-## Plans
-
-See [docs/PLAN.md](docs/PLAN.md): Base first, then pieces (other desktops, gaming, developer sets, FreeLFS apps)
-and the `puzzle` tool that builds your own image from them.
-
-## Credits and license
-
-PuzzleOS is the successor of [FreeLFS](https://github.com/wasselnl77-hash/freelfs). This repository started from
-Universal Blue's [image-template](https://github.com/ublue-os/image-template). PuzzleOS's own files are under the
-Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)): use, change and share them freely, with credit.
+- Built on [Universal Blue](https://universal-blue.org/) and Fedora, with KDE Plasma. The repository started from
+  Universal Blue's [image-template](https://github.com/ublue-os/image-template).
+- The ISOs are made with [Titanoboa](https://github.com/ublue-os/titanoboa).
+- PuzzleOS is the successor of [FreeLFS](https://github.com/wasselnl77-hash/freelfs); `flpkg` comes from there.

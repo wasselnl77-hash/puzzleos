@@ -4,8 +4,8 @@ This page says how to report a problem, how to send a change, which rules the co
 treated here, and under which licence your work is used. Everything is in one public repository:
 https://github.com/wasselnl77-hash/puzzleos
 
-PuzzleOS is a small project with one maintainer. There is no mailing list, no chat and no formal code of conduct yet:
-issues and pull requests on GitHub are the whole of it. Be kind and be exact.
+PuzzleOS is a small project, made by one person and an AI. There is no mailing list, no chat and no formal code of
+conduct yet: issues and pull requests on GitHub are the whole of it. Be kind and be exact.
 
 ## Reporting a problem
 
@@ -80,8 +80,9 @@ These are what the existing code does. New code does the same.
   Where there is a negative control (`tests/put/negative-control.sh` and the others), add a mutation for the new rule.
 - **Say what is not tested.** In the code comments, in the pull request and in the handbook.
 - **Shell style.** `bash -n` passes, `just lint` (ShellCheck) passes, `just format` (shfmt) has been run.
-- **Generated files are not edited by hand.** The manual pages of pry are generated: change `tools/gen-pry-docs.py` or
-  the code list in `prylib.py`, run `python3 tools/gen-pry-docs.py`, and commit the result. CI runs it with `--check`.
+- **Generated files are not edited by hand.** The manual pages of pry and of the installation by hand are generated.
+  Change the generator or the code list (`tools/gen-pry-docs.py` and `prylib.py`, or `tools/gen-install-docs.py` and
+  `icodes.py`), run the generator with `python3`, and commit the result. CI runs both with `--check`.
 - **No secrets, no personal data in the repository.** Never commit `cosign.key`, a token, a password or your own home
   path. `.gitignore` helps, it does not replace care.
 - **The handbook.** Pages follow `docs/manual/STYLE.md`: true first, plain words, no promises, real output, the risk
@@ -91,13 +92,17 @@ These are what the existing code does. New code does the same.
 
 ## AI-written code
 
-Most of the code of PuzzleOS was written by AI assistants that the maintainer directs and reviews. That is normal here
+Most of the code of PuzzleOS was written by AI assistants that the maintainer directs. That is normal here
 and nobody needs to hide it. How it works:
 
-- A person decides what is built and how it should look and behave.
-- The assistant writes the code and the tests.
-- The maintainer reads the result, looks at screenshots, runs it, and decides. An assistant does not commit by itself
-  to the main branch.
+- A person, the maintainer, decides what is built and how it should look and behave.
+- AI assistants (mainly Anthropic's Claude) write the code, the tests and the handbook.
+- One assistant coordinates the others, reviews their work and the screenshots, and commits and pushes to the main
+  branch. The maintainer has allowed this for this repository.
+- The maintainer tries releases on a real laptop and signs them. Only a signed build reaches installed systems, and
+  the signing key and its password stay with the maintainer.
+- The maintainer does not read every line. Tests, other assistants that review, and use on a real laptop stand in for
+  that, and they miss things.
 - The repository has a file, `CLAUDE.md`, with notes for the assistant: decisions already made, the state of the work,
   and what to do next. Read it if you work with an assistant too.
 

@@ -2,7 +2,7 @@
 
 This page shows how to build the PuzzleOS image on your own computer, what each GitHub workflow does, and what the
 different ISOs are. If you only want to install PuzzleOS, you do not need any of this: use the ISO from the
-[download page](https://wasselnl77-hash.github.io/puzzleos/) (or the
+[download page](https://wasselnl77-hash.github.io/puzzleos/download.html) (or the
 [releases](https://github.com/wasselnl77-hash/puzzleos/releases)) and read [Install PuzzleOS](install.md).
 
 > **Not tested for this handbook:** the recipes below were read from the `Justfile` and the workflows. The maintainer
@@ -29,8 +29,8 @@ just build
 
 - it pulls the newest base (`--pull=newer`),
 - it tags the result `puzzleos:testing` (name and tag come from `image-template.env`),
-- if your working copy is clean, it adds labels with the commit (source, documentation, version
-  `testing.YYYYMMDD-SHA`). If it is not clean (you edited something), those labels are left out.
+- if your working copy is clean, it adds *labels* (notes stored in the image) with the commit: source, documentation,
+  version `testing.YYYYMMDD-SHA`. If it is not clean (you edited something), those labels are left out.
 
 You can name the image and the tag: `just build myimage mytag`.
 
@@ -80,7 +80,9 @@ testing-SHA   testing-DATE-SHA   DATE-SHA   DATE   testing   testing-DATE
 ```
 
 SHA is the short commit code, DATE is the day as `YYYYMMDD`. With uncommitted changes, only `DATE`, `testing` and
-`testing-DATE` are made. They are all the same image. What the tags mean: [Versions and channels](ref-versions.md).
+`testing-DATE` are made. They are all the same image. The daily rebuild on GitHub also leaves out the tags with SHA in
+them, so `testing-SHA` stays the image that was built when the commit was pushed. What the tags mean:
+[Versions and channels](ref-versions.md).
 
 ## The workflows
 
@@ -90,8 +92,7 @@ workflow, **Run workflow**. Results that are files are **artifacts** at the bott
 ### build.yml: Build container image
 
 - **When:** every push to `main` (except changes only to `README.md`), every day at 10:05 UTC, on every pull request,
-  and
-  by hand.
+  and by hand.
 - **Where:** an `ubuntu-26.04` runner, after freeing disk space.
 - **What:** `just check`, then `just build`, `just rechunk`, makes the tags, and (not for pull requests, only on
   `main`) logs in to `ghcr.io` and pushes. It pushes one tag, then copies the others by digest with
@@ -103,7 +104,8 @@ workflow, **Run workflow**. Results that are files are **artifacts** at the bott
 
 - **When:** every push and pull request to `main`.
 - **What:** checks the syntax of every script, then runs the tests that need no PuzzleOS system: flpkg, the package
-  hint, Put, pry, the pry documentation check, the installer. See [Testing](testing.md).
+  hint, the first apps, Put, pry and its generated pages, the pieces, the handbook and website, the installer and the
+  installation by hand. See [Testing](testing.md).
 
 ### promote.yml: Promote to latest
 
@@ -115,8 +117,9 @@ workflow, **Run workflow**. Results that are files are **artifacts** at the bott
 ### build-console.yml: Build console ISO
 
 - **When:** by hand. Input: the runner (`ubuntu-24.04` or `ubuntu-26.04`).
-- **What:** builds the container in `console_files/` with `podman build --cap-add sys_admin` (dracut needs it), turns it
-  into an ISO with Titanoboa (pinned to one commit), renames it and writes a checksum.
+- **What:** builds `console_files/Containerfile` with `podman build --cap-add sys_admin` (dracut, which makes the boot
+  files, needs it), turns it into an ISO with Titanoboa (a tool that makes bootable ISOs from container images, pinned
+  to one commit), renames it and writes a checksum.
 - **Result:** the artifact `puzzleos-console` with `puzzleos-console-x86_64.iso` and a `.sha256` file.
 - Check the download: `sha256sum -c puzzleos-console-x86_64.iso.sha256`.
 
@@ -130,8 +133,8 @@ workflow, **Run workflow**. Results that are files are **artifacts** at the bott
 
 ### build-disk.yml: Build disk images
 
-- **When:** by hand (input: `amd64` or `arm64`, and upload to S3 or not), and on a pull request that changes
-  `disk_config/` or this workflow.
+- **When:** by hand (inputs: the platform, and upload to S3 storage or not). The file also names pull requests that
+  change its settings. Only `amd64` is of use: no `arm64` image of PuzzleOS is built.
 - **What:** builds `qcow2` and `anaconda-iso` from `ghcr.io/wasselnl77-hash/puzzleos:latest` with the disk image
   builder. It runs on `ubuntu-24.04` because on 26.04 the builder's mounts are refused.
 - **Result:** artifacts with the disk images. The S3 upload needs secrets that are not set.
@@ -148,6 +151,27 @@ Artifacts are kept for the default time of the repository's settings.
 
 How the console ISO installs: [puzzle](ref-puzzle.md). The ISOs for a release are on the release page; the file
 names there are chosen by the maintainer when releasing.
+
+## The live ISO, step by step
+
+A test tool, not the way to install. It is not on the release page; you make it yourself.
+
+1. Run **Build live ISO** (above) and download the artifact `puzzleos-live`.
+2. Check the file: `sha256sum -c puzzleos-live-x86_64.iso.sha256`.
+3. Write it to a USB stick (Fedora Media Writer or `dd`; this erases the stick) and start it in UEFI mode. The boot
+   menu says **Try or Install PuzzleOS**; the second entry, with **Safe Graphics Mode**, is for a black screen.
+4. You are logged in as `liveuser` on the PuzzleOS desktop. Nothing you change is saved: it is gone after a restart.
+5. **Install PuzzleOS** on the desktop starts Fedora's installer (Anaconda). It puts the image that is on the stick
+   onto the disk, so the installation needs no internet. Updates come from `latest` afterwards.
+
+The ISO is large because it carries the whole system twice: once to run and once to install. It is built the way the
+Aurora project builds its ISOs. Its live-only parts are in `live_files/` and never reach an installed system.
+
+## The shaders of the animated wallpaper
+
+After you edit a shader in `system_files/usr/share/plasma/wallpapers/org.puzzleos.facets.animated/`, run
+`tools/compile-shaders.sh` and commit the compiled `.qsb` files too. Using the wallpaper:
+[Wallpaper, colours and the terminal](look.md#the-animated-wallpaper).
 
 ## After a local build
 

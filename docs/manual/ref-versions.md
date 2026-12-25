@@ -15,7 +15,7 @@ name for one build of it.
 | `latest` | The tested build. Installed systems update from here. | Yes, and checked |
 | `latest-YYYYMMDD` | A dated copy of what `latest` was on that day. | The same build as `latest` was |
 | `testing` | The newest build. Every change and the daily rebuild land here. | No |
-| `testing-SHA` | One build of `testing`, by commit (for example `testing-6386a15`). Does not move. | No |
+| `testing-SHA` | One build of `testing`, by commit (for example `testing-6386a15`). The daily rebuild does not move it. | No |
 | `testing-YYYYMMDD` | The last `testing` build of a day. | No |
 | `testing-YYYYMMDD-SHA` | One build, by date and commit. | No |
 | `YYYYMMDD`, `YYYYMMDD-SHA` | Short forms of the same builds. | No |
@@ -51,7 +51,8 @@ Which tags exist: `skopeo list-tags docker://ghcr.io/wasselnl77-hash/puzzleos`.
   build is copied to `latest` without being built again, so its version still says `testing`.
 - **"PuzzleOS 0.4"** is the name of this pre-release in the handbook and on the download page. It is not written
   inside the system image: no file in the image says "0.4". Find out what you run from the build version and the
-  digest: `rpm-ostree status`.
+  digest: `rpm-ostree status`. The image released as 0.4 (2026-12-24) has the version `testing.20261220-f8d0d5c`.
+  `latest` moves with later releases.
 
 ## Seeing what you run
 
@@ -141,7 +142,8 @@ To stay on one exact build, for example to test it before it is released:
 sudo bootc switch ghcr.io/wasselnl77-hash/puzzleos:testing-6386a15
 ```
 
-The system then keeps updating from that tag. For `testing-SHA` that tag never changes, so it never updates.
+The system then keeps updating from that tag. The daily rebuild leaves `testing-SHA` alone, so such a system gets no
+updates until you switch back to `latest`.
 
 > **Careful:** after a switch, the old system stays as the rollback entry. Your files and settings are kept. A
 > change of channel never touches `/var`, so your home folder stays as it is. If the new system has a bug in
@@ -192,6 +194,6 @@ Before an update, Put takes a snapshot of your home folders, which you can use t
 
 ## What is not here
 
-- No version numbers like 0.2: builds are named by date and commit.
+- No tags with release numbers such as `0.4`: builds are named by date and commit.
 - No separate stable and security channel: there is `latest` and `testing`.
 - No per-package pinning. An update replaces the whole system.

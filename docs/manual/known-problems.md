@@ -9,6 +9,8 @@ it](https://github.com/wasselnl77-hash/puzzleos/issues).
   Turn Secure Boot off while installing, or write the ISO directly to the stick. See [Before you
   install](before-you-install.md).
 - **The installer erases the whole disk you choose.** There is no way to keep Windows or another system on it.
+- **The 0.4 ISO cannot build a system from pieces.** `puzzle install base` installs PuzzleOS Base only.
+  [Installing by hand](install-by-hand.md) is on the main branch, not on that ISO.
 - **The entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from Fedora.
 
 ## Using it
@@ -22,6 +24,19 @@ it](https://github.com/wasselnl77-hash/puzzleos/issues).
 - **`mcelog` shows as failed in virtual machines.** It watches real hardware and has nothing to do there.
 - **No boot menu appears?** It is hidden when the last start went well. Press Esc a few times right after switching
   on.
+
+## Your own pieces and puzzles
+
+This part is experimental. A *puzzle* is one of several systems on the same computer, see
+[Pieces](pieces.md#the-puzzle-menu).
+
+- **A browser can log you out of websites** when puzzles with different desktops share it: the desktops keep its key in
+  different places. Use a browser profile of its own in each. This follows from how Chromium browsers store logins and
+  was not tested with every browser.
+- **A puzzle is updated only while it runs.** A system built from pieces gets fixes only when it is rebuilt.
+- **The boot menu cannot be reordered.** The puzzle that starts by default is first. There is room for about six.
+- **Some desktops have no password storage** (tiny, Sway, niri, COSMIC, none). This is on purpose; you add it yourself.
+- **niri shows a black screen** in a virtual machine without a graphics chip. It has not been tried on real hardware.
 
 ## Not tested enough
 
