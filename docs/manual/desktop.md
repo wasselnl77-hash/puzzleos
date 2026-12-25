@@ -5,27 +5,36 @@ programs that come with the system, and what was turned off on purpose.
 
 ![The desktop after the first login](img/desktop.png)
 
-The desktop is KDE Plasma 6 on Wayland. Everything not named here is stock Plasma, and KDE's own documentation applies.
+The desktop is KDE Plasma 6 (KDE is the project that makes it; Wayland is how it draws on the screen). Everything not
+named here is normal Plasma, and KDE's own documentation applies.
+
+## In short
+
+- To start a program, click the **P>** button at the bottom left, type the name and press Enter. It works like the
+  Windows Start button.
+- Programs that are running appear in the panel. Click one to go back to it.
+- Volume, brightness and Wi-Fi are behind the small arrow at the top ([Quick Settings](quick-settings.md)).
+- To shut down or restart, use the buttons in the P> menu.
 
 ## The panel
 
-One solid panel sits on the **left edge**. It is 48 pixels wide, attached to the screen edge (not floating) and opaque.
-From top to bottom it holds:
+One solid panel (the taskbar) sits on the **left edge**. It is 48 pixels wide, attached to the screen edge (not
+floating) and opaque. From top to bottom it holds:
 
 | Position | Item | Notes |
 |---|---|---|
 | 1 (top) | Quick Settings button | a small arrow. See [Quick Settings](quick-settings.md). |
 | 2 | flexible space | |
-| 3 | task manager with pinned apps | Help Center, Firefox, Discover, Mission Center, kitty. Open programs appear here too. |
+| 3 | taskbar with pinned apps | Help Center, Firefox, Discover, Mission Center, kitty. Open programs appear here too. |
 | 4 | flexible space | the pinned apps sit in the vertical middle |
-| 5 | system tray | only the network icon is visible; the rest is behind the tray arrow |
+| 5 | system tray (small icons) | the network icon; other things are behind the tray arrow |
 | 6 | clock | time only; the date shows when you hover or click it |
 | 7 (bottom) | menu button | the P> logo, no text. Opens the application menu. |
 
 Details:
 
-- **Pinned apps** are these desktop files: `puzzle-help`, `org.mozilla.firefox`, `org.kde.discover`,
-  `io.missioncenter.MissionCenter` and `kitty`. Dolphin is not pinned; find it in the menu.
+- **Pinned apps** are these start menu entries (desktop files): `puzzle-help`, `org.mozilla.firefox`,
+  `org.kde.discover`, `io.missioncenter.MissionCenter` and `kitty`. Dolphin is not pinned; find it in the menu.
 - **Firefox** and **Mission Center** are installed from Flathub on the first start with a network. Before that, their
   pins do nothing.
 - **Tray.** The network applet is shown. Notifications stay loaded but hidden. Volume, battery, brightness and Bluetooth
@@ -34,7 +43,7 @@ Details:
   awake program registers its own
   tray icon while it is on.
 - **Menu.** The menu button opens Plasma's standard application menu with the P> logo as icon.
-- To change any of this, right-click the panel and choose the edit mode, like on any Plasma desktop.
+- To change any of this, right-click an empty part of the panel and choose **Show Panel Configuration**.
 
 The panel layout is built once, when a new user logs in for the first time. Changes you make afterwards stay.
 
@@ -62,16 +71,16 @@ Checked on an installed system:
 |---|---|
 | Files and text | Dolphin, Kate, KWrite, Ark (archives), KFind, Filelight (disk usage) |
 | Terminals | kitty (pinned), Konsole (kept as a fallback) |
-| System | System Settings, KInfo Center, KDE Partition Manager, Firewall Configuration, KWalletManager |
+| System | System Settings, Info Center, KDE Partition Manager, Firewall, KWalletManager (stored passwords) |
 | Software | Discover (Flathub), Help Center |
 | Screenshots | Spectacle |
 | Terminal tools | htop, nvtop, fastfetch, nano, vim |
 | Web, PDF, pictures | Firefox, Okular, Gwenview (from Flathub, at the first start with a network) |
 | Phone link | KDE Connect (see below) |
-| Remote desktop | KRFB and KRDP settings are in the system settings |
-| PuzzleOS tools | Put, Keep awake (in the menu), `flpkg`, `pry` |
+| Remote desktop | Krfb (in the menu) and System Settings, Remote Desktop |
+| PuzzleOS tools | Put, Keep awake, [Puzzles](pieces.md#the-puzzle-menu) (in the menu); `flpkg`, `pry` (terminal) |
 
-Not included: an office suite, a media player application, git and compilers. Install them
+Not included: an office suite, a media player application and compilers. `git` is there. Install them
 (see [Installing software](installing-software.md) and [Programming on PuzzleOS](development.md)).
 
 `fastfetch` prints the system information with the P> logo. It does not run by itself; type `fastfetch`.
@@ -84,7 +93,7 @@ for new users. All of them can be switched back on by you.
 | | State | Why | How to turn it on |
 |---|---|---|---|
 | **On-screen keyboard** | off | about 86 MB of memory | System Settings, Keyboard, Virtual Keyboard. On touch devices turn it on there. |
-| **Searching inside files** | off (names only) | the content index took 215 MB on a big home folder | System Settings, Search, File Search: the option to index file content |
+| **Searching inside files** | off (names only) | the content index took 215 MB on a big home folder | System Settings, Search, File Search: set "Data to index" to "File names and contents" |
 | **KDE Connect at login** | not started at login | 15 MB, and it listens on the network | open KDE Connect from the menu when you want it |
 | **Update notifier of Discover** | not started at login | updates do not need it, timers do them | see below |
 | **power profiles by `tuned`** | replaced by `power-profiles-daemon` | two Python daemons, about 80 MB | not needed: the Saver, Balanced and Performance buttons in Quick Settings work with the new one |
@@ -92,17 +101,17 @@ for new users. All of them can be switched back on by you.
 
 The sizes are the measurements from the build notes, taken on one laptop.
 
-**KDE Connect** runs from the moment you open it until you log out. To have it at every login, add its widget to the
-system tray (right-click the tray, Configure System Tray, Entries). Accounts made with PuzzleOS 0.1 have that widget,
-so it starts by itself there; disable the entry in the same place. While it runs it listens on port 1716 on the local
-network.
+**KDE Connect** (it links your phone and the computer) runs from the moment you open it until you log out. To have it
+at every login, add its widget to the system tray (right-click the tray, Configure System Tray, Entries). Accounts
+made with PuzzleOS 0.1 have that widget, so it starts by itself there; disable the entry in the same place. While it
+runs it listens on port 1716 on the local network.
 
-**Discover's update notifier.** The system hides it with `Hidden=true` in `/etc/xdg/autostart/`. The XDG rule is that a
-file with the same name in `~/.config/autostart/` takes precedence, so you can copy the file there and set
-`Hidden=false`. This was not tested here.
+**Discover's update notifier** (the icon that says there are updates). The system hides it with `Hidden=true` in
+`/etc/xdg/autostart/`. The XDG rule is that a file with the same name in `~/.config/autostart/` takes precedence, so
+you can copy the file there and set `Hidden=false`. This was not tested here.
 
 ## Everything else
 
 - Virtual desktops, window rules, shortcuts, activities and display settings are normal Plasma. Open System Settings.
-- The Quick Settings widget has a global shortcut action, "Activate Quick Settings". The package defines no key for it;
-  assign one in System Settings, Shortcuts if you want one.
+- Quick Settings can be opened with a keyboard shortcut ("Activate Quick Settings"). No key is set for it; assign one
+  in System Settings, Keyboard, Shortcuts if you want one.

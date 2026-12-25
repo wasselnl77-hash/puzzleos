@@ -34,7 +34,7 @@ A source is a place software comes from. They are always tried in this order.
 - `--from=nix` stops with "Nix is not available on PuzzleOS yet". Nix is not built.
 - Any other value stops with "unknown source 'X' (flatpak, apt, pacman, dnf)".
 - Container images: `docker.io/library/ubuntu:24.04`, `docker.io/library/archlinux:latest` and
-  `registry.fedoraproject.org/fedora:N`. N is `VERSION_ID` from `/etc/os-release` (45 on PuzzleOS 0.2). If that file
+  `registry.fedoraproject.org/fedora:N`. N is `VERSION_ID` from `/etc/os-release` (45 on PuzzleOS 0.4). If that file
   cannot be read, N is 43.
 - The containers are created only when you ask for them (see [Prompts](#prompts)). The package lists of a new
   container are empty, so `flpkg` updates them before the first install (`apt-get update`, `pacman -Sy`).
@@ -56,7 +56,8 @@ For each NAME, in the order given:
 3. If nothing was found on Flathub and you gave no `--from` and you are in a terminal, `flpkg` offers to try the
    Ubuntu, Arch and Fedora boxes, one after the other, each with a question (default no).
 4. If more than one place has it, you choose (see [Prompts](#prompts)). Without a terminal, or with `--yes`, the
-   first one is taken.
+   first one is taken. If only one has it, it is installed without a question, also when it is only one of the "first
+   five" of step 2 and its name is not NAME.
 5. The package is installed. A Flathub app runs
    `flatpak install --user -y --noninteractive flathub ID`. If the Flathub remote is missing for your account, it is
    added first (`flpkg: adding the Flathub remote for your account (flatpak --user)`).
@@ -125,7 +126,8 @@ flpkg search TEXT
 ```
 
 Searches Flathub and every existing box. Several words are joined with a space. Output is one line per hit,
-`SOURCE/NAME VERSION DESCRIPTION`, at most 25 lines per source. Exit code 1 and
+`SOURCE/NAME VERSION TEXT` (TEXT is the app's name for Flathub, a description for a box), at most 25 lines per
+source. Exit code 1 and
 `flpkg: nothing found for 'TEXT'` if there is no hit. Without TEXT: `usage: flpkg search TEXT`.
 
 Example of the shape:
@@ -156,15 +158,15 @@ listed, not runtimes. Box packages are listed from the record, only while their 
 
 `flpkg help` and `flpkg` alone print the usage text and exit with 0. An option `-h` or `--help` **after** a command
 turns that command into `help` (`flpkg install --help`). As the very
-first word they do the same (since 0.2).
+first word they do the same.
 
 ## Options
 
 | Option | Meaning |
 |---|---|
 | `--from=SOURCE` | Use only this source: `flatpak`, `flathub`, `apt`, `pacman`, `dnf`. |
-| `--yes`, `-y` | Answer every question with the default that leads on: create the container, take the first choice. |
-| `-h`, `--help` | Print the help . |
+| `--yes`, `-y` | Answer every question so that the install goes on: create the container, take the first choice. |
+| `-h`, `--help` | Print the help. |
 
 Any other word that starts with `-` stops with `flpkg: unknown option X for flpkg COMMAND (see 'flpkg help')`.
 An unknown command prints `flpkg: unknown command 'X'`, then the usage text on standard error, and exits with 1.

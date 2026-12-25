@@ -1,13 +1,15 @@
 # Quick Settings
 
-Quick Settings is the popup behind the small arrow at the top of the panel. It replaces the separate volume, battery,
-brightness and Bluetooth icons of a normal Plasma panel. This page describes every control, what a click and a
-right-click do, and when a control disappears.
+Quick Settings is the popup behind the small arrow at the top of the panel. It is where you change volume, brightness,
+Wi-Fi and similar things. This page describes every control, what a click and a right-click do, and when a control
+disappears.
+
+The usual way: click the arrow, drag a slider or click a tile (a square button), then click anywhere else to close it.
 
 ![Quick Settings in a virtual machine: Keep awake is on. A laptop shows more tiles.](img/quick-settings.png)
 
-The widget is a PuzzleOS package (`org.puzzleos.quicksettings`). Wi-Fi, Bluetooth, battery and brightness controls
-could only be tested on real hardware, so they are described from the code, and the first laptop is the only real test.
+The widget is a PuzzleOS package (`org.puzzleos.quicksettings`). It has been used on one laptop, and not every tile
+was checked one by one (see [Testing](testing.md)). The details below are read from its code.
 
 ## Opening and closing
 
@@ -79,18 +81,18 @@ Each tile has an icon in a round badge, a name and a second line. A lit (purple)
 switches it. A **right-click, or a long press, opens the matching System Settings page.** The keyboard works too: Tab to
 a tile, then Space or Enter.
 
-- **Wi-Fi**. Second line: `Off`, `Airplane mode`, or the name of the connection (`On` if none). Click: turns Wi-Fi on or
-  off. Does nothing in airplane mode. Right-click: Network settings. Tile is hidden when: there is no Wi-Fi card, or its
-  hardware switch is off.
+- **Wi-Fi**. Second line: `Off`, `Airplane mode`, or the name of the connection (`On` if none). Click: turns Wi-Fi on
+  or off. Does nothing in airplane mode. Right-click: the network settings (Wi-Fi & Networking). Tile is hidden when:
+  there is no Wi-Fi card, or its hardware switch is off.
 - **Bluetooth**. Second line: `Off`, `On`, the name of the one connected device, or `2 devices` and so on. Click: turns
   Bluetooth on or off. Right-click: Bluetooth settings. Tile is hidden when: there is no Bluetooth adapter and it is not
   blocked.
 - **Night Light**. Second line: `Set up`, `On`, `Off`. Click: see below. Right-click: Night Light settings. Tile is
-  hidden when: the compositor does not offer Night Light.
+  hidden when: the desktop does not offer Night Light.
 - **Do Not Disturb**. Second line: `On`, `Off`. Click: turns notification pop-ups off or on. Right-click: Notification
   settings. Tile is hidden when: the notification service is not running.
-- **Airplane mode**. Second line: `On`, `Off`. Click: turns airplane mode on or off. Right-click: nothing. Tile is
-  hidden when: there is no Wi-Fi card and no mobile modem.
+- **Airplane mode** (all radios off). Second line: `On`, `Off`. Click: turns airplane mode on or off. Right-click:
+  nothing. Tile is hidden when: there is no Wi-Fi card and no mobile modem.
 - **Keep awake**. Second line: `On`, `Off`. Click: turns [Keep awake](keep-awake.md) on or off. Right-click: Power
   Management settings. Tile is hidden when: never.
 
@@ -117,15 +119,16 @@ A card shows the battery icon, the percentage and one line:
 | `Fully charged` | full |
 | `Plugged in`, `Not charging` | plugged in but not charging, or not plugged in and not discharging |
 
-Below it, three buttons choose the power mode: **Saver**, **Balanced**, **Performance**. They come from
-`power-profiles-daemon`. Only the modes the computer supports are shown; the card needs at least two. A computer
-without a battery shows the title "Power profile" and the buttons only. A computer with a battery but without power
-modes shows only the battery. If it has neither, the card is hidden.
+Below it, three buttons choose the power mode: **Saver** (battery lasts longer), **Balanced**, **Performance**
+(faster, uses more power). They come from the system service `power-profiles-daemon`. Only the modes the computer
+supports are shown; the card needs at least two. A computer without a battery shows the title "Power profile" and the
+buttons only. A computer with a battery but without power modes shows only the battery. If it has neither, the card is
+hidden.
 
 ### Media
 
 A card with cover art, track, artist (or the player's name) and three buttons: previous, play or pause, next. It
-appears while a media player (any program that speaks the MPRIS standard: browsers, Spotify, VLC and others) is
+appears while a media player (a program that tells the desktop what it plays: browsers, Spotify, VLC and others) is
 playing or paused, and disappears when the player stops or quits. Previous and next are dimmed when the player
 cannot skip.
 
@@ -147,19 +150,22 @@ Right-click the arrow button and choose **Configure Quick Settings**. There are 
 
 - **Open on hover.** The popup opens after the pointer rests on the button for 0.2 seconds. It closes 0.4 seconds
   after the pointer has left both the button and the popup. A popup you opened with a click stays open.
-- **Animate inside the popup instead of the window manager's popup effect.** Plays the slide and fade inside the
-  popup. By default the window manager (KWin) animates the whole window. The help text of the setting says this
-  cannot drop frames, which is why it is the default.
+- **Animate inside the popup instead of the window manager's popup effect.** Changes only how the popup opens. By
+  default the desktop animates the whole window, which is the smoother of the two.
 
 ## What to do if something is missing
 
 | Missing | Likely reason |
 |---|---|
-| no Wi-Fi tile | no Wi-Fi card detected, or a hardware switch is off. Check with `nmcli device`. |
+| no Wi-Fi tile | no Wi-Fi card detected, or a hardware switch or key is off. `nmcli device` lists the cards. |
 | no brightness slider | the display cannot be controlled by software (some external monitors) |
 | no media card | nothing is playing |
 | no battery card | desktop computer, or the power service does not run |
 | the arrow button does nothing | see [Troubleshooting](troubleshooting.md#quick-settings-does-not-open) |
 
 If a part of the widget fails to load, only its tile or card disappears. The rest keeps working, and the widget writes a
-warning that starts with `[quicksettings]` to the Plasma log (look in `journalctl --user -b`; not tested here).
+warning that starts with `[quicksettings]` to the log. To see it (not tested here):
+
+```
+journalctl --user -b | grep quicksettings
+```

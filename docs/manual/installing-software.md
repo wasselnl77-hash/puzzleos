@@ -1,37 +1,29 @@
 # Installing software
 
-This page explains how to get programs onto PuzzleOS, how `flpkg` decides where a program comes from, where the
-programs and their commands end up, and how to remove and update them. The complete option list is in
-[flpkg](ref-flpkg.md).
+This page explains how to get programs onto PuzzleOS, how to remove them, and how `flpkg` (PuzzleOS's install command)
+decides where a program comes from. The complete option list is in [flpkg](ref-flpkg.md).
 
-## Why not `dnf install`
-
-The system is a read-only image, so installing into it the classic way does not work. PuzzleOS answers when you try:
-
-```
-PuzzleOS: 'dnf install' cannot install here: the system is a read-only image, so updates can
-swap it whole and roll it back. Install software like this instead:
-  flpkg install NAME     (searches Flathub, then Ubuntu, Arch and Fedora boxes)
-  flpkg install --from=dnf NAME   (Fedora packages, in a box)
-  Discover                  (apps, by clicking)
-More: flpkg help, or the Help Center page "Installing apps".
-```
-
-This applies to `dnf`, `dnf5`, `yum` (only the commands that change the system: install, remove, upgrade, swap,
-autoremove, group and a few more), and to `apt`, `apt-get`, `pacman` and `zypper`, which do not exist on this system.
-Read-only dnf commands such as `dnf search`, `dnf info` and `dnf list` run normally. The hint is set up in
-interactive bash only; it also catches `sudo dnf install ...`.
+A `.exe` installer from Windows does not work here. Programs come from **Flathub**, a large collection of Linux apps
+(packaged as "Flatpak" apps), or from a **container**: a small second Linux (Ubuntu, Arch or Fedora) that runs inside
+yours.
 
 ## Three ways in
 
-- **Discover**. For: graphical apps, by clicking. Where it lands: Flathub (Flatpak).
-- **`flpkg install NAME`**. For: anything, from a terminal. Where it lands: Flathub first, then containers.
-- **Distrobox yourself**. For: development, special cases. Where it lands: a container you control, see [Programming on
-  PuzzleOS](development.md).
+| Way | For | Where the program comes from |
+|---|---|---|
+| **Discover** (the app store) | apps with windows, by clicking | Flathub |
+| **`flpkg install NAME`** | the terminal | Flathub first, then containers |
+| **Distrobox yourself** | development, special cases | a container you control, see [Programming](development.md) |
+
+For most things, use Discover.
 
 ## Discover
 
-Open **Discover** from the panel, search, press **Install**. To remove, open the "Installed" page and press Remove.
+1. Open **Discover** from the panel.
+2. Search for the app and press **Install**. When it is done, the app is in the menu (the P> button).
+
+To remove an app, open the "Installed" page and press **Remove**.
+
 Flatpak apps can be installed for the whole computer or for one account. `flpkg list` shows which each one is
 (`user` or `system`); apps you install with `flpkg` are always `user`.
 
@@ -39,19 +31,27 @@ Discover's update notifier is off. Updates run from timers (see [Updates and goi
 
 ## flpkg: how it decides
 
+Open a terminal (the kitty icon in the panel) and type `flpkg install` and the name, for example
+`flpkg install vlc`. When it worked, the last line says `installed` and how to start the program.
+
+> **Careful:** If Flathub has no app whose name is exactly yours, `flpkg` takes what Flathub's search returns. If that
+> is a single app and no container exists, it installs it **without asking**, even if it is something else. For example,
+> `flpkg install htop` can install an unrelated app instead of `htop`. For a program you type in a terminal, say the
+> source (`flpkg install --from=dnf htop`), or look first with `flpkg search htop`. To undo, `flpkg remove htop`.
+
 `flpkg install NAME` works through these sources in a fixed order:
 
 | Order | Source | What it is | Names to type |
 |---|---|---|---|
-| 1 | `flatpak` | Flathub, installed for your account only, no root | the app name, such as `firefox` |
+| 1 | `flatpak` | Flathub, installed for your account only, no password | the app name, such as `firefox` |
 | 2 | `apt` | a container with Ubuntu 24.04 | Ubuntu package names |
 | 3 | `pacman` | a container with Arch Linux | Arch package names |
 | 4 | `dnf` | a container with Fedora (same release number as the system) | Fedora package names |
 
 What happens, step by step:
 
-1. `flpkg` searches Flathub. If a result's app ID ends in the name you typed (for `firefox`: `org.mozilla.firefox`),
-   only those results count. Otherwise the first five results count.
+1. `flpkg` searches Flathub. Each app there has an ID such as `org.mozilla.firefox`. If an ID ends in the name you
+   typed (for `firefox`), only those results count. Otherwise the first five results count.
 2. It also searches the containers that **already exist**. It never creates a container only to search.
 3. If one place has it, it installs from there. If several do, it lists them numbered and asks `Which one? [1]`. The
    first is preselected, so pressing Enter takes the Flathub one.
@@ -76,8 +76,8 @@ The data of Flatpak apps is in `~/.var/app/APP-ID`. Removing an app keeps that f
 
 ### Container installs
 
-Containers are made by Distrobox on top of Podman, rootless, so no administrator password is needed. A container is
-created only after a notice and a question:
+Containers are made by the programs Distrobox and Podman, without administrator rights, so no password is needed. A
+container is created only after a notice and a question:
 
 | Source | Container name | Image | Download | On disk |
 |---|---|---|---|---|
@@ -103,12 +103,31 @@ for running untrusted software.
 
 ### Where commands land
 
-A command from a container is a small launcher in `~/.local/bin`. A new terminal has that folder on its path. If the
+A command from a container is a small launcher in `~/.local/bin`. A new terminal has that folder on its path (the
+list of folders it searches for commands). If the
 current one does not, `flpkg` says `... is not on the PATH of this terminal: open a new terminal, or run: export
 PATH=$PATH:...`.
 
 If the package has no command with its own name (for example a package that only pulls in other packages), `flpkg`
 says `installed (it has no command of its own; look in the start menu)`.
+
+## Why not `dnf install`
+
+The system is a read-only image, so installing into it the classic way does not work. PuzzleOS answers when you try:
+
+```
+PuzzleOS: 'dnf install' cannot install here: the system is a read-only image, so updates can
+swap it whole and roll it back. Install software like this instead:
+  flpkg install NAME     (searches Flathub, then Ubuntu, Arch and Fedora boxes)
+  flpkg install --from=dnf NAME   (Fedora packages, in a box)
+  Discover                  (apps, by clicking)
+More: flpkg help, or the Help Center page "Installing apps".
+```
+
+This applies to `dnf`, `dnf5`, `yum` (only the commands that change the system: install, remove, upgrade, swap,
+autoremove, group and a few more), and to `apt`, `apt-get`, `pacman` and `zypper`, which do not exist on this system.
+Read-only dnf commands such as `dnf search`, `dnf info` and `dnf list` run normally. The hint is set up in
+interactive bash only; it also catches `sudo dnf install ...`.
 
 ## Other flpkg commands
 
@@ -130,8 +149,10 @@ several sources have it, it asks which.
 - A Flatpak in your account is removed without a password. A system-wide one asks for the administrator password.
 - A container package is removed with the container's own tool, and its menu entry and command are deleted. Programs
   that were installed along with it stay, and so does the container.
-- The data of the program stays: for Flatpak in `~/.var/app/APP-ID`. To remove that too, use
-  `flatpak uninstall --delete-data APP-ID`.
+- The data of the program stays: for Flatpak in `~/.var/app/APP-ID` (`~` is your home folder). To delete it too,
+  either remove the app with `flatpak uninstall --delete-data APP-ID` instead of `flpkg remove`, or run
+  `flatpak uninstall --delete-data` with no name afterwards. The second one deletes the data of **every** app that is no
+  longer installed. Deleted data is gone for good.
 - To drop a whole container: `distrobox rm puzzleos-apt` (or `-pacman`, `-dnf`). Everything installed in it goes away.
 
 ## Updating
@@ -140,7 +161,7 @@ several sources have it, it asks which.
 container. It does not touch the system image. The system and the Flatpaks also update by themselves, see
 [Updates and going back](updates.md).
 
-Note that the help text says "update everything flpkg installed". In fact it updates every Flatpak, also the ones you
+The help text says "update everything flpkg installed". In fact it updates every Flatpak, also the ones you
 did not install with `flpkg`.
 
 ## Messages you may see

@@ -9,11 +9,17 @@ you can decide before anything is erased.
 
 Do this first:
 
-1. Copy your files to a second drive or an online storage. The install stick cannot hold them, it is erased as well.
-2. Make sure you can sign in to your accounts from another device, for example your phone.
-3. If you may want Windows back, make a Windows install stick now (Microsoft offers a tool for it) on another stick.
+1. Copy your files to a second drive or an online storage: documents, pictures, music, downloads, what lies on the
+   desktop, game saves. The install stick cannot hold them, it is erased as well.
+2. Save your browser's bookmarks and passwords: sign in to the browser's sync, or export them.
+3. Make sure you can sign in to your accounts from another device, for example your phone.
+4. Without a network cable: write down your Wi-Fi name and password. The installer asks for them.
+5. If you may want Windows back, make a Windows install stick now (Microsoft offers a tool for it) on another stick.
    PuzzleOS cannot bring Windows back.
-4. Open this handbook on your phone or on another computer. You cannot read it on the computer you are installing on.
+6. Open this handbook on your phone or on another computer. You cannot read it on the computer you are installing on.
+
+Words used below: the **ISO** is the one file that contains the installer. **UEFI** is the start-up software built
+into today's computers (older ones have BIOS). **Secure Boot** is its setting that starts only signed software.
 
 ## What you need
 
@@ -27,7 +33,8 @@ Do this first:
 | Memory | 4 GB or more. It started in a virtual machine with 2.4 GB, but a browser needs room too. Used so far with 7 GB. |
 
 To check a computer that runs Windows: press the Windows key and R, type `msinfo32` and press Enter. "System Type"
-must say x64, and "BIOS Mode" must say UEFI.
+must say x64, and "BIOS Mode" must say UEFI. If "BIOS Mode" says Legacy, do not go on; look in the computer's
+firmware settings for a UEFI mode first.
 
 How the numbers were found:
 
@@ -40,7 +47,7 @@ How the numbers were found:
 
 ## What the installer does to the disk
 
-It always uses the whole disk and always makes the same layout:
+It always uses the whole disk and always makes the same layout. A disk is divided into parts called partitions:
 
 | Partition | Size | File system | Purpose |
 |---|---|---|---|
@@ -57,8 +64,9 @@ readable, because the computer must read the kernel before it can ask for the pa
 ## What is not offered
 
 - Choosing partitions yourself, keeping a second system, or keeping the old home folder.
-- A recovery key for the disk passphrase. If you forget it, the files are gone.
-- Choosing a different desktop or a different set of programs. There is one system, PuzzleOS Base.
+- A recovery key for the disk passphrase (the password of an encrypted disk). If you forget it, the files are gone.
+- Choosing a different desktop or set of programs during the install. The installer installs PuzzleOS Base. You can
+  make other systems afterwards, see [the puzzle menu](pieces.md#the-puzzle-menu).
 
 ## What has been tested
 
@@ -75,20 +83,34 @@ readable, because the computer must read the kernel before it can ask for the pa
 
 If your case is in the "not tested" rows, expect to find problems and report them.
 
-## Choosing and writing the ISO
+## Download the ISO and make the stick
 
 1. Open the releases page: https://github.com/wasselnl77-hash/puzzleos/releases . Under the newest release, download
-   the file that ends in `.iso`.
-2. Write it to a USB stick. **This erases the stick.** On Windows and macOS, use Fedora Media Writer
+   the file that ends in `.iso`. It does not matter much if you have an older one: the installer always downloads the
+   newest released system.
+2. Optional, to check the download: get the `.sha256` file next to it. On Windows open the Command Prompt, type
+   `cd Downloads`, then the line below with your file's name. The long number it prints must be the same as the one in
+   the `.sha256` file (open that with Notepad).
+
+   ```
+   certutil -hashfile puzzleos-0.4-x86_64.iso SHA256
+   ```
+
+3. Write the ISO to a USB stick. **This erases the stick.** On Windows and macOS, use Fedora Media Writer
    (https://github.com/FedoraQt/MediaWriter/releases): choose the option to use a file you already have, pick the ISO,
-   pick your stick, start writing. Copying the file like a normal document does not work. The exception is a stick that
-   has Ventoy, with the Secure Boot limits above.
-3. If the computer has Windows with BitLocker or device encryption and you want to look around before you erase it, save
-   the recovery key first. Windows can ask for it after a change in the firmware settings.
-4. Unplug every other USB drive, so that you cannot choose the wrong disk later.
-5. Start the computer from the stick. From Windows: hold Shift while you click Restart, then choose "Use a device" and
+   pick your stick, start writing. Wait until it says it has finished. Copying the file like a normal document does not
+   work. The exception is a stick that has Ventoy, with the Secure Boot limits above.
+4. If the computer has Windows with BitLocker or device encryption (Windows' own disk encryption) and you want to look
+   around before you erase it, save the recovery key first. Windows can ask for it after a change in the firmware
+   settings.
+5. Unplug every other USB drive, also the one with your copied files, so that you cannot choose the wrong disk later.
+6. Start the computer from the stick. From Windows: hold Shift while you click Restart, then choose "Use a device" and
    the stick. If that choice is missing, switch the computer off, switch it on and press the boot menu key again and
    again; it depends on the maker, often F9, F12 or Esc.
+
+You should see a short menu whose first line is `PuzzleOS console`. It starts by itself after 5 seconds. If Windows
+starts instead, or you see an error, see
+[The computer does not boot from the stick](troubleshooting.md#the-computer-does-not-boot-from-the-stick).
 
 Then go on with [Install PuzzleOS, screen by screen](install.md).
 

@@ -8,16 +8,19 @@ shortcuts. For the panel, see [The desktop](desktop.md).
 The default is **PuzzleOS Facets**: a low-poly mesh of triangles from purple to magenta. It is a PNG of 3840 by 2160
 pixels, used for the desktop, the login screen and the lock screen.
 
-To change it: right-click the desktop, choose **Configure Desktop and Wallpaper**, pick another picture.
+To change it: right-click the desktop, choose **Desktop and Wallpaper**, pick another picture and press **Apply**.
+The new picture shows at once.
 
 ### The animated wallpaper
 
 There is an animated version of the same mesh: a colour wave slowly sweeps from left to right, then from top to bottom,
 in a calm loop. It is off by default.
 
-1. Right-click the desktop and choose **Configure Desktop and Wallpaper**.
+1. Right-click the desktop and choose **Desktop and Wallpaper**.
 2. Set **Wallpaper type** to `PuzzleOS Facets (animated)`.
 3. Press **Apply**.
+
+The colours start to move, slowly. To undo, set **Wallpaper type** back to the entry for a still picture.
 
 Two settings appear:
 
@@ -26,8 +29,9 @@ Two settings appear:
 | Seconds per full loop | 90 | 20 to 600 |
 | Pause while a window is maximized or full screen | on | on or off |
 
-It is drawn by the GPU with a shader, so it costs power on a laptop; the pause option lets it rest when a full-screen
-window hides it. It was developed and checked on one laptop; its effect on battery was not measured.
+It is drawn by the graphics processor, so it costs power on a laptop; the pause option lets it rest when a maximized
+or full-screen window hides it. It has not been tested on real hardware (see [Testing](testing.md)), and its effect on
+battery was not measured.
 
 ## Colours
 
@@ -37,14 +41,17 @@ PuzzleOS sets these defaults for new users:
 - the accent colour **`#9a4fcf`** (154, 79, 207): the purple used for lit tiles, selections and the active tab in kitty;
 - the Plasma theme `puzzleos`: Breeze Dark colours with a flat panel without outline or shadow.
 
-The design has no accent picker of its own. System Settings still has its usual colour pages; whether changing the
-accent
-there looks right with the PuzzleOS theme was not tested. Quick Settings uses a fixed purple, so it does not follow
-a changed accent.
+PuzzleOS has no accent picker of its own. System Settings still has its usual colour pages; whether changing the
+accent there looks right with the PuzzleOS theme was not tested. Quick Settings uses a fixed purple, so it does not
+follow a changed accent.
 
 ## The terminal: kitty
 
-The **kitty** terminal is pinned in the panel. Konsole is installed too. Open kitty from the panel or the menu.
+A terminal is a window where you type commands. **kitty** is pinned in the panel; Konsole is installed too. Open
+kitty from the panel or the menu.
+
+To copy and paste in kitty, use **Ctrl+Shift+C** and **Ctrl+Shift+V**. Ctrl+C and Ctrl+V are not copy and paste there:
+they go to the program (Ctrl+C usually stops it).
 
 kitty reads `/etc/xdg/kitty/kitty.conf` (the PuzzleOS defaults). **Your own `~/.config/kitty/kitty.conf` replaces it
 completely**, it does not add to it. To start from the PuzzleOS defaults and change them:
@@ -52,6 +59,8 @@ completely**, it does not add to it. To start from the PuzzleOS defaults and cha
 ```
 mkdir -p ~/.config/kitty && cp /etc/xdg/kitty/kitty.conf ~/.config/kitty/
 ```
+
+It prints nothing. A file of your own that is already there is overwritten without a question.
 
 ### What the PuzzleOS config sets
 
@@ -82,7 +91,7 @@ is Ctrl+Shift. These were read from the installed kitty 0.48.2:
 | Ctrl+Shift+Up, Ctrl+Shift+Down | scroll one line (also K and J) |
 | Ctrl+Shift+Page Up, Ctrl+Shift+Page Down | scroll one page |
 | Ctrl+Shift+H | show the scrollback in a pager |
-| Ctrl+Shift++ , Ctrl+Shift+- | bigger, smaller text |
+| Ctrl+Shift+Plus, Ctrl+Shift+Minus | bigger, smaller text |
 | Ctrl+Shift+Backspace | reset the text size |
 | Ctrl+Shift+E | open a URL with hints |
 | Ctrl+Shift+F11 | full screen |
@@ -90,8 +99,7 @@ is Ctrl+Shift. These were read from the installed kitty 0.48.2:
 | Ctrl+Shift+F5 | reload `kitty.conf` |
 | Ctrl+Shift+Delete | reset the terminal |
 
-Ctrl+C and Ctrl+V are not copy and paste in kitty. They go to the program, as in any terminal. The full list is in the
-kitty documentation: https://sw.kovidgoyal.net/kitty/.
+The full list is in the kitty documentation: https://sw.kovidgoyal.net/kitty/.
 
 ## fastfetch
 

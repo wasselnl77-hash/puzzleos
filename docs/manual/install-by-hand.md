@@ -4,14 +4,19 @@ This page installs PuzzleOS the way Arch and Gentoo are installed: with the ordi
 our own, one step at a time. Nothing is done for you and the last steps are hard on purpose. If you want a finished
 desktop in a few questions, use [the guided installer](install.md) instead.
 
+> **Careful:** The console ISO on the releases page for version 0.4 does **not** contain these commands: its
+> `puzzle help` calls this way "not ready yet". You need a console ISO built from the current source, see
+> [Building PuzzleOS yourself](build.md). The test behind this page used an older console image with the new programs
+> copied into it, see [Testing](testing.md#the-virtual-machine-run).
+
 > **Careful:** These steps erase the disk you choose. `fdisk` and `mkfs` do not ask twice. Check the name with `lsdk`
 > and think before you press Enter.
 
 ## What you need
 
 - The console stick, started in UEFI mode, and a network connection (cable or Wi-Fi). The system is downloaded.
-- A disk of at least 40 GB. The build needs about 19 GB and the system about 7 GB (the figures `pzmk` printed for the
-  tiny desktop). Smaller disks are refused by `pzmk` before anything is built.
+- A disk of at least 40 GB. The build needs about 19 GB free and the system about 7 GB (the figures `pzmk` printed for
+  the tiny desktop). `pzmk` checks the free space and refuses before it builds anything.
 - At least 2 GB of memory. The build itself runs on the disk, not in memory.
 - Time. The test install of this page took about two hours on a 6 MB/s line, nearly all of it downloading.
 
@@ -56,6 +61,7 @@ fdisk /dev/vda
 ```
 
 Encryption is optional. If you want it, encrypt the third partition and open it. The name `root` is yours to choose.
+The prompt for the passphrase at every start reads a US keyboard, whatever layout you set later in step 6.
 
 ```
 cryptsetup luksFormat /dev/vda3
@@ -142,9 +148,9 @@ then sets the security labels of what you changed.
 Make a user. A new user has no administrator rights:
 
 ```
-useradd -m alex
-passwd alex
-usermod -aG wheel alex
+useradd -m anna
+passwd anna
+usermod -aG wheel anna
 visudo
 ```
 
@@ -170,8 +176,10 @@ exit
 
 These three are done outside `pzroot`.
 
-**The key.** Look up the fingerprint of the PuzzleOS signing key on the web site (not on this stick, and not in the
-image) and type it:
+**The key.** `pzkey` wants the fingerprint of the PuzzleOS signing key from a place that is not this stick and not the
+image. The web site does not print it. The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form
+of the public key, and the key is the file `system_files/etc/pki/containers/puzzleos.pub` in the source repository. Work
+it out on another computer, then type it:
 
 ```
 pzkey -f

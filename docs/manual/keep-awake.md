@@ -6,6 +6,13 @@ changes. The command reference is [keep-awake](ref-keep-awake.md).
 
 ## Turn it on and off
 
+> **Careful:** While Keep awake is on, **closing the lid does nothing**. A laptop that keeps running in a bag can get
+> hot and drain the battery. Turn Keep awake off before you pack the laptop. The code was not tested for what happens
+> when the battery gets critically low.
+
+The usual way: click the small arrow at the top of the panel, then click the **Keep awake** tile. It turns purple and
+says `On`, and a notification appears. Click it again to turn it off.
+
 | | How |
 |---|---|
 | **Quick Settings** | click the **Keep awake** tile. It turns purple and says `On`. See [Quick Settings](quick-settings.md). |
@@ -20,19 +27,16 @@ Right-clicking the tile opens the Power Management settings.
 
 ## What it blocks while it is on
 
-The Keep awake service holds three things:
+The Keep awake service (a background program) holds three locks:
 
 - a Plasma power-management inhibit: no dimming, no screen-off, no automatic suspend;
 - a screen saver inhibit: the screen does not lock by itself;
 - a logind lock on `sleep`, `idle` and `handle-lid-switch`: the system does not sleep because of idleness, and does not
   act on the lid.
 
-**Closing the lid does nothing while it is on.** Plasma's power manager handles the lid itself, so Keep awake sets
+Plasma's power manager handles the lid itself, so Keep awake sets
 "lid closed" to "do nothing" in your power settings for the three profiles (on AC, on battery, low battery), and puts
 the old values back when it ends.
-
-> **Careful:** A laptop that keeps running with the lid closed, for example in a bag, can get hot and drain the battery.
-> Turn Keep awake off before you pack the laptop. The code was not tested for what happens at critical battery.
 
 What is not changed: the lock you start yourself (the lock button, Meta+L), and shutting down or restarting. Whether
 choosing "Sleep" from the menu by hand is refused while Keep awake is on was not tested.
@@ -58,8 +62,8 @@ service stops.
 
 ## Your own shortcut
 
-The system does not assign a key. To bind one, open System Settings, Shortcuts, add a custom shortcut that runs
-`keep-awake toggle`.
+No key is assigned. To set one, open System Settings, Keyboard, Shortcuts, press **Add New**, choose **Command or
+Script**, enter `keep-awake toggle` and then give it a key.
 
 ## Related
 

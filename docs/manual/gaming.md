@@ -1,7 +1,23 @@
 # Games
 
-PuzzleOS has no game launcher built in, and no gaming image. You install Steam or another launcher as a Flatpak. This
-page says what is in the system for games, how to install Steam, and what was not tested.
+PuzzleOS has no game launcher built in. You install Steam or another launcher as a Flatpak (an app from Flathub). This
+page says how to install Steam, what is in the system for games, and what was not tested. Games were not tested by the
+project at all, so expect to find things out yourself.
+
+## Install Steam
+
+In Discover, search for Steam and press **Install**. Or in the terminal:
+
+```
+flpkg install steam
+```
+
+This installs `com.valvesoftware.Steam` from Flathub for your account. Flatpak also downloads the runtimes it needs
+(shared parts), including a 32-bit one, which takes time and disk space. Then start Steam from the application menu.
+If it does not start, type `flatpak run com.valvesoftware.Steam` in the terminal and read the error.
+
+Windows games run through **Proton**, Steam's tool for that (Steam's compatibility settings). Whether it works for your
+games on PuzzleOS was not tested.
 
 ## What the system provides
 
@@ -10,23 +26,12 @@ page says what is in the system for games, how to install Steam, and what was no
   copy through Flatpak's graphics runtime.
 - **Codecs**: the Universal Blue base brings ffmpeg from a multimedia repository, so common video and audio formats
   play.
-- **GameMode** (`gamemode`): installed in the image. Whether a Flatpak game picks it up by itself was not tested.
+- **GameMode** (`gamemode`, a service that a game can ask for more performance): installed in the image. Whether a
+  Flatpak game picks it up by itself was not tested.
 - **Wayland and Plasma**: games run in the Plasma session. Variable refresh rate and HDR depend on your display and on
   Plasma's display settings. Not tested by the project.
-- **NVIDIA**: the image has no NVIDIA driver and there is no NVIDIA variant yet. Not tested, and not tested with Secure
-  Boot (which needs a key enrolled by you).
-
-## Install Steam
-
-```
-flpkg install steam
-```
-
-This installs `com.valvesoftware.Steam` from Flathub for your account. Flatpak also downloads the runtimes it needs,
-including a 32-bit one, which takes time and disk space. Or use Discover. Start Steam from the application menu.
-
-Steam Play (Proton) uses a container system (pressure-vessel) that, according to the Flatpak's wiki, needs Flatpak
-1.11.1 or newer and unprivileged user namespaces. Whether it runs on PuzzleOS for your games was not tested.
+- **NVIDIA**: NVIDIA's own driver is not in the image and there is no NVIDIA variant yet. An NVIDIA card gets only the
+  open drivers that Fedora ships. Games on NVIDIA were not tested.
 
 ## More game launchers
 
@@ -56,9 +61,10 @@ package. Whether your controller works without it was not tested. If it does not
 ## Disk space and Put
 
 Game files in your home folder (including `~/.var/app/com.valvesoftware.Steam`) are part of the hourly Put snapshots.
-Deleting a game does not free its space at once: the old snapshots keep it for up to four weeks, or until the disk is
-below 10 percent free. See [Getting files back with Put](put.md#what-it-costs-on-disk). If you keep the library on a
-separate disk, this does not apply.
+Deleting a game does not free its space at once: the automatic snapshots keep it for up to four weeks (manual and
+pinned snapshots longer), or until Put needs the space because less than 10 percent of the disk is free. See
+[Getting files back with Put](put.md#what-it-costs-on-disk). If you keep the library on a separate disk, this does not
+apply.
 
 ## Memory and power
 

@@ -4,6 +4,8 @@ This page compares PuzzleOS with systems that are close to it or that people oft
 for, where PuzzleOS is behind, and where it differs. The facts about other systems come from their own web pages
 (linked); where nothing could be confirmed, nothing is claimed.
 
+An **atomic** (or image-based) system, a word used below, is updated as one whole and can go back as one whole.
+
 > **Careful:** PuzzleOS 0.4 is a pre-release used on one laptop. Older, larger systems are tested by far more people. If
 > you need a system you can rely on today, that counts more than any feature below.
 
@@ -56,7 +58,7 @@ NixOS builds the whole system from a configuration you write, with repeatable re
 reproduce it on another computer. PuzzleOS starts as a finished desktop. You can also build a system of your own from a
 short recipe file, see [Pieces](pieces.md), but a recipe is much simpler than a NixOS configuration: it picks a desktop,
 extras and packages, and it does not promise the same result down to the last file. `flpkg --from=nix` is reserved and
-refuses for now.
+does nothing but refuse.
 
 ## Classic distributions
 
@@ -72,7 +74,8 @@ up first.
 
 ## Where PuzzleOS is the wrong choice
 
-- You need NVIDIA graphics, a BIOS-only computer or a dual-boot installer.
+- You need NVIDIA's own graphics driver, your computer has only BIOS (no UEFI), or you want to keep Windows next to
+  Linux.
 - You need a system many other people have tested.
 - You rely on software that must be installed into the system (some VPN clients, drivers, system services).
 - You want a project with a support team. PuzzleOS has one maintainer.

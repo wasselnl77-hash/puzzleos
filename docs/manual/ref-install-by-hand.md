@@ -1,8 +1,10 @@
 # Install by hand: reference
 
 The commands of [Install by hand](install-by-hand.md), their arguments, their exit codes, the files they use and every
-diagnostic. They exist on the console stick only. The tools `pzinit`, `pzls`, `pzcat`, `pzadd`, `pzrm`, `pzdump` and
-`pzmk` are the ones described in [the pieces reference](ref-pieces.md); this page says what is different on the stick.
+diagnostic. They exist on the console stick only, and not on the 0.4 ISO of the releases page: build a console ISO
+from the current source ([Building PuzzleOS yourself](build.md)). The tools `pzinit`, `pzls`, `pzcat`, `pzadd`,
+`pzrm`, `pzdump` and `pzmk` are the ones described in [the pieces reference](ref-pieces.md); this page says what is
+different on the stick.
 
 ## Commands
 
@@ -23,7 +25,8 @@ diagnostic. They exist on the console stick only. The tools `pzinit`, `pzls`, `p
 | `pzseal` | Seals the new system and releases the disk. | yes |
 
 Every command exits with 0 on success and 1 on a diagnostic. `pzroot` exits with the status of the command it ran.
-`TARGET` is `/mnt` for `pzck`, `pzkey` and `pzarg` unless given.
+`pzck` uses `/mnt` unless you give a `TARGET`. `pzkey` and `pzarg` always work on `/mnt`. `pzseal` uses the target of
+the last passing `pzck`.
 
 ### pzdd
 
@@ -62,7 +65,8 @@ The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER for
 colons in
 what you type are ignored. The key is the file that `transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"]` of
 the
-new system's `/etc/containers/policy.json` names. The pass is recorded in `/run/puzzle/key.json` and is part of what
+new system's `/etc/containers/policy.json` names. It must also be the key that the console itself carries (`I0106`).
+The pass is recorded in `/run/puzzle/key.json` and is part of what
 `pzseal` checks.
 
 ### pzck and pzseal

@@ -1,26 +1,49 @@
 # Getting files back with Put
 
-Put keeps old versions of the files in your home folder, so that you can get back a file you deleted or saved over.
-This page covers the window, the Dolphin menus, what is kept and for how long, the limits, and the terminal use. The
-complete command list is in [put](ref-put.md).
+Put keeps old versions of the files in your home folder (your Documents, Pictures, Downloads and so on), so that you
+can get back a file you deleted or saved over. It works by itself. This page covers the window, the Dolphin menus,
+what is kept and for how long, the limits, and the terminal use. The complete command list is in [put](ref-put.md).
 
 ![Put with the slider moved back: a deleted file is there again](img/put.png)
 
 > **Careful:** Put protects against mistakes, not against a broken disk. Its snapshots are on the same disk as your
 > files. For anything you cannot lose, keep a copy somewhere else. See [Backups](backups.md).
 
+## Get a file back
+
+1. Open **Put** from the application menu (the P> button, type `put`).
+2. Click through the list to the folder where the file was.
+3. Drag the slider at the top to a time when the file was as you want it. A file that was deleted shows up again in the
+   list. (Or turn on **Ghost files** at the right: it lists deleted files, marked `(deleted)`.)
+4. Right-click the file and choose **Put back**. For a ghost file, a double-click does the same.
+
+You should see `Your old version is next to the current one:` and a name. The old version is now a new file in the same
+folder; nothing of yours was replaced. It is named after the time of the snapshot, with the short weekday, for example
+`report (Tue 14:00).odt`. A second copy of the same time becomes `report (Tue 14:00) 2.odt`. Double endings stay
+whole: `backup (Tue 14:00).tar.gz`.
+
+If the file is at no point on the slider, it was made and lost between two snapshots, or it is older than the oldest
+snapshot Put still has. Put cannot get it back; look in the Trash and in your [backup](backups.md).
+
+If the slider is on **Now**, Put back takes the newest older version that differs from the current file. If the current
+file is gone, it takes the newest version that exists.
+
+Only files can be put back. For a folder, the entry is greyed out; open the folder and put back its files, or use
+ghost files.
+
 ## How it works in one paragraph
 
-Your home folders live in their own btrfs subvolume, `/var/home`. btrfs can take a snapshot of a subvolume in an
-instant, because the snapshot shares the data with the original and only changed data takes extra space. Put takes a
-read-only snapshot every hour and before each system update, and keeps them by a fixed schedule. To get a file back,
-Put copies its old version out of a snapshot into your folder, **next to the current file**. It never overwrites and
-never deletes anything of yours.
+A **snapshot** is a kept copy of how your files were at one moment. Your home folders are stored so that a snapshot
+takes an instant: btrfs, the file system (the way the disk is organised), shares unchanged data between the copy and
+the original, and only changed data takes extra space. (The home folders are in their own btrfs subvolume,
+`/var/home`.) Put takes a read-only snapshot every hour and before each system update, and keeps them by a fixed
+schedule. To get a file back, Put copies its old version out of a snapshot into your folder, **next to the current
+file**. It never overwrites and never deletes anything of yours.
 
 ## When Put works
 
-Put needs two things: `/var/home` is on btrfs, and it is a separate subvolume. The installer makes it so. `put status`
-tells you:
+Put needs two things: `/var/home` is on btrfs, and it is a separate subvolume. The installer makes it so. To check,
+type this in a terminal (the kitty icon in the panel):
 
 ```
 put status
@@ -49,8 +72,6 @@ The window adds that nothing is wrong with your files: they are only not covered
 
 ## The window
 
-Open **Put** from the application menu. The window is 920 by 640 pixels.
-
 - **The slider** at the top is the timeline. Each notch is one snapshot, the oldest at the left and **Now** at the right
   end. Pinned snapshots have a taller purple notch.
 - **The line under the slider** says when: for example `Sat 19 Dec 2026, 15:00  -  hourly`, plus the name if the
@@ -63,22 +84,6 @@ Open **Put** from the application menu. The window is 920 by 640 pixels.
 - **Ghost files** (switch at the right): also shows files that exist in older snapshots but not now, faded and marked
   `(deleted)`.
 - **What changed?** opens a dialog (below).
-
-### Put a file back
-
-1. Drag the slider to a time when the file was as you want it.
-2. Right-click the file and choose **Put back**. (For a ghost file, double-click it does the same.)
-3. A message names the new file: `Your old version is next to the current one:` and its name.
-
-The copy is named after the time of the snapshot, for example `report (Tue 14:00).odt`. A second copy of the same
-time becomes `report (Tue 14:00) 2.odt`. The name uses the abbreviated weekday and the time of the snapshot.
-`.tar.gz` and similar double endings stay intact: `backup (Tue 14:00).tar.gz`.
-
-If the slider is on **Now**, Put back takes the newest older version that differs from the current file. If the
-current file is gone, it takes the newest version that exists.
-
-Only files can be put back. For a folder, the entry is greyed out; open the folder and put back its files, or use
-ghost files.
 
 ### What changed?
 
@@ -134,9 +139,12 @@ never deleted.
 ## What it costs on disk
 
 A snapshot costs only the data that changed since. But deleted or replaced files stay on the disk as long as one
-snapshot holds them, up to four weeks. If you delete 20 GB of videos, the free space does **not** grow until the
-snapshots that contain them are gone. Put frees space itself below 10 percent free. To free space earlier, delete
-snapshots (`put list`, then `put delete N`, which asks for the administrator password).
+snapshot holds them: up to four weeks for the automatic snapshots, and longer if a manual or pinned snapshot holds them.
+If you delete 20 GB of videos, the free space does **not** grow until the snapshots that contain them are gone. Put
+frees space itself when less than 10 percent is free. To free space earlier, delete snapshots (`put list`, then
+`put delete N`, which asks for the administrator password).
+
+> **Careful:** A deleted snapshot is gone, with every old version only it held.
 
 Snapshots contain the whole of `/var/home`, so `~/.cache`, Flatpak data in `~/.var/app` and containers in
 `~/.local/share/containers` are part of them. These folders are hidden from the Put window and from `put changed` and

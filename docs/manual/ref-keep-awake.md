@@ -6,6 +6,9 @@ lists every command, what exactly it holds, exit codes, files and the service be
 
 It is one Python script, `/usr/bin/keep-awake`, written for KDE Plasma 6. It runs as you and needs no password.
 
+> **Careful:** While it is on, closing the lid does not suspend the laptop. A laptop in a bag stays awake and warm.
+> Turn it off before you pack.
+
 ## Synopsis
 
 ```
@@ -65,9 +68,6 @@ If the computer lost power or the session was killed hard, the file stays. At th
 `/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop` runs `keep-awake reset`, which restores the lid setting
 (only if Keep awake is not on).
 
-> **Careful:** while it is on, closing the lid does not suspend the laptop. A laptop in a bag stays awake and warm.
-> Turn it off before you pack.
-
 ## The tray icon
 
 While it is on, a tray icon (`system-suspend-inhibited`, tooltip "Keep awake: Click to turn it off") is shown through
@@ -81,7 +81,7 @@ the journal and works anyway.
 - The menu entry **Keep awake** (`/usr/share/applications/keep-awake.desktop`, runs `keep-awake toggle`).
 - The command line.
 
-You can bind your own keyboard shortcut to `keep-awake toggle` in System Settings.
+You can give `keep-awake toggle` a keyboard shortcut in System Settings, Keyboard, Shortcuts.
 
 ## Exit codes
 

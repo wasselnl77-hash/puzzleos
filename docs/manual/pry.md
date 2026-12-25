@@ -58,14 +58,15 @@ the boot menu, firmware and Secure Boot keys, and the Put snapshots.
 
 Check these, in this order. Each one is a gate below; doing them first saves failed attempts.
 
-1. Log in as your own user, in a terminal, and run `pry` through `sudo`. A root shell does not work.
-2. The booted system is pinned: `sudo ostree admin pin 0`.
-3. Take a Put snapshot and pin it: `put snap "before pry"`, then `put pin N` with the number it prints.
-4. No update is waiting (restart first if one is).
+1. Log in as your own user, in a terminal, and run `pry` through `sudo`. A shell from `su` or a login as root does
+   not work.
+2. No update is waiting. If one is, restart first: the restart changes which system is booted, and undoes the arming.
+3. The booted system is pinned: `sudo ostree admin pin 0`.
+4. Take a Put snapshot and pin it: `put snap "before pry"`, then `put pin N` with the number it prints.
 5. At least 1 GiB free on the root file system.
 6. On the charger, or the battery at 30 % or more.
 7. `sudo pry arm`, then wait 60 seconds.
-8. `sudo pry --read`, and write down the six-character value in line 4.
+8. `sudo pry --read`, and write down the six-character value in item 4 of its list.
 
 ## Commands
 
@@ -86,7 +87,7 @@ pry [--json] COMMAND
 Every command except `log` needs root. Run them as `sudo pry ...` from your own account. `pry --help` and
 `pry -h` print the usage line without root and exit with 0.
 
-- **`pry --read`** prints the notice (the list above) with the attestation value embedded in line 4.
+- **`pry --read`** prints the notice (the list above) with the attestation value embedded in item 4.
 - **`pry arm`** starts the 60 second cooldown. It is valid for this boot and this user.
 - **`pry loose`** and **`pry hotfix`** run the gates, then open `/usr`. On success the last line is
   `return while you can.`
@@ -171,7 +172,7 @@ It wants: that you run it through `sudo` from your own account.
 
 - Code `P0501`. `SUDO_USER` and `SUDO_UID` must name a real user of this system who is not root.
 - Why: the log must say who did it. A root shell has no name.
-- Fix: `sudo pry ...` from your account. `sudo -i`, `su` and a login as root do not set the variables.
+- Fix: `sudo pry ...` from your account. `su` and a login as root do not set them.
 
 ### Gate 7: the power will not go away
 
@@ -281,7 +282,8 @@ P06xx power, P07xx levels, P08xx mechanism, P09xx machine callers.
 - `P0801` means a program that `pry` runs (`rpm-ostree`, `bootc`, `ostree`, `umount`) refused or answered something
   unreadable. The first line of its message is in the notes, and so is the state `pry` believes the system is in.
   Compare with `rpm-ostree status` and `findmnt /usr`, and restart if in doubt.
-- `P0430` is only a warning. After 30 days open, every `pry` command prints it before doing its work. It never blocks.
+- `P0430` is only a warning. After 30 days open, every `pry` command except `pry log` prints it before doing its work.
+  It never blocks.
 
 ## Machine callers
 
@@ -367,7 +369,7 @@ You want to try a change in a system file. This goes from a closed system to an 
 **Output below** comes from the test setup, which runs the real `pry` program against a pretend computer named
 `puzzlebox`, for user `anna`. On your machine paths, numbers and the value are different.
 
-1. **Get ready.** Pin the system and cover your files:
+1. **Get ready.** If an update is waiting, restart. Then pin the system and cover your files:
 
    ```
    sudo ostree admin pin 0
@@ -387,7 +389,7 @@ You want to try a change in a system file. This goes from a closed system to an 
    pry: armed; boot b98cf58d, user anna
    ```
 
-3. **Read the notice.** Take the value from line 4.
+3. **Read the notice.** Take the value from item 4.
 
    ```
    sudo pry --read
@@ -451,8 +453,9 @@ You want to try a change in a system file. This goes from a closed system to an 
      off, makes the persistent one and replays your changes into it.
    - **Drop a hotfix:** `sudo pry reset`, type `reset`, restart.
 
-8. **If the system does not start.** Choose the previous system in the boot menu (Esc right after switching on shows
-   the menu). It is the one you pinned. Your files are untouched; use [Put](put.md) if you need an older version.
+8. **If the system does not start.** After `loose`, restart. After `hotfix`, choose the second entry in the boot menu
+   (Esc right after switching on shows the menu): the clean copy of the same version. `pry` does not touch your files;
+   use [Put](put.md) if you need an older version of one.
 
 What was tested: in a virtual machine, all gates in order, `loose`, `diff`, `hotfix` after `loose`, a restart,
 `reset` and another restart gave the results above. On a laptop, none of it.

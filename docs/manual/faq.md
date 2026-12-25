@@ -8,7 +8,8 @@ Short answers, each with a link to the page that explains it.
 It is a pre-release. One laptop has used it every day. Keep backups. See [What PuzzleOS is](what-is-puzzleos.md).
 
 **Is it Fedora?**
-It is built on Fedora's KDE atomic desktop through Universal Blue, with PuzzleOS additions. `/etc/os-release` says
+It is built on Fedora's KDE atomic desktop (a system that is updated as one whole image) through the Universal Blue
+project, with PuzzleOS additions. `/etc/os-release` says
 PuzzleOS and keeps `ID=fedora`. See [How the system works](how-it-works.md).
 
 **What does it cost, and who makes it?**
@@ -20,7 +21,12 @@ virtual machine with 2.4 GB, but nobody has used it on a real computer with less
 [Before you install](before-you-install.md).
 
 **Does it run on BIOS computers, ARM computers or 32-bit?**
-No. It needs UEFI and x86-64.
+No. It needs a 64-bit Intel or AMD computer that starts with UEFI. See
+[Before you install](before-you-install.md).
+
+**Will my Windows programs run?**
+Not directly: a `.exe` installer does not work. Look for a Linux version or a similar app in Discover. Some Windows
+games run through Steam (not tested here, see [Games](gaming.md)).
 
 **Does it have a web browser?**
 Yes, Firefox. It is downloaded at the first start with a network. See [Your first hour](first-hour.md).
@@ -31,11 +37,12 @@ Yes, Firefox. It is downloaded at the first start with a network. See [Your firs
 No. The installer erases the whole disk you choose. See [Install PuzzleOS, screen by screen](install.md).
 
 **Can I try it without installing?**
-The repository can build a graphical live ISO (the README describes it), but the project now treats it as a test tool,
-and it is not covered here. The console ISO only installs.
+Not with the download from the releases page: that ISO only installs. The source code can also build a "live" ISO
+that runs from the stick (the README describes it), but it is a test tool and this handbook does not cover it.
 
 **How long does the install take?**
-About 15 minutes in a virtual machine. The download is about 3.5 GB.
+About 15 minutes in a virtual machine. The installer says 15 to 40 minutes, most of it for the download of about
+3.5 GB.
 
 **Can I install without internet?**
 No. The system is downloaded during the install.
@@ -53,16 +60,16 @@ No: the installer's text fields take plain ASCII only. Choose a password without
 ## Software
 
 **How do I install a program?**
-Discover, or `flpkg install NAME`. See [Installing software](installing-software.md).
+Open Discover, search and press Install. Or type `flpkg install NAME` in a terminal. See
+[Installing software](installing-software.md).
 
 **Why does `sudo dnf install` fail?**
 The system is read-only on purpose. See [Installing software](installing-software.md#why-not-dnf-install).
 
 **Can I install a `.rpm`, `.deb` or AppImage?**
-An `.rpm` or `.deb` is installed into a system, which this one does not allow. Use `flpkg install --from=apt` or
-`--from=dnf` for the package name, or a Flatpak. An AppImage is a single file that you can make executable and run from
-your
-home folder; AppImages were not tested here.
+Not the classic way: a downloaded `.rpm` or `.deb` file cannot simply be opened and installed. Look for the same
+program in Discover, or install it by name with `flpkg install --from=apt NAME` or `--from=dnf NAME`. An AppImage is a
+single file that you can make executable and run from your home folder; AppImages were not tested here.
 
 **Where is Steam?**
 Install it as a Flatpak. See [Games](gaming.md).
@@ -71,7 +78,8 @@ Install it as a Flatpak. See [Games](gaming.md).
 Podman is installed; Docker is not. See [Programming on PuzzleOS](development.md).
 
 **Can I change system files?**
-Yes, with `pry`, which is made hard on purpose. See [pry](pry.md).
+Settings in `/etc`, yes, with `sudo`. The programs of the system are read-only; changing them takes `pry`, which is
+made hard on purpose. See [pry](pry.md).
 
 ## Updates and safety
 
@@ -79,10 +87,11 @@ Yes, with `pry`, which is made hard on purpose. See [pry](pry.md).
 They download daily around 04:00 and start at the next restart. See [Updates and going back](updates.md).
 
 **How do I go back after a bad update?**
-`sudo bootc rollback`, then restart. See [Updates and going back](updates.md#going-back).
+In a terminal, type `sudo bootc rollback`, then restart. See [Updates and going back](updates.md#going-back).
 
 **Are updates signed?**
-`latest` is accepted only with the maintainer's signature. See [Security, signatures and who you trust](security.md).
+Yes. An installed system takes a new `latest` version only if it carries the maintainer's signature. See
+[Security, signatures and who you trust](security.md).
 
 **Does it send data about me?**
 PuzzleOS adds no telemetry. See [What talks to the internet](privacy.md).
@@ -93,18 +102,20 @@ No. Use Put for files. See [Getting files back with Put](put.md).
 ## Files
 
 **I deleted a file. Can I get it back?**
-Probably, if it existed for an hour: open Put. See [Getting files back with Put](put.md).
+Probably, if it existed for an hour or more: open Put. See [Getting files back with Put](put.md).
 
 **Is Put a backup?**
 No. It is on the same disk. See [Backups](backups.md).
 
 **Why did the free space not grow when I deleted big files?**
-Snapshots keep them, up to four weeks. See [Getting files back with Put](put.md#what-it-costs-on-disk).
+Put's snapshots still hold them: the automatic ones for up to four weeks, manual and pinned ones longer. See
+[Getting files back with Put](put.md#what-it-costs-on-disk).
 
 ## Desktop
 
 **Where is the taskbar? Can I move the panel?**
-It is on the left. Right-click it to edit like in any Plasma desktop. See [The desktop](desktop.md).
+It is on the left. Right-click an empty part of it and choose **Show Panel Configuration**. See
+[The desktop](desktop.md).
 
 **How do I change the volume or Wi-Fi?**
 Click the arrow at the top of the panel. See [Quick Settings](quick-settings.md).

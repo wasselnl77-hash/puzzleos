@@ -11,7 +11,7 @@ are on the system. PuzzleOS has no backup program of its own.
 | Event | System rollback | Put | Copy on another disk |
 |---|---|---|---|
 | a bad system update | yes | no need | no need |
-| you delete or overwrite a file | no | yes (up to 4 weeks) | yes |
+| you delete or overwrite a file | no | yes, while a snapshot holds it | yes |
 | you reinstall and erase the disk | no | no | yes |
 | the disk fails | no | no | yes |
 | the computer is stolen or burns | no | no | yes, if the copy is elsewhere |
@@ -36,16 +36,29 @@ The system itself and the programs in the image do not need a backup: they come 
 
 ## A copy with rsync
 
-`rsync` is part of the system. Connect an external disk that is formatted with a Linux file system (ext4 or btrfs),
-because FAT and exFAT cannot keep file permissions. In a terminal:
+`rsync` is a copy program that is part of the system. You need an external disk formatted with a Linux file system
+(ext4 or btrfs), because FAT and exFAT, which most disks come with, cannot keep file permissions.
 
-```
-rsync -a --info=progress2 --exclude=.cache --exclude=.local/share/containers ~/ /run/media/anna/BACKUP/anna-home/
-```
+> **Careful:** Formatting a disk erases everything on it, and Windows cannot read ext4 or btrfs. To format one, use
+> **KDE Partition Manager** and check twice that you chose the external disk.
 
-Dolphin mounts a plugged-in disk under `/run/media/anna/NAME`. The trailing slash on `~/` matters: it copies the
-contents of the folder. Running the same command again copies only what changed. The command does not delete anything on
-the disk (there is no `--delete`).
+1. Plug in the disk and click it in the left column of Dolphin. It now appears under `/run/media/anna/NAME`, where
+   NAME is the disk's name. Below, the name is `BACKUP`; use yours.
+2. Open a terminal and type this as one line:
+
+   ```
+   rsync -a --info=progress2 --exclude=.cache --exclude=.local/share/containers ~/ /run/media/anna/BACKUP/anna-home/
+   ```
+
+3. A line shows how much is copied. When the prompt comes back with no error above it, the copy is done. Then eject the
+   disk in Dolphin before you unplug it.
+
+If you get `No such file or directory`, the disk is not mounted or its name is different: look in `/run/media/anna/`,
+and put the path in quotes if the name has spaces. If you get `No space left on device`, the disk is too small and the
+copy is not complete. A `Permission denied` line means that this one file or folder was not copied.
+
+The trailing slash on `~/` matters: it copies the contents of the folder. Running the same command again copies only
+what changed. The command does not delete anything on the disk (there is no `--delete`).
 
 For a copy that does not change while it runs, copy from a Put snapshot instead of from the live folder. The newest one
 is listed by `put list`. Take a fresh one with `put snap "backup"`, then use `/var/home/.put/N/anna/` as the source,
@@ -53,8 +66,9 @@ where N is its number. This is the same data in a frozen state. It was not teste
 
 ## Encrypting the copy
 
-An external disk is not encrypted unless you encrypt it. If the disk can be lost, set up encryption on it (the KDE
-Partition Manager and the system settings can format a disk with LUKS). Then a lost disk shows nothing.
+An external disk is not encrypted unless you encrypt it. If the disk can be lost, set up encryption on it before the
+first copy: KDE Partition Manager can format a disk with LUKS (Linux disk encryption). This erases the disk. A lost
+encrypted disk shows nothing without its passphrase, and neither can you if you forget it.
 
 ## Other tools
 
@@ -69,7 +83,13 @@ day, once a week.
 ## Restoring
 
 1. Install PuzzleOS ([Install PuzzleOS, screen by screen](install.md)). Use the same user name, so file ownership fits.
-2. Copy the folder back with the same `rsync` command, source and destination swapped.
+2. Plug in the disk and copy the folder back:
+
+   ```
+   rsync -a --info=progress2 /run/media/anna/BACKUP/anna-home/ ~/
+   ```
+
+   A file with the same name in your home folder is replaced by the one from the disk. Then log out and in again.
 3. Reinstall your Flatpak apps (`flpkg install NAME` or Discover). Their data returns with `~/.var/app`.
 
 ## Related

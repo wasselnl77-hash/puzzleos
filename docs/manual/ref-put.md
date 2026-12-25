@@ -96,7 +96,8 @@ Copies an old version of FILE next to the current one. It never overwrites and n
   is refused.
 - The copy is named `NAME (Day HH:MM).ext`, with the weekday and time of the snapshot, for example
   `report (Tue 14:00).odt`. If that name exists, ` 2`, ` 3` ... follow the bracket. `.tar.gz`-style endings stay
-  together: `backup (Tue 14:00).tar.gz`. The weekday is written in your language.
+  together: `backup (Tue 14:00).tar.gz`. A copy made in the window has the weekday in your language; a copy made with
+  `put back` has the English short name (`Mon`, `Tue`).
 - The copy keeps the permissions and times of the old file. It is written with `O_EXCL`, so an existing file is never
   replaced. If copying fails halfway, the half copy is removed.
 - Files below `~/.cache`, `~/.local/share/Trash` and `~/.put` are not kept; Put refuses them.
@@ -260,12 +261,12 @@ runs even if taking the snapshot failed, so a full disk can recover itself.
 
 ## Update snapshots
 
-`put-update.path` watches `/run/ostree/staged-deployment`. When a system update is staged, `put-update.service`
-runs `put-helper update`. It reads the staged version from `bootc status --json` and takes a snapshot of kind
-`update` with the reason `before update to VERSION` (characters other than letters, digits and `._+~-` are dropped,
-40 at most; `a new version` if the version is unknown). If the newest snapshot already has that exact reason, nothing
-is taken (the helper prints `"skipped": "already taken"`). The file is in `/run`, so it is gone after the restart
-that applies the update.
+`put-update.path` watches `/run/ostree/staged-deployment`. When a system update is staged, `put-update.service` runs
+`put-helper update`. It reads the staged version from `bootc status --json` and takes a snapshot of kind `update` with
+the reason `before update to VERSION` (characters other than letters, digits and `._+~-` are dropped, 40 at most;
+`a new version` if the version is unknown). If an update snapshot with that exact reason was taken in the last 24
+hours, nothing is taken (the helper prints `"skipped": "already taken"`). The file is in `/run`, so it is gone after
+the restart that applies the update.
 
 ## What Put needs
 
