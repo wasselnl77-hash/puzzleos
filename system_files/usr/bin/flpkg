@@ -146,12 +146,17 @@ search_flatpak() {
 		awk -F'\t' '$1 ~ /\./ { print "flatpak\t" $1 "\t" $3 "\t" $2 " - " $4 }' |
 		exact_flatpak "$1"
 }
-# a match on the app's last name part wins; else the first five
+# the lines that are TERM itself: the ID or package name, the last part of an app ID, or the app's name
+is_app() {
+	awk -F'\t' -v t="$1" '{ n = split($2, p, "."); m = $4; sub(/ - .*/, "", m); t = tolower(t)
+		if (($1 == "flatpak" && tolower(p[n]) == t) || tolower($2) == t || ($1 == "flatpak" && tolower(m) == t)) print }'
+}
+# such a match wins; else the first five
 exact_flatpak() {
 	local t=$1 all ex
 	all=$(cat)
 	[ -n "$all" ] || return 0
-	ex=$(printf '%s\n' "$all" | awk -F'\t' -v t="$t" '{ n = split($2, p, "."); if (tolower(p[n]) == tolower(t)) print }')
+	ex=$(printf '%s\n' "$all" | is_app "$t")
 	if [ -n "$ex" ]; then printf '%s\n' "$ex"; else printf '%s\n' "$all" | head -n 5; fi
 }
 # installed apps of both installations: "app.id<TAB>version<TAB>user|system"
@@ -287,8 +292,20 @@ do_install_one() { # do_install_one NAME
 		[ -n "$lines" ] || lines=$(printf '%s\t%s\t\t\n' "$FROM" "$name")
 	else
 		lines=$(gather "$name")
+		line=$(printf '%s\n' "$lines" | is_app "$name")
+		if [ -n "$line" ]; then
+			lines=$line
+		elif [ -n "$lines" ]; then
+			say "nothing is called '$name'. These only contain it somewhere:"
+			printf '%s\n' "$lines" | awk -F'\t' '{ printf "  %s  (%s)\n", $4, $2 }' | cut -c1-110 >&2
+			if [ -n "$YES" ] || ! is_tty; then
+				say "nothing installed. Give the full ID, or look with: flpkg search $name"
+				return 1
+			fi
+			confirm "Install one of these?" n || lines=
+		fi
 		if [ -z "$lines" ] && [ -z "$FROM" ] && dbx_ok && is_tty; then
-			say "$name: not found on Flathub."
+			say "$name: not on Flathub."
 			for b in apt pacman dnf; do
 				lines=$(printf '%s\t%s\t\t\n' "$b" "$name")
 				confirm "Try $(label "$b")?" n && break

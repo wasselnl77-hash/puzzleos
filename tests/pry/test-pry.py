@@ -462,6 +462,12 @@ t = w.token()
 r = w.pry("loose", "--attest=" + t, tty=True, stdin=SENT + "\n")
 lines = r.stdout.split("\n")
 check("success: the very last line is 'return while you can.', alone, after a blank line", r.stdout.endswith("\n\nreturn while you can.\n") and lines[-2] == "return while you can." and lines[-3] == "", repr(r.stdout))
+for vendor, line in (("HP", "SHOW 'EM"), ("Hewlett-Packard", "SHOW 'EM"), ("Acer", "return while you can."), ("HPE", "return while you can.")):
+    v = World(); v.fs("/sys/class/dmi/id/sys_vendor", vendor + "\n"); v.ready()
+    out = v.pry("loose", "--attest=" + v.token(), tty=True, stdin=SENT + "\n").stdout
+    check("success on %s: the last line is %r" % (vendor, line), out.endswith("\n\n" + line + "\n"), repr(out[-80:]))
+v = World(); v.fs("/sys/class/dmi/id/sys_vendor", "HP\n"); v.w["deployments"] = [dep(unlocked="hotfix", serial=0), dep(booted=False, unlocked="none", serial=1)]; v.save()
+check("reset on HP: the usual line", v.pry("reset", tty=True, stdin="reset\n").stdout.endswith("return while you can.\n"))
 check("success: bootc usr-overlay was the call", w.mutating() == [[P.BOOTC, "usr-overlay"]], w.mutating())
 mk = w.read("/var/lib/pry/tainted") or ""
 check("success: marker written (level, since, boot_id, deployment)", "level=loose" in mk and "deployment=%s.0" % CS in mk and "boot_id=b98cf58d" in mk and "since=%d" % T0 in mk, mk)

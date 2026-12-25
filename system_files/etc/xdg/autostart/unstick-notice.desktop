@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Unstick notice
+Exec=/usr/bin/unstick _notice
+NoDisplay=true

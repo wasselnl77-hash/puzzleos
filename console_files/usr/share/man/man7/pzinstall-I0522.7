@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0522" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0522 \- the image is not a bootable bootc image
+.SH MEANING
+.PP
+The deployed tree has no kernel or no bootc.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+Such a system does not start or cannot be updated.
+.SH STATE
+.PP
+The program reads: /usr of the deployment.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 6 (The Containerfile).
+.SH VERIFICATION
+.PP
+\fBbootc container lint\fR passes in the build.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

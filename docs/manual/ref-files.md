@@ -149,6 +149,12 @@ warning, not meant to be removed.
 - `/usr/share/kio/servicemenus/put.desktop` and `put-folder.desktop`: Dolphin's "Older versions..." on files and
   "Show deleted files here" on folders.
 - `/usr/share/polkit-1/actions/org.puzzleos.put.policy`: Put's polkit actions.
+- `/usr/bin/unstick`, `/usr/lib/unstick/`, `/usr/libexec/unstick/unstick-helper`: Unstick ([Unstick](unstick.md)),
+  with `/usr/share/man/man1/unstick.1`, `/usr/share/applications/org.puzzleos.unstick.desktop` (menu entry and
+  Meta+Ctrl+Backspace), `/usr/share/polkit-1/actions/org.puzzleos.unstick.policy`,
+  `/etc/xdg/autostart/unstick-notice.desktop` and `/etc/profile.d/puzzleos-unstick.sh` (the notices).
+- `/usr/lib/flshbos/`: [the spare piece](spare-piece.md). `payload/` holds its kernel (the image's own), its
+  initramfs and `version.json`; the other files are its code and `sparehost.py`, which copies it to `/boot`.
 - `/usr/bin/keep-awake`, `/usr/share/applications/keep-awake.desktop`: Keep awake ([keep-awake](ref-keep-awake.md)).
 - `/usr/bin/pry`, `/usr/lib/pry/prylib.py`: pry ([pry](pry.md)).
 - `/usr/share/man/man8/pry.8`, `/usr/share/man/man7/pry-*.7` and `/usr/share/doc/pry/*.md`: the manual pages of pry
@@ -163,7 +169,9 @@ warning, not meant to be removed.
 ## Units
 
 `/usr/lib/systemd/system/put-auto.timer`, `put-auto.service`, `put-update.path`, `put-update.service`,
-`puzzleos-flatpak-preinstall.service`, `/usr/lib/systemd/user/puzzleos-keep-awake.service` and
+`puzzleos-flatpak-preinstall.service`, `unstick-boot.service`, `unstick-ok.timer` and `.service`,
+`unstick-held.path` and `.service`, `unstick.target`, `unstick-screen.service`,
+`/usr/lib/systemd/user/unstick-session.service`, `/usr/lib/systemd/user/puzzleos-keep-awake.service` and
 `/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop`. All are described on [Services and timers](ref-services.md).
 
 ## What PuzzleOS writes outside the image
@@ -171,6 +179,10 @@ warning, not meant to be removed.
 | Path | Written by |
 |---|---|
 | `/var/home/.put/` | Put: the snapshots. |
+| `~/.local/state/unstick/`, `/var/lib/unstick/` | Unstick: working sessions, replaced files, the start counter. |
+| `/boot/grub2/custom.cfg`, marked blocks | The boot entry of the spare piece (or of Unstick) and the count of failed starts. |
+| `/boot/flshbos/BUILT/` | The spare piece: `vmlinuz`, `initramfs.img`, `version.json`. About 50 MB, twice that between an update and the next good start. |
+| `/var/lib/unstick/spare.json` | Why the spare piece was not copied, if it was not. |
 | `~/.local/state/put/restores.jsonl` | `put back` and `put undo`: the log of put-backs. |
 | `~/.local/state/flpkg/` | `flpkg`: what it installed. |
 | `~/.local/bin/`, `~/.local/share/applications/` | `flpkg`, through Distrobox: commands and menu entries. |

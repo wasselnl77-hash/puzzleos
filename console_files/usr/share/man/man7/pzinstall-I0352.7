@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0352" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0352 \- the image store is not mounted in the new system
+.SH MEANING
+.PP
+The new system\(aqs fstab does not mount the store in which you built the image at /var/lib/containers.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The installed system follows that local image. Without the mount it finds an empty folder.
+.SH STATE
+.PP
+The program reads: fstab of the new system and findmnt \-M /var/lib/containers.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 9 (Tables).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0352.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

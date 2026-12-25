@@ -1,0 +1,7 @@
+[Unit]
+Description=Unstick (text mode, no desktop)
+Documentation=man:unstick(1)
+Requires=basic.target
+After=basic.target
+Wants=unstick-screen.service
+AllowIsolate=yes

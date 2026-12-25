@@ -39,6 +39,8 @@ mutations=(
 "sentence without host name|$L|s.replace('return \"I accept that %s may break on %s\" % (h.hostname(), h.today())','return \"I accept that x may break on %s\" % h.today()')"
 "loose age gate 10 min -> 1 min|$L|s.replace('LOOSE_AGE_S = 600','LOOSE_AGE_S = 60')"
 "joke also after failures of explain|$L|s.replace('closing = cmd == \"reset\" and data.get(\"action\") == \"rollback queued\"','closing = True')"
+"HP computers get the usual line|$L|s.replace('(\"hp\", \"hewlett-packard\")','()')"
+"every computer gets the HP line|$L|s.replace('hp = cmd','hp = True or cmd')"
 "joke removed|$L|s.replace('JOKE = \"return while you can.\"','JOKE = \"\"')"
 "token logged in clear|$L|s.replace('out.append(\"--attest=<token>\")','out.append(a)')"
 "nonce logged in clear|$L|s.replace('out.append(\"<nonce>\")','out.append(a)')"

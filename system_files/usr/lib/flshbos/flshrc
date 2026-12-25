@@ -1,0 +1,17 @@
+# /etc/flshrc of the spare piece
+# not \w: flsh expands the prompt again, and a folder named $(...) would run
+PS1='spare:${PWD/#$HOME/\~}\$ '
+alias ls='ls --color=auto'
+alias ll='ls -lh'
+alias la='ls -A'
+unstick() { /usr/bin/spare-root unstick "$@"; }
+back() { /usr/bin/spare-root back "$@"; }
+rootshell() { /usr/bin/spare-root rootshell "$@"; }
+reboot() { /usr/bin/spare-root reboot "$@"; }
+poweroff() { /usr/bin/spare-root poweroff "$@"; }
+look() { cd "$SPARE_HOME${1:+/$1}" && ls -A; }
+help() { while IFS= read -r line; do echo "$line"; done < /usr/lib/flshbos/help.txt; }
+if [ -z "$SPARE_ROOT_SHELL" ]; then
+    echo 'this is the spare. puzzleos is not running.'
+    echo 'type help.'
+fi

@@ -1,0 +1,9 @@
+[Unit]
+Description=Unstick: watch for a staged version that did not start before
+
+[Path]
+PathChanged=/run/ostree/staged-deployment
+Unit=unstick-held.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0354" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0354 \- crypttab does not describe the encrypted root
+.SH MEANING
+.PP
+The root is encrypted and /etc/crypttab of the new system does not name the device, or a line of it names a device that does not exist.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The kernel command line opens the disk at start. crypttab is what the running system knows about it, \fBdiscard\fR included. A line with a wrong UUID makes the start wait for a device that never comes.
+.SH STATE
+.PP
+The program reads: crypttab of the new system, cryptsetup status and blkid.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 9 (Tables).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0354.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

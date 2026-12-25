@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0101" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0101 \- there is no recipe to edit
+.SH MEANING
+.PP
+\fBpzadd\fR or \fBpzrm\fR was run in the manual mode.
+.SH STEP
+.PP
+\fBpzadd\fR, \fBpzrm\fR.
+.SH RATIONALE
+.PP
+The system is described by your Containerfile, not by a recipe. \fBpuzzle install manual\fR is on: the steps are yours, with the Linux tools.
+.SH STATE
+.PP
+The program reads: /run/puzzle/mode.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 6 (The Containerfile). \fBpuzzle install\fR leaves the mode.
+.SH VERIFICATION
+.PP
+\fBpodman build\fR takes your file.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

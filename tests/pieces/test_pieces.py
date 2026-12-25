@@ -2,6 +2,7 @@
 """Tests of recipes, pieces and the pz* commands. No root, no podman, no network: a fake runner plays podman and bootc.
 Run: python3 tests/pieces/test_pieces.py      (TEST_LIB overrides the code under test; UPDATE_GOLDEN=1 rewrites golden/*)
 Every check can fail: see negative-control.sh. SPDX-License-Identifier: Apache-2.0"""
+import atexit
 import io
 import json
 import os
@@ -17,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SF = os.path.join(ROOT, "system_files")
 LIB = os.environ.get("TEST_LIB", os.path.join(SF, "usr", "lib", "puzzle", "pz"))
+PIECES = os.environ.get("TEST_PIECES", os.path.join(SF, "usr", "share", "puzzle", "pieces"))
 sys.dont_write_bytecode = True
 sys.path.insert(0, LIB)
 from pzlib import build as B  # noqa: E402
@@ -25,6 +27,7 @@ from pzlib.errors import PzError, RecipeError  # noqa: E402
 
 fails, passes = [], 0
 tmp = tempfile.mkdtemp(prefix="pz-test-")
+atexit.register(shutil.rmtree, tmp, ignore_errors=True)
 GiB = 1 << 30
 DIG = {"ghcr.io/wasselnl77-hash/puzzleos:latest": "sha256:" + "a" * 64, "ghcr.io/ublue-os/base-main:latest": "sha256:" + "b" * 64,
        "localhost/tools:1": "sha256:" + "c" * 64}
@@ -48,6 +51,9 @@ def raises(fn, cls=PzError, text=None):
     except Exception as e:  # noqa
         return False
     return False
+
+
+IID = "sha256:" + "b" * 64
 
 
 class FakeRunner:
@@ -81,6 +87,8 @@ class FakeRunner:
         if a[:1] == ["build"]:
             if self.build_rc == 0:
                 self.images.add(a[a.index("--tag") + 1])
+                with open(a[a.index("--iidfile") + 1], "w") as f:
+                    f.write(IID)
             if stream and log:
                 log.write("fake build output\n")
             return H.Result(self.build_rc)
@@ -131,7 +139,7 @@ class Sys:
         os.makedirs(self.root + "/etc/puzzle")
         os.makedirs(self.root + "/usr/share/puzzle")
         if pieces:
-            shutil.copytree(os.path.join(SF, "usr/share/puzzle/pieces"), self.root + "/usr/share/puzzle/pieces")
+            shutil.copytree(PIECES, self.root + "/usr/share/puzzle/pieces")
         if recipe_text is not None:
             with open(self.root + "/etc/puzzle/recipe", "w") as f:
                 f.write(recipe_text)
@@ -616,17 +624,34 @@ wm = os.path.join(tmp, "wm.png")
 with open(wm, "wb") as f:
     f.write(b"PNGDATA")
 real_run = BL.subprocess.run
-BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": BL.WATERMARK.encode()})()
+SPLASH = b"drwxr-xr-x   2 root     root            0 Jan  1  1970 usr/share/plymouth/themes/spinner\n"
+BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": SPLASH})()
 BL.initramfs(wm, im)
 with open(im, "rb") as f:
     grown = f.read()
 check("logos: the initramfs keeps its bytes, the picture is appended on a 512 byte border",
       grown.startswith(b"ORIGINAL" * 7 + b"x") and grown[512:518] == b"070701" and b"PNGDATA" in grown and b"TRAILER!!!" in grown and len(grown) % 512 == 0)
-BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": b"nothing"})()
+BL.initramfs(wm, im)
+check("logos: a second run does not append the same picture again", os.path.getsize(im) == len(grown))
+BL.subprocess.run = lambda *a, **k: type("R", (), {"stdout": SPLASH.replace(b"spinner\n", b"spinner/x.png\n")})()
+with open(wm, "wb") as f:
+    f.write(b"OTHERPNG")
 BL.initramfs(wm, im)
 BL.subprocess.run = real_run
 with open(im, "rb") as f:
     check("logos: an initramfs without the splash is left alone", f.read() == grown)
+for name, theme in (("base", True), ("nosplash", False)):
+    br = os.path.join(tmp, "brand-" + name)
+    os.makedirs(os.path.join(br, "usr/share/plymouth/themes/spinner" if theme else "usr/share"))
+    if theme:
+        open(os.path.join(br, "usr/share/plymouth/themes/spinner/spinner.plymouth"), "w").close()
+    added = BL.replace(br, BL.load_shape(read(os.path.join(LIB, "brand", "logo.svg")).decode()), "<svg/>")
+    wp = os.path.join(br, "usr/share/plymouth", BL.WATERMARK)
+    if theme:
+        check("logos: a spinner theme without a watermark gets one, and it counts for the initramfs",
+              os.path.exists(wp) and read(wp)[16:24] == struct.pack(">II", 96, 96) and "usr/share/plymouth/" + BL.WATERMARK in added, added)
+    else:
+        check("logos: a system without the spinner theme gets no watermark", not os.path.exists(wp) and added == [], added)
 check("logos: the base image build runs the same script", "/usr/lib/puzzle/pz/brand/brand-logos.py" in read(os.path.join(ROOT, "build_files", "build.sh")).decode())
 for d in ("tiny", "plasma"):
     bp = resolve.resolve(R.parse("recipe 1\ndesktop %s\nshell bash\n" % d), pcs)
@@ -720,6 +745,7 @@ check("pzmk: the lock holds the base digests", lock["base"]["digest"] == DIG[C.U
 check("pzmk: the lock holds the recipe digest and piece hashes", lock["recipe_sha256"] == R.digest(R.parse(TINY)) and "tiny" in lock["pieces"])
 check("pzmk: checks run in the built image", len(sub("run")) >= 8 and all("--network=none" in c for c in sub("run")))
 check("pzmk: :next becomes :current and the old name is dropped", "localhost/puzzleos-custom:current" in sm.runner.images and "localhost/puzzleos-custom:next" not in sm.runner.images)
+check("pzmk: the built image is checked and named by its ID", all("b" * 64 in c for c in sub("run")) and ["b" * 64, "localhost/puzzleos-custom:current"] in [c[2:] for c in sub("tag")])
 check("pzmk: dangling layers are pruned", len(sub("image", "prune", "--force")) == 1)
 check("pzmk: the state says built and checked", sm.state().get("checked") is True and sm.state()["built"]["image"].endswith(":current"))
 check("pzmk: nothing touched the running system (no bootc, no systemctl)", not sm.runner.where(C.BOOTC) and not [c for c in sm.runner.calls if c[0] == C.SYSTEMCTL])
@@ -901,6 +927,26 @@ sg = Sys(TINY, free=2 * GiB)
 sg.state_ = None
 store.save_json(sg.host, C.STATE_FILE, {"switched": {"image": "x"}, "built": {"lock": {"recipe_sha256": "", "base": {"digest": ""}, "tools": None, "pieces": {}}}})
 check("pzup: not enough space is found before pulling", sg.run("pzup")[0] == 1 and not sg.runner.sub("pull"))
+sf = Sys(TINY)
+mk(sf, "--yes", "--tools-image", "localhost/tools:1")
+sf.run("pzsw")
+DIG[C.UBLUE_BASE] = "sha256:" + "f" * 64
+sf.runner.switch_rc = 1
+rc1, _ = sf.run("pzup", "--tools-image", "localhost/tools:1")
+sf.runner.switch_rc = 0
+sf.runner.calls.clear()
+rc2, out = sf.run("pzup", "--tools-image", "localhost/tools:1")
+check("pzup: an update that could not be staged is tried again", rc1 == 4 and rc2 == 0 and "nothing to do" not in out and sf.runner.where(C.BOOTC), out)
+rc, out = sf.run("pzup", "--tools-image", "localhost/tools:1")
+check("pzup: once staged there is nothing to do", rc == 0 and "nothing to do" in out, out)
+sf.runner.switch_rc = 1
+open(sf.root + "/etc/puzzle/recipe", "w").write(TINY + "piece dev\n")
+sf.run("pzup", "--tools-image", "localhost/tools:1")
+sf.runner.switch_rc = 0
+sf.run("pzsw")
+rc, out = sf.run("pzup", "--tools-image", "localhost/tools:1")
+check("pzup: after pzsw staged it by hand there is nothing to do", rc == 0 and "nothing to do" in out, out)
+DIG[C.UBLUE_BASE] = "sha256:" + "b" * 64
 
 s2 = Sys(TINY)
 mk(s2, "--yes", "--tools-image", "localhost/tools:1")
@@ -968,7 +1014,7 @@ finally:
 check("hardening: and honoured for an ordinary user (so tests work)", hn.root == "/tmp/evil" and hn.rootless is True)
 del os.environ["PZ_ROOT"], os.environ["PZ_ROOTLESS"]
 check("hardening: the runner refuses programs that are not compiled in", raises(lambda: H.RealRunner().run(["/bin/sh", "-c", "id"]), PzError))
-check("hardening: the runner only knows podman, bootc, systemctl, ostree, mount, dnf5, flatpak and findmnt", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount", "/usr/bin/dnf5", "/usr/bin/flatpak", "/usr/bin/findmnt"})
+check("hardening: the runner only knows podman, bootc, systemctl, ostree, mount, dnf5, flatpak, findmnt and restorecon", set(H.ALLOWED) == {"/usr/bin/podman", "/usr/bin/bootc", "/usr/bin/systemctl", "/usr/bin/ostree", "/usr/bin/mount", "/usr/bin/dnf5", "/usr/bin/flatpak", "/usr/bin/findmnt", "/usr/sbin/restorecon"})
 for c in ("pzinit", "pzls", "pzcat", "pzadd", "pzrm", "pzdump", "pzmk", "pzsw", "pzup", "pzback"):
     t = open(os.path.join(SF, "usr/bin", c)).read()
     check("launcher %s: python3 -I, test library path only for non-root" % c, t.startswith("#!/usr/bin/python3 -I\n") and 'os.geteuid() != 0 and os.environ.get("PZ_LIB")' in t and "cli.main(" in t and os.access(os.path.join(SF, "usr/bin", c), os.X_OK))
@@ -979,7 +1025,7 @@ check("launcher: pzmk without root exits 3 (real process)", subprocess.run([sys.
 for u in ("puzzle-up.service", "puzzle-up.timer"):
     check("unit %s exists" % u, os.path.exists(os.path.join(SF, "usr/lib/systemd/system", u)))
 us = open(os.path.join(SF, "usr/lib/systemd/system/puzzle-up.service")).read()
-check("unit puzzle-up.service runs pzup only with a recipe and a state", "ExecStart=/usr/bin/pzup" in us and "ConditionPathExists=/etc/puzzle/recipe" in us and "ConditionPathExistsGlob=|/var/lib/puzzle/state.json" in us and "ConditionPathExistsGlob=|/var/lib/puzzle/puzzles/*/state.json" in us)
+check("unit puzzle-up.service runs pzup only with a recipe or a Containerfile written by hand", "ExecStart=/usr/bin/pzup" in us and "ConditionPathExists=|/etc/puzzle/recipe" in us and "ConditionPathExists=|/etc/puzzle/hand/Containerfile" in us and us.count("ConditionPath") == 2)
 check("unit puzzle-up.timer is weekly", "OnCalendar=weekly" in open(os.path.join(SF, "usr/lib/systemd/system/puzzle-up.timer")).read())
 
 # ================================================================== the puzzle menu
@@ -1467,7 +1513,55 @@ Z2 = box("/bin/bash", ["/bin/bash"])
 wr(Z2, "/etc/passwd", ROOT_PW + ANNA.replace("/bin/bash", "/usr/bin/zsh"))
 A.sync(Z2.host, prefer_store=True)
 check("accounts: a shell that is not installed becomes bash", shell_of(Z2) == "/bin/bash", shell_of(Z2))
+class LabelRunner(FakeRunner):
+    hostname = None
+
+    def run(self, argv, **kw):
+        if argv[0] == C.RESTORECON and LB.root + "/etc/hostname" in argv:
+            self.hostname = open(LB.root + "/etc/hostname").read()
+        return super().run(argv, **kw)
+
+
+NMC = C.NM_DIR + "/w.nmconnection"
+LB = box("/bin/bash", ["/bin/bash"])
+wr(LB, "/etc/hostname", "box\n")
+os.makedirs(LB.root + C.NM_DIR)
+wr(LB, NMC, "[connection]\n")
+A.sync(LB.host, prefer_store=True)
+os.unlink(LB.root + "/etc/hostname")
+LB.runner = LB.host.runner = LabelRunner()
+A.sync(LB.host)
+labelled = [p[len(LB.root):] for c in LB.runner.calls if c[0] == C.RESTORECON for p in c[1:]]
+check("pzsync: a file it writes into /etc gets the policy's SELinux label", LB.runner.hostname == "box\n", labelled)
+check("pzsync: connections, their folder and its own note are labelled, /etc itself is not",
+      {NMC, C.NM_DIR, C.SEEN_FILE} <= set(labelled) and "/etc" not in labelled, labelled)
 check("pieces: lean is not offered as an extra", "lean" in P.internal(P.load_all(Sys(TINY).host)[0]))
+
+# ---- the zsh piece
+zr = os.path.join(tmp, "zshroot", "etc")
+for d in ("default", "skel"):
+    os.makedirs(os.path.join(zr, d))
+for n, t in (("default/useradd", "SHELL=/bin/bash\n"), ("zshenv", "# fedora env\n"), ("zshrc", "# fedora rc\n"), ("skel/.zshrc", "# skel\n")):
+    open(os.path.join(zr, n), "w").write(t)
+subprocess.run(["bash", "-c", read(os.path.join(PIECES, "zsh", "build.sh")).decode().replace("/etc/", zr + "/")], check=True)
+env_t, rc_t = read(zr + "/zshenv").decode(), read(zr + "/zshrc").decode()
+check("zsh piece: the first-run wizard is stopped in zshenv, Fedora's lines stay",
+      "zsh-newuser-install() { :; }" in env_t and env_t.startswith("# fedora env\n") and rc_t.startswith("# fedora rc\n"), env_t)
+
+
+def zsh_home(own):
+    """Sources the added zshrc lines in bash with zsh's own builtins stubbed: was the default applied, what is in HOME after?"""
+    h = tempfile.mkdtemp(dir=tmp)
+    if own is not None:
+        open(h + "/.zshrc", "w").write(own)
+    r = subprocess.run(["bash", "-c", 'setopt() { :; }; autoload() { :; }; compinit() { :; }; . "$1"; echo "${SAVEHIST-none}"', "-", zr + "/zshrc"],
+                       capture_output=True, text=True, check=True, env={"PATH": "/usr/bin:/bin", "HOME": h})
+    return r.stdout.strip(), {n: open(os.path.join(h, n)).read() for n in os.listdir(h)}
+
+
+check("zsh piece: an account without a .zshrc gets the default, and no file is written", zsh_home(None) == ("10000", {}), zsh_home(None))
+check("zsh piece: a new account with the untouched skel .zshrc gets it too", zsh_home("# skel\n") == ("10000", {".zshrc": "# skel\n"}), zsh_home("# skel\n"))
+check("zsh piece: a person's own .zshrc is left alone", zsh_home("mine\n") == ("none", {".zshrc": "mine\n"}), zsh_home("mine\n"))
 
 # ---- pznew, titles, boot menu entries, jobs
 from pzlib import jobs, tui, ui as PZUI  # noqa: E402
@@ -1609,8 +1703,8 @@ class SwRunner(MenuRunner):
     no_finalize = False
 
 
-def swsys(no_finalize=False):
-    s = MSys([dep("1", BASE_REF, booted=True, pinned=True)])
+def swsys(no_finalize=False, kept=True):
+    s = MSys([dep("1", BASE_REF, booted=True, pinned=kept)])
     s.runner = SwRunner(s.runner.deps)
     s.runner.no_finalize = no_finalize
     s.host.runner = s.runner
@@ -1630,6 +1724,10 @@ check("pzsw --keep-default: the new puzzle is in the boot menu, pinned, and the 
       rc == 0 and len(d0) == 2 and d0[0].get("booted") and d0[1]["ref"] == TINY_REF and d0[1]["pinned"] and not d0[1].get("staged")
       and "is in the boot menu now" in out, (out, d0))
 check("pzsw --keep-default: it is marked kept", Z.load_info(sk.host, "tiny")["kept"])
+check("pzsw --keep-default: no warning when the running system is kept", "is not kept" not in out, out)
+rc, out = swsys(kept=False).run("pzsw", "--puzzle", "tiny", "--keep-default")
+check("pzsw --keep-default: says that a running system nobody kept will leave the boot menu",
+      rc == 0 and "sudo pzkeep NAME" in out, out)
 sk2 = swsys(no_finalize=True)
 rc, out = sk2.run("pzsw", "--puzzle", "tiny", "--keep-default")
 check("pzsw --keep-default: if it cannot be put in the menu now it says it starts after the restart", rc == 0 and "after the next restart" in out, out)
@@ -1637,6 +1735,19 @@ check("pzsw --keep-default: needs a puzzle name", sk2.run("pzsw", "--keep-defaul
 sk3 = swsys()
 rc, out = sk3.run("pzsw", "--puzzle", "tiny", "--keep-default", "--json")
 check("pzsw --json: clean json, bootc output is not streamed", rc == 0 and json.loads(out)["in_boot_menu"] is True and sk3.runner.streams[-1] is False, out)
+
+def timer_calls(box):
+    c = box.runner.calls
+    return ([i for i, x in enumerate(c) if x[:4] == [C.SYSTEMCTL, "enable", "--now", C.TIMER]],
+            [i for i, x in enumerate(c) if x[:3] == [C.OSTREE, "admin", "finalize-staged"]])
+
+
+on, fin = timer_calls(sk)
+check("pzsw --keep-default: the update timer is on before /etc is merged into the new system", len(on) == 1 and len(fin) == 1 and on[0] < fin[0], (on, fin))
+sk4 = swsys()
+sk4.runner.switch_rc = 1
+rc, out = sk4.run("pzsw", "--puzzle", "tiny", "--keep-default")
+check("pzsw: a failed switch enables no timer", rc != 0 and timer_calls(sk4) == ([], []), out)
 
 tu = Sys(TINY)
 mk(tu, "--yes", "--tools-image", "localhost/tools:1")
@@ -1690,6 +1801,56 @@ check("jobs: a dead worker is reported as failed", (lambda: (jobs.write(jc.host,
       setattr(jc.host, "rootless", False), jobs.all_jobs(jc.host)["ghost"]["state"], setattr(jc.host, "rootless", True))[2])() == "failed")
 check("jobs: only known kinds are run", raises(lambda: PZUI.main(jc.host, ["--job", "x", "rm -rf"]), PzError, "unknown"))
 check("pzui: no other arguments", raises(lambda: PZUI.main(jc.host, ["--foo"]), PzError, "no arguments"))
+
+# a saved recipe that is not built yet
+def saved_one():
+    w = MSys([dep("1", BASE_REF, booted=True)])
+    w.run("pzkeep", "base")
+    Z.save_info(w.host, {"name": "got", "ref": C.IMAGE + "-got:current", "transport": "containers-storage", "kept": False, "own_recipe": True})
+    store.write_atomic(w.root + Z.pdir("got") + "/recipe", TINY)
+    return w
+
+
+ju = saved_one()
+out = ju.run("pzmenu")[1]
+check("pzmenu: a saved recipe is listed as not built yet, with the command", "not built yet" in out and "sudo pzmk --puzzle got" in out, out)
+uj = json.loads(ju.run("pzmenu", "--json")[1])
+check("pzmenu --json: not built puzzles are a list of their own", uj["not_built"] == ["got"] and [x["name"] for x in uj["puzzles"]] == ["base"], uj)
+store.save_json(ju.host, Z.pdir("got") + "/state.json", {"built": {"time": 1}})
+out = ju.run("pzmenu")[1]
+check("pzmenu: built but not switched says so", "built, not in the boot menu" in out and "sudo pzsw --puzzle got --keep-default" in out, out)
+Z.save_info(ju.host, dict(Z.load_info(ju.host, "got"), kept=True))
+check("pzmenu: a kept puzzle is not called unbuilt", json.loads(ju.run("pzmenu", "--json")[1])["not_built"] == [])
+ju = saved_one()
+ju.runner.build_rc = 1
+jobs.start(ju.host, "got", "build", spawn=lambda n, k: None)
+sys.stdout = io.StringIO()
+try:
+    rcj = jobs.work(ju.host, "got", "build")
+finally:
+    sys.stdout = so
+check("jobs: a failed build of a saved recipe keeps the recipe", rcj == 1 and open(ju.root + Z.pdir("got") + "/recipe").read() == TINY
+      and [n for n, _ in cmds.unbuilt(ju.host, Z.deployments(ju.host), Z.load_all(ju.host))] == ["got"], jobs.read(ju.host, "got"))
+
+
+# a PuzzleOS tools image from before `puzzle` existed
+def copy_tools(have, want):
+    src, dst = tempfile.mkdtemp(dir=tmp), tempfile.mkdtemp(dir=tmp)
+    for f in have:
+        os.makedirs(os.path.dirname(src + f), exist_ok=True)
+        open(src + f, "w").write("x")
+    script = gen.TOOLS_SH.replace("cd /pz-tools", "cd " + src).replace("-C / ", "-C %s " % dst)
+    r = subprocess.run(["bash", "-c", script, "x"] + want, capture_output=True, text=True)
+    return r.returncode, [f for f in want if os.path.exists(dst + f)], r.stderr
+
+
+both = ["/usr/bin/pzmk", "/usr/bin/puzzle"]
+check("tools: an image with puzzle gives both", copy_tools(both, both)[:2] == (0, both), copy_tools(both, both))
+check("tools: an image without puzzle does not break the build", copy_tools(both[:1], both)[:2] == (0, both[:1]), copy_tools(both[:1], both))
+check("tools: any other missing tool still stops it", copy_tools(both[1:], both)[0] == 1)
+old_image = [p for p in C.TOOLS if "unstick" not in p and p != "/usr/bin/puzzle"]
+r_old = copy_tools(old_image, list(C.TOOLS))
+check("tools: an image from before Unstick builds, with none of its files", r_old[:2] == (0, old_image), r_old[2])
 
 # files of the screens
 for c in ("pznew", "pzui"):
@@ -1756,6 +1917,52 @@ check("the real runner gives podman a temporary directory on the disk, on the co
 pi = Sys(None, interactive=True, answers="8\n\n\n")
 rc, out = pi.run("pzinit")
 check("pzinit: the extras list leaves out the internal pieces", rc == 0 and "lean" not in out.split("extra pieces:")[1] and "xlogin" not in out.split("extra pieces:")[1], out)
+
+from pzlib import tui as TUI, ui as UIM  # noqa: E402
+
+
+class Win:
+    def __init__(self):
+        self.lines = []
+
+    def addstr(self, y, x, s, *a):
+        self.lines.append(s)
+
+
+def paged(width, lines):
+    u, win = TUI.UI.__new__(TUI.UI), Win()
+    u.frame = lambda title, footer: (win, 22, width)
+    u.scr = type("S", (), {"refresh": lambda self: None})()
+    u.key = lambda: 10
+    u.pager("t", lines)
+    return "".join(win.lines)
+
+
+check("screens: a narrow window wraps the text to be read, nothing is cut off", paged(40, ["abcdefghij" * 7] * 3) == "abcdefghij" * 21)
+
+
+class Asked:
+    def __init__(self, path):
+        self.path, self.told = path, []
+
+    def text(self, *a, **kw):
+        return self.path
+
+    def message(self, title, text, *a, **kw):
+        self.told.append(title)
+
+
+ex = Sys(PLASMA)
+app = UIM.App.__new__(UIM.App)
+app.ui, app.host, app.user = Asked("/out.recipe"), ex.host, ""
+app.recipe_source = lambda row: None
+real_chown, by_path = os.chown, []
+os.chown = lambda p, *a, **kw: by_path.append(p) if kw.get("follow_symlinks", True) else None
+app.user = "root"
+app.export("x", {"name": "x"})
+os.chown = real_chown
+check("screens: export hands the file over without following a link swapped in under its name",
+      not by_path and open(ex.root + "/out.recipe").read() == PLASMA and app.ui.told == ["Saved"], (by_path, app.ui.told))
 
 shutil.rmtree(tmp, ignore_errors=True)
 from pzlib import jobs as JB  # noqa: E402

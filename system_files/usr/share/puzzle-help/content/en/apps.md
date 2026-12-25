@@ -9,11 +9,10 @@ To remove an app, open Discover, go to "Installed" and press Remove.
 
 **Firefox** (web), **Okular** (PDF), **Gwenview** (pictures) and **Mission Center** (processor, memory and disks) are downloaded
 at the first start with internet. Give them a few minutes.
-It is downloaded in the first minutes after your first start, so the very first time it can take a moment to show up.
 
 ## Something Discover does not have
 
-Open the terminal (kitty) and type `flpkg install NAME`, for example `flpkg install htop`. flpkg is PuzzleOS's
+Open the terminal (kitty) and type `flpkg install NAME`, for example `flpkg install vlc`. flpkg is PuzzleOS's
 "one command for all software": it first looks on Flathub, and if the program is not there it can fetch it from
 Ubuntu, Arch or Fedora instead. Those run inside a small container that flpkg sets up for you after asking (it
 tells you how much it downloads first), so your system stays untouched. Programs from a container appear in the

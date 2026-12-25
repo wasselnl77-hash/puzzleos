@@ -201,6 +201,11 @@ Then `sudo pzadd mine`. Optional parts are a `files/` tree copied into the syste
 > the ones that run a `build.sh`. Read a piece with `pzcat` before you build it. A piece from someone else, or one an AI
 > wrote, deserves the same care.
 
+## Share a puzzle
+
+`puzzle share` writes a puzzle to one text file that holds names only, and `puzzle get` shows somebody else's file and
+asks before it saves it as a new recipe. See [Share a puzzle](share.md).
+
 ## Free disk space
 
 - `sudo pzback` deletes the built images.
@@ -234,8 +239,12 @@ tiny    -         0 days
 menu: shown for 120 seconds, then the default starts
 ```
 
+- Run `pzkeep` first. A system that was not kept drops out of the boot menu when the next update is staged; `pzsw` warns
+  about it.
 - `sudo pzmenu --default NAME` chooses what starts when nobody chooses. `--ask SECONDS` shows the menu for that long;
   `--no-ask` hides it (hold Esc at startup to see it). `pzmenu --json` is for programs.
+- A recipe made with `pznew` or `puzzle get` and not built yet is listed as `not built yet`. In the screens, press
+  Enter on it to build or remove it.
 - `sudo pzdrop NAME` removes a puzzle after asking. The running one and the last one cannot be removed.
 - A puzzle is updated while it runs: start it and run `sudo pzup`. `pzmenu` warns when a puzzle is older than 14 days.
 - Passwords are carried by `pzsync`, which runs at startup, after every change in `/etc` and at shutdown. The newest

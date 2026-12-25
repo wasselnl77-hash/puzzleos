@@ -1,0 +1,13 @@
+[Unit]
+Description=Unstick: see if this start worked
+ConditionPathExists=/run/ostree-booted
+ConditionKernelCommandLine=!systemd.unit=unstick.target
+ConditionKernelCommandLine=!systemd.unit=puzzle-menu.target
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

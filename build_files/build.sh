@@ -48,7 +48,7 @@ for try in 1 2 3; do
 done
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
-chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back,keep,menu,drop,sync,new,ui} /usr/lib/puzzle/menu-login /usr/bin/puzzle-help /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall
+chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back,keep,menu,drop,sync,new,ui} /usr/lib/puzzle/menu-login /usr/bin/puzzle /usr/bin/puzzle-help /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall /usr/bin/unstick /usr/libexec/unstick/unstick-helper
 # Put: the commands, the root helper, and the Dolphin service menus (Plasma 6 only shows service menus that are executable).
 chmod +x /usr/bin/put /usr/bin/put-gui /usr/libexec/put/put-helper /usr/share/kio/servicemenus/put.desktop /usr/share/kio/servicemenus/put-folder.desktop
 
@@ -116,3 +116,8 @@ grep -qx 'Hidden=true' /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
 grep -qx 'Hidden=true' /etc/xdg/autostart/org.kde.discover.notifier.desktop
 grep -qx 'only basic indexing=true' /etc/xdg/baloofilerc
 grep -qx 'VirtualKeyboardEnabled=false' "$KWINRC"
+
+### The spare piece (flshbos): this image's kernel and a small initramfs, shipped in /usr. It is copied to /boot only
+### after this version has started properly (docs/FLSHBOS-SPEC.md). Keep this after every package step.
+python3 -B /ctx/flshbos/mkspare.py --flsh /ctx/flshbos-bin/flsh --wrapper /ctx/flshbos-bin/spare-root \
+    --out /usr/lib/flshbos/payload --stage /tmp/flshbos-stage

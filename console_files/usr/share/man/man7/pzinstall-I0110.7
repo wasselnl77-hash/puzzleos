@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0110" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0110 \- the console could not change mode
+.SH MEANING
+.PP
+The console could not enter or leave the manual mode. The note says which part failed.
+.SH STEP
+.PP
+\fBpuzzle install\fR.
+.SH RATIONALE
+.PP
+A console that is half in the mode would build or install under a policy nobody chose.
+.SH STATE
+.PP
+The program reads: the signature policy of the console and systemctl.
+.SH RESOLUTION
+.PP
+Restart the console: it starts with its own policy.
+.SH VERIFICATION
+.PP
+\fBpuzzle install\fR prints its list of steps.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

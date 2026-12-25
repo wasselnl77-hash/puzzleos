@@ -13,6 +13,7 @@ from . import pieces as P
 from . import puzzles as Z
 from . import recipe as R
 from . import resolve
+from . import share as S
 from . import store
 from .errors import PzError
 from .tui import UI, Back
@@ -83,9 +84,13 @@ class App:
                 if not any(r["name"] == n for r in rows) or d["state"] == "failed":
                     items.append("%-18.18s %-30.30s" % (Z.title_of(infos, n), "being built" if d["state"] == "running" else
                                                          "did not work: press Enter" if d["state"] == "failed" else "done: press Enter"))
+            waiting = [(n, built) for n, built in cmds.unbuilt(self.host, Z.deployments(self.host), infos) if n not in jb]
+            for n, built in waiting:
+                items.append("%-18.18s %-30.30s" % (Z.title_of(infos, n), "built, not in the boot menu" if built else "not built yet"))
             nrows = len(items)
-            items += ["New puzzle", "Boot menu: " + ("waits %d seconds" % menu["ask"] if menu["ask"] else "starts the first puzzle at once")]
+            items += ["New puzzle", "Get a shared puzzle", "Boot menu: " + ("waits %d seconds" % menu["ask"] if menu["ask"] else "starts the first puzzle at once")]
             names = [r["name"] for r in rows] + [n for n in sorted(jb) if not any(r["name"] == n for r in rows) or jb[n]["state"] == "failed"]
+            names += [n for n, _ in waiting]
             text = ("These are the puzzles on this computer. Pick one to change it, or make a new one. The first puzzle starts by "
                     "itself when you turn the computer on.") if rows else "No puzzles are kept yet."
             try:
@@ -105,10 +110,14 @@ class App:
                     n = names[i]
                     if n in jb:
                         self.watch(n)
+                    elif any(n == w for w, _ in waiting):
+                        self.build_saved(n)
                     else:
                         self.manage(next(r for r in rows if r["name"] == n), rows, infos)
                 elif i == nrows:
                     self.new_puzzle()
+                elif i == nrows + 1:
+                    self.get_shared()
                 else:
                     self.waiting_time(menu)
             except Back:
@@ -138,7 +147,7 @@ class App:
         if os.path.exists(host.path(jobs.status_path(name))):
             os.remove(host.path(jobs.status_path(name)))
         if d.get("state") == "done":
-            if d.get("kind") in ("new", "change") and d.get("in_menu"):
+            if d.get("kind") in ("new", "change", "build") and d.get("in_menu"):
                 self.tell("Done", "It is in the boot menu now. The puzzle that started before still starts first; change that under "
                           "Your puzzles > the puzzle > Start it by default.")
             elif d.get("kind") == "update":
@@ -288,13 +297,33 @@ class App:
             return self.tell("This cannot be made", one_line(e), warn=True)
         self.watch(name)
 
+    def build_saved(self, name):
+        ui, host = self.ui, self.host
+        k = ui.menu(name, ["Build it now", "Remove it"], "The recipe is saved; it is not in the boot menu yet.")
+        if k == 1:
+            if ui.menu("Remove '%s'?" % name, ["No, keep it", "Yes, remove it"], "This throws the saved recipe away.", back=False) == 1:
+                ok, out = self.call("pzdrop", [name, "--yes"])
+                if not ok:
+                    self.tell("That did not work", out, warn=True)
+            return
+        try:
+            host.recipe_path = Z.own_recipe(host, name)
+            rec = store.load_recipe(host)
+        finally:
+            host.recipe_path = None
+        _, est, _ = cmds.new_check(host, name, rec)
+        if ui.menu("Ready to make '%s'" % name, ["Build it now", "Cancel"], "\n".join(self.describe(rec, est)), back=False) != 0:
+            return
+        jobs.start(host, name, "build", self.spawn)
+        self.watch(name)
+
     # ------------------------------------------------------------ manage one
     def manage(self, row, rows, infos):
         ui, host = self.ui, self.host
         name = row["name"]
         sel = 0
         while True:
-            acts = ["Start it by default", "Rename", "Change pieces", "Update", "Export its recipe", "Import a recipe", "Remove"]
+            acts = ["Start it by default", "Rename", "Change pieces", "Update", "Export its recipe", "Import a recipe", "Share it", "Remove"]
             if row["default"] and not row["staged"]:
                 acts[0] = "Start it by default (it already is)"
             try:
@@ -329,6 +358,9 @@ class App:
                 continue
             elif i == 5:
                 self.change(row, "import")
+                continue
+            elif i == 6:
+                self.share(name, row)
                 continue
             else:
                 if row["running"]:
@@ -439,15 +471,51 @@ class App:
         if not path.startswith("/") or os.path.exists(host.path(path)):
             return self.tell("Not saved", "Give a full path (starting with /) of a file that does not exist yet. Nothing was written.", warn=True)
         try:
-            store.write_atomic(host.path(path), data)
-            try:
-                pw = pwd.getpwnam(self.user)
-                os.chown(host.path(path), pw.pw_uid, pw.pw_gid)
-            except (KeyError, OSError):
-                pass
-        except OSError as e:
-            return self.tell("Not saved", "The file could not be written (%s)." % e.strerror, warn=True)
+            S.write_new(host.path(path), data, self.user)
+        except PzError as e:
+            return self.tell("Not saved", one_line(e), warn=True)
         self.tell("Saved", "The recipe is saved as %s" % path)
+
+    def share(self, name, row):
+        ui, host = self.ui, self.host
+        try:
+            host.recipe_path = self.recipe_source(row)
+            rec = store.load_recipe(host)
+            host.recipe_path = None
+            public = ui.text("Share '%s'" % name, "The name written into the file. Others will see it.", name)
+            text, left = S.draft(host, rec, public, ui.text("Share '%s'" % name, "One line about it, or nothing.").strip(),
+                                 lambda lines: ui.pager("Your own piece", lines) or ui.menu(
+                                     "Carry its names?", ["No", "Yes, as plain package and app names"], back=False) == 1)
+            ui.pager("Read the file before you save it", S.preview(text, left))
+            path = ui.text("Save the file", "Where? Nothing is uploaded: you put the file where you like.",
+                           "%s/%s.puzzle" % (self.home(), public)).strip()
+            if not path.startswith("/"):
+                return self.tell("Not saved", "Give a full path (starting with /). Nothing was written.", warn=True)
+            S.write_new(host.path(path), text, self.user)
+        except Back:
+            return
+        except PzError as e:
+            return self.tell("Not shared", one_line(e), warn=True)
+        finally:
+            host.recipe_path = None
+        self.tell("Saved", "Saved as %s. Nothing was uploaded." % path)
+
+    def get_shared(self):
+        ui, host = self.ui, self.host
+        try:
+            where = ui.text("Get a shared puzzle", "The https:// link of the file, or its full path. It is shown to you first; "
+                            "nothing is built.").strip()
+            shared = S.parse(S.load(where))
+            ui.pager("Read this before you save it", S.report(shared, S.check(host, shared), where))
+            name = S.free_name(host, shared.name)
+            if ui.menu("Save it as '%s'?" % name, ["No, do not save it", "Yes, save the recipe"], S.TRUST, back=False) != 1:
+                return
+            S.save(host, shared, name)
+        except Back:
+            return
+        except PzError as e:
+            return self.tell("That did not work", one_line(e), warn=True)
+        self.tell("Saved", "'%s' is in your puzzles as 'not built yet'. Nothing was built. Press Enter on it there to build it." % name)
 
     def waiting_time(self, menu):
         cur = next((i for i, w in enumerate(WAITS) if w[1] == menu["ask"]), 0)

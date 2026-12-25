@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0530" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0530 \- files of the new system carry wrong SELinux labels
+.SH MEANING
+.PP
+\fBsetfiles \-n \-v\fR with the new system\(aqs own rules would change labels in /etc, /var/home or /var/lib/containers.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+SELinux enforces the labels. A wrong one on the password file stops every login.
+.SH STATE
+.PP
+The program reads: setfiles \-n \-v with the policy of the new system.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 12 (Labels).
+.SH VERIFICATION
+.PP
+\fBsetfiles \-n \-v\fR as in that section prints nothing.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

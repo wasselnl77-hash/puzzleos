@@ -130,9 +130,11 @@ pzdd /mnt
 ```
 
 `pzdd` checks the mounts, then installs the image you built with `bootc install to-filesystem`, the same tool that
-`puzzle install base` uses. It then writes your recipe and the build state into the new system, adds the fstab line for
-`/var/lib/containers` (and the crypttab line if the disk is encrypted), and turns every service off except those a
-system cannot start or be logged in to without. The network is off too.
+`puzzle install base` uses. It puts the boot loader only on the partition mounted at `/mnt/boot/efi`, which must be
+empty (`I0125`), and adds a firmware start entry named PuzzleOS; no other entry is removed. It then writes your recipe
+and the build state into the new system, adds the fstab line for `/var/lib/containers` (and the crypttab line if the
+disk is encrypted), and turns every service off except those a system cannot start or be logged in to without. The
+network is off too.
 
 The new system does not boot yet: `pzdd` leaves out the kernel arguments only you know.
 
@@ -201,14 +203,14 @@ line that does not lead to the root (`I0217`). It replaces the arguments of the 
 boot entry that ostree wrote, and ostree copies that line into every later deployment. Without `rootflags` the
 system starts at the top of the disk instead of in the subvolume `root` and stops in an emergency shell.
 
-**The firmware entry.** `bootc` has already written one, named Fedora. Look at it:
+**The firmware entry.** `pzdd` has already added one, named PuzzleOS. Look at it:
 
 ```
 efibootmgr -v
 ```
 
-If the list has no entry that starts `\EFI\fedora\shimx64.efi` on your first partition (a firmware that forgets, a disk
-moved to another machine), write it yourself:
+If the list has no entry that starts `\EFI\fedora\shimx64.efi` on your first partition (a firmware that refused or
+forgets it, a disk moved to another machine), write it yourself:
 
 ```
 efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'

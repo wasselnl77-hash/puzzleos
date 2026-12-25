@@ -1,0 +1,6 @@
+flsh, the shell of FreeLFS (discontinued), Apache-2.0: see LICENSE and NOTICE here.
+Source: https://github.com/wasselnl77-hash/flsh
+Commit: 8e9e775e0d59cf9621f717469fd152af17b59682
+Copied: the C files, flsh.h, Makefile, README, LICENSE, NOTICE. Only flshbos uses it.
+Changed since: prompt.c prints folder names as they are; complete.c and highlight.c never expand a "~..." word that
+holds $ or a backquote. A folder name from the disk ran as a command on Tab).

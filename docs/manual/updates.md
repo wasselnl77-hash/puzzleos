@@ -66,7 +66,7 @@ the next restart. A block below it is the previous version.
 > **Careful:** Going back changes the system only. Your files and apps stay as they are. If the new version changed
 > something in your home folder (a program upgraded its settings), going back does not undo that. Put can.
 
-Two ways, both bring the previous system back:
+There are two ways you choose yourself, and one for when you cannot. The first two bring the previous system back:
 
 **From the terminal**
 
@@ -86,6 +86,17 @@ started, `rollback` discards it. To undo a rollback, run the same command again.
 
 This works even when the new version does not reach the desktop. It lasts for that start only; run
 `sudo bootc rollback` afterwards if you want to keep the older version.
+
+**With Unstick**
+
+`unstick` lists the system version as one of the changes when it differs from the last session that worked. Picking it
+does the same as a rollback, and the version you left is not installed again by itself. `unstick undo` takes it back.
+
+**By itself, when a new version does not start**
+
+If a newer version that has never started properly fails twice in a row, the third start takes the previous version
+and you are told at the next login. The details, and how to switch this off (`unstick auto off`), are in
+[Unstick](unstick.md#when-a-new-version-does-not-start). Tried in a virtual machine, not on a real computer.
 
 If there is only one version on the disk, there is nothing to go back to.
 

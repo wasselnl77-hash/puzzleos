@@ -25,6 +25,7 @@ What the base system and the apps do on their own is listed below.
 | **Name announcement** | local network | while connected | Avahi (mDNS) and LLMNR tell the local network the computer's name |
 | **KDE Connect** | local network | while it runs | finds your phone |
 | **Installer** | `ghcr.io` | during the install | the image |
+| **`puzzle get`** | the server in the link you give it | only when you run it with a link | fetch a shared puzzle |
 
 Each request tells the server at least your IP address. Update requests to GitHub and Flathub are plain downloads;
 PuzzleOS does not add a user ID to them.

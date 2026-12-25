@@ -9,7 +9,7 @@ import sys
 from . import consts as C
 from .errors import PzError
 
-ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT, C.DNF5, C.FLATPAK, C.FINDMNT)
+ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT, C.DNF5, C.FLATPAK, C.FINDMNT, C.RESTORECON)
 
 
 class Result:

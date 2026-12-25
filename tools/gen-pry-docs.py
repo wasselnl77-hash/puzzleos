@@ -98,7 +98,7 @@ PROSE = {
         MEANING="Gate 6 failed. SUDO_USER and SUDO_UID are missing, malformed, unknown to the passwd database, disagree with each other, or name uid 0.",
         RATIONALE="Every action is attributed to a person, in the log and in the attestation and snapshot checks. A root shell has no one behind it.",
         STATE_EXTRA="pry reads exactly two environment variables, SUDO_USER and SUDO_UID, and ignores everything else. The name must match `[A-Za-z_][A-Za-z0-9_.-]{0,31}` and the passwd entry of that name must carry the given uid, which must not be 0.",
-        RESOLUTION="Run it as `sudo pry ...` from your own account. `sudo -i`, `su` and a login as root do not set the variables.",
+        RESOLUTION="Run it as `sudo pry ...` from your own account. `su` and a login as root do not set the variables.",
         VERIFICATION="`sudo sh -c 'echo $SUDO_USER $SUDO_UID'` prints your name and uid."),
     "P0502": dict(
         MEANING="pry was started without root privileges. Only `pry log` works without them.",

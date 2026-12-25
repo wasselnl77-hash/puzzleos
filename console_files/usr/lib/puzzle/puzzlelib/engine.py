@@ -17,6 +17,8 @@ from . import validate
 OFFICIAL_IMAGE = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 POST_INSTALL = "/usr/lib/puzzle/post-install.sh"
 CHECK_IMAGE = "/usr/lib/puzzle/check-image.sh"
+CHECK_UEFI = ["test", "-d", "/sys/firmware/efi"]
+LOADER = "\\EFI\\fedora\\shimx64.efi"
 TOP = "/mnt/puzzle-top"          # the whole btrfs file system (subvolid 5): the subvolumes live here
 TARGET = "/mnt/puzzle-target"    # subvolume "root" with /boot and /boot/efi
 TMPVOL = TOP + "/_installtmp"    # scratch subvolume, deleted at the end: holds the image while it is installed
@@ -64,6 +66,11 @@ def part(dev, n):
     return "%s%s%d" % (dev, "p" if dev[-1].isdigit() else "", n)
 
 
+def start_entry(disk, number):
+    """Adds our firmware entry and removes none."""
+    return ["efibootmgr", "--create", "--disk", disk, "--part", str(number), "--loader", LOADER, "--label", "PuzzleOS"]
+
+
 def validate_config(cfg):
     validate.check_disk_path(cfg.disk)
     validate.check_user_name(cfg.user)
@@ -87,6 +94,7 @@ def build_plan(cfg):
     pm = ["podman"]
     S = []
     add = S.append
+    add(Step("Checking the computer", list(CHECK_UEFI)))
     # Before anything is erased: is there an image to install, and is it signed?
     add(Step("Checking that PuzzleOS can be downloaded", [CHECK_IMAGE, cfg.image, "any" if cfg.custom_image else "signed"]))
     add(Step("Preparing the disk", ["wipefs", "--all", "--force", d]))
@@ -98,6 +106,8 @@ def build_plan(cfg):
         d]))
     add(Step("Waiting for the partitions", ["partprobe", d], fatal=False))
     add(Step("Waiting for the partitions", ["udevadm", "settle", "--timeout=30"], fatal=False))
+    # the new partitions start where old ones did: an old LUKS header outlives mkfs.btrfs and then wins at mount
+    add(Step("Preparing the disk", ["wipefs", "--all", "--force", esp, boot, root]))
     add(Step("Formatting the boot partitions", ["mkfs.fat", "-F", "32", "-n", "EFI", esp]))
     add(Step("Formatting the boot partitions", ["mkfs.ext4", "-F", "-q", "-L", "boot", boot]))
     if cfg.luks:
@@ -137,11 +147,20 @@ def build_plan(cfg):
         install += ["--karg", "vconsole.xkb_variant=" + cfg.x11_variant]
     if cfg.luks:
         install += ["--karg", "rd.luks.uuid=@LUKS_UUID@"]
-    install.append("/target")
-    add(Step("Installing PuzzleOS", pm + [
-        "run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
-        "-v", "/dev:/dev", "-v", LIBCONT + ":/var/lib/containers", "-v", TARGET + ":/target",
-        cfg.image] + install, weight=40))
+    # Left to itself bootc runs bootupd with --update-firmware, which deletes every firmware entry named "Fedora", also the
+    # one of a Fedora on another disk.
+    install += ["--bootloader", "none", "/target"]
+    inside = pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
+                   "-v", "/dev:/dev", "-v", LIBCONT + ":/var/lib/containers", "-v", TARGET + ":/target", cfg.image]
+    # bootc unpacks every layer in the console's own /var/tmp, also from inside its container: RAM unless it is the disk
+    add(Step("Installing PuzzleOS", ["mount", "--bind", PULLTMP, "/var/tmp"]))
+    add(Step("Installing PuzzleOS", inside + install, weight=40))
+    add(Step("Installing PuzzleOS", ["umount", "/var/tmp"]))
+    # without --device bootupd only writes to the EFI partition mounted at /target/boot/efi, and leaves the firmware alone
+    add(Step("Installing the boot loader", inside + ["bootupctl", "backend", "install", "--write-uuid", "/target"]))
+    add(Step("Installing the boot loader", ["test", "-f", TARGET + "/boot/efi/EFI/fedora/shimx64.efi",
+                                            "-a", "-f", TARGET + "/boot/efi/EFI/fedora/grub.cfg",
+                                            "-a", "-f", TARGET + "/boot/grub2/grub.cfg"]))
     # Our own subvolume for /var/home, then user, name, language, keyboard, time zone inside the new system.
     add(Step("Setting up your account", ["mkdir", "-p", TARGET + "/ostree/deploy/default/var/home"]))
     add(Step("Setting up your account", ["mount", "-o", "subvol=home,compress=zstd:1", fs_dev,
@@ -161,12 +180,14 @@ def build_plan(cfg):
     add(Step("Finishing", ["umount", TOP]))
     if cfg.luks:
         add(Step("Finishing", ["cryptsetup", "close", MAPPER], fatal=False))
+    # last: a refused entry leaves a complete system
+    add(Step("Adding the start entry", start_entry(d, 1)))
     return S
 
 
 def cleanup(cfg, runner):
     """After a failed install: let go of the disk, so that it is offered again on the next try. Errors do not matter."""
-    for argv in (["umount", LIBCONT], ["umount", "--recursive", TARGET], ["umount", "--recursive", TOP],
+    for argv in (["umount", "/var/tmp"], ["umount", LIBCONT], ["umount", "--recursive", TARGET], ["umount", "--recursive", TOP],
                  ["cryptsetup", "close", MAPPER] if cfg.luks else None):
         if argv:
             try:
@@ -229,6 +250,10 @@ def activity():
             if len(p) > 9 and not p[2].startswith(("loop", "ram", "zram", "dm-")):
                 total += int(p[9]) * 512
     return total
+
+
+class DiskChanged(Exception):
+    pass
 
 
 class RealRunner:
@@ -301,7 +326,7 @@ class RealRunner:
         return rc, "\n".join(out)
 
 
-def run_plan(plan, runner, on_progress=None, on_line=None):
+def run_plan(plan, runner, on_progress=None, on_line=None, unchanged=None):
     """Runs all steps; raises StepFailed at the first fatal failure."""
     total = sum(s.weight for s in plan)
     done = 0
@@ -312,6 +337,10 @@ def run_plan(plan, runner, on_progress=None, on_line=None):
         argv = [fill(a, values) for a in step.argv]
         real = Step(step.name, argv, fill(step.stdin, values), step.secret, step.capture, step.fatal, step.weight, step.env,
                     step.tries, step.stall)
+        if unchanged and argv[0] == "wipefs":  # the first wipefs is the first step that writes
+            if not unchanged():
+                raise DiskChanged()
+            unchanged = None
         rc, out = runner.run(real, on_line)
         if rc != 0 and step.fatal:
             raise StepFailed(step, rc, "\n".join([x for x in out.splitlines() if not x.startswith("download-size ")][-8:]) if not step.secret else "")

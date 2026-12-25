@@ -1,4 +1,4 @@
-# pzinstall-I0360(7): put is in the recipe, /var/home is not a subvolume
+# pzinstall-I0360(7): put is installed, /var/home is not a subvolume
 
 ## MEANING
 
@@ -14,7 +14,7 @@ Put makes read-only snapshots of /var/home. It can only do that to a subvolume.
 
 ## STATE
 
-The program reads: recipe and fstab of the new system.
+The program reads: recipe or enabled timers, and fstab of the new system.
 
 ## RESOLUTION
 

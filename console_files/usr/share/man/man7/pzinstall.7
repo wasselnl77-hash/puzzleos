@@ -41,7 +41,7 @@ Last steps, each with its own diagnostic when it is wrong: \fBpzkey \-f\fR, \fBp
 .IP \(bu 3
 \fBpzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1"\fR sets the kernel command line of the new system. Purpose: you know how the system finds its root. \fBpzdd\fR leaves out exactly what it cannot know. \fBpzarg\fR edits the \fBoptions\fR line of the boot entry that ostree wrote.
 .IP \(bu 3
-\fBefibootmgr \-v\fR shows the firmware boot entries. \fBbootc\fR has already created one (named Fedora, it starts the shim on the EFI partition); \fBefibootmgr \-\-create ...\fR is for a firmware that lost it. Purpose: you know what the firmware starts.
+\fBefibootmgr \-v\fR shows the firmware boot entries. \fBpzdd\fR has already added one (named PuzzleOS, it starts the shim on your EFI partition); \fBefibootmgr \-\-create ...\fR is for a firmware that refused or lost it. Purpose: you know what the firmware starts.
 .IP \(bu 3
 \fBuseradd\fR, \fBpasswd\fR, \fBusermod \-aG wheel\fR, \fBvisudo\fR inside \fBpzroot\fR. A new user has no administrator rights. Purpose: nothing has rights you did not give.
 .IP \(bu 3
@@ -52,6 +52,9 @@ Last steps, each with its own diagnostic when it is wrong: \fBpzkey \-f\fR, \fBp
 \fBpzck\fR runs every check and lists every failed diagnostic. \fBpzseal\fR works only within 5 minutes after a passing \fBpzck\fR, only if nothing changed since, and then releases the disk.
 .PP
 The very last output line of \fBpzseal\fR is \fBgg.\fR
+.SH MANUAL MODE
+.PP
+\fBpuzzle install manual\fR swaps in a signature policy that rejects every image and stops NetworkManager. \fBpzinit\fR, \fBpzadd\fR, \fBpzrm\fR, \fBpzmk\fR, \fBpzdd\fR, \fBpzroot\fR, \fBpzarg\fR and \fBwlctl\fR refuse there. The system is a Containerfile that you write, built with \fBpodman\fR, installed with \fBbootc install to\-filesystem\fR and finished by hand. \fBpzck\fR checks the result. The handbook is /usr/share/doc/puzzle/install\-manual.md. \fBpuzzle install\fR leaves the mode. In that mode the RESOLUTION sections of the pages that name a refused program do not apply.
 .SH THE BOOT ENTRY
 .PP
 ostree writes the boot entries again at every update, from the deployments it knows. A file written by hand in /boot/loader/entries is not one of them: ostree takes it for a deployment, and /boot is read\-only on a running system. What lasts is the kernel command line (ostree keeps the arguments of the booted deployment for the next one: \fBpzarg\fR) and the firmware entry (\fBefibootmgr\fR), which no update touches. In the test, a file copied by hand into /boot/loader/entries was counted by ostree as a second deployment of the same system and renamed with the next update, and a new deployment carried the arguments of the booted entry. \fBpzck\fR therefore checks the entry that ostree wrote (I0223) and the firmware entry (I0226).

@@ -14,6 +14,23 @@ rpm-ostree status
 journalctl -b -p warning --no-pager | tail -50
 ```
 
+## The screen is black or something is wrong after a setting
+
+Restart, choose **The spare piece** in the boot menu, log in with your name and password, type `unstick` and pick the
+change to put back. In a working desktop, type `unstick` in a terminal. See [The spare piece](spare-piece.md) and
+[Unstick](unstick.md). Unstick was tried in a virtual
+machine, the spare piece not yet, and neither on a real computer.
+
+## PuzzleOS does not start at all
+
+Choose **The spare piece** in the boot menu. `unstick` shows changes, `back` makes the previous version the default.
+If the menu or `/boot` is damaged, or the disk is dead, only a USB stick helps.
+
+## I am on the previous version although I updated
+
+Run `unstick`. If the new version did not start twice in a row, it says so, and `unstick undo` tries it again. See
+[When a new version does not start](unstick.md#when-a-new-version-does-not-start).
+
 ## The computer does not boot from the stick
 
 - Check that the computer starts in **UEFI** mode and that the stick is chosen in the boot menu of the computer (a
@@ -63,8 +80,8 @@ disk. Run `puzzle install base` again. If the same step fails twice, report it w
 
 ## The computer does not start after the install
 
-1. Remove the USB stick and check the boot order in the firmware: the new entry (it may be named `Fedora`) should come
-   first.
+1. Remove the USB stick and check the boot order in the firmware: the new entry (named `PuzzleOS`; installed with 0.4 it
+   is named `Fedora`) should come first.
 2. With encryption, a passphrase prompt appears with the boot splash. It uses the keyboard layout you chose in the
    installer, so type the passphrase the way you did there.
 3. Press Esc during the boot splash to see the messages.
@@ -189,6 +206,8 @@ does not ship them. Whether this is the cause was not tested. See [Games](gaming
 - Check the memory with `free -m`; zram swap is described in [Memory, swap and battery](memory-and-battery.md).
 
 ## The panel or desktop looks wrong after a change
+
+Type `unstick`: it lists what changed and puts back the one you pick ([Unstick](unstick.md)).
 
 The panel is made once for a new user and then belongs to you. A new user account gets the standard layout.
 

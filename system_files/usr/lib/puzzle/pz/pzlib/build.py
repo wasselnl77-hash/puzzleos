@@ -74,6 +74,25 @@ def tag(host, name):
     return "%s:%s" % (Z.image_repo(host), name)
 
 
+def built_id(path):
+    try:
+        with open(path) as f:
+            iid = f.read().strip()
+    except OSError:
+        iid = ""
+    iid = iid[len("sha256:"):] if iid.startswith("sha256:") else iid
+    if not re.fullmatch(r"[0-9a-f]{64}", iid):
+        raise PzError("podman did not say which image it built, so nothing was changed", 4)
+    return iid
+
+
+def new_iid_file(logp):
+    path = logp + ".iid"
+    if os.path.lexists(path):
+        os.remove(path)
+    return path
+
+
 def make_plan(host, recipe=None):
     recipe = recipe or store.load_recipe(host)
     from . import pieces as P
@@ -203,10 +222,9 @@ def search(host, term, limit=8):
     return out
 
 
-def run_checks(host, plan, say):
+def run_checks(host, plan, img, say):
     """Runs the checks inside the built image. Returns [(name, ok, detail)]."""
     results = []
-    img = tag(host, C.TAG_NEXT)
     checks = [(n, ["/bin/bash", "-c", s]) for n, s in CHECK_SCRIPTS] + session_checks(plan)
     if plan.services:
         checks.append(("the services of the pieces are enabled", ["/bin/bash", "-c", "systemctl is-enabled " + " ".join(plan.services)]))
@@ -231,15 +249,17 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     store.save_json(host, Z.lock_file(host), lock_doc)
     logp = host.path(Z.log_file(host))
     os.makedirs(os.path.dirname(logp), exist_ok=True)
+    iidf = new_iid_file(logp)
     say("building %s (this takes a while; the log is %s)" % (tag(host, C.TAG_NEXT), Z.log_file(host)))
     with open(logp, "w") as log:
-        r = host.run([C.PODMAN, "build", "--pull=never", "--layers=false", "--tag", tag(host, C.TAG_NEXT), "--file", bdir + "/Containerfile",
-                      bdir], stream=stream, log=log)
+        r = host.run([C.PODMAN, "build", "--pull=never", "--layers=false", "--iidfile", iidf, "--tag", tag(host, C.TAG_NEXT),
+                      "--file", bdir + "/Containerfile", bdir], stream=stream, log=log)
         if r.rc != 0:
             host.run([C.PODMAN, "rmi", "--ignore", tag(host, C.TAG_NEXT)])
             raise PzError("the build failed (podman exit %d). Your last good image is unchanged. Log: %s" % (r.rc, Z.log_file(host)), 4)
+    iid = built_id(iidf)
     say("checking the built image")
-    results = run_checks(host, plan, say)
+    results = run_checks(host, plan, iid, say)
     for name, ok, detail in results:
         say("  [%s] %s" % ("ok" if ok else "FAILED", name))
     bad = [n for n, ok, _ in results if not ok]
@@ -250,7 +270,7 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     # promote: current becomes the new image, the old one is dropped, dangling layers are freed
     if image_exists(host, tag(host, C.TAG_CURRENT)):
         host.run([C.PODMAN, "tag", tag(host, C.TAG_CURRENT), tag(host, C.TAG_PREVIOUS)])
-    t = host.run([C.PODMAN, "tag", tag(host, C.TAG_NEXT), tag(host, C.TAG_CURRENT)])
+    t = host.run([C.PODMAN, "tag", iid, tag(host, C.TAG_CURRENT)])
     if t.rc != 0:
         raise PzError("could not name the built image: " + t.err.strip(), 4)
     host.run([C.PODMAN, "rmi", tag(host, C.TAG_NEXT)])

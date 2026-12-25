@@ -10,7 +10,7 @@ The firmware has no boot entry that starts a file which exists on the EFI system
 
 ## RATIONALE
 
-`bootc` installs the boot loader and writes a firmware entry named Fedora. A firmware may have lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.
+`pzdd` adds a firmware entry named PuzzleOS (with `puzzle install manual` you add it yourself). A firmware may have refused or lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.
 
 ## STATE
 

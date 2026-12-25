@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0523" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0523 \- the new system cannot rebuild itself
+.SH MEANING
+.PP
+The new system lacks pzup, the unit that runs it, or the enabled timer.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A system that cannot rebuild itself gets no security fixes.
+.SH STATE
+.PP
+The program reads: pzup, puzzle\-up.service and puzzle\-up.timer of the new system.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 6 (The Containerfile).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0523.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

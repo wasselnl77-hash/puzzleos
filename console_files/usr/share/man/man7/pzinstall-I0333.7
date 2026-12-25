@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0333" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0333 \- no ordinary account can log in
+.SH MEANING
+.PP
+No account with a user id of 1000 or above has a password, a shell that exists and a home folder of its own.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A system whose only account is root, or whose user has no home or shell, cannot be used.
+.SH STATE
+.PP
+The program reads: passwd and shadow of the new system, its shells and home folders.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 10 (Inside).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0333.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

@@ -56,6 +56,8 @@ NONCE_TTL_S = 600
 OPEN_WARN_DAYS = 30
 MAX_NONCES = 16
 JOKE = "return while you can."
+JOKE_HP = "SHOW 'EM"
+VENDOR = "/sys/class/dmi/id/sys_vendor"
 
 STATE_CMD = {  # the exact commands pry uses to read system state (quoted verbatim in the documentation)
     "deployments": [RPM_OSTREE, "status", "--json"],
@@ -1147,7 +1149,8 @@ def main(argv):
         else:
             sys.stdout.write("\n".join(lines) + "\n")
             if closing:
-                sys.stdout.write("\n" + JOKE + "\n")
+                hp = cmd != "reset" and h.read(VENDOR).lower() in ("hp", "hewlett-packard")
+                sys.stdout.write("\n" + (JOKE_HP if hp else JOKE) + "\n")
         if h and cmd != "log":
             log_append(h, ident_name, uid, ["pry"] + redact(argv), "ok")
         return 0

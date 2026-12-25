@@ -1,0 +1,21 @@
+[Unit]
+Description=Unstick: boot menu entry and the count of failed starts
+Documentation=man:unstick(1)
+ConditionPathExists=/run/ostree-booted
+DefaultDependencies=no
+After=local-fs.target
+RequiresMountsFor=/boot /var
+# Started before the finalizer, so it stops after it: at shutdown the new version is already in place.
+Before=ostree-finalize-staged.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/unstick/unstick-helper boot
+ExecStop=/usr/libexec/unstick/unstick-helper shutdown
+TimeoutStartSec=3min
+TimeoutStopSec=3min
+
+[Install]
+WantedBy=multi-user.target

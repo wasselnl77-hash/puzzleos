@@ -114,6 +114,13 @@ Keep the "State" and "Next" sections current after every round.
 - HANDBOOK + WEBSITE: docs/manual (pages.txt = order, STYLE.md = rules) is the only source; tools/build-site.py OUT builds the
   site (no JavaScript, user wish) with site/ (home, download, template, css, img). Publish: ~/puzzleos-work/tools/site-push.sh
   (pushes OUT to branch gh-pages). CHANGE THE DOCS WITH THE CODE; tests/docs/check-docs.py fails on undocumented options.
+- 0.5 CANDIDATE (2026-12-25), tested in VMs, not on real hardware: `puzzle install manual` (hell mode), Unstick (usr/lib/unstick),
+  shared puzzles (`puzzle share`/`get`, SHARE-SPEC), the spare piece (flshbos, FLSHBOS-SPEC), a kernel of your own (never compiled
+  yet), Help Center scroll, flpkg asks before another name, installer: start entries of other systems stay, 2 GB RAM is enough,
+  reinstall over an encrypted system, restart with the stick pulled. pry ends with "SHOW 'EM" on HP computers (user's joke).
+  The console ISO masks sshd and avahi. The image must be published before or with the ISO: `pzmk` on the ISO needs /usr/lib/flshbos in it.
+- 0.6 PLAN: dual boot next to Windows, German, `puzzle changes`, the `windows` piece, AI install, a Welcome app with a "PuzzleOS look"
+  for Cinnamon, Xfce and GNOME (user judges pictures first; NO accent picker).
 - RELEASED: 0.4 on 2026-12-24 (testing-f8d0d5c = latest, signed by the user on the digest that ran on the laptop; release page and website from f8d0d5c, without the by-hand install; 27c6340 before it had a broken cinnamon). Before: 0.3 on 2026-12-20 (signed by the user; a daily rebuild of 2b2418d, not the digest that was tested, see release.sh). Before: 0.2 on 2026-12-20 (testing-2ca3b87 = latest, signed by the user), GitHub pre-releases v0.1 and v0.2, website. Next
   release: edit ~/puzzleos-work/release-X/notes.md and tools/release-page.py, user signs, then release page and site-push.sh.
 - The user's Brave is a Flatpak: unpacked extensions need `flatpak override --user --filesystem=DIR:ro` (done for 4 OpenFront dirs).

@@ -105,6 +105,8 @@ class Stub:
             time.sleep(self.delay)
             if self.build_rc == 0:
                 self.images.add(a[a.index("--tag") + 1])
+                with open(a[a.index("--iidfile") + 1], "w") as f:
+                    f.write("sha256:" + "b" * 64)
             if log:
                 log.write("STEP 1/2\n")
             return H.Result(self.build_rc)
@@ -267,14 +269,14 @@ check("manage: Esc goes back to the list and leaves", t.end() == 0)
 root, host = scene()
 t = Term(root, host)
 t.key("E")
-for _ in range(6):
+for _ in range(7):
     t.key("D", 0.1)
 t.key("E")
 tx = t.text()
 check("remove: the running puzzle is refused with the reason", "is running" in tx and "Start another puzzle first" in tx, tx)
 t.key("E")
 t.key("ESC"); t.key("D"); t.key("E")
-for _ in range(6):
+for _ in range(7):
     t.key("D", 0.1)
 t.key("E")
 tx = t.text()
@@ -283,7 +285,7 @@ t.shot("remove-ask")
 t.key("E")
 check("remove: answering no keeps it", os.path.exists(root + Z.pdir("tiny")) and "undeploy" not in calls(root))
 t.key("E") if False else None
-for _ in range(6):
+for _ in range(7):
     t.key("D", 0.1)
 t.key("E"); t.key("D"); t.key("E", 1.0)
 check("remove: yes removes it (unpin, undeploy, files)", "undeploy" in calls(root) and not os.path.exists(root + Z.pdir("tiny")), calls(root))
@@ -292,7 +294,7 @@ tx = t.text()
 check("remove: the list no longer has it", "tiny" not in tx and "base" in tx, tx)
 t.key("U")
 t.key("E")
-for _ in range(6):
+for _ in range(7):
     t.key("D", 0.1)
 t.key("E")
 check("remove: the last puzzle cannot be removed", "only puzzle" in t.text() or "is running" in t.text(), t.text())
@@ -301,7 +303,7 @@ t.end()
 # ---------------------------------------------------------------- waiting time
 root, host = scene()
 t = Term(root, host)
-t.key("D"); t.key("D"); t.key("D"); t.key("E")
+t.key("D"); t.key("D"); t.key("D"); t.key("D"); t.key("E")
 check("waiting time: the choices", "Hidden" in t.text() and "10 seconds" in t.text(), t.text())
 t.key("D"); t.key("D"); t.key("E", 1.0)
 cfg = open(root + C.CUSTOM_CFG).read()
@@ -403,6 +405,90 @@ check("export: the file is the recipe", os.path.exists(root + "/home/b.recipe") 
 t.key("E")
 t.key("D"); t.key("D"); t.key("D"); t.key("D"); t.key("E") if False else None
 t.end()
+
+# ---------------------------------------------------------------- share a puzzle, get a shared one
+def through(t, needle):
+    for _ in range(8):
+        if needle in t.text():
+            break
+        t.key("E")
+
+
+root, host = scene()
+os.makedirs(root + "/home")
+t = Term(root, host)
+check("share: the list offers to get a shared puzzle", "Get a shared puzzle" in t.text(), t.text())
+t.key("E")
+for _ in range(6):
+    t.key("D", 0.1)
+t.key("E")
+check("share: asks for the name in the file", "name written into the file" in t.text() and "> base" in t.text(), t.text())
+t.key("E"); t.type("For my friend"); t.key("E")
+check("share: the whole file is on the screen first", "puzzleos-share 1" in t.text() and "| desktop plasma" in t.text(), t.text())
+t.shot("share-read")
+through(t, "Save the file")
+t.key("\x15"); t.type("/home/b.puzzle"); t.key("E", 0.8)
+check("share: saved where asked", os.path.exists(root + "/home/b.puzzle") and "description For my friend" in open(root + "/home/b.puzzle").read(), t.text())
+t.end()
+
+open(root + "/home/g.puzzle", "w").write("puzzleos-share 1\nname games\nrecipe 1\ndesktop tiny\nshell bash\npackage openssh-server\n")
+for answer in ("no", "yes"):
+    t = Term(root, host)
+    t.key("D"); t.key("D"); t.key("D"); t.key("E")
+    t.type(root + "/home/g.puzzle"); t.key("E", 0.8)
+    check("get (%s): the file is shown first" % answer, "| package openssh-server" in t.text() and "Save it as" not in t.text(), t.text())
+    t.shot("get-read")
+    seen = t.text()
+    for _ in range(8):
+        if "Save it as" in t.text():
+            break
+        t.key("E")
+        seen += t.text()
+    check("get (%s): the warning and the honest sentence were on the screen" % answer,
+          "can let other computers connect" in seen and "can still do damage" in seen, seen)
+    check("get (%s): the default answer is no" % answer, "> No, do not save it" in t.text(), t.text())
+    if answer == "no":
+        t.key("E")
+        check("get: no saves nothing", not os.path.exists(root + Z.pdir("games")) and "Your puzzles" in t.text(), t.text())
+    else:
+        t.key("D"); t.key("E", 1.0)
+        check("get: yes saves the recipe and names the next command",
+              os.path.exists(root + Z.pdir("games") + "/recipe") and "not built yet" in t.text(), t.text())
+        check("get: nothing was built", "podman build" not in calls(root) and "podman pull" not in calls(root), calls(root))
+        t.shot("get-saved")
+    t.end()
+
+open(root + Z.pdir("games") + "/recipe", "w").write("recipe 1\ndesktop tiny\nshell bash\npackage htop\n")   # the stub knows htop only
+t = Term(root, host)
+check("saved: the list shows it as not built yet", "games" in t.text() and "not built yet" in t.text(), t.text())
+t.key("D"); t.key("D"); t.key("E")
+check("saved: it offers to build or remove", "Build it now" in t.text() and "Remove it" in t.text(), t.text())
+t.key("E")
+check("saved: the summary first", "Ready to make 'games'" in t.text() and "Desktop:  tiny" in t.text(), t.text())
+t.shot("saved-summary")
+t.key("E", 0.3)
+check("saved: built with a bar, then in the boot menu", t.wait("It is in the boot menu now", 40), t.text())
+c = calls(root)
+check("saved: built under its name and staged", "--tag localhost/puzzleos-custom-games:next" in c and "finalize-staged" in c, c)
+t.key("E")
+check("saved: no longer 'not built yet'", "games" in t.text() and "not built yet" not in t.text(), t.text())
+t.end()
+
+for rc_build, label in ((1, "failed"), (0, "removed")):
+    root, host = scene(build_rc=rc_build)
+    Z.save_info(host, {"name": "got", "ref": C.IMAGE + "-got:current", "transport": "containers-storage", "kept": False, "own_recipe": True})
+    open(root + Z.pdir("got") + "/recipe", "w").write(PLASMA)
+    t = Term(root, host)
+    t.key("D"); t.key("D"); t.key("E")
+    if rc_build:
+        t.key("E"); t.key("E", 0.5)
+        check("saved, failing build: it says so", t.wait("It did not work", 40), t.text())
+        t.key("E")
+        check("saved, failing build: the recipe stays", os.path.exists(root + Z.pdir("got") + "/recipe") and "not built yet" in t.text(), t.text())
+    else:
+        t.key("D"); t.key("E"); t.key("D"); t.key("E", 1.0)
+        check("saved: remove asks and removes", not os.path.exists(root + Z.pdir("got")) and "got" not in t.text(), t.text())
+    t.end()
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\n%d passed, %d failed" % (passes, len(fails)))

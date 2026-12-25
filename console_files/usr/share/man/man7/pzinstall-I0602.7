@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0602" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0602 \- a kernel is without its modules
+.SH MEANING
+.PP
+\fBmodules.dep\fR of a kernel is not there, is empty, or lists files that are not there.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The initramfs is made from the modules. Without them the disk, the keyboard or the file system has no driver at start.
+.SH STATE
+.PP
+The program reads: modules.dep and the files it lists.
+.SH RESOLUTION
+.PP
+Read the handbook page \fBkernel\-by\-hand.md\fR, section 7 (Into your system).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0602.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

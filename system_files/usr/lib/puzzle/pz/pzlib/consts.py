@@ -25,6 +25,7 @@ DNF5 = "/usr/bin/dnf5"
 FLATPAK = "/usr/bin/flatpak"
 MOUNT = "/usr/bin/mount"
 FINDMNT = "/usr/bin/findmnt"
+RESTORECON = "/usr/sbin/restorecon"
 SAFE_PATH = "/usr/sbin:/usr/bin"
 
 OFFICIAL = "ghcr.io/wasselnl77-hash/puzzleos:latest"
@@ -36,11 +37,11 @@ RECIPE_VERSION = 1
 
 # What a non-Plasma system takes from the signed PuzzleOS image (COPY --from). Directories and files, nothing else.
 TOOLS = [
-    "/usr/bin/flpkg", "/usr/bin/put", "/usr/bin/pry",
+    "/usr/bin/flpkg", "/usr/bin/put", "/usr/bin/pry", "/usr/bin/puzzle",
     "/usr/bin/pzinit", "/usr/bin/pzls", "/usr/bin/pzcat", "/usr/bin/pzadd", "/usr/bin/pzrm", "/usr/bin/pzdump",
     "/usr/bin/pzmk", "/usr/bin/pzsw", "/usr/bin/pzup", "/usr/bin/pzback",
     "/usr/bin/pzkeep", "/usr/bin/pzmenu", "/usr/bin/pzdrop", "/usr/bin/pzsync", "/usr/bin/pznew", "/usr/bin/pzui",
-    "/usr/lib/pry", "/usr/lib/put", "/usr/lib/puzzle", "/usr/libexec/put", "/usr/libexec/puzzleos-flatpak-preinstall",
+    "/usr/lib/pry", "/usr/lib/put", "/usr/lib/puzzle", "/usr/lib/flshbos", "/usr/libexec/put", "/usr/libexec/puzzleos-flatpak-preinstall",
     "/usr/lib/sysctl.d", "/usr/lib/bootc",
     "/usr/lib/systemd/system/put-auto.service", "/usr/lib/systemd/system/put-auto.timer",
     "/usr/lib/systemd/system/put-update.path", "/usr/lib/systemd/system/put-update.service",
@@ -50,6 +51,16 @@ TOOLS = [
     "/usr/lib/systemd/system/puzzle-sync-save.service",
     "/usr/lib/systemd/system/puzzle-menu.target", "/usr/lib/systemd/system/puzzle-menu.service",
     "/usr/share/applications/puzzles.desktop",
+    "/usr/bin/unstick", "/usr/lib/unstick", "/usr/libexec/unstick", "/usr/share/man/man1/unstick.1",
+    "/usr/share/applications/org.puzzleos.unstick.desktop", "/etc/xdg/autostart/unstick-notice.desktop",
+    "/usr/lib/systemd/system/unstick-boot.service", "/usr/lib/systemd/system/unstick-ok.service",
+    "/usr/lib/systemd/system/unstick-ok.timer", "/usr/lib/systemd/system/unstick-held.service",
+    "/usr/lib/systemd/system/unstick-held.path", "/usr/lib/systemd/system/unstick.target",
+    "/usr/lib/systemd/system/unstick-screen.service",
+    "/usr/lib/systemd/system/multi-user.target.wants/unstick-boot.service",
+    "/usr/lib/systemd/system/multi-user.target.wants/unstick-held.path",
+    "/usr/lib/systemd/system/timers.target.wants/unstick-ok.timer", "/usr/lib/systemd/user/unstick-session.service",
+    "/usr/lib/systemd/user/graphical-session.target.wants/unstick-session.service",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.service",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.path",
     "/usr/share/puzzleos", "/usr/share/put", "/usr/share/puzzle", "/usr/share/doc/pry", "/usr/share/man/man7",
@@ -79,6 +90,9 @@ UID_MIN, UID_MAX = 1000, 59999
 MAX_RECIPE_BYTES = 16 * 1024
 MAX_RECIPE_LINES = 200
 MAX_TOML_BYTES = 32 * 1024
+MAX_SHARE_BYTES = MAX_RECIPE_BYTES
+SHARE_SECONDS = 30
+SHARE_REDIRECTS = 5
 MAX_LIST = 400
 MAX_FILES = 4000
 MAX_FILE_TREE_BYTES = 256 << 20

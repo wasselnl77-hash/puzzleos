@@ -19,6 +19,19 @@ Using PuzzleOS, you trust these parties, in this order of importance:
 
 PuzzleOS is the work of one person. Review it as such.
 
+### The key fingerprints
+
+For [Install manual](install-manual.md#5-trust): the first 40 hexadecimal digits of the SHA-256 of the DER form of each
+public key. This page is on the web site; the keys are on the stick. They must say the same.
+
+| Key file | Whose | Fingerprint |
+|---|---|---|
+| `puzzleos.pub` | PuzzleOS | `727d8032b4542549925bedd4a3cdc46040f03bd7` |
+| `ublue-os.pub` | Universal Blue | `efaae036a5afefcfe2c64686db0311ab64e57ae7` |
+| `ublue-os-backup.pub` | Universal Blue | `075ff5584b59c5f65ca634e535125792611b29ae` |
+
+Universal Blue publishes its key as `cosign.pub` in its repository `ublue-os/main`.
+
 ## Signed updates
 
 Installed systems take the `latest` image only if it has a signature that matches the **maintainer's public key**. The
@@ -123,6 +136,14 @@ desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on) for how to stop t
 - **Containers** (`flpkg` boxes, Distrobox) share your home folder and devices. A program in a box can read and change
   all your files. Treat them like programs you install on any normal system.
 - The signature of Flatpak apps is the signature of Flathub; PuzzleOS adds no review.
+
+## Shared puzzles
+
+A [shared puzzle](share.md) is a file from somebody else that ends in a system built with root rights. `puzzle get`
+accepts names only: no scripts, no files, no other software sources, and the base image is the signed one this
+computer chooses. It shows the whole file and asks. It cannot tell whether a program is good: a package from Fedora or
+an app from Flathub can still do damage, and every package may run code as root while the system is built. The file is
+not signed, so a link does not prove who wrote it. Only build puzzles from people you trust.
 
 ## Reporting a problem
 

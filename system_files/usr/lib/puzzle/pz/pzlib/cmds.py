@@ -1,5 +1,9 @@
 """The commands. Each takes (host, argv) and returns an exit code; errors are PzError. Output is plain words."""
 import argparse
+import contextlib
+import fcntl
+import functools
+import glob
 import json
 import os
 import re
@@ -12,6 +16,7 @@ from . import accounts as A
 from . import live as L
 from . import build as B
 from . import consts as C
+from . import hand as H
 from . import pieces as P
 from . import recipe as R
 from . import resolve
@@ -65,8 +70,10 @@ def pzls(host, argv):
             pass
     if o.json:
         emit(host, {"pieces": [dict(pieces[n].to_data(), in_recipe=n in chosen, needed=n in needed) for n in sorted(pieces)],
-                    "broken": errors})
+                    "broken": errors, "by_hand": H.present(host)})
         return 0
+    if H.present(host):
+        host.say("this system: by hand (%s)\n" % H.FILE)
     rows = []
     for n in sorted(pieces):
         p = pieces[n]
@@ -96,8 +103,11 @@ def pzcat(host, argv):
     if p.has_build:
         with open(os.path.join(p.path, "build.sh"), encoding="utf-8", errors="replace") as f:
             build = f.read(C.MAX_BUILD_SH_BYTES)
+    base = (p.base or (C.OFFICIAL if p.name == "plasma" else C.UBLUE_BASE)) if p.kind == "desktop" else None
     if o.json:
         d = p.to_data()
+        d["base_image"] = base
+        d["directory"] = p.path
         d["files"] = [{"path": r, "dir": isdir} for r, isdir in files]
         d["build_sh"] = build
         emit(host, d)
@@ -105,17 +115,21 @@ def pzcat(host, argv):
     host.say("%s (%s, %s)" % (p.name, p.kind, "yours: it can run code as root while the image is built" if p.yours else "from the image"))
     host.say(p.summary)
     host.say("memory after login: " + memory_text(p))
+    if base:
+        host.say("base image: " + base)
+    if p.session:
+        host.say("login session: " + p.session)
     for label, v in (("needs", p.needs), ("conflicts", p.conflicts), ("packages", p.packages), ("removes", p.remove),
                      ("Flatpak apps", p.flatpaks), ("services", p.services)):
         host.say("%s: %s" % (label, ", ".join(v) if v else "-"))
     for k, ov in sorted(p.options.items()):
         host.say("option %s: %s (default %s)" % (k, ", ".join(sorted(ov["packages"])), ov["default"]))
-    host.say("files:" + ("" if files else " -"))
+    host.say("files:" + (" (here: %s/files, copied to / of the image)" % p.path if files else " -"))
     for r, isdir in files:
         if not isdir:
             host.say("  /" + r)
     if p.has_build:
-        host.say("build.sh (runs as root while the image is built):")
+        host.say("build.sh (runs as root while the image is built; here: %s/build.sh):" % p.path)
         for line in printable(build).splitlines():
             host.say("  | " + line)
     return 0
@@ -127,6 +141,21 @@ def pzdump(host, argv):
     o = a.parse_args(argv)
     raw = store.read_recipe_bytes(host)
     if raw is None:
+        found = [host.path(H.FILE)] if H.present(host) else []
+        if not found and L.is_live(host):
+            found = sorted(glob.glob(host.path("/mnt/ostree/deploy/default/deploy/*") + H.FILE))
+        if found:
+            with open(found[0], encoding="utf-8", errors="replace") as f:
+                text = f.read(H.MAX_CONTAINERFILE)
+            if o.json:
+                emit(host, {"by_hand": True, "containerfile": text, "path": found[0]})
+            else:
+                host.say("by hand: %s" % found[0])
+                for line in printable(text).splitlines():
+                    host.say("  | " + line)
+            return 0
+        if L.is_live(host) and os.path.exists(host.path(L.MODE_FILE)):
+            raise PzError("there is no recipe")
         raise PzError("there is no recipe (%s); this system is plain Base. Start one with: sudo pzinit" % C.RECIPE_PATH)
     rec, plan = B.make_plan(host)
     state = store.load_json(host, Z.state_file(host)) or {}
@@ -338,6 +367,34 @@ def _after_switch(host):
     return True
 
 
+@contextlib.contextmanager
+def _lock(host):
+    path = host.path(C.STATE_DIR + "/lock")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise PzError("another pzmk, pzsw, pzup, pzback or pzdrop is working right now, so this one did nothing. "
+                          "Run it again when that one is done.")
+        yield
+    finally:
+        os.close(fd)
+
+
+def one_at_a_time(command):
+    """They share the image tags and the boot menu."""
+    @functools.wraps(command)
+    def run(host, argv):
+        if not (host.is_root or host.rootless) or {"--plan", "-h", "--help"} & set(argv):
+            return command(host, argv)
+        with _lock(host):
+            return command(host, argv)
+    return run
+
+
+@one_at_a_time
 def pzmk(host, argv):
     a = Args("pzmk", description="Show the plan, ask, build the image from the recipe.")
     a.add_argument("--yes", action="store_true", help="do not ask")
@@ -482,6 +539,7 @@ def _settle(host, name, before):
     return True
 
 
+@one_at_a_time
 def pzsw(host, argv):
     host.need_root("pzsw")
     a = Args("pzsw", description="Make the built image the next system.")
@@ -490,6 +548,9 @@ def pzsw(host, argv):
     a.add_argument("--json", action="store_true")
     o = a.parse_args(argv)
     say = _say(host, o.json)
+    if not o.puzzle and H.active(host):
+        raise PzError("this system is built by hand from %s; pzup rebuilds it. A recipe cannot take its place while that "
+                      "file exists. Nothing was changed." % H.FILE)
     _pick(host, o.puzzle)
     state = store.load_json(host, Z.state_file(host)) or {}
     rec = store.load_recipe(host)
@@ -499,9 +560,12 @@ def pzsw(host, argv):
     if o.keep_default and (not o.puzzle or any(d["role"] == "staged" for d in Z.deployments(host))):
         raise PzError("--keep-default needs --puzzle NAME and no update waiting for a restart", 2)
     _switch(host, state, say, stream=not o.json)
+    state.pop("unstaged", None)
     state["switched"] = {"image": state["built"]["image"], "recipe_sha256": state["built"]["recipe_sha256"]}
     store.save_json(host, Z.state_file(host), state)
     inmenu = False
+    # before _settle: finalize-staged is what copies /etc into the new system
+    t = host.run([C.SYSTEMCTL, "enable", "--now", C.TIMER])
     if o.keep_default:
         info = Z.load_info(host, host.puzzle)
         if info and not info.get("kept"):
@@ -511,10 +575,11 @@ def pzsw(host, argv):
         kept = True
         say("\n" + ("'%s' is in the boot menu now. The one that started before still starts first." % host.puzzle if inmenu else
                     "'%s' starts after the next restart (it could not be put in the boot menu earlier)." % host.puzzle))
+        if not o.json:
+            _after_switch(host)
     else:
         kept = _after_switch(host) if not o.json else True
         say("\nThe new system starts after the next reboot." + (" The old one stays in the boot menu." if kept else ""))
-    t = host.run([C.SYSTEMCTL, "enable", "--now", C.TIMER])
     if t.rc == 0:
         say("A weekly update timer (%s) is on: it rebuilds from your recipe so you keep getting security fixes." % C.TIMER)
         say("Without it a system built from a recipe gets no updates. 'systemctl disable --now %s' turns it off." % C.TIMER)
@@ -528,6 +593,7 @@ def pzsw(host, argv):
     return 0
 
 
+@one_at_a_time
 def pzup(host, argv):
     host.need_root("pzup")
     a = Args("pzup", description="Rebuild if a newer base exists and stage the result.")
@@ -541,6 +607,13 @@ def pzup(host, argv):
     if o.puzzle and o.puzzle != run:
         raise PzError("a puzzle is updated while it is running: start %s from the boot menu, then run 'sudo pzup' there. "
                       "(Updating a puzzle that is not running would give it the settings of the running one.)" % o.puzzle)
+    if H.active(host):
+        rc = H.update(host, o.check, say, _switch, not o.json)
+        if o.json:
+            state = store.load_json(host, C.STATE_FILE) or {}
+            emit(host, {"ok": True, "by_hand": True, "needed": bool((state.get("update_check") or {}).get("needed")),
+                        "updated": not o.check and bool((state.get("update_check") or {}).get("needed"))})
+        return rc
     _pick(host, None)
     state = store.load_json(host, Z.state_file(host)) or {}
     if not state.get("switched"):
@@ -550,7 +623,7 @@ def pzup(host, argv):
     B.check_space(host, plan, refs)
     lock = state["built"]["lock"]
     fresh = B.pull_and_lock(host, plan, refs, say)
-    same = (R.digest(rec) == lock["recipe_sha256"] and fresh["base"]["digest"] == lock["base"]["digest"] and
+    same = (not state.get("unstaged") and R.digest(rec) == lock["recipe_sha256"] and fresh["base"]["digest"] == lock["base"]["digest"] and
             (fresh["tools"] or {}).get("digest") == (lock["tools"] or {}).get("digest") and
             {p.name: p.sha256 for p in plan.order} == lock["pieces"])
     state["update_check"] = {"time": int(time.time()), "needed": not same}
@@ -568,9 +641,10 @@ def pzup(host, argv):
             host.say("a rebuild is needed (the recipe, a piece or the base changed)")
         return 10
     built = B.build(host, plan, rec, refs, say, stream=not o.json)
-    state["built"], state["checked"] = built, True
+    state["built"], state["checked"], state["unstaged"] = built, True, True
     store.save_json(host, Z.state_file(host), state)
     _switch(host, state, say, stream=not o.json)
+    state.pop("unstaged", None)
     state["switched"] = {"image": built["image"], "recipe_sha256": built["recipe_sha256"]}
     store.save_json(host, Z.state_file(host), state)
     say("the updated system is staged and starts after the next reboot")
@@ -579,6 +653,7 @@ def pzup(host, argv):
     return 0
 
 
+@one_at_a_time
 def pzback(host, argv):
     host.need_root("pzback")
     a = Args("pzback", description="Return to the official PuzzleOS image, with the signature check.")
@@ -661,6 +736,7 @@ def _menu_rows(host):
     deps, infos, menu = Z.deployments(host), Z.load_all(host), Z.read_menu(host)
     first = [d for d in deps if d["role"] != "staged"][:1]
     staged = [d for d in deps if d["role"] == "staged"]
+    by_hand = H.present(host)
     rows = []
     for d in deps:
         n = Z.name_of(d, infos)
@@ -669,9 +745,16 @@ def _menu_rows(host):
                      "staged": d["role"] == "staged", "kept": d["pinned"], "age_days": age,
                      "update_due": bool(n and age is not None and age > C.STALE_DAYS and d["role"] != "staged"),
                      "title": Z.title_of(infos, n) if n else None,
+                     "by_hand": by_hand and d["ref"] == H.REF,
                      "update_ready": bool(n and d["role"] == "booted" and Z.update_ready(Z.state_of(host, n, infos[n]))),
                      "default": bool(first and d is first[0]) if not staged else d is staged[0], "index": d["index"]})
     return rows, menu
+
+
+def unbuilt(host, deps, infos):
+    """Puzzles with a recipe of their own and no system yet, as (name, built already)."""
+    return [(n, bool(Z.state_of(host, n, i).get("built"))) for n, i in sorted(infos.items())
+            if i.get("own_recipe") and not i.get("kept") and not any(Z.name_of(d, infos) == n for d in deps)]
 
 
 def pzmenu(host, argv):
@@ -723,8 +806,10 @@ def pzmenu(host, argv):
             menu["ask"] = None
         store.save_json(host, C.MENU_FILE, menu)
     rows, menu = _menu_rows(host)
+    infos = Z.load_all(host)
+    waiting = unbuilt(host, Z.deployments(host), infos) if rows else []
     if o.json:
-        emit(host, {"puzzles": rows, "default": menu["default"], "ask_seconds": menu["ask"]})
+        emit(host, {"puzzles": rows, "not_built": [n for n, _ in waiting], "default": menu["default"], "ask_seconds": menu["ask"]})
         return 0
     if not rows:
         host.say("no systems found" if host.is_root else "Only an administrator can see the list: sudo pzmenu")
@@ -734,12 +819,17 @@ def pzmenu(host, argv):
         st = [s for s, on in (("default", r["default"]), ("running", r["running"]), ("starts next", r["staged"]),
                               ("not kept", not r["kept"] and not r["staged"])) if on]
         note = ""
+        if r["by_hand"] and r["name"]:
+            st.append("by hand")
         if r["update_due"]:
             note = "older than %d days: start it, then run 'sudo pzup'" % C.STALE_DAYS
         if r["update_ready"]:
             st.append("update ready")
-        shown = r["title"] if r["name"] and r["title"] == r["name"] else "%s (%s)" % (r["title"], r["name"]) if r["name"] else "(no name)"
+        shown = r["title"] if r["name"] and r["title"] == r["name"] else "%s (%s)" % (r["title"], r["name"]) if r["name"] else "by hand" if r["by_hand"] else "(no name)"
         out.append([shown, ", ".join(st) or "-", "%d days" % r["age_days"] if r["age_days"] is not None else "?", note])
+    for n, built in waiting:
+        out.append([Z.title_of(infos, n), "built, not in the boot menu" if built else "not built yet", "-",
+                    ("sudo pzsw --puzzle %s --keep-default" if built else "sudo pzmk --puzzle %s") % n])
     table(host, out, ["puzzle", "state", "age", "note"])
     host.say("")
     host.say("menu: " + ("shown for %d seconds, then the default starts" % menu["ask"] if menu["ask"] else
@@ -747,6 +837,7 @@ def pzmenu(host, argv):
     return 0
 
 
+@one_at_a_time
 def pzdrop(host, argv):
     host.need_root("pzdrop")
     a = Args("pzdrop", description="Remove a puzzle from this computer.")
@@ -894,6 +985,11 @@ def pzui(host, argv):
     return ui.main(host, argv)
 
 
+def puzzle(host, argv):
+    from . import share
+    return share.main(host, argv)
+
+
 def pzsync(host, argv):
     host.need_root("pzsync")
     a = Args("pzsync", description="Carry accounts and settings between puzzles and tidy the boot menu (runs by itself).")
@@ -941,4 +1037,4 @@ def pzsync(host, argv):
 
 COMMANDS = {"pzls": pzls, "pzcat": pzcat, "pzdump": pzdump, "pzinit": pzinit, "pzadd": pzadd, "pzrm": pzrm, "pzmk": pzmk,
             "pzsw": pzsw, "pzup": pzup, "pzback": pzback, "pzkeep": pzkeep, "pzmenu": pzmenu, "pzdrop": pzdrop,
-            "pzsync": pzsync, "pznew": pznew, "pzui": pzui}
+            "pzsync": pzsync, "pznew": pznew, "pzui": pzui, "puzzle": puzzle}

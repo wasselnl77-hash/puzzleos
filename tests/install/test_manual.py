@@ -64,6 +64,16 @@ class Machine:
         return 0, ""
 
 
+def esp(name, **kw):
+    return dict({"name": name, "path": "/dev/" + name, "type": "part", "fstype": "vfat",
+                 "parttype": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"}, **kw)
+
+
+def lsblk_of(*disks_):
+    return json.dumps({"blockdevices": [{"name": p[0]["name"][:3], "path": "/dev/" + p[0]["name"][:3], "type": "disk",
+                                         "children": p} for p in disks_]})
+
+
 class World:
     def __init__(self, test, luks=True):
         self.tmp = tempfile.mkdtemp(prefix="pzman-")
@@ -99,6 +109,9 @@ class World:
         os.makedirs(os.path.join(self.R, "etc/puzzle"))
         os.makedirs(os.path.join(self.R, "var/lib/puzzle"))
         os.makedirs(os.path.join(self.R, "run"))
+        os.makedirs(os.path.join(self.R, "sys/firmware/efi"))
+        os.makedirs(os.path.join(self.R, "sys/class/block/vda1"))
+        open(os.path.join(self.R, "sys/class/block/vda1/partition"), "w").write("1\n")
         open(os.path.join(self.R, "etc/pki/containers/puzzleos.pub"), "w").write(KEY)
         open(os.path.join(self.R, "etc/puzzle/recipe"), "w").write(RECIPE)
         json.dump({"built": {"image": "localhost/puzzleos-custom:current", "recipe_sha256": RDIGEST}, "checked": True},
@@ -114,6 +127,7 @@ class World:
         t[("blkid", "-s", "PARTUUID", "-o", "value")] = (0, "abcd1234-0000-0000-0000-000000000000\n")
         t[("blkid", "-U")] = (0, "/dev/vda3\n")
         t[("efibootmgr", "-v")] = (0, EFI)
+        t[("lsblk",)] = (0, lsblk_of([esp("vda1")]))
         t[("ostree", "admin", "kargs")] = (0, "")
         t[("podman", "image", "exists")] = (0, "")
         t[("systemctl", "--root=" + self.dep, "list-unit-files")] = (0, "")
@@ -149,8 +163,8 @@ class World:
 
 class Diagnostics(unittest.TestCase):
     def test_every_code_used_is_in_the_catalog_and_has_pages(self):
-        src = "".join(open(os.path.join(LIB, "puzzlelib", f)).read() for f in ("inst.py",))
-        src += open(os.path.join(PZ, "pzlib", "live.py")).read()
+        src = "".join(open(os.path.join(LIB, "puzzlelib", f)).read() for f in ("inst.py", "hell.py", "mode.py"))
+        src += "".join(open(os.path.join(PZ, "pzlib", f)).read() for f in ("live.py", "cli.py", "kernel.py"))
         used = set(re.findall(r'"(I\d{4})"', src)) | set(re.findall(r"error\[(I\d{4})\]", src))
         self.assertTrue(used)
         self.assertEqual(sorted(used - set(icodes.CODES)), [])
@@ -554,8 +568,8 @@ class Write(unittest.TestCase):
             def run(self, step, on_line=None):
                 if step.argv[:2] == ["podman", "run"]:
                     w.m.calls.append(list(step.argv))
-                    os.makedirs(os.path.join(w.T, "ostree/deploy/default/deploy/%s.0/etc" % CSUM))
-                    os.makedirs(os.path.join(w.T, "ostree/deploy/default/var"))
+                    os.makedirs(os.path.join(w.T, "ostree/deploy/default/deploy/%s.0/etc" % CSUM), exist_ok=True)
+                    os.makedirs(os.path.join(w.T, "ostree/deploy/default/var"), exist_ok=True)
                     return 0, "installed"
                 return w.m.run(step, on_line)
         return Fake()
@@ -602,12 +616,21 @@ class Write(unittest.TestCase):
         self.assertEqual(run[run.index("--target-imgref") + 1], "localhost/puzzleos-custom:current")
         self.assertIn("UUID=" + FS, run)
         self.assertEqual(run[-1], "/target")
+        self.assertEqual(run[run.index("--bootloader") + 1], "none")
         calls = w.m.calls
         i = calls.index(["mount", "--bind", "/var/lib/containers/pz-tmp", "/var/tmp"])
         self.assertLess(i, calls.index(run))
-        self.assertEqual(calls[calls.index(run) + 1], ["umount", "/var/tmp"])
+        loader = calls[calls.index(run) + 1]
+        self.assertEqual(loader[:-5], run[:run.index("bootc")])
+        self.assertEqual(loader[-5:], ["bootupctl", "backend", "install", "--write-uuid", "/target"])
+        self.assertEqual(calls[calls.index(run) + 2], ["umount", "/var/tmp"])
+        self.assertEqual([c for c in calls if c[0] == "efibootmgr"], [[
+            "efibootmgr", "--create", "--disk", "/dev/vda", "--part", "1", "--loader", "\\EFI\\fedora\\shimx64.efi",
+            "--label", "PuzzleOS"]])
+        self.assertIn("start entry PuzzleOS added", out)
+        self.assertNotIn("/boot/efi vfat", open(inst.deployment(w.T)["dir"] + "/etc/fstab").read())
         self.assertNotIn("rootflags", " ".join(run))
-        self.assertNotIn("--karg", run)
+        self.assertEqual([run[i + 1] for i, a in enumerate(run) if a == "--karg"], ["systemd.gpt_auto=0"])
 
     def test_what_is_written_into_the_new_system(self):
         w = self.world()
@@ -627,7 +650,8 @@ class Write(unittest.TestCase):
         w = World(self)
         w.m.table[("systemctl", "--root=" + w.dep, "list-unit-files")] = (0, "\n".join(
             "%s enabled enabled" % n for n in ("NetworkManager.service", "sshd.service", "getty@.service", "systemd-resolved.service",
-                                               "dbus-broker.service", "greetd.service", "fstrim.timer", "ostree-remount.service")))
+                                               "dbus-broker.service", "greetd.service", "fstrim.timer", "ostree-remount.service",
+                                               "kmsconvt@.service")))   # the login on Ctrl+Alt+F2 and on (autovt@)
         n_off, n_mask = inst.services_off(w.env, {"dir": w.dep})
         dis = [c[-1] for c in w.m.calls if c[:3] == ["systemctl", "--root=" + w.dep, "disable"]]
         self.assertEqual(sorted(dis), ["NetworkManager.service", "fstrim.timer", "greetd.service", "sshd.service"])
@@ -642,6 +666,96 @@ class Write(unittest.TestCase):
         self.assertEqual((rc, w.codes()), (1, ["I0130"]))
         self.assertIn("boom", err)
         self.assertEqual(w.m.calls[-1], ["umount", "/var/tmp"], "the temporary directory is released after a failure too")
+
+
+class EfiPartition(unittest.TestCase):
+    """pzdd writes its boot loader to the mounted EFI partition only, and only if nothing is in it."""
+
+    def world(self):
+        w = Write.world(self)
+        w.env.runner = Write.install(self, w)
+        return w
+
+    def clean(self, w):
+        Write.clean(self, w)
+
+    def assert_refused(self, w, code, what=None):
+        rc, out, err = w.run("pzdd", w.T)
+        self.assertEqual((rc, w.codes()), (1, [code]), what)
+        self.assertFalse([c for c in w.m.calls if c[:2] == ["podman", "run"] or c[0] == "efibootmgr"], what)
+
+    def test_files_of_another_system_are_refused(self):
+        for name in ("Microsoft/", "ubuntu/", "fedora/grub.cfg", "fedora/x/y", "BOOT/BOOTX64.EFI", "shell.efi"):
+            w = self.world()
+            p = os.path.join(w.T, "boot/efi/EFI", name)
+            os.makedirs(os.path.dirname(p))
+            if not name.endswith("/"):
+                open(p, "w").close()
+            self.assert_refused(w, "I0125", name)
+
+    def test_empty_folders_are_accepted(self):
+        w = self.world()
+        os.makedirs(os.path.join(w.T, "boot/efi/EFI/fedora"))
+        os.makedirs(os.path.join(w.T, "boot/efi/efi/BOOT"), exist_ok=True)
+        self.assertEqual(w.run("pzdd", w.T)[0], 0)
+
+    def test_unknown_partition_is_refused(self):
+        for what, change in (("lsblk fails", lambda w: w.m.table.update({("lsblk",): (1, "")})),
+                             ("not listed", lambda w: w.m.table.update({("lsblk",): (0, lsblk_of([esp("sdb1")]))})),
+                             ("no number", lambda w: os.unlink(os.path.join(w.R, "sys/class/block/vda1/partition"))),
+                             ("no partuuid", lambda w: w.m.table.update({("blkid", "-s", "PARTUUID", "-o", "value"): (2, "")}))):
+            w = self.world()
+            change(w)
+            self.assert_refused(w, "I0125", what)
+
+    def test_without_uefi_nothing_is_written(self):
+        w = self.world()
+        os.rmdir(os.path.join(w.R, "sys/firmware/efi"))
+        self.assert_refused(w, "I0126")
+
+    def test_another_efi_partition_keeps_ours_mounted(self):
+        for where in (([esp("vda1"), esp("vda5")],), ([esp("vda1")], [esp("sdb1")])):
+            w = self.world()
+            w.m.table[("lsblk",)] = (0, lsblk_of(*where))
+            self.assertEqual(w.run("pzdd", w.T)[0], 0)
+            dep = inst.deployment(w.T)["dir"]
+            fstab = open(dep + "/etc/fstab").read()
+            self.assertIn("\nPARTUUID=abcd1234-0000-0000-0000-000000000000 /boot/efi vfat", fstab)
+            self.assertIn("/var/lib/containers btrfs", fstab)
+            drop = open(dep + "/etc/systemd/system/bootloader-update.service.d/50-puzzle-own-esp.conf").read()
+            self.assertIn("ConditionPathIsMountPoint=/boot/efi", drop)
+
+    def test_the_stick_is_not_another_efi_partition(self):
+        w = self.world()
+        w.m.table[("lsblk",)] = (0, lsblk_of([esp("vda1")], [esp("sdb2"), esp("sdb1", fstype="iso9660", parttype="x")]))
+        self.assertEqual(w.run("pzdd", w.T)[0], 0)
+        self.assertNotIn("/boot/efi vfat", open(inst.deployment(w.T)["dir"] + "/etc/fstab").read())
+
+    def test_boot_loader_failure(self):
+        w = self.world()
+        inner = w.env.runner
+
+        class Fake:
+            def run(self, step, on_line=None):
+                if "bootupctl" in step.argv:
+                    return 1, "boom"
+                return inner.run(step, on_line)
+        w.env.runner = Fake()
+        rc, out, err = w.run("pzdd", w.T)
+        self.assertEqual((rc, w.codes()), (1, ["I0130"]))
+        self.assertIn("bootupctl", err)
+        self.assertFalse([c for c in w.m.calls if c[0] == "efibootmgr"])
+
+    def test_a_refused_start_entry_does_not_stop_the_rest(self):
+        w = self.world()
+        w.m.table[("efibootmgr", "--create")] = (1, "Could not prepare Boot variable: No space left on device")
+        rc, out, err = w.run("pzdd", w.T)
+        self.assertEqual((rc, err), (0, ""))
+        self.assertIn("No space left", out)
+        self.assertIn("efibootmgr --create --disk /dev/vda --part 1 --loader '\\EFI\\fedora\\shimx64.efi'", out)
+        self.assertNotIn("entry PuzzleOS added", out)
+        self.assertTrue(out.strip().endswith("pzdd: done"))
+        self.assertTrue([c for c in w.m.calls if c[0] == "setfiles" or c[0] == "sync"])
 
 
 class Root(unittest.TestCase):

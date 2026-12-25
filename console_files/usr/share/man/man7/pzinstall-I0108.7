@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0108" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0108 \- nothing associates for you
+.SH MEANING
+.PP
+\fBwlctl\fR was run in the manual mode.
+.SH STEP
+.PP
+\fBwlctl\fR.
+.SH RATIONALE
+.PP
+NetworkManager is stopped in this mode. \fBpuzzle install manual\fR is on: the steps are yours, with the Linux tools.
+.SH STATE
+.PP
+The program reads: /run/puzzle/mode.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 2 (Network). \fBpuzzle install\fR leaves the mode.
+.SH VERIFICATION
+.PP
+\fBping \-c 3 ghcr.io\fR answers.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

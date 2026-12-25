@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Unstick
+GenericName=Put back one change
+Comment=What changed since things last worked
+Exec=kitty --title Unstick /usr/bin/unstick --hold
+TryExec=kitty
+Icon=edit-undo
+Terminal=false
+Categories=System;
+X-KDE-Shortcuts=Meta+Ctrl+Backspace

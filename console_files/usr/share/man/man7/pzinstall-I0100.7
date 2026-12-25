@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0100" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0100 \- there is no menu
+.SH MEANING
+.PP
+\fBpzinit\fR was run in the manual mode.
+.SH STEP
+.PP
+\fBpzinit\fR.
+.SH RATIONALE
+.PP
+\fBpuzzle install manual\fR is on: the steps are yours, with the Linux tools.
+.SH STATE
+.PP
+The program reads: /run/puzzle/mode.
+.SH RESOLUTION
+.PP
+There is no menu to get back inside the mode. Read /usr/share/doc/puzzle/install\-manual.md, section 6 (The Containerfile). \fBpuzzle install\fR leaves the mode.
+.SH VERIFICATION
+.PP
+\fBls /run/puzzle/mode\fR says there is no such file.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

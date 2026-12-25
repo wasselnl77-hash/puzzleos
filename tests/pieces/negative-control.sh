@@ -71,6 +71,7 @@ mutations=(
 "pulled images counted again|pzlib/build.py|s.replace('        if not image_exists(host, ref):\\n            need','        if True:\\n            need')"
 "failed build still replaces the image|pzlib/build.py|s.replace('            host.run([C.PODMAN, \"rmi\", \"--ignore\", tag(host, C.TAG_NEXT)])\\n            raise PzError(\"the build failed','            host.run([C.PODMAN, \"tag\", tag(host, C.TAG_NEXT), tag(host, C.TAG_CURRENT)])\\n            raise PzError(\"the build failed')"
 "failed checks are ignored|pzlib/build.py|s.replace('    if bad:\\n','    if False:\\n')"
+"image named by its tag|pzlib/build.py|s.replace('[C.PODMAN, \"tag\", iid,','[C.PODMAN, \"tag\", tag(host, C.TAG_NEXT),')"
 "checks skipped|pzlib/build.py|s.replace('    for name, argv in checks:','    for name, argv in []:')"
 "lock without digests|pzlib/build.py|s.replace('\"base\": lock[\"base\"], \"tools\": lock[\"tools\"],','\"base\": {}, \"tools\": None,')"
 "image digest not read|pzlib/build.py|s.replace('lock[what] = {\"ref\": ref, \"digest\": digest}','lock[what] = {\"ref\": ref, \"digest\": \"sha256:\" + \"0\" * 64}')"
@@ -97,6 +98,10 @@ mutations=(
 "pzsw does not check what was queued|pzlib/cmds.py|s.replace('if not want or got != want:','if False:')"
 "pzsw ignores a failed switch|pzlib/cmds.py|s.replace('    if r.rc != 0:\\n        raise PzError(\"bootc switch failed (exit %d); nothing','    if False:\\n        raise PzError(\"bootc switch failed (exit %d); nothing')"
 "pzup always rebuilds|pzlib/cmds.py|s.replace('    if same:','    if False:')"
+"pzup forgets an update that was never staged|pzlib/cmds.py|s.replace('same = (not state.get(\"unstaged\") and ', 'same = (')"
+"pzsw leaves an update marked as not staged|pzlib/cmds.py|s.replace('    state.pop(\"unstaged\", None)\n    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"]', '    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"]')"
+"the pager cuts long lines|pzlib/tui.py|s.replace('for i in range(0, max(1, len(l)), w - 6)]', 'for i in range(1)]')"
+"export changes the owner by path|pzlib/ui.py|s.replace('S.write_new(host.path(path), data, self.user)', 'store.write_atomic(host.path(path), data); os.chown(host.path(path), 0, 0)')"
 "pzup ignores a new base digest|pzlib/cmds.py|s.replace('fresh[\"base\"][\"digest\"] == lock[\"base\"][\"digest\"] and','True and')"
 "pzback skips the signature check|pzlib/cmds.py|s.replace('[C.BOOTC, \"switch\", \"--enforce-container-sigpolicy\", target]','[C.BOOTC, \"switch\", target]')"
 "pzback leaves the timer on|pzlib/cmds.py|s.replace('    host.run([C.SYSTEMCTL, \"disable\", \"--now\", C.TIMER])','    pass')"
@@ -183,12 +188,28 @@ mutations=(
 "screens: a failed change keeps the new recipe|pzlib/jobs.py|s.replace('store.write_atomic(host.path(d[\"recipe_path\"]), d[\"old_recipe\"])','pass')"
 "screens: a failure does not say nothing was changed|pzlib/jobs.py|s.replace('\" Nothing was changed.\" if \"Nothing was changed\" not in str(e) else \"\"','\"\"')"
 "screens: any kind of work can be started|pzlib/ui.py|s.replace('if job[1] not in jobs.STEPS:','if False:')"
-"screens: --json of pzsw prints bootc output|pzlib/cmds.py|s.replace('_switch(host, state, say, stream=not o.json)\n    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"], \"recipe_sha256\": state[\"built\"][\"recipe_sha256\"]}\n    store.save_json(host, Z.state_file(host), state)\n    inmenu','_switch(host, state, say, stream=True)\n    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"], \"recipe_sha256\": state[\"built\"][\"recipe_sha256\"]}\n    store.save_json(host, Z.state_file(host), state)\n    inmenu')"
+"screens: --json of pzsw prints bootc output|pzlib/cmds.py|s.replace('_switch(host, state, say, stream=not o.json)\n    state.pop(\"unstaged\", None)\n    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"], \"recipe_sha256\": state[\"built\"][\"recipe_sha256\"]}\n    store.save_json(host, Z.state_file(host), state)\n    inmenu','_switch(host, state, say, stream=True)\n    state.pop(\"unstaged\", None)\n    state[\"switched\"] = {\"image\": state[\"built\"][\"image\"], \"recipe_sha256\": state[\"built\"][\"recipe_sha256\"]}\n    store.save_json(host, Z.state_file(host), state)\n    inmenu')"
+"an old tools image breaks the build|pzlib/gen.py|s.replace('/usr/bin/puzzle | *unstick*) continue', '/nothing) continue')"
+"any missing tool is skipped|pzlib/gen.py|s.replace('/usr/bin/puzzle | *unstick*) continue', '*) continue')"
+"an image from before Unstick breaks the build|pzlib/gen.py|s.replace(' | *unstick*)', ' | */unstick | */unstick.1)')"
+"saved recipes are not listed|pzlib/cmds.py|s.replace('return [(n, bool(', 'return [] and [(n, bool(')"
+"a built puzzle looks not built|pzlib/cmds.py|s.replace('bool(Z.state_of(host, n, i).get(\"built\"))', 'False')"
+"kept puzzles listed as not built|pzlib/cmds.py|s.replace('and not i.get(\"kept\") and not any(', 'and not any(')"
+"pzsw enables the timer after /etc is merged|pzlib/cmds.py|(lambda l: s.replace(l,'').replace('    if t.rc == 0:\n', l+'    if t.rc == 0:\n'))('    t = host.run([C.SYSTEMCTL, \"enable\", \"--now\", C.TIMER])\n')"
+"pzsw enables the timer before the switch worked|pzlib/cmds.py|s.replace('    _switch(host, state, say, stream=not o.json)\n','    host.run([C.SYSTEMCTL, \"enable\", \"--now\", C.TIMER])\n    _switch(host, state, say, stream=not o.json)\n')"
+"pzsync leaves new files with the folder's label|pzlib/accounts.py|s.replace('        _relabel(host)\n','')"
+"no boot splash logo where there was none|brand/brand-logos.py|s.replace('os.path.isfile(os.path.join(os.path.dirname(p), \"spinner.plymouth\")) and ','False and ')"
+"the splash is appended without its folder|brand/brand-logos.py|s.replace('if not re.search(SPLASH_DIR, ','if not (b\"spinner\" and ')"
+"the zsh wizard is stopped too late|pieces/zsh/build.sh|s.replace('>> /etc/zshenv','>> /etc/zshrc')"
+"zsh defaults override a person's own .zshrc|pieces/zsh/build.sh|s.replace('if [[ ! -e ','if true || [[ ! -e ')"
+"pzsw --keep-default does not warn|pzlib/cmds.py|s.replace('        if not o.json:\\n            _after_switch(host)\\n', '')"
+"a failed build of a saved recipe removes it|pzlib/jobs.py|s.replace('if d.get(\"kind\") == \"new\":', 'if d.get(\"kind\") in (\"new\", \"build\"):')"
 )
 for m in "${mutations[@]}"; do
   IFS='|' read -r name file code <<<"$m"
-  rm -rf "${work:?}/lib"; cp -r "$src" "$work/lib"
-  python3 - "$work/lib/$file" "$code" <<'PY'
+  rm -rf "${work:?}/lib" "${work:?}/pieces"; cp -r "$src" "$work/lib"; cp -r "$src/../../../share/puzzle/pieces" "$work/pieces"
+  case $file in pieces/*) target=$work/$file;; *) target=$work/lib/$file;; esac
+  python3 - "$target" "$code" <<'PY'
 import sys
 p, code = sys.argv[1], sys.argv[2]
 s = open(p).read()
@@ -198,7 +219,7 @@ if new == s:
 open(p, "w").write(new)
 PY
   [ $? -eq 0 ] || { echo "BROKEN MUTATION: $name"; bad=1; continue; }
-  if TEST_LIB="$work/lib" python3 -B -W ignore "$here/test_pieces.py" >/dev/null 2>&1; then
+  if TEST_LIB="$work/lib" TEST_PIECES="$work/pieces" python3 -B -W ignore "$here/test_pieces.py" >/dev/null 2>&1; then
     echo "NOT CAUGHT (tests still pass): $name"; bad=1
   else
     echo "caught: $name"

@@ -405,7 +405,8 @@ class Wizard:
             try:
                 engine.run_plan(plan, runner,
                                 on_progress=lambda s, f: shared.update(stage=s, frac=f),
-                                on_line=seen)
+                                on_line=seen,
+                                unchanged=lambda: self.a["disk"] in disks.installable_disks(self.lsblk()))
             except Exception as e:  # StepFailed or a bug: nothing may leave the user in the dark
                 engine.cleanup(cfg, runner)
                 shared["err"] = e
@@ -416,6 +417,21 @@ class Wizard:
         if shared["err"] is not None:
             e = shared["err"]
             tail = getattr(e, "tail", "")
+            step = getattr(e, "step", None)
+            if isinstance(e, engine.DiskChanged) or step and step.argv == engine.CHECK_UEFI:
+                why = ("The disk you chose is not as it was: a disk was plugged in or out, or its partitions changed."
+                       if isinstance(e, engine.DiskChanged) else
+                       "This computer was not started in UEFI mode, which PuzzleOS needs. Change that in the firmware.")
+                ui.message("Nothing was installed", why + " Nothing was written.\n\nYou can try again with: puzzle install base",
+                           warn=True, footer="Enter: leave the installer")
+                raise SystemExit(1)
+            if step and step.argv[0] == "efibootmgr":
+                ui.message("Installed, without a start entry",
+                           "PuzzleOS is installed, but the firmware did not take its start entry.\n\n"
+                           "Type: reboot\nTake the USB stick out when the screen goes black.\nIf PuzzleOS does not start, choose the disk in the "
+                           "firmware's boot menu, or 'boot from file': EFI/fedora/shimx64.efi\n\n%s" % tail[-200:],
+                           warn=True, footer="Enter: leave the installer")
+                raise SystemExit(0)
             if isinstance(e, engine.StepFailed) and e.step.argv[0] == engine.CHECK_IMAGE:  # plain words, disk untouched
                 ui.message("Nothing was installed", "%s\n\nYou can try again with: puzzle install base" % tail.strip(),
                            warn=True, footer="Enter: leave the installer")

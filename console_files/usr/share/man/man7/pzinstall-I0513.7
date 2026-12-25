@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0513" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0513 \- a signature rule names no public key
+.SH MEANING
+.PP
+A signature rule names a key file that is not there or is not a public key.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A rule without its key rejects everything, so nothing can be pulled.
+.SH STATE
+.PP
+The program reads: the key files that policy.json names.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 5 (Trust).
+.SH VERIFICATION
+.PP
+\fBopenssl pkey \-pubin \-in FILE\fR reads the key.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

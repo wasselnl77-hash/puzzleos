@@ -49,18 +49,36 @@ ApplicationWindow {
         }
 
         // Page text
-        ScrollView {
+        Pane {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentWidth: availableWidth
-            Label {
-                width: parent.width
-                padding: 24
-                wrapMode: Text.Wrap
-                textFormat: Text.MarkdownText
-                text: pages[win.current].text
-                onLinkActivated: function (link) { helper.openLink(link) }
+            padding: 0
+            ScrollView {
+                id: view
+                anchors.fill: parent
+                contentWidth: availableWidth
+                contentHeight: page.implicitHeight
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+                function scrollBy(d) {
+                    const f = view.contentItem
+                    f.contentY = Math.max(0, Math.min(Math.max(0, f.contentHeight - f.height), f.contentY + d))
+                }
+
+                Label {
+                    id: page
+                    width: view.availableWidth
+                    padding: 24
+                    wrapMode: Text.Wrap
+                    textFormat: Text.MarkdownText
+                    text: pages[win.current].text
+                    onLinkActivated: function (link) { helper.openLink(link) }
+                }
             }
         }
     }
+
+    onCurrentChanged: view.contentItem.contentY = 0
+    Shortcut { sequence: "PgDown"; onActivated: view.scrollBy(view.height * 0.9) }
+    Shortcut { sequence: "PgUp"; onActivated: view.scrollBy(-view.height * 0.9) }
 }

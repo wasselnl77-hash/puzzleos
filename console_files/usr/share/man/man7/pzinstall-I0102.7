@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0102" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0102 \- nothing builds for you
+.SH MEANING
+.PP
+\fBpzmk\fR was run in the manual mode.
+.SH STEP
+.PP
+\fBpzmk\fR.
+.SH RATIONALE
+.PP
+\fBpuzzle install manual\fR is on: the steps are yours, with the Linux tools.
+.SH STATE
+.PP
+The program reads: /run/puzzle/mode.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 7 (Build). \fBpuzzle install\fR leaves the mode.
+.SH VERIFICATION
+.PP
+\fBpodman images\fR lists localhost/puzzleos\-custom.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

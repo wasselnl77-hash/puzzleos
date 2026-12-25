@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0601" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0601 \- the image holds more than one kernel
+.SH MEANING
+.PP
+\fB/usr/lib/modules\fR of the new system has more than one directory, one for each kernel version.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A bootc image holds exactly one kernel. With two, nothing says which one starts.
+.SH STATE
+.PP
+The program reads: the directories in /usr/lib/modules of the new system.
+.SH RESOLUTION
+.PP
+Read the handbook page \fBkernel\-by\-hand.md\fR, section 7 (Into your system).
+.SH VERIFICATION
+.PP
+\fBbootc container lint\fR passes and \fBpzck\fR prints no I0601.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

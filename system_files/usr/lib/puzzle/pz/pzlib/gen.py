@@ -31,10 +31,16 @@ TOOLS_SH = """#!/bin/bash
 # Written by pzmk. Copies PuzzleOS's own tools ("$@") out of the PuzzleOS image mounted at /pz-tools, in one step.
 set -euo pipefail
 cd /pz-tools
+take=()
 for p in "$@"; do
-    [ -e ".$p" ] || [ -L ".$p" ] || { echo "the PuzzleOS image is too old: it has no $p" >&2; exit 1; }
+    if [ ! -e ".$p" ] && [ ! -L ".$p" ]; then
+        # newer than some PuzzleOS images; its code is in /usr/lib/puzzle there, so an image without one has neither
+        case $p in /usr/bin/puzzle | *unstick*) continue ;; esac
+        echo "the PuzzleOS image is too old: it has no $p" >&2; exit 1
+    fi
+    take+=(".$p")
 done
-tar -c --no-selinux --no-xattrs "${@/#/.}" | tar -x -C / --no-same-owner --keep-directory-symlink
+tar -c --no-selinux --no-xattrs "${take[@]}" | tar -x -C / --no-same-owner --keep-directory-symlink
 """
 
 IMAGE_SH = """#!/bin/bash

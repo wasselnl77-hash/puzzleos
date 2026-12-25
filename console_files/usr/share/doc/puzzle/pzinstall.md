@@ -32,13 +32,17 @@ mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/contai
 
 - `pzkey -f` asks for the fingerprint of the PuzzleOS signing key, which is published outside the image. It is compared with the key that the new system's signature policy demands. Purpose: the image is the one you meant.
 - `pzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1"` sets the kernel command line of the new system. Purpose: you know how the system finds its root. `pzdd` leaves out exactly what it cannot know. `pzarg` edits the `options` line of the boot entry that ostree wrote.
-- `efibootmgr -v` shows the firmware boot entries. `bootc` has already created one (named Fedora, it starts the shim on the EFI partition); `efibootmgr --create ...` is for a firmware that lost it. Purpose: you know what the firmware starts.
+- `efibootmgr -v` shows the firmware boot entries. `pzdd` has already added one (named PuzzleOS, it starts the shim on your EFI partition); `efibootmgr --create ...` is for a firmware that refused or lost it. Purpose: you know what the firmware starts.
 - `useradd`, `passwd`, `usermod -aG wheel`, `visudo` inside `pzroot`. A new user has no administrator rights. Purpose: nothing has rights you did not give.
 - `systemctl enable` inside `pzroot`. After `pzdd` every service is off, the network included. Purpose: only what you chose runs.
 - `systemd-firstboot` inside `pzroot` sets language, keyboard and time zone. Purpose: nothing is decided for you.
 - `pzck` runs every check and lists every failed diagnostic. `pzseal` works only within 5 minutes after a passing `pzck`, only if nothing changed since, and then releases the disk.
 
 The very last output line of `pzseal` is `gg.`
+
+## MANUAL MODE
+
+`puzzle install manual` swaps in a signature policy that rejects every image and stops NetworkManager. `pzinit`, `pzadd`, `pzrm`, `pzmk`, `pzdd`, `pzroot`, `pzarg` and `wlctl` refuse there. The system is a Containerfile that you write, built with `podman`, installed with `bootc install to-filesystem` and finished by hand. `pzck` checks the result. The handbook is /usr/share/doc/puzzle/install-manual.md. `puzzle install` leaves the mode. In that mode the RESOLUTION sections of the pages that name a refused program do not apply.
 
 ## THE BOOT ENTRY
 

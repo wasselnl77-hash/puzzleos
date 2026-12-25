@@ -5,6 +5,8 @@ features.md|What it has, and what it does not have
 before-you-install.md|Before you install
 install.md|Install PuzzleOS, screen by screen
 install-by-hand.md|Install by hand
+install-manual.md|Install manual: nothing is done for you
+kernel-by-hand.md|A kernel of your own (not tested yet)
 first-hour.md|Your first hour
 ## Everyday use
 desktop.md|The desktop
@@ -12,12 +14,15 @@ quick-settings.md|Quick Settings
 installing-software.md|Installing software
 updates.md|Updates and going back
 put.md|Getting files back with Put
+unstick.md|Unstick: put back one change
+spare-piece.md|The spare piece
 backups.md|Backups
 keep-awake.md|Keep awake
 look.md|Wallpaper, colours and the terminal
 gaming.md|Games
 development.md|Programming on PuzzleOS
 pieces.md|Building your own system from pieces
+share.md|Share a puzzle
 memory-and-battery.md|Memory, swap and battery
 ## Understanding it
 how-it-works.md|How the system works
@@ -33,8 +38,11 @@ ref-flpkg.md|flpkg
 ref-put.md|put
 ref-keep-awake.md|keep-awake
 ref-pieces.md|Pieces: the recipe and the pz commands
+ref-share.md|Share: the file format and the commands
 ref-puzzle.md|puzzle (the console ISO)
 ref-install-by-hand.md|Install by hand: commands and diagnostics
+ref-install-manual.md|Install manual: commands and diagnostics
+ref-kernel-by-hand.md|A kernel of your own: options and checks
 ref-files.md|Files, settings and where they live
 ref-services.md|Services and timers
 ref-image.md|What is in the image

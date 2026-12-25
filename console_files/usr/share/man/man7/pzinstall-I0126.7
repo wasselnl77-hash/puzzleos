@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0126" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0126 \- the console was not started in UEFI mode
+.SH MEANING
+.PP
+The console was started in the old BIOS mode, not with UEFI.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+PuzzleOS starts with UEFI only. In BIOS mode no start entry can be made and the system would not start.
+.SH STATE
+.PP
+The program reads: directory /sys/firmware/efi.
+.SH RESOLUTION
+.PP
+Set the firmware to UEFI mode (often: turn off "Legacy" or "CSM") and start the stick again.
+.SH VERIFICATION
+.PP
+\fBls /sys/firmware/efi\fR lists files.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

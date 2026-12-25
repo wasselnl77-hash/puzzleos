@@ -15,6 +15,24 @@ Every diagnostic of the manual installation has a code, a page and a place in th
 .IP \(bu 3
 \fBI0012\fR  association failed (wlctl)
 .IP \(bu 3
+\fBI0100\fR  there is no menu (pzinit)
+.IP \(bu 3
+\fBI0101\fR  there is no recipe to edit (pzadd, pzrm)
+.IP \(bu 3
+\fBI0102\fR  nothing builds for you (pzmk)
+.IP \(bu 3
+\fBI0103\fR  nothing is written for you (pzdd)
+.IP \(bu 3
+\fBI0105\fR  nothing enters it for you (pzroot)
+.IP \(bu 3
+\fBI0107\fR  nothing writes the command line for you (pzarg)
+.IP \(bu 3
+\fBI0108\fR  nothing associates for you (wlctl)
+.IP \(bu 3
+\fBI0109\fR  this is not the console (puzzle install manual)
+.IP \(bu 3
+\fBI0110\fR  the console could not change mode (puzzle install)
+.IP \(bu 3
 \fBI0104\fR  trust anchor not established (pzkey)
 .IP \(bu 3
 \fBI0106\fR  signing key of the console differs from the key of the new system (pzkey)
@@ -37,6 +55,10 @@ Every diagnostic of the manual installation has a code, a page and a place in th
 .IP \(bu 3
 \fBI0124\fR  target is not empty (pzdd)
 .IP \(bu 3
+\fBI0125\fR  the EFI partition of the target cannot be used (pzdd)
+.IP \(bu 3
+\fBI0126\fR  the console was not started in UEFI mode (pzdd)
+.IP \(bu 3
 \fBI0130\fR  bootc install failed (pzdd)
 .IP \(bu 3
 \fBI0140\fR  no deployment found at the target (pzroot, pzarg, pzck)
@@ -53,9 +75,15 @@ Every diagnostic of the manual installation has a code, a page and a place in th
 .IP \(bu 3
 \fBI0332\fR  no account has a usable password (pzck)
 .IP \(bu 3
+\fBI0333\fR  no ordinary account can log in (pzck)
+.IP \(bu 3
 \fBI0351\fR  fstab entry does not resolve (pzck)
 .IP \(bu 3
-\fBI0360\fR  put is in the recipe, /var/home is not a subvolume (pzck)
+\fBI0352\fR  the image store is not mounted in the new system (pzck)
+.IP \(bu 3
+\fBI0354\fR  crypttab does not describe the encrypted root (pzck)
+.IP \(bu 3
+\fBI0360\fR  put is installed, /var/home is not a subvolume (pzck)
 .IP \(bu 3
 \fBI0490\fR  verification stale (seal window elapsed) (pzseal)
 .IP \(bu 3
@@ -64,5 +92,47 @@ Every diagnostic of the manual installation has a code, a page and a place in th
 \fBI0492\fR  state changed since verification (pzseal)
 .IP \(bu 3
 \fBI0495\fR  target could not be released (pzseal)
+.IP \(bu 3
+\fBI0501\fR  the Containerfile is not in the new system (pzck)
+.IP \(bu 3
+\fBI0502\fR  another account could rewrite the Containerfile (pzck)
+.IP \(bu 3
+\fBI0503\fR  the Containerfile copies files that are not beside it (pzck)
+.IP \(bu 3
+\fBI0504\fR  an image of the Containerfile cannot be named (pzck)
+.IP \(bu 3
+\fBI0511\fR  an image was pulled without a signature rule (pzck)
+.IP \(bu 3
+\fBI0512\fR  the new system would accept an unsigned image (pzck)
+.IP \(bu 3
+\fBI0513\fR  a signature rule names no public key (pzck)
+.IP \(bu 3
+\fBI0514\fR  the new system does not know where signatures are (pzck)
+.IP \(bu 3
+\fBI0515\fR  the new system rejects its own image store (pzck)
+.IP \(bu 3
+\fBI0521\fR  the new system does not follow the image it was built from (pzck)
+.IP \(bu 3
+\fBI0522\fR  the image is not a bootable bootc image (pzck)
+.IP \(bu 3
+\fBI0523\fR  the new system cannot rebuild itself (pzck)
+.IP \(bu 3
+\fBI0524\fR  the login screen starts a program that is not there (pzck)
+.IP \(bu 3
+\fBI0530\fR  files of the new system carry wrong SELinux labels (pzck)
+.IP \(bu 3
+\fBI0601\fR  the image holds more than one kernel (pzck)
+.IP \(bu 3
+\fBI0602\fR  a kernel is without its modules (pzck)
+.IP \(bu 3
+\fBI0603\fR  the kernel was built without something this system starts with (pzck)
+.IP \(bu 3
+\fBI0604\fR  the kernel is not signed and Secure Boot is on (pzck)
+.IP \(bu 3
+\fBI0605\fR  this computer does not trust the signature of the kernel (pzck)
+.IP \(bu 3
+\fBI0606\fR  modules of the kernel are not signed and Secure Boot is on (pzck)
+.IP \(bu 3
+\fBI0607\fR  a private signing key is inside the image (pzck)
 .PP
 The page of a code is \fBpzinstall\-CODE\fR(7), for example \fBpzinstall\-I0217\fR(7), and /usr/share/doc/puzzle/pzinstall\-CODE.md.

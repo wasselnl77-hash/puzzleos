@@ -15,6 +15,7 @@ dnf install -y \
     skopeo podman bootc efibootmgr openssl jq \
     policycoreutils kbd nano vim-minimal ostree dnf5 \
     python3 ncurses man-db \
+    iproute iputils dhcpcd chrony less \
     xorriso isomd5sum grub2-efi-x64-cdboot
 # Wi-Fi firmware for the common cards, not the whole of linux-firmware (GPU blobs are several hundred MB).
 # Names differ a little between Fedora releases, so missing ones are skipped (the list is printed in the build log).
@@ -53,6 +54,10 @@ jq '.transports.docker["ghcr.io/ublue-os"] = [{type: "sigstoreSigned", keyPaths:
     /tmp/policy.json > /tmp/policy2.json && mv /tmp/policy2.json /tmp/policy.json
 jq -e '.transports.docker["ghcr.io/ublue-os"][0].type == "sigstoreSigned"' /tmp/policy.json > /dev/null
 cat /tmp/policy.json > /etc/containers/policy.json
+# the console's own policy, as `puzzle install` and `install base` put it back (puzzlelib/mode.py)
+install -D -m 644 /tmp/policy.json /usr/share/puzzle/console-policy.json
+# the handbook of `puzzle install manual`: the mode starts without a network
+install -D -m 644 -t /usr/share/doc/puzzle /src/repo/handbook/*.md
 echo puzzleos > /etc/hostname
 rm -f /etc/issue /etc/issue.d/*; : > /etc/issue   # no "Fedora Linux 45" above our first screen
 
@@ -69,7 +74,10 @@ systemctl set-default multi-user.target
 systemctl enable NetworkManager.service
 systemctl disable NetworkManager-wait-online.service bootloader-update.service bootc-fetch-apply-updates.timer || true
 # no desktop, no updater, no ssh on the stick
+systemctl disable dhcpcd.service || true
 systemctl mask bootc-fetch-apply-updates.service || true
+systemctl mask sshd.service sshd.socket sshd-unix-local.socket avahi-daemon.service avahi-daemon.socket
+[ "$(systemctl is-enabled sshd.service)" = masked ] || { echo "the stick must not listen for logins" >&2; exit 1; }
 
 ### initramfs that can boot from the ISO (dmsquash-live)
 kernel=$(find /usr/lib/modules -maxdepth 1 -type d -printf '%P\n' | grep . | head -1)
@@ -94,7 +102,7 @@ systemd-firstboot --timezone UTC
 ### Smoke tests: fail the build here, not on a USB stick
 python3 -m py_compile /usr/lib/puzzle/puzzlelib/*.py
 /usr/bin/puzzle help | grep -q 'puzzle install base'
-for c in nmcli btrfs mkfs.btrfs cryptsetup mkfs.fat sgdisk sfdisk skopeo bootc podman nano openssl efibootmgr setfiles; do command -v "$c"; done
+for c in rfkill ip iw wpa_passphrase wpa_supplicant dhcpcd chronyd ping openssl sha256sum unshare setfiles chroot less vi fdisk blkid jq nmcli btrfs mkfs.btrfs cryptsetup mkfs.fat sgdisk sfdisk skopeo bootc podman nano openssl efibootmgr setfiles; do command -v "$c"; done
 rpm -q NetworkManager-wifi wpa_supplicant
 test -s /usr/share/puzzleos/fastfetch-logo.txt
 test -x /usr/lib/puzzle/post-install.sh
@@ -102,6 +110,7 @@ test -x /usr/lib/puzzle/check-image.sh
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzinit pzls pzcat pzadd pzrm pzdump pzmk efibootmgr findmnt blkid ostree; do command -v "$c"; done
 test -f /etc/puzzle/live
 python3 -m py_compile /usr/lib/puzzle/pz/pzlib/*.py
+test -s /usr/share/puzzle/console-policy.json -a -s /usr/share/doc/puzzle/install-manual.md -a -s /usr/share/doc/puzzle/ref-install-manual.md
 pzls > /dev/null
 test -s /usr/share/man/man7/pzinstall-I0217.7
 test -s "/usr/lib/modules/${kernel}/vmlinuz" -a -s "/usr/lib/modules/${kernel}/initramfs.img"

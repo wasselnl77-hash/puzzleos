@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0503" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0503 \- the Containerfile copies files that are not beside it
+.SH MEANING
+.PP
+A COPY or ADD line names a source that is not in the folder of the kept Containerfile.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The next build would fail, so the system would never update.
+.SH STATE
+.PP
+The program reads: COPY and ADD of the kept Containerfile.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 11 (The Containerfile in the new system).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0503.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

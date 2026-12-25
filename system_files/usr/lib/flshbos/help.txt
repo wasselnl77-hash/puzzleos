@@ -1,0 +1,11 @@
+unstick        what changed since things last worked, and put one thing back
+unstick undo   take that back again
+back           start the previous version of puzzleos from now on (administrator)
+look           your files, read-only. look Documents goes into a folder
+rootshell      a root shell, after your password (administrator)
+reboot         restart
+poweroff       switch off
+exit           log out
+
+everything is read-only. it is writable only for the moment of a change.
+no network here. this is flsh, not bash.

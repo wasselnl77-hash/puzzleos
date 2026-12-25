@@ -1,4 +1,4 @@
-# The puzzle menu (user idea, 2026-12-19, approved, not built)
+# The puzzle menu (user idea, 2026-12-19, approved, built in 0.3 and 0.4)
 
 Keep several systems ("puzzles") built with the pieces and choose one when the computer starts.
 

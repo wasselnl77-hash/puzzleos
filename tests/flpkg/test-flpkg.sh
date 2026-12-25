@@ -12,7 +12,9 @@ cat > "$d/bin/flatpak" <<'F'
 echo "flatpak $*" >> "$LOG"
 case $1 in
 remotes) echo flathub ;;
-search) printf 'org.mozilla.firefox\tFirefox\t140.0\tWeb browser\n' ;;
+search) case "$*" in *htop*) printf 'org.dupot.beatmatchtopass\tBeat And Match To Pass\t1.16.1\tBeat the enemies\n'; exit 0 ;;
+	*spotify*) printf 'com.spotify.Client\tSpotify\t1\tMusic\nx.y.Other\tOther for spotify\t1\tx\n'; exit 0 ;; esac
+	printf 'org.mozilla.firefox\tFirefox\t140.0\tWeb browser\n' ;;
 install) for a; do last=$a; done; printf '%s\t1\tuser\n' "$last" >> "$LOGDIR/fp-installed" ;;
 uninstall) : > "$LOGDIR/fp-installed" ;;
 list) cat "$LOGDIR/fp-installed" 2>/dev/null ;;
@@ -52,6 +54,28 @@ echo "install: Flathub"
 reset; run '' install firefox
 check "search then install per user (--user, no root)" 'grep -q "^flatpak search --user" "$LOG" && grep -q "^flatpak install --user -y --noninteractive flathub org.mozilla.firefox" "$LOG"'
 check "recorded as flatpak" 'grep -q "^flatpak	org.mozilla.firefox	firefox" "$d/state/sources.list"'
+
+echo "install: an app that only contains the word"
+reset; run $'\n' install htop
+check "asks, and Enter installs nothing" 'grep -q "nothing is called .htop." "$d/out" && ! grep -q "^flatpak install" "$LOG"'
+reset; run '' install --yes htop
+check "--yes installs nothing and fails" '! grep -q "^flatpak install" "$LOG" && [ "$(cat "$d/rc")" != 0 ]'
+reset; run $'y\n' install htop
+check "'y' installs it" 'grep -q "^flatpak install.*beatmatchtopass" "$LOG"'
+reset; run '' install org.dupot.beatmatchtopass.htop
+check "a full ID that does not exist installs nothing" '! grep -q "^flatpak install" "$LOG"'
+reset; run '' install spotify
+check "the app's name counts, not only its ID; the others are dropped" 'grep -q "^flatpak install.*com.spotify.Client" "$LOG" && ! grep -q "Which one" "$d/out"'
+cp "$d/bin/distrobox" "$d/dbx.keep"
+cat > "$d/bin/distrobox" <<'F'
+#!/bin/sh
+echo "distrobox $*" >> "$LOG"
+case $1 in list) cat "$LOGDIR/boxes" ;; enter) case "$*" in *search*|*dumpavail*|*policy*|*madison*) printf 'htop\t3.4\tprocess viewer\n' ;; esac ;; esac
+exit 0
+F
+reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install htop
+check "the real package in a container beats a similar name on Flathub" '! grep -q "^flatpak install" "$LOG" && grep -q "installing htop from Ubuntu" "$d/out"'
+mv "$d/dbx.keep" "$d/bin/distrobox"
 
 echo "search order and --from"
 reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"

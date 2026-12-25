@@ -29,6 +29,8 @@ EM_DASH = "\u2014"
 HOME_PATH = re.compile(r"(?<![\w.])/(?:var/)?home/([a-z][a-z0-9_-]*)")
 ALLOWED_HOMES = {"anna"}
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+# published signing identities that `gpg --locate-keys` needs (kernel-by-hand.md)
+SIGNERS = {"torvalds@kernel.org", "gregkh@kernel.org", "sashal@kernel.org"}
 LINK = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)")
 
 # code files the checks read (relative to the repository root)
@@ -38,10 +40,11 @@ SRC = {
     "keep-awake": "system_files/usr/bin/keep-awake",
     "puzzle": "console_files/usr/lib/puzzle/puzzlelib/cli.py",
     "pry": "system_files/usr/lib/pry/prylib.py",
+    "unstick": "system_files/usr/lib/unstick/cli.py",
 }
 # which page documents which program
 PAGE = {"put": "ref-put.md", "flpkg": "ref-flpkg.md", "keep-awake": "ref-keep-awake.md",
-        "puzzle": "ref-puzzle.md", "pry": "pry.md"}
+        "puzzle": "ref-puzzle.md", "pry": "pry.md", "unstick": "unstick.md"}
 PRY_DOCS = "system_files/usr/share/doc/pry"
 
 
@@ -123,7 +126,12 @@ def code_facts(root):
         if w not in words and w not in ("root",):
             words.append(w)
     facts["puzzle"] = [("option" if w.startswith("-") else "command", w) for w in words
-                       if w in ("install", "wifi", "help", "base", "-h", "--help", "--image", "--dry-run")]
+                       if w in ("install", "wifi", "help", "base", "manual", "-h", "--help", "--image", "--dry-run")]
+
+    u = read(os.path.join(root, SRC["unstick"])).split('HELP = """', 1)[1].split('"""', 1)[0]
+    cmds = sorted(set(re.findall(r"^\s*(?:usage: )?unstick ([a-z]+)", u, re.M)))
+    facts["unstick"] = ([("command", c) for c in cmds]
+                        + [("option", o) for o in sorted(set(re.findall(r"(?<![\w-])(--[a-z]+)", u)))])
 
     y = read(os.path.join(root, SRC["pry"]))
     m = re.search(r"^COMMANDS = \(([^)]*)\)", y, re.M)
@@ -185,7 +193,7 @@ def check_page(root, name, valid, anchors, errors):
         for m in HOME_PATH.finditer(ln):
             if m.group(1) not in ALLOWED_HOMES:
                 errors.append("%s:%d: personal path /home/%s" % (name, n, m.group(1)))
-        for m in EMAIL.finditer(ln):
+        for m in (x for x in EMAIL.finditer(ln) if x.group(0) not in SIGNERS):
             errors.append("%s:%d: e-mail address %s" % (name, n, m.group(0)))
     # links (not inside code fences; inline code is not removed: a link in `code` is rare and would be a mistake)
     for n, ln in enumerate(body, 1):

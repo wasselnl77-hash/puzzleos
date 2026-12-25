@@ -9,7 +9,7 @@ The firmware has no boot entry that starts a file which exists on the EFI system
 \fBpzck\fR.
 .SH RATIONALE
 .PP
-\fBbootc\fR installs the boot loader and writes a firmware entry named Fedora. A firmware may have lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.
+\fBpzdd\fR adds a firmware entry named PuzzleOS (with \fBpuzzle install manual\fR you add it yourself). A firmware may have refused or lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.
 .SH STATE
 .PP
 The program reads: efibootmgr \-v and TARGET/boot/efi.

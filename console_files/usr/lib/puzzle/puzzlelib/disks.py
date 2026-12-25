@@ -8,7 +8,7 @@ DISK_NAME = re.compile(r"vd[a-z]+|sd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-
 MIN_DISK_GIB = 24
 LIVE_MOUNTS = ("/run/initramfs/live", "/run/initramfs/squashfs", "/run/initramfs/isoscan", "/run/rootfsbase")
 ISO_LABEL = "PuzzleOS-Console"
-LSBLK_COLS = "NAME,PATH,SIZE,MODEL,VENDOR,TYPE,RM,RO,TRAN,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS"
+LSBLK_COLS = "NAME,PATH,SIZE,MODEL,VENDOR,TYPE,RM,RO,TRAN,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS,SERIAL,WWN,PTUUID"
 
 
 def lsblk_json():
@@ -70,6 +70,7 @@ def describe(d):
     return {
         "path": d["path"], "name": d["name"], "size": int(d.get("size") or 0), "model": model,
         "tran": d.get("tran") or "", "content": contents(d),
+        "ident": [d.get(k) for k in ("serial", "wwn", "ptuuid")],  # tells two equal disks apart
     }
 
 
@@ -80,6 +81,8 @@ def contents(d):
             what = n.get("fstype") or "no file system"
             lab = n.get("label") or n.get("partlabel") or ""
             lines.append("%s  %s  %s%s" % (n["name"], human(int(n.get("size") or 0)), what, "  '%s'" % lab if lab else ""))
+    if not lines and d.get("fstype"):
+        lines = ["the whole disk holds %s%s" % (d["fstype"], "  '%s'" % d["label"] if d.get("label") else "")]
     return lines or ["empty (no partitions)"]
 
 

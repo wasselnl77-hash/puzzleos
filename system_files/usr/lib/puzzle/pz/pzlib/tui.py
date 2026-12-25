@@ -190,6 +190,36 @@ class UI:
             if k == 27 and back:
                 raise Back()
 
+    def pager(self, title, lines, footer="Up/Down, PgUp/PgDn: read   Enter: more, at the end continue   Esc: back"):
+        """lines: already wrapped to 70 columns. Returns None only after the last line was on the screen."""
+        top = 0
+        while True:
+            win, h, w = self.frame(title, footer)
+            shown = [l[i:i + w - 6] for l in lines for i in range(0, max(1, len(l)), w - 6)]
+            room = h - 6
+            end = max(0, len(shown) - room)
+            top = max(0, min(top, end))
+            for i, line in enumerate(shown[top:top + room]):
+                win.addstr(4 + i, 3, line)
+            if end:
+                win.addstr(h - 2, w - 22, "(%d-%d of %d)" % (top + 1, min(top + room, len(shown)), len(shown)))
+            self.scr.refresh()
+            k = self.key()
+            if k in (curses.KEY_UP, ord("k")):
+                top -= 1
+            elif k in (curses.KEY_DOWN, ord("j")):
+                top += 1
+            elif k == curses.KEY_PPAGE:
+                top -= room
+            elif k in (curses.KEY_NPAGE, ord(" ")):
+                top += room
+            elif k in (10, 13, curses.KEY_ENTER):
+                if top >= end:
+                    return
+                top += room
+            elif k == 27:
+                raise Back()
+
     def progress(self, title, poll, footer="Esc: stop watching (it goes on by itself)"):
         """poll() -> (stage, fraction, line, finished). Returns True when finished, False if the person left."""
         self.scr.timeout(200)

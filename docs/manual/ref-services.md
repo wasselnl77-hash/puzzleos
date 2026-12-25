@@ -60,6 +60,19 @@ stops it right away. To turn off a user unit, leave out `sudo` and add `--user`.
 
 Details of what they do: [put](ref-put.md).
 
+### Unstick
+
+| Unit | Enabled | Runs | What it does |
+|---|---|---|---|
+| `unstick-boot.service` | yes | root | At startup and at shutdown: keeps the boot entry right and starts the count. |
+| `unstick-ok.timer`, `unstick-ok.service` | yes | root | Every 2 minutes until this start has worked, then copies a newer spare piece to `/boot` and stops. |
+| `unstick-held.path`, `unstick-held.service` | yes | root | Removes a staged version that did not start before. |
+| `unstick.target`, `unstick-screen.service` | by the boot entry | root | The text screen, used only while there is no spare piece on `/boot`. It asks for your password. |
+| `unstick-session.service` (user) | with the desktop | you | Notes when a session began and ended. |
+
+All are short jobs (`Type=oneshot`): nothing keeps running. See [Unstick](unstick.md). `unstick auto off` is the way
+to stop the automatic going back.
+
 ### First-start Flatpak install
 
 `puzzleos-flatpak-preinstall.service` (enabled, `WantedBy=multi-user.target`) installs the Flatpak apps in

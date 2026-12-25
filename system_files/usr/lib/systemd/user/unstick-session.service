@@ -1,0 +1,10 @@
+[Unit]
+Description=Unstick: remember a session that worked
+Documentation=man:unstick(1)
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/unstick _session start
+ExecStop=/usr/bin/unstick _session end

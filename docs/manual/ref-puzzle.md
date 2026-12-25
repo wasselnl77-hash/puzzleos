@@ -5,7 +5,8 @@ lists every command and option, every screen, the exact disk layout it makes, th
 the new system, the log file and every message with what to do about it. The guide is [Install PuzzleOS, screen by
 screen](install.md).
 
-`puzzle` exists only on the console ISO. An installed system does not have it. The code is in `console_files/`.
+This `puzzle` exists only on the console ISO; the code is in `console_files/`. An installed system has another
+program of the same name with `share` and `get`, see [Share: the file format and the commands](ref-share.md).
 
 > **Careful:** `puzzle install base` erases the whole disk you pick. It asks you to type the disk's name first. Nothing
 > on that disk can be brought back. Everything on other disks stays as it is.
@@ -16,6 +17,7 @@ screen](install.md).
 puzzle help
 puzzle wifi
 puzzle install
+puzzle install manual
 puzzle install base [--dry-run] [--image REF]
 ```
 
@@ -24,7 +26,11 @@ puzzle install base [--dry-run] [--image REF]
 | `puzzle`, `puzzle help`, `puzzle -h`, `puzzle --help` | Print the help text. Exit code 0. |
 | `puzzle install base` | The guided installer (screens, below). |
 | `puzzle install` | Prints the steps of the manual installation, in order. Exit code 0. Installs nothing. The steps are the programs of [Install by hand](ref-install-by-hand.md). |
+| `puzzle install manual` | Enters the mode where nothing is done for you: the console rejects every image, stops NetworkManager, and the helpers refuse. Needs root, only on the stick. [Install manual](install-manual.md). |
 | `puzzle wifi` | Connect to a Wi-Fi network without the installer. |
+
+`puzzle install` and `puzzle install base` leave the manual mode: the console's own policy and NetworkManager come back.
+`base` always puts the console's policy back before it looks at it, so it never runs with one somebody wrote.
 
 ### Options of `puzzle install base`
 
@@ -159,6 +165,10 @@ lives inside `root`.
 
 Shown as the names on the progress screen, with the programs behind them. Each step must succeed, except where marked.
 
+Before the list below, **Checking the computer**: `test -d /sys/firmware/efi`. Without UEFI nothing is written.
+Right before the first write (step 2) the chosen disk is compared with what you confirmed (name, size, model, serial
+number, partitions); if it differs, nothing is written.
+
 1. **Checking that PuzzleOS can be downloaded**: `/usr/lib/puzzle/check-image.sh IMAGE signed` (or `any` with
    `--image`). It asks the registry with `skopeo inspect` (3 retries). It also reads the size for the progress bar.
    For the official image it also checks that a signature object exists next to the image (the tag
@@ -166,7 +176,7 @@ Shown as the names on the progress screen, with the programs behind them. Each s
    image is downloaded.
 2. **Preparing the disk**: `wipefs --all --force DISK`.
 3. **Partitioning the disk**: `sgdisk --zap-all --clear` and the three partitions; then `partprobe` and
-   `udevadm settle` (may fail without stopping).
+   `udevadm settle` (may fail); then `wipefs` on the three partitions, for headers of an earlier system.
 4. **Formatting the boot partitions**: `mkfs.fat -F 32 -n EFI`, `mkfs.ext4 -F -q -L boot`.
 5. **Encrypting / Unlocking the disk** (only with encryption): `cryptsetup luksFormat --type luks2 --batch-mode
    --key-file -`, then `cryptsetup open`. The passphrase goes in on standard input.
@@ -178,17 +188,23 @@ Shown as the names on the progress screen, with the programs behind them. Each s
    the policy of the ISO. This and the next step are 40 shares of the progress bar each; all other steps 1 each.
    If less than 2 MB were received or written in 120 seconds, or podman fails, it is started again after 20 seconds, up
    to 10 times in all. Podman keeps the parts it already has. The screen then shows `Connection lost, try 2 of 10`.
-9. **Installing PuzzleOS**: a privileged container of the image runs `bootc install to-filesystem` (details below).
+9. **Installing PuzzleOS**: the scratch subvolume is also bind-mounted over `/var/tmp` for this step. A privileged
+   container of the image runs `bootc install to-filesystem` (details below).
+   **Installing the boot loader**: the same kind of container runs `bootupctl backend install --write-uuid`, which
+   writes to the mounted EFI partition only; `test` then checks the files.
 10. **Setting up your account**: mounts the `home` subvolume at `/var/home` of the new system, makes the password
     hash with `openssl passwd -6 -stdin`, then runs `post-install.sh` inside the image with no network.
 11. **Finishing**: `sync`, unmount, delete the scratch subvolume (may fail without stopping), unmount everything,
     close the LUKS container.
+12. **Adding the start entry**: `efibootmgr --create`, a firmware entry named PuzzleOS. No other entry is removed.
 
-Then: "PuzzleOS is installed. Remove the USB stick now, then press Enter." Enter runs `systemctl reboot`.
+Then: "PuzzleOS is installed. Remove the USB stick now, then press Enter." Enter restarts the computer:
+the kernel is asked directly, because with the stick pulled no program can be started from it.
 
 ### `bootc install` and the kernel arguments
 
-The command is `bootc install to-filesystem` with `--skip-finalize`, `--root-mount-spec UUID=<btrfs uuid>` and, for
+The command is `bootc install to-filesystem` with `--bootloader none` (else `bootc` would delete every firmware entry
+named `Fedora`, also another disk's), `--skip-finalize`, `--root-mount-spec UUID=<btrfs uuid>` and, for
 the official image, `--target-imgref ghcr.io/wasselnl77-hash/puzzleos:latest --enforce-container-sigpolicy`. With
 `--image`, the target is REF and the policy is not enforced.
 
@@ -231,7 +247,7 @@ By `post-install.sh`, inside the new system's `/etc` (the deployment's own copy)
 The group `wheel` is created with id 10 if the image lacks it.
 
 The password is never on a command line, in the environment or in the log. It is passed on standard input, as a hash.
-The bootloader and the boot entry are written by `bootc install`.
+The boot entry file is written by `bootc install`, the boot loader by `bootupctl`, the firmware entry by `efibootmgr`.
 
 ## The log
 
@@ -252,7 +268,9 @@ Before the disk is touched:
 - `I found no disk I may install to (needs at least 24 GB, not the stick you booted from). Nothing was changed.` No
   disk passes the rules above. Unmount a disk that is in use, or use a bigger one.
 
-These three come up on the screen "Nothing was installed", and your disk was not touched.
+These three come up on the screen "Nothing was installed", and your disk was not touched. The same screen shows if the
+computer was not started in UEFI mode or the chosen disk changed. **Installed, without a start entry** means the
+system is complete and only the firmware refused the entry.
 
 On the network screen:
 

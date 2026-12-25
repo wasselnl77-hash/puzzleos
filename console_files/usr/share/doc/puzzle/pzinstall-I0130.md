@@ -2,7 +2,7 @@
 
 ## MEANING
 
-`bootc install to-filesystem` exited with an error. The last lines of its output are in the note.
+`bootc install to-filesystem`, or the boot loader step after it, exited with an error. The last lines of its output are in the note.
 
 ## STEP
 
@@ -16,11 +16,11 @@ pzdd does not guess what a failed install left behind.
 
 The program reads: exit status of podman run ... bootc install to-filesystem.
 
-The command is `podman run --rm --privileged --pid=host --net=host --security-opt label=disable -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v TARGET:/target localhost/puzzleos-custom:current bootc install to-filesystem --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=... /target`.
+The command is `podman run --rm --privileged --pid=host --net=host --security-opt label=disable -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v TARGET:/target localhost/puzzleos-custom:current bootc install to-filesystem --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=... --bootloader none --karg systemd.gpt_auto=0 /target`. Then, in the same kind of container: `bootupctl backend install --write-uuid /target`, which writes only to the EFI partition mounted at TARGET/boot/efi.
 
 ## RESOLUTION
 
-Read the output in /var/log/puzzle-install.log. Wipe and mount the target again before the next `pzdd`.
+Read the output in /var/log/puzzle-install.log. Format the three partitions of the target and mount them again before the next `pzdd`.
 
 ## VERIFICATION
 

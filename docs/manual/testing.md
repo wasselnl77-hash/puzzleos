@@ -146,6 +146,18 @@ runs the installer's tests, its negative control and a syntax check of its scrip
   (`tests/install/negative-control-manual.sh`).
 - **Also:** the pieces tests (`tests/pieces/test_pieces.py`) check the disk rule of `pzmk` on the console.
 
+### Install manual: `test_hell.py`, `negative-control-hell.sh`
+
+- **How:** `python3 -B -W ignore tests/install/test_hell.py` and `bash tests/install/negative-control-hell.sh` (both
+  also run by `tests/install/run.sh`).
+- **Needs:** Python 3. The same fake machine. No disk and no network is touched.
+- **Covers:** the mode (the policy swapped for one that rejects everything and put back, never a written one for
+  `puzzle install base`, NetworkManager stopped and started), every refusal, each new diagnostic of `pzck` and that it
+  writes nothing, the changed-state check of `pzseal`, and `pzup` from a Containerfile: what it pulls, when it
+  rebuilds, that a failed build, pull or check changes nothing, and that a file others may write is refused.
+- **Result when run for this handbook:** 61 tests, all pass. Negative control: all 76 mutations caught.
+- **Does not prove:** that `podman`, `bootc` and SELinux behave as the fake ones do. That is the virtual machine run.
+
 #### The virtual machine run
 
 An install by hand was done in a virtual machine (Secure Boot on, an encrypted disk, the `tiny` desktop, a 60 GB
@@ -162,6 +174,29 @@ programs copied in over HTTP. What happened:
   kernel arguments of the booted entry.
 - Not tested: the new console image itself (it needs a build on GitHub from a pushed commit), Wi-Fi with `wlctl`, real
   hardware, a desktop other than `tiny`, an unencrypted disk, and a real update after the install.
+
+#### The manual mode in a virtual machine
+
+Run on 2026-12-24 and 25: the released console image, with the new files copied into the running system over the
+network, on a 60 GB disk with encryption and Secure Boot, typing the commands of [Install manual](install-manual.md).
+The released PuzzleOS image has no tools for this yet, so the build folder carried the new ones as `overlay/`.
+
+- The mode rejected every image, stopped NetworkManager, and `pzinit` and `pzmk` answered `I0100` and `I0102`. A cable
+  set up by hand (DHCP, then a static address) worked, the signed images were pulled under a policy written by hand, and
+  `puzzle install` brought the console's policy and NetworkManager back.
+- The hand-written `Containerfile` built the `tiny` desktop and `bootc` installed it. `setfiles -n` listed wrong labels
+  on the copied `/etc/puzzle/hand`, on `/var/home` and on the image store, so step 12 is needed.
+- `pzck` listed `I0331`, `I0354` and `I0502` for three things broken on purpose, then `pzck: 0 diagnostics` and `gg.`.
+- The system started with Secure Boot, asked for the disk passphrase, the user logged in, `sudo` and `bootc status`
+  worked, SELinux was enforcing.
+- In the installed system `pzup` built from the changed `/etc/puzzle/hand/Containerfile`, passed its five checks and
+  staged the result, and that system started. A second `pzup` started meanwhile did nothing. A first try failed on a
+  Fedora mirror, and the running system stayed as it was.
+- The run found mistakes in the handbook, now corrected: the names `D` and `V` were not handed to the shell of step 10,
+  a shell left in the build folder made `pzseal` fail with `I0495`, and without `--layers=false` the build took more
+  than half an hour for its first lines.
+- Not tested: a console image that already contains the mode, Wi-Fi, real
+  hardware, a desktop other than `tiny`, an unencrypted disk.
 
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 

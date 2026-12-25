@@ -1,7 +1,16 @@
+# flsh and spare-root for the spare piece (flshbos); the compiler stays in this stage
+FROM quay.io/fedora/fedora:45 AS flshbos
+COPY build_files/flshbos /src
+RUN dnf5 install -y gcc make && mkdir /out && cd /src/flsh && \
+    CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3" LDFLAGS="-Wl,-z,relro,-z,now" make -s && \
+    gcc -O2 -Wall -Wextra -Werror -fstack-protector-strong -Wl,-z,relro,-z,now -o /out/spare-root /src/spare-root.c && \
+    strip -o /out/flsh flsh && strip /out/spare-root
+
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
+COPY --from=flshbos /out /flshbos-bin
 
 # Base Image
 FROM ghcr.io/ublue-os/kinoite-main:latest

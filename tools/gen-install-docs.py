@@ -54,13 +54,21 @@ turn on.
 
 - `pzkey -f` asks for the fingerprint of the PuzzleOS signing key, which is published outside the image. It is compared with the key that the new system's signature policy demands. Purpose: the image is the one you meant.
 - `pzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1"` sets the kernel command line of the new system. Purpose: you know how the system finds its root. `pzdd` leaves out exactly what it cannot know. `pzarg` edits the `options` line of the boot entry that ostree wrote.
-- `efibootmgr -v` shows the firmware boot entries. `bootc` has already created one (named Fedora, it starts the shim on the EFI partition); `efibootmgr --create ...` is for a firmware that lost it. Purpose: you know what the firmware starts.
+- `efibootmgr -v` shows the firmware boot entries. `pzdd` has already added one (named PuzzleOS, it starts the shim on your EFI partition); `efibootmgr --create ...` is for a firmware that refused or lost it. Purpose: you know what the firmware starts.
 - `useradd`, `passwd`, `usermod -aG wheel`, `visudo` inside `pzroot`. A new user has no administrator rights. Purpose: nothing has rights you did not give.
 - `systemctl enable` inside `pzroot`. After `pzdd` every service is off, the network included. Purpose: only what you chose runs.
 - `systemd-firstboot` inside `pzroot` sets language, keyboard and time zone. Purpose: nothing is decided for you.
 - `pzck` runs every check and lists every failed diagnostic. `pzseal` works only within 5 minutes after a passing `pzck`, only if nothing changed since, and then releases the disk.
 
 The very last output line of `pzseal` is `gg.`
+
+## MANUAL MODE
+
+`puzzle install manual` swaps in a signature policy that rejects every image and stops NetworkManager. `pzinit`,
+`pzadd`, `pzrm`, `pzmk`, `pzdd`, `pzroot`, `pzarg` and `wlctl` refuse there. The system is a Containerfile that you
+write, built with `podman`, installed with `bootc install to-filesystem` and finished by hand. `pzck` checks the
+result. The handbook is /usr/share/doc/puzzle/install-manual.md. `puzzle install` leaves the mode. In that mode the
+RESOLUTION sections of the pages that name a refused program do not apply.
 
 ## THE BOOT ENTRY
 
@@ -165,11 +173,22 @@ PROSE = {
         STATE_EXTRA="Allowed: lost+found, boot, and below boot only lost+found and efi.",
         RESOLUTION="Mount the right subvolume, or empty it.",
         VERIFICATION="`ls -A /mnt` prints only `boot` (and lost+found)."),
+    "I0125": dict(
+        MEANING="The partition at /boot/efi of the target holds boot files already, or lsblk, /sys or blkid cannot tell which partition it is.",
+        RATIONALE="Another system may start from those files. PuzzleOS needs an empty EFI partition of its own.",
+        STATE_EXTRA="Refused: any file below TARGET/boot/efi/EFI, and any folder there other than BOOT and fedora. After a failed `pzdd` files of that try can be there: format your EFI partition again.",
+        RESOLUTION="Mount your own, empty EFI partition at /mnt/boot/efi. `mkfs.fat -F32` empties a partition: whatever starts from it is gone, so be sure it is yours.",
+        VERIFICATION="`find /mnt/boot/efi -type f` prints nothing before `pzdd`."),
+    "I0126": dict(
+        MEANING="The console was started in the old BIOS mode, not with UEFI.",
+        RATIONALE="PuzzleOS starts with UEFI only. In BIOS mode no start entry can be made and the system would not start.",
+        RESOLUTION="Set the firmware to UEFI mode (often: turn off \"Legacy\" or \"CSM\") and start the stick again.",
+        VERIFICATION="`ls /sys/firmware/efi` lists files."),
     "I0130": dict(
-        MEANING="`bootc install to-filesystem` exited with an error. The last lines of its output are in the note.",
+        MEANING="`bootc install to-filesystem`, or the boot loader step after it, exited with an error. The last lines of its output are in the note.",
         RATIONALE="pzdd does not guess what a failed install left behind.",
-        STATE_EXTRA="The command is `podman run --rm --privileged --pid=host --net=host --security-opt label=disable -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v TARGET:/target localhost/puzzleos-custom:current bootc install to-filesystem --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=... /target`.",
-        RESOLUTION="Read the output in /var/log/puzzle-install.log. Wipe and mount the target again before the next `pzdd`.",
+        STATE_EXTRA="The command is `podman run --rm --privileged --pid=host --net=host --security-opt label=disable -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v TARGET:/target localhost/puzzleos-custom:current bootc install to-filesystem --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=... --bootloader none --karg systemd.gpt_auto=0 /target`. Then, in the same kind of container: `bootupctl backend install --write-uuid /target`, which writes only to the EFI partition mounted at TARGET/boot/efi.",
+        RESOLUTION="Read the output in /var/log/puzzle-install.log. Format the three partitions of the target and mount them again before the next `pzdd`.",
         VERIFICATION="The log ends with exit 0 after the next run."),
     "I0140": dict(
         MEANING="The target holds no deployment, or more than one.",
@@ -196,7 +215,7 @@ PROSE = {
         VERIFICATION="`cat /mnt/boot/loader/entries/*.conf` shows `linux` and `initrd`, and `ls /mnt/boot` shows those files."),
     "I0226": dict(
         MEANING="The firmware has no boot entry that starts a file which exists on the EFI system partition of the target.",
-        RATIONALE="`bootc` installs the boot loader and writes a firmware entry named Fedora. A firmware may have lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.",
+        RATIONALE="`pzdd` adds a firmware entry named PuzzleOS (with `puzzle install manual` you add it yourself). A firmware may have refused or lost it, or the disk may have been moved to another machine, and then nothing tells the firmware what to start.",
         STATE_EXTRA="`efibootmgr -v` is read. An entry counts if its file path (`File(...)` or the path after the device) exists on the ESP (case-insensitive) and, when the entry carries a partition UUID, that UUID is the ESP's.",
         RESOLUTION="`efibootmgr -v` shows what the firmware has. `efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\\EFI\\fedora\\shimx64.efi'` with your disk and partition. `ls /mnt/boot/efi/EFI` shows what is there.",
         VERIFICATION="`efibootmgr -v` lists the entry and `pzck` prints no I0226."),
@@ -243,7 +262,142 @@ PROSE = {
         RATIONALE="The disk must be released before the computer restarts, or the last writes may not have reached it.",
         RESOLUTION="Leave `pzroot`, then `umount -R /mnt`, `umount /var/lib/containers`, `cryptsetup close NAME`. `fuser -vm /mnt` shows who holds it.",
         VERIFICATION="`findmnt /mnt` prints nothing."),
+    'I0100': dict(
+        MEANING='`pzinit` was run in the manual mode.',
+        RATIONALE='`puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='There is no menu to get back inside the mode. Read /usr/share/doc/puzzle/install-manual.md, section 6 (The Containerfile). `puzzle install` leaves the mode.',
+        VERIFICATION='`ls /run/puzzle/mode` says there is no such file.'),
+    'I0101': dict(
+        MEANING='`pzadd` or `pzrm` was run in the manual mode.',
+        RATIONALE='The system is described by your Containerfile, not by a recipe. `puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 6 (The Containerfile). `puzzle install` leaves the mode.',
+        VERIFICATION='`podman build` takes your file.'),
+    'I0102': dict(
+        MEANING='`pzmk` was run in the manual mode.',
+        RATIONALE='`puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 7 (Build). `puzzle install` leaves the mode.',
+        VERIFICATION='`podman images` lists localhost/puzzleos-custom.'),
+    'I0103': dict(
+        MEANING='`pzdd` was run in the manual mode.',
+        RATIONALE='`puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 8 (Write it to the disk). `puzzle install` leaves the mode.',
+        VERIFICATION='`ls /mnt/ostree/deploy/default/deploy` lists one directory.'),
+    'I0105': dict(
+        MEANING='`pzroot` was run in the manual mode.',
+        RATIONALE='`puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 10 (Inside). `puzzle install` leaves the mode.',
+        VERIFICATION='You are in the new system.'),
+    'I0107': dict(
+        MEANING='`pzarg` was run in the manual mode.',
+        RATIONALE='The kernel command line is part of the `bootc install` you type. `puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 8 (Write it to the disk). `puzzle install` leaves the mode.',
+        VERIFICATION='`pzck` prints no I0217.'),
+    'I0108': dict(
+        MEANING='`wlctl` was run in the manual mode.',
+        RATIONALE='NetworkManager is stopped in this mode. `puzzle install manual` is on: the steps are yours, with the Linux tools.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 2 (Network). `puzzle install` leaves the mode.',
+        VERIFICATION='`ping -c 3 ghcr.io` answers.'),
+    'I0109': dict(
+        MEANING='`puzzle install manual` was run on a computer that is not the console stick.',
+        RATIONALE='The mode replaces the signature policy and stops the network service. On an installed system that would break updates.',
+        RESOLUTION='Start the console stick.',
+        VERIFICATION='`ls /etc/puzzle/live` finds the file.'),
+    'I0110': dict(
+        MEANING='The console could not enter or leave the manual mode. The note says which part failed.',
+        RATIONALE='A console that is half in the mode would build or install under a policy nobody chose.',
+        RESOLUTION='Restart the console: it starts with its own policy.',
+        VERIFICATION='`puzzle install` prints its list of steps.'),
+    'I0333': dict(
+        MEANING='No account with a user id of 1000 or above has a password, a shell that exists and a home folder of its own.',
+        RATIONALE='A system whose only account is root, or whose user has no home or shell, cannot be used.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 10 (Inside).',
+        VERIFICATION='`pzck` prints no I0333.'),
+    'I0352': dict(
+        MEANING="The new system's fstab does not mount the store in which you built the image at /var/lib/containers.",
+        RATIONALE='The installed system follows that local image. Without the mount it finds an empty folder.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 9 (Tables).',
+        VERIFICATION='`pzck` prints no I0352.'),
+    'I0354': dict(
+        MEANING='The root is encrypted and /etc/crypttab of the new system does not name the device, or a line of it names a device that does not exist.',
+        RATIONALE='The kernel command line opens the disk at start. crypttab is what the running system knows about it, `discard` included. A line with a wrong UUID makes the start wait for a device that never comes.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 9 (Tables).',
+        VERIFICATION='`pzck` prints no I0354.'),
+    'I0501': dict(
+        MEANING='There is no /etc/puzzle/hand/Containerfile in the new system.',
+        RATIONALE='It is the only description of this system. Without it there are no updates.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 11 (The Containerfile in the new system).',
+        VERIFICATION='`pzck` prints no I0501.'),
+    'I0502': dict(
+        MEANING='The Containerfile, a file beside it or /etc/puzzle belongs to another account, or group or others may write it.',
+        RATIONALE='pzup builds from it as root and installs the result. Whoever writes it owns the computer.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 11 (The Containerfile in the new system).',
+        VERIFICATION='`pzck` prints no I0502.'),
+    'I0503': dict(
+        MEANING='A COPY or ADD line names a source that is not in the folder of the kept Containerfile.',
+        RATIONALE='The next build would fail, so the system would never update.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 11 (The Containerfile in the new system).',
+        VERIFICATION='`pzck` prints no I0503.'),
+    'I0504': dict(
+        MEANING='FROM, COPY --from or a RUN --mount names an image with a variable that no ARG line gives a default.',
+        RATIONALE='pzup could not tell whether that image has a newer version, so the system would stay on an old one.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 11 (The Containerfile in the new system).',
+        VERIFICATION='`pzck` prints no I0504.'),
+    'I0511': dict(
+        MEANING='An image in the store of the console, or one named after FROM, is judged by a rule that demands no signature.',
+        RATIONALE='What you installed is what you pulled. A policy that accepts anything proves nothing about it.',
+        STATE_EXTRA='The policy.json that podman reads on the console, the output of `podman images`, and FROM and `--from=` of the Containerfile.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 5 (Trust).',
+        VERIFICATION='`pzck` prints no I0511.'),
+    'I0512': dict(
+        MEANING="The new system's policy does not reject by default, or does not demand a signature for an image your Containerfile starts from.",
+        RATIONALE='That system would take an unsigned image at its next update.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 5 (Trust). And section 6, the lines that copy the policy.',
+        VERIFICATION='`pzck` prints no I0512.'),
+    'I0513': dict(
+        MEANING='A signature rule names a key file that is not there or is not a public key.',
+        RATIONALE='A rule without its key rejects everything, so nothing can be pulled.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 5 (Trust).',
+        VERIFICATION='`openssl pkey -pubin -in FILE` reads the key.'),
+    'I0514': dict(
+        MEANING='No file in /etc/containers/registries.d of the new system says `use-sigstore-attachments: true` for an image it starts from.',
+        RATIONALE='Without it the signature is never fetched and every signed image is refused.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 5 (Trust).',
+        VERIFICATION='`pzck` prints no I0514.'),
+    'I0515': dict(
+        MEANING="The new system's policy gives containers-storage no rule that accepts it.",
+        RATIONALE='The system follows an image in its own store, which has no signature.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 5 (Trust).',
+        VERIFICATION='`pzck` prints no I0515.'),
+    'I0521': dict(
+        MEANING='The deployment does not follow containers-storage:localhost/puzzleos-custom:current with the signature policy enforced.',
+        RATIONALE='`pzup` builds that name and switches to it. A system that follows another one does not update, or updates from somewhere else.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 8 (Write it to the disk).',
+        VERIFICATION='`cat /mnt/ostree/deploy/default/deploy/*.origin` shows ostree-image-signed:containers-storage:localhost/puzzleos-custom:current.'),
+    'I0522': dict(
+        MEANING='The deployed tree has no kernel or no bootc.',
+        RATIONALE='Such a system does not start or cannot be updated.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 6 (The Containerfile).',
+        VERIFICATION='`bootc container lint` passes in the build.'),
+    'I0523': dict(
+        MEANING='The new system lacks pzup, the unit that runs it, or the enabled timer.',
+        RATIONALE='A system that cannot rebuild itself gets no security fixes.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 6 (The Containerfile).',
+        VERIFICATION='`pzck` prints no I0523.'),
+    'I0524': dict(
+        MEANING='greetd is enabled and a program it is told to start is not in the new system or has no execute bit.',
+        RATIONALE='The login screen would fail or loop.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 6 (The Containerfile).',
+        VERIFICATION='`pzck` prints no I0524.'),
+    'I0530': dict(
+        MEANING="`setfiles -n -v` with the new system's own rules would change labels in /etc, /var/home or /var/lib/containers.",
+        RATIONALE='SELinux enforces the labels. A wrong one on the password file stops every login.',
+        RESOLUTION='Read /usr/share/doc/puzzle/install-manual.md, section 12 (Labels).',
+        VERIFICATION='`setfiles -n -v` as in that section prints nothing.'),
 }
+
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from install_kernel_prose import PROSE as KERNEL_PROSE  # noqa: E402
+PROSE.update(KERNEL_PROSE)
 
 
 def code_page(c):

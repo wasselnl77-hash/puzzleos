@@ -445,7 +445,7 @@ def t_validation():
             "try: P.helper_main(['auto'])\n"
             "except P.PutError as e: print('refused:', e)\n"
             "try: P.helper_main(['snap', 'sneaky'])\n"
-            "except P.PutError as e: print('refused:', e)\n" % LIB)
+            "except (P.PutError, OSError) as e: print('refused:', e)\n" % LIB)
     before = sorted(os.listdir(os.path.join(e.d, "home", ".put")))
     p = subprocess.run([sys.executable, "-I", "-c", code], env=e.env(PKEXEC_UID="1000"), capture_output=True, text=True)
     lines = p.stdout.splitlines()

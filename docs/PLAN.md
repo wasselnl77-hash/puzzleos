@@ -57,6 +57,26 @@ Also in Base: Mission Center is installed from Flathub by `puzzleos-flatpak-prei
 - `puzzle switch` runs `bootc switch` to it.
 - The generated Containerfile is a normal file: power users edit it by hand.
 
+## 0.6: installing next to Windows (decided by the user 2026-12-25)
+
+- `puzzle install base` gets a second choice: use only the unallocated space of a disk. Erasing the whole disk stays.
+- PuzzleOS never shrinks, moves, formats or mounts for writing a partition it did not make. The person makes the space with
+  Windows' own disk tool; the handbook explains it (backup, BitLocker recovery key, fast startup, shutting down fully).
+- Not enough free space, no GPT or a damaged partition table: it stops and says why.
+- An EFI partition of our own, so that Windows' one is not written to. Boot menu entry for Windows; the firmware's own
+  menu must keep working without us.
+- Before writing: the table before and after on the screen, and a saved copy of the old table outside the disk.
+- Proof: VM with foreign partitions of several kinds, checksum of each one before and after, also when the install is cut
+  off halfway. A real Windows computer cannot be tested here; the docs say so until somebody has done it.
+- By hand (`puzzle install`, `puzzle install manual`) the person partitions alone; check that pzck accepts such a disk and
+  add a handbook chapter.
+
+## 0.6: a `windows` piece (user idea 2026-12-25)
+
+- Extra piece with Wine, winetricks and Bottles; double-click on an `.exe` asks before it runs it.
+- Test with real programs before the docs name any of them. The user wants FL Studio (the trial version, installed by the
+  user). `flpkg install flstudio` should say that it is a Windows program by Image-Line and point to this piece.
+
 ## Phase 3: FreeLFS pieces
 
 - FreeLFS apps (Terminal, fledit, flview, Snappel, General Manager, Hardware) built against Fedora's libraries, as pieces.
@@ -69,7 +89,7 @@ Also in Base: Mission Center is installed from Flathub by `puzzleos-flatpak-prei
 - Sonnet agents write the code. opencode with DeepSeek (`opencode/deepseek-v4.1-flash-free`) tests like an outsider.
 - Nothing is published as a release without the user's OK.
 
-## Put (own tool, v1 written, untested on a real btrfs install)
+## Put (own tool, in use since 0.1)
 
 "Put it back": snapshots of people's files, with a window that looks like a time slider.
 

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import sys
 
 from . import consts as C
 from . import store
@@ -220,6 +221,17 @@ def _put_file(host, path, data, mtime):
     os.utime(real, (mtime, mtime))
 
 
+def _relabel(host):
+    """A new file takes its folder's label, not the one the policy wants: hostnamectl cannot change an etc_t hostname."""
+    paths = [C.SEEN_FILE] + sorted(_carried(host))
+    paths = sorted({os.path.dirname(p) for p in paths} - {"/etc"}) + paths
+    there = [host.path(p) for p in paths if os.path.lexists(host.path(p))]
+    if there:
+        r = host.run([C.RESTORECON] + there)
+        if r.rc != 0:
+            sys.stderr.write("note: SELinux labels were not restored: %s\n" % r.err.strip()[:200])
+
+
 def sync(host, prefer_store=False):
     """Merges both ways. prefer_store: at boot the store wins a tie; after a change here this puzzle wins it.
     Returns a short report: {"added": [...], "updated": [...], "files": [...], "skipped": [...]}."""
@@ -379,6 +391,7 @@ def sync(host, prefer_store=False):
                 "files": sorted(p for p in _carried(host) if p.startswith(C.NM_DIR + "/")), **mark_shell}
         if now_u and mark != seen:
             store.write_atomic(host.path(C.SEEN_FILE), json.dumps(mark, indent=1, sort_keys=True) + "\n", 0o600)
+        _relabel(host)
     return rep
 
 

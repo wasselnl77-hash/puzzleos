@@ -12,7 +12,7 @@ A UUID= line of the new system\(aqs fstab names a file system that does not exis
 The system would wait for it at every start and then fall into emergency mode.
 .SH STATE
 .PP
-The program reads: fstab of the new system and blkid.
+The program reads: fstab of the new system, blkid and btrfs subvolume list.
 .SH RESOLUTION
 .PP
 Correct the UUID (see \fBblkid\fR) with \fBvi\fR on /mnt/ostree/deploy/default/deploy/*/etc/fstab, or inside \fBpzroot\fR.

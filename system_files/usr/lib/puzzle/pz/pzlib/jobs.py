@@ -16,6 +16,7 @@ from .errors import PzError
 JOBS = C.STATE_DIR + "/jobs"
 STEPS = {"new": lambda n: [["pzmk", "--puzzle", n, "--yes"], ["pzsw", "--puzzle", n, "--keep-default"]],
          "change": lambda n: [["pzmk", "--puzzle", n, "--yes"], ["pzsw", "--puzzle", n, "--keep-default"]],
+         "build": lambda n: [["pzmk", "--puzzle", n, "--yes"], ["pzsw", "--puzzle", n, "--keep-default"]],   # a failure keeps the recipe
          "change-running": lambda n: [["pzmk", "--yes"], ["pzsw"]],
          "update": lambda n: [["pzup"]]}
 
@@ -105,7 +106,7 @@ def work(host, name, kind, out=None):
             host.puzzle = host.recipe_path = None
             cmds.COMMANDS[argv[0]](host, argv[1:])
         infos = Z.load_all(host)
-        d["in_menu"] = bool(cmds._find(Z.deployments(host), infos, name)) if kind in ("new", "change") else False
+        d["in_menu"] = bool(cmds._find(Z.deployments(host), infos, name)) if kind in ("new", "change", "build") else False
         d["state"] = "done"
     except PzError as e:
         d.update(state="failed", error=str(e)[:400] + (" Nothing was changed." if "Nothing was changed" not in str(e) else ""))

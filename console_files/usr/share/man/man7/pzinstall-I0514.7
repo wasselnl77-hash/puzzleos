@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0514" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0514 \- the new system does not know where signatures are
+.SH MEANING
+.PP
+No file in /etc/containers/registries.d of the new system says \fBuse\-sigstore\-attachments: true\fR for an image it starts from.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+Without it the signature is never fetched and every signed image is refused.
+.SH STATE
+.PP
+The program reads: /etc/containers/registries.d of the new system.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 5 (Trust).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0514.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

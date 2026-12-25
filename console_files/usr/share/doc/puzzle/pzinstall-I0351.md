@@ -14,7 +14,7 @@ The system would wait for it at every start and then fall into emergency mode.
 
 ## STATE
 
-The program reads: fstab of the new system and blkid.
+The program reads: fstab of the new system, blkid and btrfs subvolume list.
 
 ## RESOLUTION
 

@@ -1,0 +1,84 @@
+.TH UNSTICK 1 "2026-12-25" "PuzzleOS" "unstick"
+.SH NAME
+unstick \- put back one change since things last worked
+.SH SYNOPSIS
+.B unstick
+.br
+.B unstick list
+.RB [ \-\-back
+.IR N ]
+.br
+.B unstick undo
+.br
+.B unstick auto
+.RB [ on | off ]
+.br
+.B unstick \-\-help
+.SH DESCRIPTION
+.B unstick
+lists the settings that changed since the last session that worked, newest first and then the files it has no name
+for, and asks which one to put back.
+It puts back that one and keeps the newer one, so that
+.B unstick undo
+brings it back. It never resets all settings.
+.PP
+A session worked if it lasted five minutes or more and ended with a logout or a normal shutdown.
+Old versions of your own files come from the snapshots of
+.BR put .
+Old versions of files in
+.I /etc
+come from the previous system version or from
+.IR /usr/etc .
+.SH COMMANDS
+.TP
+.B unstick
+List, then ask. Enter leaves everything as it is.
+.B o
+compares with the working session before.
+.TP
+.B unstick list
+Only list.
+.B \-\-back N
+compares with the Nth working session before the last one.
+.TP
+.B unstick undo
+Bring back the newest change that was put back. It asks first if the file has changed again.
+.TP
+.B unstick auto off
+Switch off the one thing unstick does by itself. See below. Needs an administrator.
+.B unstick auto on
+switches it on again.
+.TP
+.B unstick spare
+Say which spare piece is on this computer.
+.SH WHEN YOU CANNOT SEE THE DESKTOP
+Restart and choose
+.B The spare piece
+in the boot menu, log in, and type
+.BR unstick .
+It is a small system of its own. While there is none on
+.I /boot
+the menu has an entry
+.B Unstick
+instead.
+In a running desktop,
+.B Meta+Ctrl+Backspace
+opens a terminal with unstick (Plasma).
+.SH GOING BACK BY ITSELF
+If a new system version that has never started fails to start twice in a row, the third start takes the previous one.
+You are told at the next login.
+If the previous one fails twice as well, the spare piece starts.
+.B unstick undo
+makes the new one the default again. No files of yours are touched and no system version is removed.
+.SH EXIT STATUS
+0 done, 1 it could not be done, 2 wrong command line.
+.SH FILES
+.TP
+.I ~/.local/state/unstick
+Working sessions and what you put back, with the replaced versions.
+.TP
+.I /var/lib/unstick
+The same for the system, and the state of the start counter.
+.SH SEE ALSO
+.BR put (1),
+https://github.com/wasselnl77\-hash/puzzleos/blob/main/docs/manual/unstick.md

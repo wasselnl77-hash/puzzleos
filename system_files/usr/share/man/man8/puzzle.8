@@ -1,0 +1,46 @@
+.TH "PUZZLE" "8" "2026-12-25" "PuzzleOS" "puzzle"
+.SH NAME
+puzzle \- share a puzzle as one text file, or use a shared one
+.SH SYNOPSIS
+.nf
+puzzle share [NAME] [\-\-as NAME] [\-\-description TEXT] [\-o FILE]
+puzzle get LINK\-or\-FILE [\-\-dry\-run] [\-\-as NAME]
+puzzle help
+.fi
+.SH DESCRIPTION
+.B puzzle share
+writes the recipe of a puzzle (names of the desktop, shell, extras, packages and Flathub apps) to one file. It shows the
+whole file and asks before it writes. It uploads nothing and carries no files, scripts, user name or computer name.
+.PP
+.B puzzle get
+reads such a file from an https link or a path, checks it, shows the file and everything it would build, and asks. Yes
+saves a new puzzle recipe; nothing is built. It needs root, except with
+.BR \-\-dry\-run .
+.SH OPTIONS
+.TP
+.B \-\-as NAME
+The name written into the file (share), or the name of the new puzzle (get).
+.TP
+.B \-\-description TEXT
+One line about the puzzle.
+.TP
+.B \-o FILE
+Where to write. The default is NAME.puzzle. An existing file is never overwritten.
+.TP
+.B \-\-dry\-run
+Only show.
+.SH PUBLISHING
+Put the file where you like, for example on a USB stick or in a public GitHub repository. On GitHub, give away the
+address behind the
+.B Raw
+button. What you publish is public.
+.SH SAFETY
+A package from Fedora or an app from Flathub can still do damage. Only build puzzles from people you trust.
+.SH AFTER GET
+.nf
+sudo pzmk \-\-puzzle NAME
+sudo pzsw \-\-puzzle NAME \-\-keep\-default
+sudo pzdrop NAME        (to throw it away)
+.fi
+.SH SEE ALSO
+The handbook pages "Share a puzzle" and "Share: the file format and the commands".

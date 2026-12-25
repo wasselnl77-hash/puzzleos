@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0109" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0109 \- this is not the console
+.SH MEANING
+.PP
+\fBpuzzle install manual\fR was run on a computer that is not the console stick.
+.SH STEP
+.PP
+\fBpuzzle install manual\fR.
+.SH RATIONALE
+.PP
+The mode replaces the signature policy and stops the network service. On an installed system that would break updates.
+.SH STATE
+.PP
+The program reads: /etc/puzzle/live.
+.SH RESOLUTION
+.PP
+Start the console stick.
+.SH VERIFICATION
+.PP
+\fBls /etc/puzzle/live\fR finds the file.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

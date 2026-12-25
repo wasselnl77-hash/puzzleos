@@ -188,7 +188,7 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `niri` | desktop | Niri with the same bar and colours. Needs `lean`. Not run in a VM yet (see the guide). |
 | `tiny` | desktop | labwc with a solid 48 px bar on the left edge. Needs `lean`. |
 | `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`. |
-| `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. |
+| `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. With `zsh` there is no first-run wizard, and without a `~/.zshrc` of your own you get history, completion and a short prompt. |
 | `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |
 | `xlogin` | extra | lightdm, the X server, sound and network tools for `xfce` and `cinnamon`. |
 | `bluetooth` | extra | bluez, blueman; enables `bluetooth.service`. |
@@ -266,7 +266,7 @@ base is named by digest. People who outgrow the tool can take this file and go o
 | Command | Does | Root |
 |---|---|---|
 | `pzkeep NAME` | keeps the running system as the puzzle NAME (pins it, titles its boot entry `PuzzleOS NAME`) | yes |
-| `pzmenu` | lists puzzles: name, default, running, age; `--json` | no |
+| `pzmenu` | lists puzzles: name, default, running, age; a saved recipe without a system as `not built yet` (`--json`: `not_built`) | no |
 | `pzmenu --default NAME` | the puzzle that starts by itself (`ostree admin set-default`); refused while an update is staged | yes |
 | `pzmenu --ask SECONDS`, `--no-ask` | show the menu for 1 to 3600 seconds, or hide it (writes a marked block in `/boot/grub2/custom.cfg`, own lines stay) | yes |
 | `pzmenu --rename OLD NEW` | the title in the boot menu (1 to 24 characters: letters, digits, spaces and `. _ ( ) + -`); the name stays | yes |
@@ -300,8 +300,12 @@ Limits: at most 6 puzzles; `pzsw` needs 350 MB free in `/boot`. `pzup --puzzle N
 Carried: human users (ids 1000 to 59999) with hash, groups, `wheel`-like memberships, `subuid`, `subgid`,
 `/etc/hostname`,
 `/etc/locale.conf`, `/etc/vconsole.conf`, the keyboard file, and NetworkManager connections.
+`pzsync` gives what it writes in `/etc` the SELinux label of the policy (`restorecon`).
 Files: `/var/lib/puzzle/accounts/accounts.json` (mode 0600), `/var/lib/puzzle/menu.json`,
 `/var/lib/puzzle/puzzles/NAME/puzzle.json`.
+
+`puzzle share` and `puzzle get` (one puzzle as one text file) are in [ref-share.md](ref-share.md).
+The screens have them as **Share it** (in a puzzle) and **Get a shared puzzle** (in the list).
 
 ## Exit codes
 

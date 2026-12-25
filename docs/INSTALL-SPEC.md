@@ -82,7 +82,7 @@ browser or snapshot tool: the first was removed (below), the others have no piec
 |---|---|---|---|
 | verify the image signing key by typing its 40-hex fingerprint | `pzkey -f` | `error[I0104]: trust anchor not established` | the image really is ours |
 | write the kernel command line yourself (root=UUID=... from `blkid`, rootflags, rw, the LUKS device) | `pzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1 rd.luks.uuid=..."` | `error[I0217]: kernel command line does not resolve a root` | know how the system finds its root |
-| look at the firmware boot entry (bootc wrote one; create it by hand if the firmware lost it) | `efibootmgr -v`, `efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'` | `error[I0226]` (from `pzck`) | know what the firmware starts |
+| look at the firmware boot entry (`pzdd` added one; create it by hand if the firmware refused or lost it) | `efibootmgr -v`, `efibootmgr --create --disk /dev/vda --part 1 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'` | `error[I0226]` (from `pzck`) | know what the firmware starts |
 | create the user; no admin rights by default | in `pzroot`: `useradd -m alex`, `passwd alex`, `usermod -aG wheel alex`, `visudo` | `error[I0331]: no principal can elevate`, `error[I0332]` | nothing has rights you did not give |
 | services are all OFF, network included | in `pzroot`: `systemctl enable NetworkManager` (no error: you just boot without internet) | | only what you chose runs |
 | keyboard, language, time zone (default: English, US keyboard, UTC) | in `pzroot`: `systemd-firstboot --locale=de_DE.UTF-8 --keymap=de --timezone=Europe/Berlin` | | nothing decided for you |
@@ -116,9 +116,11 @@ gg.
   running system. Tested in the VM: a copy of an entry put there by hand was counted by ostree as a second deployment
   and renamed at the next `ostree admin deploy`; a new deployment took the `options` line (root, rootflags, rd.luks.uuid)
   from the booted entry. So the hand-written parts are `pzarg`, which rewrites the `options` line of the entry that
-  ostree wrote (ostree's own `kargs edit-in-place` can only append in this version), and the firmware entry. bootc
-  writes a firmware entry named Fedora itself, so `efibootmgr -v` is how the person looks at it, `--create` is for a
-  firmware that lost it. `--generic-image` was tried and dropped: it also installs the BIOS boot loader, which fails on
+  ostree wrote (ostree's own `kargs edit-in-place` can only append in this version), and the firmware entry. pzdd
+  adds a firmware entry named PuzzleOS itself (bootc runs with `--bootloader none`: its `--update-firmware` would delete
+  every entry named Fedora, also another disk's; `bootupctl backend install` without `--device` then writes to the
+  mounted EFI partition only), so `efibootmgr -v` is how the person looks at it, `--create` is for a
+  firmware that refused or lost it. `--generic-image` was tried and dropped: it also installs the BIOS boot loader, which fails on
   a GPT disk without a BIOS boot partition. bootc passes only `root=UUID=`, so the system does not boot until `pzarg` adds
   `rootflags=subvol=root,...` (and `rd.luks.uuid=`). `pzck` checks the entry ostree wrote (I0223, I0217) and the
   firmware (I0226).
@@ -210,4 +212,29 @@ Rules
 Updates: the Containerfile is the person's recipe. It is kept in the installed system and `pzup` (and its timer) rebuilds
 from it, so a system installed by hand keeps getting security fixes. `pzls` shows such a puzzle as `by hand`.
 
-Open: a chapter for a kernel of your own (compiled, Secure Boot key enrolled by hand). Not in this round.
+### A kernel of your own (optional chapter, written 2026-12-25, **not tested**)
+
+`docs/manual/kernel-by-hand.md`, checks I0601-I0607 in `pzlib/kernel.py`, build files used by the real test in
+`tests/install/own-kernel/`. The page says plainly that nobody updates this kernel for you.
+
+| Decision | Reason |
+|---|---|
+| Done in the installed system, not on the stick | the previous version with Fedora's kernel is the way back; the stick has no `mokutil` |
+| Kernel built once into `localhost/own-kernel:VERSION-ownN`; the system `Containerfile` only copies it | `pzup` builds with `--layers=false`, so a stage in that file would compile every week |
+| The version is pinned by the name in `FROM`; a new build needs a new name | `pzup` does not compare `localhost/` images |
+| Stages start from `ghcr.io/ublue-os/base-main` | already trusted by the hand-made system's policy; other images are rejected |
+| Longterm, 6.12 or newer | 6.6 has no `lowerdir+`/`datadir+`; file-backed erofs is 6.12 |
+| Modules signed by the build's one-time key, deleted in the same `RUN`; the owner's key signs `vmlinuz` only | the long-lived key is used once per build; no private key in any layer |
+| Owner's key: build secret, unencrypted file in `/var/roothome/kernel-key` | the build cannot ask for a passphrase; weekly `pzup` never needs the key |
+| `LOCK_DOWN_KERNEL_FORCE_INTEGRITY` | the lockdown under Secure Boot is a Fedora patch, not in kernel.org source |
+| Fedora's packages removed with `rpm -e --nodeps` | `dnf5` protects a kernel with the running version |
+| `ostree admin pin booted` before the first switch | otherwise two rebuilds delete the last Fedora kernel |
+| One copy of the checks in `pzlib/kernel.py`; `pzck` calls it through `puzzlelib/kernelck.py` | both images ship `pz/`; the chapter works in the installed system, where `pzck` never runs |
+| `pzup` judges the mounted image before it names it, only if the kernel is not Fedora's or there are two | Fedora users pay one `podman image mount`; an unmountable image is refused like any failed check |
+| Secure Boot, keys and disk are read from the running system; `MokNew` counts, with a note | the key is asked for before `pzup`, and confirmed at the restart |
+| RSA keys are compared by their modulus, read in Python | `pzup` may not start `openssl` |
+
+Not proven: that any of it builds or starts; the package list of the tools stage; `sign-file` of older longterm with
+OpenSSL 4; `rpm -e` scriptlets in a build; `dracut` for a foreign kernel in a build; MokManager on real firmware; the
+pin with `bootc`; times and sizes marked as estimates; the checks of `pzup` on a really built image (podman and the firmware are played by
+the tests). A hand-made system gets them with the `puzzleos` image that first carries them.

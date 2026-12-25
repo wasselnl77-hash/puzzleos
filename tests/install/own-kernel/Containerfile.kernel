@@ -1,0 +1,29 @@
+FROM ghcr.io/ublue-os/base-main:latest AS tools
+RUN dnf5 install -y gcc make flex bison bc gawk diffutils findutils kmod hostname cpio rsync tar xz zstd
+RUN dnf5 install -y openssl openssl-devel elfutils-libelf-devel ncurses-devel perl-interpreter python3 sbsigntools
+ARG VERSION
+ADD linux-$VERSION.tar /src/
+WORKDIR /src/linux-$VERSION
+
+FROM tools AS build
+COPY config .config
+RUN make olddefconfig
+ARG JOBS=2
+RUN make -j"$JOBS" && \
+    make modules_install INSTALL_MOD_PATH=/out/usr INSTALL_MOD_STRIP=1 && \
+    K=$(make -s kernelrelease) && M=/out/usr/lib/modules/$K && \
+    install -m 0644 arch/x86/boot/bzImage $M/vmlinuz && \
+    install -m 0644 .config $M/config && \
+    install -m 0644 System.map $M/System.map && \
+    rm -f $M/build $M/source certs/signing_key.pem
+
+FROM build AS sign
+COPY MOK.pem /tmp/MOK.pem
+RUN --mount=type=secret,id=mokkey \
+    M=/out/usr/lib/modules/$(make -s kernelrelease) && \
+    sbsign --key /run/secrets/mokkey --cert /tmp/MOK.pem --output /tmp/vmlinuz $M/vmlinuz && \
+    sbverify --cert /tmp/MOK.pem /tmp/vmlinuz && \
+    install -m 0644 /tmp/vmlinuz $M/vmlinuz
+
+FROM scratch
+COPY --from=sign /out/ /

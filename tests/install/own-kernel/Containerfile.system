@@ -1,0 +1,7 @@
+FROM localhost/own-kernel:VERSION-own1 AS kernel
+RUN rpm -qa kernel kernel-core 'kernel-modules*' | xargs -r rpm -e --nodeps && rm -rf /usr/lib/modules/*
+COPY --from=kernel /usr/ /usr/
+RUN K=$(ls /usr/lib/modules) && depmod -a "$K" && \
+    DRACUT_NO_XATTR=1 dracut --force --no-hostonly --reproducible --zstd --add ostree \
+    /usr/lib/modules/$K/initramfs.img "$K" && chmod 0600 /usr/lib/modules/$K/initramfs.img
+RUN bootc container lint

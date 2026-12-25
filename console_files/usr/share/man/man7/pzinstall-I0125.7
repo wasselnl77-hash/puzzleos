@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0125" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0125 \- the EFI partition of the target cannot be used
+.SH MEANING
+.PP
+The partition at /boot/efi of the target holds boot files already, or lsblk, /sys or blkid cannot tell which partition it is.
+.SH STEP
+.PP
+\fBpzdd\fR.
+.SH RATIONALE
+.PP
+Another system may start from those files. PuzzleOS needs an empty EFI partition of its own.
+.SH STATE
+.PP
+The program reads: listing of TARGET/boot/efi/EFI and lsblk.
+.PP
+Refused: any file below TARGET/boot/efi/EFI, and any folder there other than BOOT and fedora. After a failed \fBpzdd\fR files of that try can be there: format your EFI partition again.
+.SH RESOLUTION
+.PP
+Mount your own, empty EFI partition at /mnt/boot/efi. \fBmkfs.fat \-F32\fR empties a partition: whatever starts from it is gone, so be sure it is yours.
+.SH VERIFICATION
+.PP
+\fBfind /mnt/boot/efi \-type f\fR prints nothing before \fBpzdd\fR.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

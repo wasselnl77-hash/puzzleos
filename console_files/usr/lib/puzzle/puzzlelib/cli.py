@@ -1,4 +1,5 @@
 """Command line of `puzzle`."""
+import ctypes
 import getpass
 import json
 import os
@@ -6,12 +7,14 @@ import subprocess
 import sys
 import time
 
-from . import engine, validate, wifi
+from . import engine, inst, mode, validate, wifi
+from .icodes import Diag, render
 
 HELP = """puzzle - the PuzzleOS console tools
 
-  puzzle install base     the ready-made desktop: a few questions, done in about 10 minutes
+  puzzle install base     the ready-made desktop: a few questions, done in 15 to 40 minutes
   puzzle install          build your own system by hand, piece by piece
+  puzzle install manual   the same with nothing done for you: a Containerfile, podman, bootc
   puzzle wifi             connect to a Wi-Fi network
   puzzle help             this text
 
@@ -30,7 +33,8 @@ puzzle install: nothing is done for you. The steps, in order (man pzinstall has 
   last steps    pzkey  pzarg  efibootmgr  useradd  passwd  usermod  visudo  systemctl  systemd-firstboot  pzck  pzseal
 
 Every diagnostic has a page: man pzinstall-I0217 (and so on).
-The ready-made desktop with a few questions instead: puzzle install base"""
+The ready-made desktop with a few questions instead: puzzle install base
+No menus and no helpers at all: puzzle install manual"""
 LOGO = "/usr/share/puzzleos/fastfetch-logo.txt"
 
 
@@ -62,10 +66,28 @@ class FakeRunner:
         return 0, out
 
 
+def console():
+    env = inst.Env.from_env()
+    env.out = sys.stdout
+    return env
+
+
 def cmd_install(args):
-    if not args:
-        print(MANUAL)
-        return 0
+    env = console()
+    try:
+        if args[:1] == ["manual"]:
+            if len(args) > 1:
+                print("Unknown option: %s" % args[1], file=sys.stderr)
+                return 2
+            return mode.enter(env)
+        if not args:
+            if mode.live(env):
+                mode.restore(env)
+            print(MANUAL)
+            return 0
+    except Diag as d:
+        sys.stderr.write(render("puzzle", d))
+        return 1
     if args[0] != "base":
         print("Unknown: puzzle install %s\nTry `puzzle install base`." % args[0], file=sys.stderr)
         return 2
@@ -83,11 +105,17 @@ def cmd_install(args):
     if os.geteuid() != 0 and not dry:
         print("Please run this as root (you are root on the PuzzleOS console).", file=sys.stderr)
         return 1
+    if not dry and mode.live(env):
+        try:
+            mode.restore(env)
+        except Diag as d:
+            sys.stderr.write(render("puzzle", d))
+            return 1
     if custom:
         print("WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature." % image)
         print("The installed system will update from this image, not from the official one.")
         time.sleep(0 if dry else 4)
-    elif not dry and not policy_requires_signature(image):
+    elif not dry and not policy_requires_signature(image, env.p("/etc/containers/policy.json")):
         print("Refusing to install: this console image has no signature rule for %s.\n"
               "That means it was built without the PuzzleOS key. Nothing was changed." % image, file=sys.stderr)
         return 1
@@ -98,9 +126,21 @@ def cmd_install(args):
             data = json.load(f)
         lsblk = lambda: data
     runner = (lambda: FakeRunner()) if dry else (lambda: engine.RealRunner(engine.LOGFILE))
-    reboot = (lambda: None) if dry else (lambda: subprocess.run(["systemctl", "reboot"]))
+    reboot = (lambda: None) if dry else restarter()
     tui.run((image, custom), runner, lsblk, reboot)
     return 0
+
+
+def restarter():
+    """Enter on the last screen. The stick is pulled by then and no program can be read from it: ask the kernel."""
+    libc = ctypes.CDLL(None)
+    libc.mlockall(1)  # MCL_CURRENT: a page of this process that is dropped later cannot be read again
+
+    def restart():
+        os.sync()
+        libc.reboot(0x01234567)  # RB_AUTOBOOT
+        subprocess.run(["systemctl", "reboot"])  # only reached if the kernel refused
+    return restart
 
 
 def cmd_wifi(args):

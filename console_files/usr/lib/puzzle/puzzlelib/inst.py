@@ -26,10 +26,15 @@ OFFICIAL_KEY_RULE = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 SEAL_WINDOW = 300
 DEFAULT_TARGET = "/mnt"
 PZ_LIB = "/usr/lib/puzzle/pz"
+MODE_FILE = RUN_DIR + "/mode"          # `puzzle install manual` (mode.py); /run is empty again after a restart
+# in that mode these would do a step that is yours
+REFUSED = {"pzdd": "I0103", "pzroot": "I0105", "pzarg": "I0107", "wlctl": "I0108"}
 STATEROOT = "ostree/deploy/default"
 POLICY = "etc/selinux/targeted/contexts/files/file_contexts"
+ESP_TYPE = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+ESP_DROPIN = "etc/systemd/system/bootloader-update.service.d/50-puzzle-own-esp.conf"
 # services that are never turned off: without them nothing starts, or nobody can log in
-KEEP_PREFIX = ("systemd-", "dbus", "getty", "autovt", "console-getty", "serial-getty", "ostree-", "plymouth", "auditd",
+KEEP_PREFIX = ("systemd-", "dbus", "getty", "autovt", "kmsconvt@", "console-getty", "serial-getty", "ostree-", "plymouth", "auditd",
                "selinux-", "emergency", "rescue", "reboot", "poweroff", "halt", "kexec", "sysinit", "basic", "default")
 SAFE_ARG = re.compile(r"[A-Za-z0-9=_.,:/@+\[\]-]{1,200}")
 
@@ -39,7 +44,7 @@ class Env:
 
     def __init__(self, root="", runner=None, boottime=None, out=None, err=None, inp=None, is_root=None):
         self.root = root
-        self.runner = runner or engine.RealRunner(engine.LOGFILE if not root else None)
+        self.runner = runner or engine.RealRunner(engine.LOGFILE if not root and os.geteuid() == 0 else None)
         self._boottime = boottime
         self.out, self.err, self.inp = out or sys.stdout, err or sys.stderr, inp or sys.stdin
         self.is_root = (os.geteuid() == 0) if is_root is None else is_root
@@ -268,11 +273,10 @@ def target_key(path, dep):
     """(path of the key file, text) that the policy of the new system demands for the PuzzleOS image, or (None, None)."""
     try:
         pol = json.loads(read(os.path.join(dep["dir"], "etc/containers/policy.json")) or "")
-        rule = pol["transports"]["docker"][OFFICIAL_KEY_RULE][0]
-        if rule.get("type") != "sigstoreSigned":
-            return None, None
-        kp = rule["keyPath"]
-    except (ValueError, KeyError, IndexError, TypeError):
+        from . import hell
+        rule = next(x for x in hell.rules(pol, OFFICIAL_KEY_RULE) if x.get("type") == "sigstoreSigned")
+        kp = rule.get("keyPath") or rule["keyPaths"][0]
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, StopIteration):
         return None, None
     f = os.path.join(dep["dir"], kp.lstrip("/"))
     return f, read(f)
@@ -396,6 +400,43 @@ def relabel(env, pol, root, sub, prefix=""):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def own_esp(env, path, device):
+    """(disk, partition number, PARTUUID, is there another EFI partition) for the empty EFI partition `device`."""
+    base = path + "/boot/efi"
+    top = next((x for x in (os.listdir(base) if os.path.isdir(base) else []) if x.lower() == "efi"), None)
+    # also files in EFI/fedora and EFI/BOOT: another Fedora starts from exactly the files that would be written
+    foreign = sorted(x for x in (os.listdir(os.path.join(base, top)) if top else [])
+                     if x.lower() not in ("boot", "fedora") or any(f for _, _, f in os.walk(os.path.join(base, top, x))))
+    if foreign:
+        raise Diag("I0125", loc=base, notes=["found: EFI/" + " EFI/".join(foreign)])
+    rc, out = env.run(["lsblk", "-J", "-o", "NAME,PATH,TYPE,FSTYPE,LABEL,PARTTYPE"])
+    try:
+        found = json.loads(out)["blockdevices"] if rc == 0 else []
+    except (ValueError, KeyError):
+        found = []
+    disk, others = None, False
+    for d in found:
+        nodes = [d] + [n for c in d.get("children") or [] for n in disks._walk(c)]
+        if any(n.get("path") == device for n in nodes[1:]):
+            disk = d.get("path")
+        if not any(n.get("fstype") in ("iso9660", "squashfs") or n.get("label") == disks.ISO_LABEL for n in nodes):
+            others |= any((n.get("parttype") or "").lower() == ESP_TYPE and n.get("path") != device for n in nodes)
+    number = (read(env.p("/sys/class/block/%s/partition" % os.path.basename(device))) or "").strip()
+    rc, partuuid = env.run(["blkid", "-s", "PARTUUID", "-o", "value", device])
+    if not disk or not number.isdigit() or rc != 0 or not partuuid.strip():
+        raise Diag("I0125", loc=base, notes=["disk, partition number or PARTUUID of %s unknown" % device])
+    return disk, int(number), partuuid.strip(), others
+
+
+def keep_own_esp(dep, partuuid):
+    """`bootupctl update` takes the disk's first EFI partition unless ours is mounted at /boot/efi."""
+    fstab = os.path.join(dep, "etc/fstab")
+    write_atomic(fstab, (read(fstab) or "") + "PARTUUID=%s /boot/efi vfat umask=0077,shortname=winnt 0 0\n" % partuuid)
+    p = os.path.join(dep, ESP_DROPIN)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    write_atomic(p, "[Unit]\nRequiresMountsFor=/boot/efi\nConditionPathIsMountPoint=/boot/efi\n")
+
+
 def pzdd(env, argv):
     need_root(env)
     if len(argv) != 1 or not argv[0].startswith("/"):
@@ -427,22 +468,33 @@ def pzdd(env, argv):
     recipe = read(env.p("/etc/puzzle/recipe"))
     if recipe is None or recipe_digest(recipe) != built.get("recipe_sha256"):
         raise Diag("I0113", loc="/etc/puzzle/recipe", notes=["digest of the recipe differs from the one pzmk recorded"])
+    if not os.path.isdir(env.p("/sys/firmware/efi")):
+        raise Diag("I0126", loc="/sys/firmware/efi", notes=["no such directory"])
+    disk, number, partuuid, others = own_esp(env, path, e["device"])
     os.makedirs(env.p(TMP), exist_ok=True)
-    cmd = ["podman", "run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
-           "-v", "/dev:/dev", "-v", STORAGE + ":" + STORAGE, "-v", path + ":/target", IMAGE_TAG,
-           "bootc", "install", "to-filesystem", "--target-transport", "containers-storage",
-           "--target-imgref", IMAGE_TAG, "--enforce-container-sigpolicy", "--skip-finalize",
-           "--root-mount-spec", "UUID=" + t.uuid, "/target"]
+    inside = ["podman", "run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
+              "-v", "/dev:/dev", "-v", STORAGE + ":" + STORAGE, "-v", path + ":/target", IMAGE_TAG]
+    # gpt_auto=0: systemd would use every swap and /home on this disk by partition type, also another Linux's
+    # --bootloader none: bootc would delete every firmware entry "Fedora" and take the disk's first EFI partition
+    cmd = inside + ["bootc", "install", "to-filesystem", "--target-transport", "containers-storage",
+                    "--target-imgref", IMAGE_TAG, "--enforce-container-sigpolicy", "--skip-finalize",
+                    "--root-mount-spec", "UUID=" + t.uuid, "--bootloader", "none",
+                    "--karg", "systemd.gpt_auto=0", "/target"]
     env.say("pzdd: bootc install to-filesystem %s" % path)
     rc, out = env.run(["mount", "--bind", TMP, "/var/tmp"])
     if rc != 0:
         raise Diag("I0130", loc="/var/tmp", notes=["mount --bind %s /var/tmp exited with status %d" % (TMP, rc)])
     try:
+        what = "bootc install"
         rc, out = env.run(cmd, stream=True)
+        if rc == 0:
+            # without --device bootupd writes only to the EFI partition mounted at /target/boot/efi
+            what = "bootupctl backend install"
+            rc, out = env.run(inside + ["bootupctl", "backend", "install", "--write-uuid", "/target"], stream=True)
     finally:
         env.run(["umount", "/var/tmp"])
     if rc != 0:
-        raise Diag("I0130", loc=path, notes=["podman run ... bootc install exited with status %d" % rc] + out.strip().splitlines()[-4:])
+        raise Diag("I0130", loc=path, notes=["podman run ... %s exited with status %d" % (what, rc)] + out.strip().splitlines()[-4:])
     dep = need_deploy(path)
     rec_dst = os.path.join(dep["dir"], "etc/puzzle/recipe")
     write_atomic(rec_dst, recipe or "")
@@ -466,6 +518,9 @@ def pzdd(env, argv):
         ct = os.path.join(dep["dir"], "etc/crypttab")
         write_atomic(ct, (read(ct) or "") + "luks-%s UUID=%s none discard\n" % (t.luks["uuid"], t.luks["uuid"]))
     env.say("pzdd: /etc/fstab: %s" % line.strip())
+    if others:
+        keep_own_esp(dep["dir"], partuuid)
+        env.say("pzdd: other EFI partition found: /etc/fstab keeps %s at /boot/efi" % e["device"])
     n_off, n_mask = services_off(env, dep)
     env.say("pzdd: services off: %d disabled, %d masked" % (n_off, n_mask))
     pol = os.path.join(dep["dir"], POLICY)
@@ -474,6 +529,14 @@ def pzdd(env, argv):
     ok = relabel(env, pol, STORAGE, "", "/var/lib/containers") and ok
     env.say("pzdd: labels %s" % ("set" if ok else "NOT set (setfiles failed)"))
     env.run(["sync"])
+    add = engine.start_entry(disk, number)
+    rc, out = env.run(add)
+    if rc != 0:
+        env.say("pzdd: the firmware did not take the start entry PuzzleOS: %s" % (out.strip().splitlines() or ["?"])[-1])
+        env.say("pzdd: the system is written all the same. To try again (pzck reports I0226 until then):")
+        env.say("pzdd:   %s --loader '%s' --label PuzzleOS" % (" ".join(add[:6]), engine.LOADER))
+    else:
+        env.say("pzdd: firmware start entry PuzzleOS added")
     env.say("pzdd: done")
     return 0
 
@@ -656,6 +719,10 @@ def state_hash(env, path, dep):
         for n in sorted(fs + [d for d in dirs if os.path.islink(os.path.join(root, d))]):
             p = os.path.join(root, n)
             h.update((os.path.relpath(p, dep["dir"]) + "->" + (os.readlink(p) if os.path.islink(p) else "")).encode() + b"\0")
+    from . import hell
+    if hell.manual(env, dep):
+        for p in hell.state_files(env, dep):
+            h.update(p.encode() + b"\0" + (read(p) or "").encode() + b"\0")
     k = load_json(env.p(RUN_DIR + "/key.json")) or {}
     h.update(json.dumps(k, sort_keys=True).encode())
     return h.hexdigest()
@@ -683,6 +750,10 @@ def run_checks(env, path):
     if d:
         diags.append(d)
     diags += check_accounts(dep)
+    from . import hell
+    if hell.manual(env, dep):
+        diags += check_fstab(env, dep, None) + hell.checks(env, t, path, dep)
+        return diags, state_hash(env, path, dep)
     recipe = read(os.path.join(dep["dir"], "etc/puzzle/recipe"))
     diags += check_fstab(env, dep, recipe)
     built = (load_json(os.path.join(dep["var"], "lib/puzzle/state.json")) or {}).get("built") or {}
@@ -733,7 +804,13 @@ def pzseal(env, argv):
     write_atomic(os.path.join(dep["dir"], "etc/puzzle/sealed"), "sealed %s\nstate-sha256 %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S%z"), ck["hash"]))
     env.run(["sync"])
     problems = []
-    for argv2 in (["umount", "-R", path], ["umount", STORAGE]):
+    release = [["umount", "-R", path], ["umount", STORAGE]]
+    from . import hell
+    if hell.manual_mode(env):
+        tmp = mount_of(env, "/var/tmp")           # the bind mount for the unpacking, made by hand
+        release = [["umount", "-R", path]] + ([["umount", "/var/tmp"]] if tmp and tmp.get("uuid") == t.uuid else []) + \
+            [["umount", "-R", STORAGE]]
+    for argv2 in release:
         rc, out = env.run(argv2)
         if rc != 0:
             problems.append("%s: %s" % (" ".join(argv2), out.strip().splitlines()[-1] if out.strip() else "exit %d" % rc))
@@ -813,6 +890,8 @@ COMMANDS = {"pzdd": pzdd, "pzroot": pzroot, "pzkey": pzkey, "pzarg": pzarg, "pzc
 def main(name, argv, env=None):
     env = env or Env.from_env()
     try:
+        if name in REFUSED and os.path.exists(env.p(MODE_FILE)):
+            raise Diag(REFUSED[name], notes=["puzzle install manual"])
         return COMMANDS[name](env, list(argv))
     except Diag as d:
         env.err.write(render(name, d))

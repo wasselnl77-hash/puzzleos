@@ -34,10 +34,10 @@ Discover's update notifier is off. Updates run from timers (see [Updates and goi
 Open a terminal (the kitty icon in the panel) and type `flpkg install` and the name, for example
 `flpkg install vlc`. When it worked, the last line says `installed` and how to start the program.
 
-> **Careful:** If Flathub has no app whose name is exactly yours, `flpkg` takes what Flathub's search returns. If that
-> is a single app and no container exists, it installs it **without asking**, even if it is something else. For example,
-> `flpkg install htop` can install an unrelated app instead of `htop`. For a program you type in a terminal, say the
-> source (`flpkg install --from=dnf htop`), or look first with `flpkg search htop`. To undo, `flpkg remove htop`.
+> **Careful:** In version 0.4 and older, `flpkg` installs a similar app **without asking** if Flathub has none with
+> your name: `flpkg install htop` gives you a game whose name contains the letters "htop". Newer versions show what they
+> found and ask first. For a program you type in a terminal, say the source (`flpkg install --from=dnf htop`), or look
+> first with `flpkg search htop`. To undo, `flpkg remove htop`.
 
 `flpkg install NAME` works through these sources in a fixed order:
 

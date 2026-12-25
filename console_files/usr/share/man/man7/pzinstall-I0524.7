@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0524" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0524 \- the login screen starts a program that is not there
+.SH MEANING
+.PP
+greetd is enabled and a program it is told to start is not in the new system or has no execute bit.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+The login screen would fail or loop.
+.SH STATE
+.PP
+The program reads: /etc/greetd of the new system.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 6 (The Containerfile).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0524.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

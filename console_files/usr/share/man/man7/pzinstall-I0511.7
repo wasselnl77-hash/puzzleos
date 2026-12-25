@@ -1,0 +1,26 @@
+.TH "PZINSTALL-I0511" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0511 \- an image was pulled without a signature rule
+.SH MEANING
+.PP
+An image in the store of the console, or one named after FROM, is judged by a rule that demands no signature.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+What you installed is what you pulled. A policy that accepts anything proves nothing about it.
+.SH STATE
+.PP
+The program reads: policy.json of the console, podman images and FROM of the Containerfile.
+.PP
+The policy.json that podman reads on the console, the output of \fBpodman images\fR, and FROM and \fB\-\-from=\fR of the Containerfile.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 5 (Trust).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0511.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

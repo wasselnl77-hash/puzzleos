@@ -90,7 +90,7 @@ Every command except `log` needs root. Run them as `sudo pry ...` from your own 
 - **`pry --read`** prints the notice (the list above) with the attestation value embedded in item 4.
 - **`pry arm`** starts the 60 second cooldown. It is valid for this boot and this user.
 - **`pry loose`** and **`pry hotfix`** run the gates, then open `/usr`. On success the last line is
-  `return while you can.`
+  `return while you can.` On one maker's computers it is something else.
 - **`pry reset`** drops the changes. See [Reset](#reset).
 - **`pry diff`** lists every file under `/usr` that differs from the image. See [diff](#diff).
 - **`pry log`** prints the log. It needs no privileges.

@@ -1,0 +1,7 @@
+[Unit]
+Description=Unstick: note that this start worked
+ConditionPathExists=/run/ostree-booted
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/unstick/unstick-helper ok

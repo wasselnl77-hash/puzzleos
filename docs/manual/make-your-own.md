@@ -9,7 +9,8 @@ for this: the image is built from a few plain files that you can change.
 > please report it (see [Contributing](contributing.md)).
 
 Building your own system "piece by piece" with a recipe is possible without editing the repository: see
-[Pieces](pieces.md) on a running system and [Install by hand](install-by-hand.md) from the stick. Making your own
+[Pieces](pieces.md) on a running system, [Install by hand](install-by-hand.md) from the stick, or a `Containerfile` of
+your own with [Install manual](install-manual.md). Making your own
 *version* of PuzzleOS, with your own image and key, still means editing the repository.
 
 ## What you need

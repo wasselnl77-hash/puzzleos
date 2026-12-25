@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0606" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0606 \- modules of the kernel are not signed and Secure Boot is on
+.SH MEANING
+.PP
+Secure Boot is on and module files of a kernel of your own end without a signature. Only a sample of the files is read.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+A locked down kernel loads no unsigned module.
+.SH STATE
+.PP
+The program reads: the end of a sample of module files.
+.SH RESOLUTION
+.PP
+Read the handbook page \fBkernel\-by\-hand.md\fR, section 6 (Build and sign).
+.SH VERIFICATION
+.PP
+\fBmodinfo \-F signer\fR names a signer and \fBpzck\fR prints no I0606.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

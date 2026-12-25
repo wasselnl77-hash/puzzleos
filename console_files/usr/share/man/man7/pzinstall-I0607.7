@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0607" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0607 \- a private signing key is inside the image
+.SH MEANING
+.PP
+A file of the new system holds a private key: either a file in the folder of the Containerfile, or the key that signed the kernel.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+Whoever can read the image can sign a kernel that your computer then starts. A key that was in an image stays in its layers and on every copy of it.
+.SH STATE
+.PP
+The program reads: key files of the new system and the signature of its kernel.
+.SH RESOLUTION
+.PP
+Read the handbook page \fBkernel\-by\-hand.md\fR, section 5 (Your signing key). A key that was in an image is no longer secret.
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0607.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).

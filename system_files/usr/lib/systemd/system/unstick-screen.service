@@ -1,0 +1,17 @@
+[Unit]
+Description=Unstick on the first console
+Wants=systemd-user-sessions.service
+After=basic.target systemd-user-sessions.service getty@tty1.service
+Conflicts=getty@tty1.service autovt@tty1.service
+
+[Service]
+Type=idle
+ExecStart=/usr/lib/puzzle/menu-login
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Environment=TERM=linux

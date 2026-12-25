@@ -20,6 +20,7 @@ TARGETS = [
 ]
 ICONS = "usr/share/icons/hicolor/scalable/apps"
 WATERMARK = "themes/spinner/watermark.png"
+SPLASH_DIR = rb"(?m)^d.* usr/share/plymouth/themes/spinner$"
 
 
 def load_shape(svg):
@@ -121,6 +122,11 @@ def replace(root, shape, svg):
             else:
                 continue
             done.append(os.path.relpath(p, root))
+    mark = os.path.join("usr/share/plymouth", WATERMARK)
+    p = os.path.join(root, mark)
+    if os.path.isfile(os.path.join(os.path.dirname(p), "spinner.plymouth")) and not os.path.lexists(p):
+        write(p, render(shape, 96, 96))
+        done.append(mark)
     icons = os.path.join(root, ICONS)
     os.makedirs(icons, exist_ok=True)
     # GNOME's About page looks for these names first; the menu logo itself is white and vanishes on a light page.
@@ -161,7 +167,10 @@ def initramfs(path="/usr/share/plymouth/" + WATERMARK, images="/usr/lib/modules/
     for image in glob.glob(images):
         with open(image, "rb") as f:
             old = f.read()
-        if WATERMARK.encode() not in subprocess.run(["/usr/bin/lsinitrd", image], capture_output=True, check=True).stdout:
+        if old.endswith(extra):
+            continue
+        # the kernel creates no parent folders, so only an initramfs that already has this one can take the file
+        if not re.search(SPLASH_DIR, subprocess.run(["/usr/bin/lsinitrd", image], capture_output=True, check=True).stdout):
             continue
         with open(image, "ab") as f:
             f.write(b"\0" * (-len(old) % 512) + extra)

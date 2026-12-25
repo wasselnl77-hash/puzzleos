@@ -38,6 +38,7 @@ PuzzleOS
 
   puzzle install base     the ready-made desktop: a few questions, done in 15 to 40 minutes
   puzzle install          build your own system by hand, piece by piece
+  puzzle install manual   the same with nothing done for you: a Containerfile, podman, bootc
   puzzle wifi             connect to Wi-Fi (the installer asks too)
   puzzle help             all commands
 
@@ -56,7 +57,10 @@ Notes on that screen:
 
 - `puzzle install` without `base` prints the steps of the manual installation and does nothing else. They are on the
   page [Install by hand](install-by-hand.md).
-- `puzzle help` prints a short list of the commands. This handbook is not on the stick.
+- `puzzle install manual` is the installation where nothing is done for you: [Install manual](install-manual.md).
+  `puzzle install` leaves that mode again.
+- `puzzle help` prints a short list of the commands. Of this handbook, only the two pages of
+  `puzzle install manual` are on the stick.
 - Ctrl+Alt+F2 to F6 open more consoles: log in as `root`, there is no password on the stick.
 - Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it
   prints `Refusing to install: this console image has no signature rule ...` and changes nothing.
@@ -137,6 +141,8 @@ To go on you must **type the name of the disk**, for example `nvme0n1` or `sda`,
 A different text gives `Not erased: That was not the name. Nothing was changed.` Esc returns to the list.
 
 Nothing is written to the disk during these screens. The first change happens when you start the install at the end.
+If the chosen disk is no longer as it was at that moment (a disk plugged in or out changes the names), nothing is
+written.
 
 ## 7. Encrypt the disk? (step 6)
 
@@ -197,8 +203,10 @@ The screen shows a stage name, a bar with a percentage, and a line of detail. Do
 | **Mounting the new system** | mounts everything under `/mnt` |
 | **Downloading PuzzleOS** | the image goes to the new disk, not into memory. The line shows `x of y GB` and an estimate of the minutes left. If nothing moves for two minutes, or the connection breaks, the installer starts the download again by itself, up to ten times, and keeps the parts it already has. |
 | **Installing PuzzleOS** | `bootc install to-filesystem`, with the signature check for the official image |
+| **Installing the boot loader** | the start files, on the EFI partition of the chosen disk only |
 | **Setting up your account** | user, name, language, keyboard, time zone, `/var/home` |
 | **Finishing** | unmounts and closes everything |
+| **Adding the start entry** | a firmware start entry named PuzzleOS; no other entry is removed, also not one left from an earlier installation |
 
 The download stage is about 40 percent of the bar and the install stage another 40 percent. The time estimate for the
 download is a guess from the bytes received, so it never shows 100 percent before the stage is done.
@@ -213,6 +221,7 @@ When it finishes you see `PuzzleOS is installed`. Remove the USB stick, then pre
 | | What it means | What to do |
 |---|---|---|
 | **`Nothing was installed`** | the first check failed (no network, server unreachable, image not signed) | nothing was changed. Fix the connection, run `puzzle install base` again. |
+| **`Installed, without a start entry`** | the firmware did not take the new entry | PuzzleOS is on the disk. Remove the stick and type `reboot`. If it does not start, choose the disk in the firmware's boot menu, or "boot from file" (`EFI/fedora/shimx64.efi`). |
 | **`The installation stopped` with an error and a few lines of output** | a later step failed | the installer unmounts and closes the disk by itself, so it is offered again. Run `puzzle install base` again. |
 | **The screen is black after the boot menu** | graphics problem | restart and choose the safe graphics entry |
 | **No disk in the list** | all disks are too small or in use | see [Troubleshooting](troubleshooting.md#the-installer-shows-no-disk) |

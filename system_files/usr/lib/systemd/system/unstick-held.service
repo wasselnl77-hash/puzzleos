@@ -1,0 +1,12 @@
+[Unit]
+Description=Unstick: do not install a version again that did not start twice
+ConditionPathExists=/run/ostree/staged-deployment
+StartLimitIntervalSec=1h
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/unstick/unstick-helper held
+# the updater may still hold its lock
+Restart=on-failure
+RestartSec=30

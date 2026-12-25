@@ -5,6 +5,7 @@ import re
 import sys
 
 from . import cmds
+from . import live as L
 from .errors import PzError
 from .host import Host
 
@@ -19,11 +20,20 @@ def harden():
         os.umask(0o022)
 
 
+# in `puzzle install manual` nothing is made for you (pzls, pzcat, pzdump only look and keep working)
+REFUSED = {"pzinit": ("I0100", "there is no menu"), "pzadd": ("I0101", "there is no recipe to edit"),
+           "pzrm": ("I0101", "there is no recipe to edit"), "pzmk": ("I0102", "nothing builds for you")}
+
+
 def main(name, argv=None, host=None):
     harden()
     argv = list(sys.argv[1:] if argv is None else argv)
     host = host or Host.from_env()
     want_json = "--json" in argv
+    if name in REFUSED and L.is_live(host) and os.path.exists(host.path(L.MODE_FILE)):
+        code, title = REFUSED[name]
+        sys.stderr.write("%s: error[%s]: %s\nerror: aborting (%s is fatal)\n" % (name, code, title, code))
+        return 1
     try:
         return cmds.COMMANDS[name](host, argv)
     except PzError as e:

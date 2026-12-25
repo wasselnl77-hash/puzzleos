@@ -8,12 +8,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.environ.get("TEST_LIB") or os.path.join(HERE, "..", "..", "console_files", "usr", "lib", "puzzle")
 sys.path.insert(0, LIB)
 sys.dont_write_bytecode = True
-from puzzlelib import cli, data, disks, engine, validate, wifi  # noqa: E402
+from puzzlelib import cli, data, disks, engine, tui, validate, wifi  # noqa: E402
 
 PW = "Sup3r-Geheim-Pass"
 LPW = "Disk-Passphrase-77"
@@ -48,6 +49,7 @@ class PlanTest(unittest.TestCase):
         pm = ["podman"]
         T, P = "/mnt/puzzle-target", "/mnt/puzzle-top"
         exp = [
+            ["test", "-d", "/sys/firmware/efi"],
             ["/usr/lib/puzzle/check-image.sh", "ghcr.io/wasselnl77-hash/puzzleos:latest", "signed"],
             ["wipefs", "--all", "--force", "/dev/vda"],
             ["sgdisk", "--zap-all", "--clear", "--new=1:0:+600M", "--typecode=1:ef00", "--change-name=1:EFI",
@@ -55,6 +57,7 @@ class PlanTest(unittest.TestCase):
              "--change-name=3:root", "/dev/vda"],
             ["partprobe", "/dev/vda"],
             ["udevadm", "settle", "--timeout=30"],
+            ["wipefs", "--all", "--force", "/dev/vda1", "/dev/vda2", "/dev/vda3"],
             ["mkfs.fat", "-F", "32", "-n", "EFI", "/dev/vda1"],
             ["mkfs.ext4", "-F", "-q", "-L", "boot", "/dev/vda2"],
             ["mkfs.btrfs", "--force", "--label", "puzzleos", "/dev/vda3"],
@@ -72,11 +75,19 @@ class PlanTest(unittest.TestCase):
             ["mkdir", "-p", P + "/_installtmp/containers", P + "/_installtmp/tmp", "/var/lib/containers"],
             ["mount", "--bind", P + "/_installtmp/containers", "/var/lib/containers"],
             pm + ["pull", "docker://ghcr.io/wasselnl77-hash/puzzleos:latest"],
+            ["mount", "--bind", P + "/_installtmp/tmp", "/var/tmp"],
             pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
                   "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
                   "ghcr.io/wasselnl77-hash/puzzleos:latest", "bootc", "install", "to-filesystem", "--target-imgref",
                   "ghcr.io/wasselnl77-hash/puzzleos:latest", "--enforce-container-sigpolicy", "--skip-finalize", "--root-mount-spec",
-                  "UUID=FSUUID-1", "--karg", "rootflags=subvol=root,compress=zstd:1", "--karg", "vconsole.keymap=de", "--karg", "vconsole.xkb_layout=de", "/target"],
+                  "UUID=FSUUID-1", "--karg", "rootflags=subvol=root,compress=zstd:1", "--karg", "vconsole.keymap=de", "--karg", "vconsole.xkb_layout=de",
+                  "--bootloader", "none", "/target"],
+            ["umount", "/var/tmp"],
+            pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
+                  "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
+                  "ghcr.io/wasselnl77-hash/puzzleos:latest", "bootupctl", "backend", "install", "--write-uuid", "/target"],
+            ["test", "-f", T + "/boot/efi/EFI/fedora/shimx64.efi", "-a", "-f", T + "/boot/efi/EFI/fedora/grub.cfg",
+             "-a", "-f", T + "/boot/grub2/grub.cfg"],
             ["mkdir", "-p", T + "/ostree/deploy/default/var/home"],
             ["mount", "-o", "subvol=home,compress=zstd:1", "/dev/vda3", T + "/ostree/deploy/default/var/home"],
             ["openssl", "passwd", "-6", "-stdin"],
@@ -90,6 +101,8 @@ class PlanTest(unittest.TestCase):
             ["btrfs", "subvolume", "delete", "--commit-after", P + "/_installtmp"],
             ["umount", "--recursive", T],
             ["umount", P],
+            ["efibootmgr", "--create", "--disk", "/dev/vda", "--part", "1", "--loader", "\\EFI\\fedora\\shimx64.efi",
+             "--label", "PuzzleOS"],
         ]
         self.assertEqual(argvs, exp)
 
@@ -107,7 +120,7 @@ class PlanTest(unittest.TestCase):
         self.assertIn("/dev/mapper/puzzleroot", [c.argv[-1] for c in calls if c.argv[:1] == ["mkfs.btrfs"]])
         boot = [c for c in calls if "to-filesystem" in c.argv][0]
         self.assertIn("rd.luks.uuid=LUKSUUID-2", boot.argv)
-        self.assertEqual(calls[-1].argv, ["cryptsetup", "close", "puzzleroot"])
+        self.assertEqual(calls[-2].argv, ["cryptsetup", "close", "puzzleroot"])
 
     def test_signature_enforced_for_official_image(self):
         boot = [c for c in run(cfg()) if "to-filesystem" in c.argv][0]
@@ -133,6 +146,12 @@ class PlanTest(unittest.TestCase):
         # the scratch place is created on the btrfs and removed afterwards
         argvs = [s.argv for s in run(cfg())]
         self.assertIn(["btrfs", "subvolume", "create", "/mnt/puzzle-top/_installtmp"], argvs)
+
+    def test_layers_are_unpacked_on_the_new_disk_while_bootc_installs(self):
+        argvs = [s.argv for s in run(cfg())]
+        i = next(n for n, a in enumerate(argvs) if "to-filesystem" in a)
+        self.assertEqual(argvs[i - 1], ["mount", "--bind", "/mnt/puzzle-top/_installtmp/tmp", "/var/tmp"])
+        self.assertEqual(argvs[i + 1], ["umount", "/var/tmp"])
 
     def test_home_is_its_own_subvolume(self):
         calls = run(cfg())
@@ -282,18 +301,30 @@ class FailureTest(unittest.TestCase):
             f = Offline()
             with self.assertRaises(engine.StepFailed):
                 engine.run_plan(engine.build_plan(c), f)
-            self.assertEqual(len(f.calls), 1)
+            self.assertEqual(len(f.calls), 2)
 
     def test_signature_is_asked_for_only_for_the_official_image(self):
-        self.assertEqual(run(cfg())[0].argv[-1], "signed")
-        self.assertEqual(run(cfg(image="ghcr.io/x/y:testing", custom_image=True))[0].argv[-1], "any")
+        self.assertEqual(run(cfg())[1].argv[-1], "signed")
+        self.assertEqual(run(cfg(image="ghcr.io/x/y:testing", custom_image=True))[1].argv[-1], "any")
 
     def test_cleanup_lets_go_of_the_disk(self):
         f = Fake()
         engine.cleanup(cfg(luks=True, luks_passphrase=LPW), f)
         self.assertEqual([c.argv for c in f.calls], [
-            ["umount", engine.LIBCONT], ["umount", "--recursive", engine.TARGET], ["umount", "--recursive", engine.TOP],
+            ["umount", "/var/tmp"], ["umount", engine.LIBCONT], ["umount", "--recursive", engine.TARGET], ["umount", "--recursive", engine.TOP],
             ["cryptsetup", "close", engine.MAPPER]])
+
+    def test_old_headers_on_the_new_partitions_are_wiped_before_formatting(self):
+        argvs = [s.argv for s in run(cfg(disk="/dev/nvme0n1"))]
+        wipe = argvs.index(["wipefs", "--all", "--force", "/dev/nvme0n1p1", "/dev/nvme0n1p2", "/dev/nvme0n1p3"])
+        self.assertLess(next(n for n, a in enumerate(argvs) if a[0] == "sgdisk"), wipe)
+        self.assertLess(wipe, min(n for n, a in enumerate(argvs) if a[0].startswith("mkfs")))
+
+    def test_the_disk_is_compared_only_before_the_first_write(self):
+        seen = []
+        f = Fake()
+        engine.run_plan(engine.build_plan(cfg()), f, unchanged=lambda: not seen.append(len(f.calls)))
+        self.assertEqual(seen, [2])   # after the UEFI and image checks, before anything is wiped
 
     def test_fatal_step_stops_the_plan(self):
         class FailOnPull(Fake):
@@ -312,7 +343,7 @@ class FailureTest(unittest.TestCase):
                 return (1, "") if step.argv[0] == "partprobe" else (0, "u")
         f = FailPartprobe()
         engine.run_plan(engine.build_plan(cfg()), f)
-        self.assertEqual(f.calls[-1].argv[0], "umount")
+        self.assertEqual(f.calls[-1].argv[0], "efibootmgr")
 
 
 def disk(name, size_gb=100, **kw):
@@ -320,6 +351,67 @@ def disk(name, size_gb=100, **kw):
          "mountpoints": [None], "children": []}
     d.update(kw)
     return d
+
+
+class ScreenUI:
+    def __init__(self):
+        self.seen = []
+
+    def message(self, title, text, footer="", back=False, warn=False):
+        self.seen.append((title, text))
+
+    def progress(self, shared, worker):
+        worker.join()
+
+
+class InstallScreenTest(unittest.TestCase):
+    def install(self, now=None, fail=None):
+        chosen = disk("vda", 100, serial="A")
+        ran, ui = [], ScreenUI()
+
+        class R:
+            def run(self, step, on_line=None):
+                ran.append(step.argv)
+                return (1, "no room") if fail and step.argv[:len(fail)] == fail else (0, "x")
+        w = tui.Wizard(ui, (engine.OFFICIAL_IMAGE, False), R, lambda: {"blockdevices": [now or chosen]})
+        w.a.update(disk=disks.installable_disks({"blockdevices": [chosen]})[0], user="anna", pw=PW, host="box")
+        try:
+            w.s_install()
+            code = None
+        except SystemExit as e:
+            code = e.code
+        return ran, ui.seen[0], code
+
+    def test_the_same_disk_is_installed(self):
+        ran, seen, _ = self.install()
+        self.assertEqual(seen[0], "PuzzleOS is installed")
+        self.assertEqual(ran[-1][0], "efibootmgr")
+
+    def test_nothing_is_written_to_a_disk_that_changed(self):
+        for now in (disk("vda", 200, serial="A"), disk("vda", 100, serial="B"), disk("vdb", 100, serial="A"),
+                    disk("vda", 100, serial="A", children=[{"name": "vda1", "type": "part", "fstype": "ntfs"}])):
+            ran, seen, code = self.install(now=now)
+            self.assertEqual((seen[0], code), ("Nothing was installed", 1))
+            self.assertIn("not as it was", seen[1])
+            self.assertEqual([a[0] for a in ran if a[0] not in ("umount", "cryptsetup")],
+                             ["test", "/usr/lib/puzzle/check-image.sh"])
+
+    def test_a_computer_without_uefi_is_left_alone(self):
+        ran, seen, code = self.install(fail=["test", "-d"])
+        self.assertEqual((seen[0], code), ("Nothing was installed", 1))
+        self.assertIn("UEFI", seen[1])
+        self.assertNotIn("wipefs", [a[0] for a in ran])
+
+    def test_a_refused_start_entry_is_told_as_what_it_is(self):
+        ran, seen, code = self.install(fail=["efibootmgr"])
+        self.assertEqual((seen[0], code), ("Installed, without a start entry", 0))
+        self.assertIn("no room", seen[1])
+        self.assertIn("Type: reboot\nTake the USB stick out", seen[1])  # pulled first, reboot cannot be read
+
+    def test_a_missing_boot_file_is_a_broken_install(self):
+        ran, seen, code = self.install(fail=["test", "-f"])
+        self.assertEqual((seen[0], code), ("The installation stopped", 1))
+        self.assertNotIn("efibootmgr", [a[0] for a in ran])
 
 
 class DiskTest(unittest.TestCase):
@@ -355,6 +447,14 @@ class DiskTest(unittest.TestCase):
         self.assertIn("ntfs", c[0])
         self.assertIn("Windows", c[0])
         self.assertEqual(disks.describe(disk("vda"))["content"], ["empty (no partitions)"])
+
+    def test_a_file_system_on_the_whole_disk_is_not_called_empty(self):
+        self.assertEqual(disks.contents(disk("sdb", fstype="ext4", label="photos")), ["the whole disk holds ext4  'photos'"])
+        self.assertEqual(disks.contents(disk("sdb", fstype="crypto_LUKS")), ["the whole disk holds crypto_LUKS"])
+
+    def test_the_identity_of_a_disk_is_asked_for(self):
+        for col in ("SERIAL", "WWN", "PTUUID", "FSTYPE"):
+            self.assertIn(col, disks.LSBLK_COLS.split(","))
 
     def test_engine_refuses_partitions_and_odd_paths(self):
         for bad in ("/dev/sda1", "/dev/nvme0n1p2", "/run/media/x/disk", "/dev/sda; rm -rf /", "sda", "/dev/../dev/sda", "/dev/loop0"):
@@ -443,6 +543,22 @@ class PolicyTest(unittest.TestCase):
             p = os.path.join(d, "p.json")
             open(p, "wb").write(out)
             self.assertTrue(cli.policy_requires_signature(engine.OFFICIAL_IMAGE, p))
+
+    def test_the_restart_needs_no_program_from_the_pulled_stick(self):
+        with mock.patch.object(cli.ctypes, "CDLL") as libc, mock.patch.object(cli.os, "sync") as sync, \
+                mock.patch.object(cli.subprocess, "run") as run_, mock.patch.object(cli.subprocess, "Popen") as popen:
+            restart = cli.restarter()
+            libc.return_value.mlockall.assert_called_once_with(1)   # in memory before the stick goes
+            libc.return_value.reboot.assert_not_called()
+            libc.return_value.reboot.side_effect = SystemExit   # the real one does not come back
+            self.assertRaises(SystemExit, restart)
+            sync.assert_called_once_with()
+            libc.return_value.reboot.assert_called_once_with(0x01234567)
+            run_.assert_not_called()
+            popen.assert_not_called()
+            libc.return_value.reboot.side_effect = None
+            restart()
+            run_.assert_called_once_with(["systemctl", "reboot"])   # the kernel refused
 
     def test_post_install_script_syntax(self):
         subprocess.run(["sh", "-n", os.path.join(LIB, "post-install.sh")], check=True)

@@ -37,6 +37,8 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Has | State |
 |---|---|
 | [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window VM; the Dolphin menus untested |
+| [Unstick](unstick.md): put back one change since things last worked; back to the previous version after two failed starts of a new one | VM |
+| [The spare piece](spare-piece.md): a tiny text system beside PuzzleOS, in the boot menu, for when PuzzleOS does not start | Built and tested without booting; never started by a computer |
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
 | [Pieces](pieces.md): your own system from a recipe, with any Fedora package and Flathub app you name | VM; built once on a real laptop (cinnamon, office) |
@@ -44,6 +46,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | niri as a desktop; the extras gaming, dev, bluetooth and printing | Built, not tried |
 | [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot; used once on a real laptop |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
+| [Share a puzzle](share.md): a puzzle as one text file, names only; `puzzle get` shows it and asks. After 0.4 | VM |
 
 ## Installing
 
@@ -55,6 +58,8 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Continues by itself after a lost connection | VM |
 | Wi-Fi in the installer | Untested on real hardware |
 | Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
+| Install with nothing done for you, from your own Containerfile: [Install manual](install-manual.md) | VM, see the page |
+| Build, sign and use your own kernel, by hand: [A kernel of your own](kernel-by-hand.md) | **Not tested yet** |
 
 ## What it does not have
 
@@ -62,13 +67,11 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 
 | Does not have | Planned? |
 |---|---|
-| `puzzle install`: building your own system from the ISO. On an installed system it works: [pieces](pieces.md) | Yes, it is the main goal |
 | Password storage in tiny, sway, niri, cosmic and none. [You add it yourself](pieces.md#the-puzzle-menu) | No, on purpose |
 | An AI agent on the ISO that installs the system for you (you fetch a browser and the agent yourself) | Yes, after the pieces |
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora | Yes |
 | Nix packages in flpkg | Yes |
 | `pry fork`, the deepest level of pry | Yes |
-| Its own boot logo: you see the logo of your computer's maker or Fedora's | Yes |
 | Installing next to Windows or another Linux. The installer always uses a whole disk | Not decided |
 | Choosing partitions yourself in the installer | With `puzzle install` |
 | An offline installer. The system is downloaded during the installation | Not decided |

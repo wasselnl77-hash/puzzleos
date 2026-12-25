@@ -5,6 +5,7 @@ from . import consts as C
 from .errors import PzError
 
 MARKER = "/etc/puzzle/live"
+MODE_FILE = "/run/puzzle/mode"      # written by `puzzle install manual`
 DISK_FS = ("btrfs", "ext4", "xfs")
 
 

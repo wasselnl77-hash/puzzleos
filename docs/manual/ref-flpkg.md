@@ -52,12 +52,13 @@ For each NAME, in the order given:
 1. With `--from=apt|pacman|dnf`: the name is used as typed. If the box does not exist, it is created after a question.
    If the box exists, it is searched for an exact (case-insensitive) match first.
 2. Otherwise all sources are searched (only Flathub and boxes that already exist). Flathub results whose last name
-   part equals NAME win (`vlc` finds `org.videolan.VLC`); if none does, the first five are kept.
+   part, full ID or name equals NAME win (`vlc` finds `org.videolan.VLC`); if none does, the first five are kept.
+   If nothing found anywhere is called NAME, `flpkg` lists what only contains it and asks, with "no" as the default.
+   With `--yes` or without a terminal it installs nothing and fails. (Version 0.4 did not ask.)
 3. If nothing was found on Flathub and you gave no `--from` and you are in a terminal, `flpkg` offers to try the
    Ubuntu, Arch and Fedora boxes, one after the other, each with a question (default no).
 4. If more than one place has it, you choose (see [Prompts](#prompts)). Without a terminal, or with `--yes`, the
-   first one is taken. If only one has it, it is installed without a question, also when it is only one of the "first
-   five" of step 2 and its name is not NAME.
+   first one is taken. If only one has something called NAME, it is installed without a question.
 5. The package is installed. A Flathub app runs
    `flatpak install --user -y --noninteractive flathub ID`. If the Flathub remote is missing for your account, it is
    added first (`flpkg: adding the Flathub remote for your account (flatpak --user)`).

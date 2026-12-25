@@ -1,0 +1,24 @@
+.TH "PZINSTALL-I0504" "7" "2026-12-19" "PuzzleOS" "PuzzleOS installation"
+.SH NAME
+pzinstall\-I0504 \- an image of the Containerfile cannot be named
+.SH MEANING
+.PP
+FROM, COPY \-\-from or a RUN \-\-mount names an image with a variable that no ARG line gives a default.
+.SH STEP
+.PP
+\fBpzck\fR.
+.SH RATIONALE
+.PP
+pzup could not tell whether that image has a newer version, so the system would stay on an old one.
+.SH STATE
+.PP
+The program reads: FROM, COPY \-\-from and ARG of the kept Containerfile.
+.SH RESOLUTION
+.PP
+Read /usr/share/doc/puzzle/install\-manual.md, section 11 (The Containerfile in the new system).
+.SH VERIFICATION
+.PP
+\fBpzck\fR prints no I0504.
+.SH SEE ALSO
+.PP
+\fBpzinstall\fR(7), \fBpzinstall\-errors\fR(7).
