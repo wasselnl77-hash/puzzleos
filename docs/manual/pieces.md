@@ -79,6 +79,11 @@ sudo pzrm --package htop
 exist. Only names are accepted, never options, paths, URLs or `*`. In the puzzle screens the step "Anything else?"
 takes the same names, separated by spaces; a name that does not exist is shown and asked again, and `?gimp` searches.
 
+### Windows programs
+
+The piece `windows` (0.6, not released, not tried yet) adds Wine, winetricks and Bottles. See
+[Windows programs](windows-programs.md) for what it can and cannot do.
+
 ### Moving the panel to the left
 
 A puzzle starts with that desktop's own panel, where that desktop puts it. `tiny`, `sway` and `niri` use the PuzzleOS

@@ -488,7 +488,8 @@ def golden(name, text):
 for gname, rtext in (("tiny", "recipe 1\ndesktop tiny\nshell zsh\npiece gaming\npiece put\n"), ("dev", "recipe 1\ndesktop tiny\nshell fish\npiece dev\noption dev editor helix\npiece flpkg\n"),
                      ("plasma", "recipe 1\ndesktop plasma\nshell bash\npiece office\npiece flpkg\n"),
                      ("gnome", "recipe 1\ndesktop gnome\nshell bash\npackage htop\nflatpak org.gimp.GIMP\npiece bluetooth\npiece printing\n"),
-                     ("none", "recipe 1\ndesktop none\nshell fish\npiece dev\n")):
+                     ("none", "recipe 1\ndesktop none\nshell fish\npiece dev\n"),
+                     ("windows", "recipe 1\ndesktop tiny\nshell bash\npiece windows\n")):
     rc = R.parse(rtext)
     pl = resolve.resolve(rc, pcs)
     txt = gen.containerfile(pl, lock_for(pl), R.digest(rc))
@@ -531,6 +532,12 @@ for d in ("gnome", "cinnamon", "xfce", "cosmic", "sway", "niri", "none", "tiny",
     pl_ = resolve.resolve(R.parse("recipe 1\ndesktop %s\nshell bash\npiece bluetooth\npiece printing\npiece gaming\npiece office\npiece dev\n" % d), allp) if d != "none" else resolve.resolve(R.parse("recipe 1\ndesktop none\nshell bash\npiece bluetooth\npiece printing\npiece dev\n"), allp)
     check("shipped pieces: %s + bluetooth, printing, dev (and more) resolve" % d, bool(pl_.names) and "bluetooth.service" in pl_.services)
 check("shipped pieces: none cannot take gaming or office", all(raises(lambda x=x: resolve.resolve(R.parse("recipe 1\ndesktop none\nshell bash\npiece %s\n" % x), allp), PzError, "cannot be in") for x in ("gaming", "office")))
+check("shipped pieces: none cannot take windows", raises(lambda: resolve.resolve(R.parse("recipe 1\ndesktop none\nshell bash\npiece windows\n"), allp), PzError, "cannot be in"))
+wp = resolve.resolve(R.parse("recipe 1\ndesktop tiny\nshell bash\npiece windows\n"), allp)
+wc = gen.containerfile(wp, lock_for(wp), "0" * 64)
+check("windows: Bottles comes by preinstall, with the service that installs it", wp.flatpaks == ["com.usebottles.bottles"] and "puzzleos-flatpak-preinstall.service" in wp.services)
+check("windows: build.sh runs after the packages and the files", 0 < wc.index('"wine-core"') < wc.index("pieces/windows/files/") < wc.index("/pz-piece/build.sh"), wc)
+check("windows: nothing that runs .exe files without asking", not {"wine", "wine-desktop", "wine-systemd"} & set(wp.packages))
 check("shipped pieces: xfce and cinnamon take their own login, not lean's", "xlogin" in resolve.resolve(R.parse("recipe 1\ndesktop xfce\nshell bash\n"), allp).names and "lean" not in resolve.resolve(R.parse("recipe 1\ndesktop cinnamon\nshell bash\n"), allp).names)
 check("shipped pieces: gnome and cosmic need no helper piece", resolve.resolve(R.parse("recipe 1\ndesktop cosmic\nshell bash\n"), allp).names == ["cosmic", "bash"])
 check("shipped pieces: every file a greetd desktop ships is executable where it must be", all(os.access(os.path.join(SF, "usr/share/puzzle/pieces", d, "files/usr/bin/puzzle-" + d), os.X_OK) for d in ("tiny", "sway", "niri")))
@@ -1851,6 +1858,9 @@ check("tools: any other missing tool still stops it", copy_tools(both[1:], both)
 old_image = [p for p in C.TOOLS if "unstick" not in p and p != "/usr/bin/puzzle"]
 r_old = copy_tools(old_image, list(C.TOOLS))
 check("tools: an image from before Unstick builds, with none of its files", r_old[:2] == (0, old_image), r_old[2])
+old_image = [p for p in C.TOOLS if "winopen" not in p and not p.endswith(("/mimeapps.list", "/wine.conf"))]
+r_old = copy_tools(old_image, list(C.TOOLS))
+check("tools: an image from before the Windows question builds, with none of its files", len(C.TOOLS) - len(old_image) == 4 and r_old[:2] == (0, old_image), r_old[2])
 
 # files of the screens
 for c in ("pznew", "pzui"):

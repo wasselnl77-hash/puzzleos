@@ -25,8 +25,9 @@ No. It needs a 64-bit Intel or AMD computer that starts with UEFI. See
 [Before you install](before-you-install.md).
 
 **Will my Windows programs run?**
-Not directly: a `.exe` installer does not work. Look for a Linux version or a similar app in Discover. Some Windows
-games run through Steam (not tested here, see [Games](gaming.md)).
+Some might. Look for a Linux version or a similar app in Discover first. Bottles, or the `windows` piece in 0.6 (not
+released), can try to run a `.exe`; nobody here has tested a program yet: [Windows programs](windows-programs.md).
+Windows games run through Steam (not tested here, see [Games](gaming.md)).
 
 **Does it have a web browser?**
 Yes, Firefox. It is downloaded at the first start with a network. See [Your first hour](first-hour.md).

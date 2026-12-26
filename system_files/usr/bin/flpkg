@@ -441,8 +441,29 @@ live_warn() {
 	confirm "Install here anyway?" n || exit 1
 }
 
+# FreeLFS called its programs fl-something, so this name gets asked for. It is a Windows program.
+# "fl studio" without quotes arrives as two names.
+not_ours() {
+	local i n rest=()
+	for ((i = 0; i < ${#NAMES[@]}; i++)); do
+		n=${NAMES[i],,}
+		if [ "$n" = fl ] && [ "${NAMES[i + 1]:-}" != "" ] && [[ ${NAMES[i + 1],,} == studio ]]; then n=flstudio; i=$((i + 1)); fi
+		case ${n//[ _-]/} in
+			flstudio)
+				say "FL Studio is not one of ours. It only sounds like it: FreeLFS, our predecessor, named its programs fl-something."
+				say "It is a Windows program by Image-Line. The 'windows' piece or Bottles (flpkg install bottles) can try to run it."
+				rc=1
+				;;
+			*) rest+=("${NAMES[i]}") ;;
+		esac
+	done
+	NAMES=("${rest[@]}")
+	[ "${#NAMES[@]}" -gt 0 ] || exit "$rc"
+}
+
 # ---- run -----------------------------------------------------------------------------------
 rc=0
+[ "$CMD" != install ] || [ "${#NAMES[@]}" = 0 ] || not_ours
 case $CMD in install | upgrade) live_session && live_warn ;; esac
 case $CMD in
 	install)

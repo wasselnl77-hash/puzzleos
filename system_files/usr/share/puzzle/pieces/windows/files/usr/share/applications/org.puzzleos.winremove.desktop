@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Remove Windows programs
+Comment=Uninstall programs that were installed with Wine
+Exec=/usr/bin/wine uninstaller
+Icon=application-x-ms-dos-executable
+Categories=System;
+Terminal=false

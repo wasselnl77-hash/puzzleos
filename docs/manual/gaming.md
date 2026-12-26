@@ -19,6 +19,8 @@ If it does not start, type `flatpak run com.valvesoftware.Steam` in the terminal
 Windows games run through **Proton**, Steam's tool for that (Steam's compatibility settings). Whether it works for your
 games on PuzzleOS was not tested.
 
+For Windows programs that are not games, see [Windows programs](windows-programs.md) (0.6, not released).
+
 ## What the system provides
 
 - **Graphics drivers for AMD and Intel**: the open-source Mesa drivers, as in Fedora. Flatpak apps get their own
