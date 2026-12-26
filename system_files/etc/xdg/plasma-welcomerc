@@ -1,0 +1,3 @@
+# no KDE welcome window at the first login: PuzzleOS has its own
+[General]
+LastSeenVersion=999
