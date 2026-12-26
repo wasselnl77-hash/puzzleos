@@ -10,9 +10,9 @@ import subprocess
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Callable, List, Optional
 
-from . import validate
+from . import firmware, validate
 
 OFFICIAL_IMAGE = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 POST_INSTALL = "/usr/lib/puzzle/post-install.sh"
@@ -60,6 +60,7 @@ class Step:
     env: Optional[dict] = None      # extra NON-secret environment, e.g. TMPDIR
     tries: int = 1                  # a failed or stalled command is started again up to this often
     stall: int = 0                  # seconds without any progress after which it counts as stalled (0 = never)
+    each: Optional[Callable] = None  # run argv once for every word this returns, given what was captured
 
 
 def part(dev, n):
@@ -67,7 +68,7 @@ def part(dev, n):
 
 
 def start_entry(disk, number):
-    """Adds our firmware entry and removes none."""
+    """Adds our firmware entry. It removes none (dead ones of an erased disk: firmware.py)."""
     return ["efibootmgr", "--create", "--disk", disk, "--part", str(number), "--loader", LOADER, "--label", "PuzzleOS"]
 
 
@@ -97,6 +98,9 @@ def build_plan(cfg):
     add(Step("Checking the computer", list(CHECK_UEFI)))
     # Before anything is erased: is there an image to install, and is it signed?
     add(Step("Checking that PuzzleOS can be downloaded", [CHECK_IMAGE, cfg.image, "any" if cfg.custom_image else "signed"]))
+    # read while the old system is still there: which firmware entries will die with this disk
+    add(Step("Checking the start list", list(firmware.BLOCKS), capture="BLOCKS_BEFORE", fatal=False))
+    add(Step("Checking the start list", list(firmware.ENTRIES), capture="ENTRIES_BEFORE", fatal=False))
     add(Step("Preparing the disk", ["wipefs", "--all", "--force", d]))
     add(Step("Partitioning the disk", [
         "sgdisk", "--zap-all", "--clear",
@@ -110,6 +114,10 @@ def build_plan(cfg):
     add(Step("Preparing the disk", ["wipefs", "--all", "--force", esp, boot, root]))
     add(Step("Formatting the boot partitions", ["mkfs.fat", "-F", "32", "-n", "EFI", esp]))
     add(Step("Formatting the boot partitions", ["mkfs.ext4", "-F", "-q", "-L", "boot", boot]))
+    add(Step("Removing dead start entries", list(firmware.BLOCKS), capture="BLOCKS_NOW", fatal=False))
+    add(Step("Removing dead start entries", list(firmware.ENTRIES), capture="ENTRIES_NOW", fatal=False))
+    add(Step("Removing dead start entries", list(firmware.DELETE), fatal=False, each=lambda v: firmware.stale(
+        d, *(v.get(k, "") for k in ("BLOCKS_BEFORE", "ENTRIES_BEFORE", "BLOCKS_NOW", "ENTRIES_NOW")))))
     if cfg.luks:
         add(Step("Encrypting the disk", ["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode",
                                          "--key-file", "-", root], stdin=cfg.luks_passphrase, secret=True))
@@ -306,7 +314,8 @@ class RealRunner:
         env.update(step.env or {})
         self._w("$ " + " ".join(step.argv) + ("   (secret input)" if step.stdin is not None and step.secret else ""))
         p = subprocess.Popen(step.argv, stdin=subprocess.PIPE if step.stdin is not None else subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, universal_newlines=True)
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, universal_newlines=True,
+                             errors="replace")   # firmware entries may hold any bytes
         if step.stdin is not None:
             p.stdin.write(step.stdin)
             p.stdin.close()
@@ -341,11 +350,20 @@ def run_plan(plan, runner, on_progress=None, on_line=None, unchanged=None):
             if not unchanged():
                 raise DiskChanged()
             unchanged = None
+        if step.each:
+            try:
+                words = step.each(values)
+            except Exception:  # in doubt nothing is removed, and the install goes on
+                words = []
+            for word in words:
+                runner.run(Step(step.name, argv + [word], fatal=False), on_line)
+            done += step.weight
+            continue
         rc, out = runner.run(real, on_line)
         if rc != 0 and step.fatal:
             raise StepFailed(step, rc, "\n".join([x for x in out.splitlines() if not x.startswith("download-size ")][-8:]) if not step.secret else "")
         if step.capture:
-            values[step.capture] = out.strip()
+            values[step.capture] = out.strip() if rc == 0 else ""
         done += step.weight
     if on_progress:
         on_progress("Done", 1.0)

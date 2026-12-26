@@ -1851,6 +1851,9 @@ check("tools: any other missing tool still stops it", copy_tools(both[1:], both)
 old_image = [p for p in C.TOOLS if "unstick" not in p and p != "/usr/bin/puzzle"]
 r_old = copy_tools(old_image, list(C.TOOLS))
 check("tools: an image from before Unstick builds, with none of its files", r_old[:2] == (0, old_image), r_old[2])
+old_image = [p for p in C.TOOLS if "grub-boot-success" not in p]
+r_old = copy_tools(old_image, list(C.TOOLS))
+check("tools: an image from before the boot timer switch builds", r_old[:2] == (0, old_image), r_old[2])
 
 # files of the screens
 for c in ("pznew", "pzui"):

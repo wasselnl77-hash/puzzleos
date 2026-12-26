@@ -651,13 +651,14 @@ class Write(unittest.TestCase):
         w.m.table[("systemctl", "--root=" + w.dep, "list-unit-files")] = (0, "\n".join(
             "%s enabled enabled" % n for n in ("NetworkManager.service", "sshd.service", "getty@.service", "systemd-resolved.service",
                                                "dbus-broker.service", "greetd.service", "fstrim.timer", "ostree-remount.service",
-                                               "kmsconvt@.service")))   # the login on Ctrl+Alt+F2 and on (autovt@)
+                                               "kmsconvt@.service", "bootloader-update.service")))   # kmsconvt: Ctrl+Alt+F2 and on (autovt@)
         n_off, n_mask = inst.services_off(w.env, {"dir": w.dep})
         dis = [c[-1] for c in w.m.calls if c[:3] == ["systemctl", "--root=" + w.dep, "disable"]]
         self.assertEqual(sorted(dis), ["NetworkManager.service", "fstrim.timer", "greetd.service", "sshd.service"])
         self.assertEqual(n_off, 4)
         masked = [c[-1] for c in w.m.calls if c[:3] == ["systemctl", "--root=" + w.dep, "mask"]]
         self.assertEqual(sorted(masked), ["NetworkManager.service", "fstrim.timer", "greetd.service", "sshd.service"])
+        self.assertNotIn("bootloader-update.service", dis + masked, "boot loader fixes reach the new system")
 
     def test_install_failure_shows_the_end_of_the_output(self):
         w = self.world()

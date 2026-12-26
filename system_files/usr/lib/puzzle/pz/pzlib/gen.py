@@ -35,7 +35,7 @@ take=()
 for p in "$@"; do
     if [ ! -e ".$p" ] && [ ! -L ".$p" ]; then
         # newer than some PuzzleOS images; its code is in /usr/lib/puzzle there, so an image without one has neither
-        case $p in /usr/bin/puzzle | *unstick*) continue ;; esac
+        case $p in /usr/bin/puzzle | *unstick* | *grub-boot-success*) continue ;; esac
         echo "the PuzzleOS image is too old: it has no $p" >&2; exit 1
     fi
     take+=(".$p")

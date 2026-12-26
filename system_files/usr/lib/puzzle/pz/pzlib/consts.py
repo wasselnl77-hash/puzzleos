@@ -61,6 +61,7 @@ TOOLS = [
     "/usr/lib/systemd/system/multi-user.target.wants/unstick-held.path",
     "/usr/lib/systemd/system/timers.target.wants/unstick-ok.timer", "/usr/lib/systemd/user/unstick-session.service",
     "/usr/lib/systemd/user/graphical-session.target.wants/unstick-session.service",
+    "/usr/lib/systemd/user/grub-boot-success.timer.d",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.service",
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.path",
     "/usr/share/puzzleos", "/usr/share/put", "/usr/share/puzzle", "/usr/share/doc/pry", "/usr/share/man/man7",

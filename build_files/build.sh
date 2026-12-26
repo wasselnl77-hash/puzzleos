@@ -71,6 +71,8 @@ for k in Image PreviewImage; do
         --key "$k" file:///usr/share/wallpapers/PuzzleOS-Facets/
 done
 
+bash /ctx/kde-help.sh
+
 ### Lean defaults
 # Not started at login; both still work when opened (KDE Connect is D-Bus activated). Updates do not need the
 # notifier: flatpak-{system,user}-update.timer and rpm-ostreed-automatic.timer do them.

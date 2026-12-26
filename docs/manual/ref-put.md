@@ -38,6 +38,9 @@ put pin      [--json] N [NAME]
 put unpin    [--json] N
 put rename   [--json] N NAME
 put delete   [--json] N
+put skip     [--json] [--yes] FOLDER
+put skip     [--json] --list
+put unskip   [--json] [--yes] FOLDER
 put help
 ```
 
@@ -143,8 +146,8 @@ Changed (1):
 Deleted (0):
 ```
 
-JSON: `folder`, `new`, `changed`, `deleted` (arrays of paths relative to home), `from` (snapshot number of A) and `to`
-(snapshot number of B, `0` for now).
+JSON: `folder`, `new`, `changed`, `deleted`, `left_out` (arrays of paths relative to home), `from` (snapshot number of
+A) and `to` (snapshot number of B, `0` for now).
 
 ### deleted
 
@@ -154,8 +157,8 @@ put deleted [FOLDER]
 
 Lists files that exist in some snapshot but not any more, below FOLDER (default: all of home). If a file is in
 several snapshots, the newest one is named. Text: `PATH  (snapshot N, SIZE)` per line, sizes in kB-style units
-(1 KB = 1000 bytes); `No deleted files found.` if none. JSON: `folder` and `files`, an array of objects with `path`,
-`snapshot`, `size` (bytes) and `mtime` (seconds since 1970).
+(1 KB = 1000 bytes); `No deleted files found.` if none. JSON: `folder`, `left_out` and `files`, an array of objects
+with `path`, `snapshot`, `size` (bytes) and `mtime` (seconds since 1970).
 
 ### snap
 
@@ -194,6 +197,41 @@ put delete N
 
 Deletes snapshot N for good. This is the only command that asks for the administrator password. Output:
 `Snapshot N deleted.` JSON: `{"deleted": N}`. There is no undo.
+
+### skip
+
+```
+put skip [--yes] FOLDER
+put skip --list
+```
+
+Makes FOLDER a btrfs subvolume of its own, so that later snapshots do not hold it. It asks first; `--yes` skips the
+question, and `--json` needs `--yes`. Run it as yourself, never with `sudo`. See [Leave a folder
+out](put.md#leave-a-folder-out) for what it refuses and what happens when it is interrupted.
+
+`--list` looks through your home folder for subvolumes, so it is right after a folder was renamed or moved, and it
+also lists subvolumes made by other programs. It names the leftovers of an interrupted run. It does not look into other
+disks. JSON: `folders` (`.` means your whole home folder) and `leftovers`, paths relative to home.
+
+JSON of `skip` and `unskip`: `folder` (full path), `done`, `files`, `bytes`, `cleanup` (the half copy of an earlier run
+that was removed, or null).
+
+### unskip
+
+```
+put unskip [--yes] FOLDER
+```
+
+The reverse: makes a left-out folder an ordinary folder again, with the same copy, compare and switch. Name the folder
+itself, not one inside it.
+
+### What the other commands say about a left-out folder
+
+- `back` still finds versions in snapshots from before, and adds a note. Without an older version it says that the
+  folder is left out. `--from` a later snapshot says that the snapshot does not hold the file. JSON: `left_out`, the
+  folder or null.
+- `changed` and `deleted` do not compare or list what one side does not hold. They name it in the text and in the JSON
+  array `left_out`.
 
 ## Snapshot object
 
@@ -308,6 +346,7 @@ unknown snapshot), or with 1 on a system error. If `pkexec` reports that you can
 | `/var/home/.put/.last` | root | The last number given out (written before the snapshot). |
 | `/var/home/.put/.lock` | root, 0600 | Lock so that two jobs do not run at once. |
 | `~/.local/state/put/restores.jsonl` | you | Log of every put-back and undo (see below). |
+| `.NAME.put-skip` next to a folder | you | The copy `skip` or `unskip` works with. It stays only after an interruption. |
 
 Notes on the files:
 

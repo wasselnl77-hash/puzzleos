@@ -54,6 +54,41 @@ def now():
     return time.time()
 
 
+def real_fs():
+    """Test knob: PUT_MOCK with PUT_MOCK_REAL=1 moves the paths but does real btrfs work."""
+    return not mock_dir() or os.environ.get("PUT_MOCK_REAL") == "1"
+
+
+def _mock_list():
+    try:
+        with open(os.path.join(mock_dir(), "mock-subvols"), encoding="utf-8") as f:
+            return f.read().split()
+    except OSError:
+        return []
+
+
+def mock_mark(_, path):
+    with open(os.path.join(mock_dir(), "mock-subvols"), "a", encoding="utf-8") as f:
+        f.write("%d\n" % os.lstat(path).st_ino)
+
+
+def mock_forget(ino):
+    if real_fs() or str(ino) not in _mock_list():
+        return
+    keep = [x for x in _mock_list() if x != str(ino)]
+    with open(os.path.join(mock_dir(), "mock-subvols"), "w", encoding="utf-8") as f:
+        f.write("".join(x + "\n" for x in keep))
+
+
+def left_out_dir(st):
+    """A folder that snapshots stop at: a subvolume (inode 256), or in a snapshot the empty folder in its place (2)."""
+    if not stat.S_ISDIR(st.st_mode):
+        return False
+    if not real_fs():
+        return str(st.st_ino) in _mock_list()
+    return st.st_ino in (256, 2)
+
+
 def subvol():
     m = mock_dir()
     return os.path.join(m, "home") if m else SUBVOL
@@ -168,6 +203,28 @@ def snap_home(n):
     """The user's home folder as it was in snapshot n."""
     rel = os.path.relpath(home_dir(), os.path.realpath(subvol()))
     return snap_path(n) if rel == "." else os.path.join(snap_path(n), rel)
+
+
+def left_out(rel, snap=None):
+    """The first folder on the way to HOME/rel (in snapshot snap, None = now) that Put leaves out, as a path below the
+    home folder; "" is the home folder itself, None means nothing on the way is left out."""
+    base = subvol() if snap is None else snap_path(snap["number"])
+    inside = os.path.relpath(home_dir(), os.path.realpath(subvol()))
+    home = [] if inside == "." else inside.split("/")
+    parts = home + [p for p in rel.split("/") if p]
+    for i, part in enumerate(parts):
+        base = os.path.join(base, part)
+        try:
+            st = os.lstat(base)
+        except OSError:
+            return None
+        if left_out_dir(st):
+            return "/".join(parts[len(home):i + 1])
+    return None
+
+
+def under(path, folders):
+    return any(f == "" or path == f or path.startswith(f + "/") for f in folders)
 
 
 def label(s):
@@ -311,7 +368,16 @@ def _next_number():
 def _make_snapshot_dir(n):
     dst = snap_path(n)
     if mock_dir():
-        shutil.copytree(subvol(), dst, symlinks=True, ignore=shutil.ignore_patterns(".put"))
+        empty = []   # like btrfs: a subvolume inside is an empty folder in the snapshot
+
+        def ignore(d, names):
+            if os.path.realpath(d) != os.path.realpath(subvol()) and left_out_dir(os.lstat(d)):
+                empty.append(os.path.relpath(d, subvol()))
+                return names
+            return [n for n in names if n == ".put"]
+        shutil.copytree(subvol(), dst, symlinks=True, ignore=ignore)
+        for r in empty:
+            mock_mark("mock-subvols", os.path.join(dst, r))
     else:
         _run([BTRFS, "subvolume", "snapshot", "-r", subvol(), dst])
 
@@ -572,8 +638,9 @@ def home_rel_of(path):
     return rel
 
 
-def scan(root, base_rel=""):
-    """{relative path: (size, mtime_ns)} for every file and symlink below root; no symlink is followed."""
+def scan(root, base_rel="", skipped=None):
+    """{relative path: (size, mtime_ns)} for every file and symlink below root; no symlink is followed. Folders that
+    are left out are not entered; their paths below the home folder are added to skipped."""
     out = {}
     stack = [""]
     while stack:
@@ -591,7 +658,11 @@ def scan(root, base_rel=""):
             except OSError:
                 continue
             if stat.S_ISDIR(st.st_mode):
-                stack.append(r)
+                if left_out_dir(os.lstat(e.path)):
+                    if skipped is not None:
+                        skipped.add(os.path.join(base_rel, r) if base_rel else r)
+                else:
+                    stack.append(r)
             else:
                 out[r] = (st.st_size, st.st_mtime_ns)
     return out
@@ -604,23 +675,34 @@ def side_root(snap, rel_folder):
 
 
 def changed(a, b, rel_folder=""):
-    """Compare time point a with b (snapshot dicts, None = now) below a folder of the home."""
-    ra, rb = scan(side_root(a, rel_folder), rel_folder), scan(side_root(b, rel_folder), rel_folder)
-    new = sorted(k for k in rb if k not in ra)
-    gone = sorted(k for k in ra if k not in rb)
-    mod = sorted(k for k in ra if k in rb and ra[k] != rb[k])
-    return {"folder": rel_folder, "new": new, "changed": mod, "deleted": gone}
+    """Compare time point a with b (snapshot dicts, None = now) below a folder of the home. What one of the two does not
+    hold because it is left out is not compared: "left_out" names it."""
+    skipped = {o for o in (left_out(rel_folder, a), left_out(rel_folder, b)) if o is not None}
+    ra = scan(side_root(a, rel_folder), rel_folder, skipped)
+    rb = scan(side_root(b, rel_folder), rel_folder, skipped)
+
+    def kept(keys):
+        return sorted(k for k in keys if not under(os.path.join(rel_folder, k) if rel_folder else k, skipped))
+    new = kept(k for k in rb if k not in ra)
+    gone = kept(k for k in ra if k not in rb)
+    mod = kept(k for k in ra if k in rb and ra[k] != rb[k])
+    return {"folder": rel_folder, "new": new, "changed": mod, "deleted": gone,
+            "left_out": sorted(x or "." for x in skipped)}
 
 
 def deleted(rel_folder=""):
     """Ghost files: present in some snapshot below the folder, missing now. Newest snapshot wins."""
-    live = scan(side_root(None, rel_folder), rel_folder)
+    out_now = left_out(rel_folder)
+    if out_now is not None:
+        return {"folder": rel_folder, "files": [], "left_out": [out_now or "."]}
+    skipped = set()
+    live = scan(side_root(None, rel_folder), rel_folder, skipped)
     seen = {}
     for s in reversed(load_snaps()):
         for k, (size, mt) in scan(side_root(s, rel_folder), rel_folder).items():
-            if k not in live and k not in seen:
+            if k not in live and k not in seen and not under(os.path.join(rel_folder, k) if rel_folder else k, skipped):
                 seen[k] = {"path": k, "snapshot": s["number"], "size": size, "mtime": mt // 10**9}
-    return {"folder": rel_folder, "files": [seen[k] for k in sorted(seen)]}
+    return {"folder": rel_folder, "files": [seen[k] for k in sorted(seen)], "left_out": sorted(skipped)}
 
 
 def browse(snap_n, rel_folder="", ghosts=False):
@@ -704,8 +786,12 @@ def put_back(path, snap=None):
     if not rel or _noise(rel):
         raise PutError("That is not a file Put keeps old versions of.")
     snaps = load_snaps()
+    out_now = left_out(rel)
     if snap is None:
         snap = default_snapshot_for(rel)
+        if snap is None and out_now is not None:
+            raise PutError("%s is left out of Put (put skip): there is no older version of this file."
+                           % (out_now or "Your home folder"))
         if snap is None:
             raise PutError("I found no older version of this file.")
     snap_root = os.path.realpath(snap_path(snap["number"]))
@@ -713,6 +799,10 @@ def put_back(path, snap=None):
     try:
         st = os.lstat(src)
     except OSError:
+        out_then = left_out(rel, snap)
+        if out_then is not None:
+            raise PutError("%s was left out of Put (put skip) when that snapshot was taken (%s): it does not hold the "
+                           "file." % (out_then or "Your home folder", label(snap)))
         raise PutError("This file did not exist in that snapshot (%s)." % label(snap))
     if not stat.S_ISREG(st.st_mode):
         raise PutError("Put can only put back regular files, not folders or links.")
@@ -743,7 +833,8 @@ def put_back(path, snap=None):
     os.makedirs(state_dir(), exist_ok=True)
     with open(os.path.join(state_dir(), "restores.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(rec) + "\n")
-    return {"restored": dest, "from_snapshot": snap["number"], "snapshot_label": label(snap), "source": rel}
+    return {"restored": dest, "from_snapshot": snap["number"], "snapshot_label": label(snap), "source": rel,
+            "left_out": out_now}
 
 
 def _trash_cmd(path):

@@ -99,6 +99,11 @@ After a successful `pzseal`, the very last output is one line:
 gg.
 ```
 
+### Dead start entries (0.6)
+`puzzle install base` reads `lsblk` and `efibootmgr -v` before the first write and again after the new file systems
+exist, then removes the entries that start a file on an EFI partition of the erased disk (`puzzlelib/firmware.py`, which
+lists every condition). Any doubt leaves an entry. `pzdd` removes none: it erases nothing.
+
 ### Decisions made while building it (2026-12-20)
 - **Only what exists.** Hyprland (not packaged by Fedora), the lts kernel (no piece, no second kernel), the terminal,
   browser and snapshot choices (no pieces) are gone from `pzinit`. xfs and ext4 as the root file system are gone: Put needs
@@ -111,7 +116,8 @@ gg.
   `bootc upgrade` and `pzup` follow the local build, exactly as after `pzsw`. The signature policy is the one of the image
   (`ostree-image-signed:`). `pzdd` also writes the recipe, the build state (so `pzup` works), the fstab line and, with LUKS,
   the crypttab line, and turns off every enabled service except those a system cannot start or be logged in to without
-  (systemd-*, dbus, getty, ostree-*, ...); what is still enabled afterwards because the image links it under /usr is masked.
+  (systemd-*, dbus, getty, ostree-*, ...) and `bootloader-update.service` (without it the shim and GRUB on the EFI
+  partition never get fixes, and nothing would say so); what is still enabled afterwards because the image links it under /usr is masked.
 - **The boot entry.** ostree writes /boot/loader/entries/ostree-N.conf from its deployments, and /boot is read-only on a
   running system. Tested in the VM: a copy of an entry put there by hand was counted by ostree as a second deployment
   and renamed at the next `ostree admin deploy`; a new deployment took the `options` line (root, rootflags, rd.luks.uuid)

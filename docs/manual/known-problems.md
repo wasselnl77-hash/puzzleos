@@ -13,6 +13,11 @@ that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos
   Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
   only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
 - **The installer erases the whole disk you choose.** There is no way to keep Windows or another system on it.
+- **0.5 and older leave dead start entries in the firmware** when you install again on the same disk. They do no harm.
+  You can remove one in the firmware setup, or with `sudo efibootmgr -b NUMBER -B`; be sure of the number.
+- **A disk you copied and then unplugged.** If you install over the original while the copy is not connected, the
+  installer cannot know the copy exists, and removes the start entry that the copy would have used too. Its files are
+  not touched; start it once with "boot from file" in the firmware.
 - **0.4 cannot install without encryption over an encrypted system.** It stops with "unknown filesystem type
   'crypto_LUKS'". Use the 0.5 ISO.
 - **0.4 can fail with "no space left on device"** on a computer with little memory (seen with 2 GB), because it unpacks
@@ -49,9 +54,11 @@ the order in the firmware setup.
   it. Use the app's own Quit.
 - **KDE Connect starts by itself in accounts made with 0.1**, and listens on the local network. New accounts do not have
   this. To stop it, see [The desktop](desktop.md#what-was-turned-off-and-how-to-turn-it-on).
-- **`grub-boot-success` can show as failed** after the first login, and `systemd-remount-fs` after an installation with
-  our old graphical ISO. We know of no harm from them.
-- **Two programs are called "Help Center"** when you search the menu: ours (the purple lifebuoy) and the one of KDE.
+- **0.5 and older: `grub-boot-success` shows as failed** after login. We know of no harm from it.
+- **`systemd-remount-fs` can show as failed** after an installation with our old graphical ISO. We know of no harm
+  from it.
+- **0.5 and older list two programs called "Help Center"** when you search the menu: ours (the purple lifebuoy) and the
+  one of KDE.
 - **`mcelog` shows as failed in virtual machines.** It watches real hardware and has nothing to do there.
 - **No boot menu appears?** It is hidden when the last start went well. Press Esc a few times right after switching
   on.

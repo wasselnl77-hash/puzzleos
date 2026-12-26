@@ -55,13 +55,91 @@ def point(spec, snaps):
     return P.resolve_time(spec, snaps)
 
 
+def left_out_lines(folders):
+    if not folders:
+        return []
+    names = ", ".join("your whole home folder" if f == "." else f for f in folders)
+    return ["Left out of Put (put skip), so not looked at: " + names,
+            "Snapshots from before it was left out may still hold its files: put back FILE --from N"]
+
+
+def ask(a, text):
+    if a.yes:
+        return
+    if a.json:
+        raise P.PutError("With --json the question cannot be asked: add --yes.")
+    print(text)
+    try:
+        answer = input("Type yes to go on: ")
+    except (EOFError, KeyboardInterrupt):
+        answer = ""
+    if answer.strip().lower() != "yes":
+        raise P.PutError("Nothing was changed.")
+
+
+def say(text):
+    print(text, file=sys.stderr, flush=True)
+
+
+def cmd_skip(a):
+    import skiplib as S
+    if a.list:
+        if a.folder:
+            raise P.PutError("put skip --list takes no folder.")
+        P.require_support()
+        r = S.listing()
+        lines = ["your whole home folder" if f == "." else S.plain(f) for f in r["folders"]]
+        text = "\n".join(["Left out of Put:"] + ["  " + x for x in lines]) if lines else "Nothing is left out."
+        for x in r["leftovers"]:
+            text += "\nLeft behind by an interrupted put skip or unskip: %s" % S.plain(x)
+        show(r, a.json, text)
+        return
+    if not a.folder:
+        raise P.PutError("Which folder? put skip FOLDER, or put skip --list.")
+    info = S.check(a.folder, True)
+    name = S.plain(info["folder"])
+    if info["done"] and not info["cleanup"]:
+        show(info, a.json, "%s is already left out." % name)
+        return
+    if not info["done"]:
+        ask(a, "Leave %s out of Put? (%d files, %s)\n\n"
+               "From now on there is NO way back through Put for files in this folder: what you delete or save over\n"
+               "there is gone. Snapshots taken before now still hold the old files, and those keep their disk space,\n"
+               "until the snapshots are deleted (automatic ones go within 4 weeks, manual and pinned ones stay).\n\n"
+               "The folder becomes a btrfs subvolume of its own. Close the programs that use it first."
+            % (name, info["files"], size(info["bytes"])))
+    r = S.convert(a.folder, True, say)
+    again = S.quoted(r["folder"]) if r["folder"].isprintable() else "FOLDER"
+    show(r, a.json, "%s is left out of Put now. To take it back: put unskip %s" % (name, again))
+
+
+def cmd_unskip(a):
+    import skiplib as S
+    info = S.check(a.folder, False)
+    name = S.plain(info["folder"])
+    if info["done"] and not info["cleanup"]:
+        show(info, a.json, "%s is not left out." % name)
+        return
+    if not info["done"]:
+        ask(a, "Take %s back into Put? (%d files, %s)\n\n"
+               "From the next snapshot on it is kept again, and big files that change often make snapshots large.\n"
+               "Nothing from the time it was left out can be got back. Close the programs that use it first."
+            % (name, info["files"], size(info["bytes"])))
+    r = S.convert(a.folder, False, say)
+    show(r, a.json, "%s is in Put again from the next snapshot on." % name)
+
+
 def cmd_back(a):
     P.require_support()
     snap = point(a.frm, P.load_snaps()) if a.frm else None
     if a.frm and snap is None:
         raise P.PutError("--from needs a time in the past, not now.")
     r = P.put_back(a.file, snap)
-    show(r, a.json, "Put back as: %s\n(from %s)" % (r["restored"], r["snapshot_label"]))
+    text = "Put back as: %s\n(from %s)" % (r["restored"], r["snapshot_label"])
+    if r["left_out"] is not None:
+        text += ("\nNote: %s is left out of Put now (put skip). This version is from before that."
+                 % (r["left_out"] or "your home folder"))
+    show(r, a.json, text)
 
 
 def cmd_undo(a):
@@ -82,7 +160,7 @@ def cmd_changed(a):
     lines = ["Between %s and %s:" % (P.label(pa), P.label(pb) if pb else "now")]
     for key, title in (("new", "New"), ("changed", "Changed"), ("deleted", "Deleted")):
         lines += ["%s (%d):" % (title, len(r[key]))] + ["  " + x for x in r[key]]
-    show(r, a.json, "\n".join(lines))
+    show(r, a.json, "\n".join(lines + left_out_lines(r["left_out"])))
 
 
 def cmd_deleted(a):
@@ -90,7 +168,8 @@ def cmd_deleted(a):
     rel = P.home_rel_of(a.folder) if a.folder else ""
     r = P.deleted(rel)
     lines = ["%s  (snapshot %d, %s)" % (f["path"], f["snapshot"], size(f["size"])) for f in r["files"]]
-    show(r, a.json, "\n".join(lines) or "No deleted files found.")
+    lines = (lines or ([] if rel and P.left_out(rel) is not None else ["No deleted files found."]))
+    show(r, a.json, "\n".join(lines + left_out_lines(r["left_out"])))
 
 
 def cmd_snap(a):
@@ -158,6 +237,13 @@ def build():
     p.add_argument("name")
     p = add("delete", cmd_delete, "delete a snapshot (asks for the administrator password)")
     p.add_argument("n", type=int)
+    p = add("skip", cmd_skip, "leave a folder out of the snapshots (games, virtual machine disks)")
+    p.add_argument("folder", nargs="?")
+    p.add_argument("--list", action="store_true", help="show the folders that are left out")
+    p.add_argument("--yes", action="store_true", help="do not ask")
+    p = add("unskip", cmd_unskip, "take a left-out folder into the snapshots again")
+    p.add_argument("folder")
+    p.add_argument("--yes", action="store_true", help="do not ask")
     sub.add_parser("help", help="this text").set_defaults(fn=None)
     return ap
 

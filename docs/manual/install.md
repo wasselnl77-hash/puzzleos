@@ -198,6 +198,7 @@ The screen shows a stage name, a bar with a percentage, and a line of detail. Do
 | **Checking that PuzzleOS can be downloaded** | asks the server for the image and for its signature. **This runs before the disk is touched.** |
 | **Preparing the disk, Partitioning the disk** | wipes old signatures, writes the new partition table |
 | **Formatting the boot partitions** | FAT32 and ext4 |
+| **Removing dead start entries** | entries of the firmware that started something on the disk you just erased; see below |
 | **Encrypting the disk, Unlocking the disk** | only with encryption |
 | **Creating the file system** | btrfs with subvolumes `root` and `home`, compression zstd level 1 |
 | **Mounting the new system** | mounts everything under `/mnt` |
@@ -206,7 +207,15 @@ The screen shows a stage name, a bar with a percentage, and a line of detail. Do
 | **Installing the boot loader** | the start files, on the EFI partition of the chosen disk only |
 | **Setting up your account** | user, name, language, keyboard, time zone, `/var/home` |
 | **Finishing** | unmounts and closes everything |
-| **Adding the start entry** | a firmware start entry named PuzzleOS; no other entry is removed, also not one left from an earlier installation |
+| **Adding the start entry** | a firmware start entry named PuzzleOS |
+
+Your firmware keeps a list of start entries. An entry that started a system on the disk you erased is dead: what it
+pointed to is gone. The installer removes such an entry, so that the list does not fill up when you install again. It
+does so only when it is certain: the entry names a file on an EFI partition of the erased disk, by that partition's id,
+and no other partition of the computer has the same id (a copied disk has the same ids as its original: then nothing
+is removed). Entries of other disks stay, whatever their name. So do the entries the firmware made itself (their line
+starts with `PciRoot` or similar), entries on old-style (MBR) disks, and everything if the list cannot be read. You may
+therefore still see a dead entry. PuzzleOS 0.5 and older remove none of these.
 
 The download stage is about 40 percent of the bar and the install stage another 40 percent. The time estimate for the
 download is a guess from the bytes received, so it never shows 100 percent before the stage is done.

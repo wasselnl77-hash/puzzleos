@@ -172,6 +172,9 @@ percent is free. Also check `~/.local/share/containers` and `~/.var/app`:
 du -sh ~/.local/share/containers ~/.var/app
 ```
 
+For folders with big files that change often (games, virtual machine disks) you can [leave them out of
+Put](put.md#leave-a-folder-out).
+
 ## After an update something is wrong
 
 1. Roll back: `sudo bootc rollback` and restart, or choose the older entry in the boot menu. See

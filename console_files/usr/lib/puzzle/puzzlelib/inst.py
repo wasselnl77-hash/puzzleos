@@ -35,7 +35,8 @@ ESP_TYPE = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 ESP_DROPIN = "etc/systemd/system/bootloader-update.service.d/50-puzzle-own-esp.conf"
 # services that are never turned off: without them nothing starts, or nobody can log in
 KEEP_PREFIX = ("systemd-", "dbus", "getty", "autovt", "kmsconvt@", "console-getty", "serial-getty", "ostree-", "plymouth", "auditd",
-               "selinux-", "emergency", "rescue", "reboot", "poweroff", "halt", "kexec", "sysinit", "basic", "default")
+               "selinux-", "emergency", "rescue", "reboot", "poweroff", "halt", "kexec", "sysinit", "basic", "default",
+               "bootloader-update.")   # or the boot loader on the EFI partition never gets its fixes
 SAFE_ARG = re.compile(r"[A-Za-z0-9=_.,:/@+\[\]-]{1,200}")
 
 
