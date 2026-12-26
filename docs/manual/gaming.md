@@ -38,8 +38,8 @@ For Windows programs that are not games, see [Windows programs](windows-programs
 ## More game launchers
 
 These exist on Flathub (checked): Lutris (`net.lutris.Lutris`), Heroic Games Launcher (`com.heroicgameslauncher.hgl`)
-and Bottles (`com.usebottles.bottles`). Install them with `flpkg install lutris` and so on. PuzzleOS has not tested
-them.
+and Bottles (`com.usebottles.bottles`). Install them with `flpkg install lutris` and so on. We tried Bottles
+with a small program, not with a game, and the other two not at all.
 
 ## Other drives for your game library
 

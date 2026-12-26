@@ -4,7 +4,7 @@ This page is for you if you come from Windows: how to try a `.exe` or `.msi` on 
 what usually does not work. It is new in PuzzleOS 0.6.
 
 > **Careful:** only a few small programs were tried, in a virtual machine: see
-> [Does my program work?](#does-my-program-work). Bottles was not tried. Expect to find things out yourself.
+> [Does my program work?](#does-my-program-work). In Bottles, only an editor. Expect to find things out yourself.
 
 Windows programs run through **Wine**, a free program that stands in for Windows. It is not Windows and not a virtual
 machine. Some programs work well, some partly, some not at all.
@@ -37,7 +37,8 @@ flpkg install bottles
 
 It is a large download: the app and the GNOME parts it runs on are already about 620 MB (1.7 GB on disk), and more
 parts come with them. You need less if you have some of them. At its first start Bottles also downloads its own copy of
-Wine from the Bottles project, so it needs the internet then.
+Wine from the Bottles project, so it needs the internet then. With its first bottle that was another 3.3 GB in your home
+folder. Bottles also shows a window that asks for a donation: you can close it.
 
 ## Get the piece
 
@@ -228,7 +229,7 @@ access to is open to the programs in it. It is not a promise of safety either.
    the Wine version they used.
 2. Try it, in its own bottle if you can.
 
-What we tried ourselves, with the piece, in a virtual machine on 26 December 2026:
+What we tried ourselves, in a virtual machine on 26 and 27 December 2026. With the piece:
 
 | Program | What happened |
 |---|---|
@@ -236,6 +237,10 @@ What we tried ourselves, with the piece, in a virtual machine on 26 December 202
 | 7-Zip 23.01, 64-bit installer (`.msi`) | its first window opens; not installed to the end |
 | PuTTY 0.85, 32-bit | its window opens; no connection was made |
 | Wine's own Notepad, 32-bit and 64-bit | starts |
+
+With Bottles, on a PuzzleOS without the piece: installed with `flpkg install bottles` (4 minutes here), made a bottle of
+the kind "Application" (about 4 minutes), double-clicked a copy of Wine's Notepad, **Open in Bottles**, chose the
+bottle: the program starts.
 
 That says nothing about larger programs.
 

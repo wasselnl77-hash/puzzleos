@@ -26,7 +26,7 @@ No. It needs a 64-bit Intel or AMD computer that starts with UEFI. See
 
 **Will my Windows programs run?**
 Some might. Look for a Linux version or a similar app in Discover first. Bottles, or the `windows` piece, can try to
-run a `.exe`. Only a few small programs were tried with the piece, in a virtual machine, and Bottles was not:
+run a `.exe`. Only a few small programs were tried, in a virtual machine:
 [Windows programs](windows-programs.md).
 Windows games run through Steam (not tested here, see [Games](gaming.md)).
 
