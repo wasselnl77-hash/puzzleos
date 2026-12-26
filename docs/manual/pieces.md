@@ -250,7 +250,7 @@ menu: shown for 120 seconds, then the default starts
 - Run `pzkeep` first. A system that was not kept drops out of the boot menu when the next update is staged; `pzsw` warns
   about it.
 - `sudo pzmenu --default NAME` chooses what starts when nobody chooses. `--ask SECONDS` shows the menu for that long;
-  `--no-ask` hides it (hold Esc at startup to see it). `pzmenu --json` is for programs.
+  `--no-ask` hides it (hold F4 at startup to see it). `pzmenu --json` is for programs.
 - A recipe made with `pznew` or `puzzle get` and not built yet is listed as `not built yet`. In the screens, press
   Enter on it to build or remove it.
 - `sudo pzdrop NAME` removes a puzzle after asking. The running one and the last one cannot be removed.

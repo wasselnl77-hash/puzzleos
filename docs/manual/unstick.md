@@ -58,8 +58,8 @@ Some changes are visible only after you log out and in. Unstick says so.
 The screen is black, or the desktop does not start.
 
 1. Switch the computer off (hold the power button if you have to) and on again.
-2. In the boot menu choose [**The spare piece**](spare-piece.md). If the menu is hidden, press Esc a few times right
-   after switching on.
+2. In the boot menu choose [**The spare piece**](spare-piece.md). If the menu is hidden, hold F4 (or Fn+F4)
+   right after switching on.
 3. If your disk is encrypted, type the disk passphrase.
 4. Log in with **your name and password**.
 5. Type `unstick`. It is the same list as above.

@@ -785,7 +785,7 @@ def pzmenu(host, argv):
     a = Args("pzmenu", description="List the puzzles and set what the boot menu does.")
     a.add_argument("--default", metavar="NAME", help="the puzzle that starts when nobody chooses")
     a.add_argument("--ask", type=int, metavar="SECONDS", help="show the menu for SECONDS before the default starts")
-    a.add_argument("--no-ask", action="store_true", help="start the default at once (hold Esc at startup to see the menu)")
+    a.add_argument("--no-ask", action="store_true", help="start the default at once (hold F4 at startup to see the menu)")
     a.add_argument("--rename", nargs=2, metavar=("OLD", "NEW"), help="change the title shown in the boot menu (the internal name stays)")
     a.add_argument("--json", action="store_true")
     o = a.parse_args(argv)
@@ -857,7 +857,7 @@ def pzmenu(host, argv):
     table(host, out, ["puzzle", "state", "age", "note"])
     host.say("")
     host.say("menu: " + ("shown for %d seconds, then the default starts" % menu["ask"] if menu["ask"] else
-                         "hidden, the default starts at once (hold Esc at startup to see it)"))
+                         "hidden, the default starts at once (hold F4 at startup to see it)"))
     return 0
 
 

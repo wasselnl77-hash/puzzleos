@@ -447,8 +447,8 @@ Extra modules that Fedora or Universal Blue build for Fedora's kernel are not in
 
 ## 10. Going back
 
-**For one start.** Restart. The boot menu is normally hidden; press Esc a few times right after switching on. Choose
-the older entry. The pinned one has Fedora's kernel, signed by Fedora.
+**For one start.** Restart. The boot menu is normally hidden; hold F4 (or Fn+F4) right after switching on. Choose the
+older entry. The pinned one has Fedora's kernel, signed by Fedora.
 
 **The previous version.** `sudo bootc rollback`, then restart. After several rebuilds the previous version also has
 your kernel.

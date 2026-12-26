@@ -21,8 +21,8 @@ minutes and ask again. It also says so when `/boot` is too full for it.
 ## Start it
 
 1. Switch the computer off (hold the power button if you have to) and on again.
-2. In the boot menu choose **The spare piece**. If the menu is hidden, tap Esc right
-   after switching on. If you land at a `grub>` line, type `normal`, press Enter, then tap Esc once.
+2. In the boot menu choose **The spare piece**. If the menu is hidden, hold F4 (or
+   Fn+F4) right after switching on.
 3. If your disk is encrypted, type the disk passphrase. Press Enter on an empty line to change the keyboard layout,
    restart or switch off.
 4. Type your account name and password.
@@ -65,7 +65,7 @@ not start twice either, the spare piece starts, says why and waits for a key.
 - **Nobody can press one** (black screen, dead keyboard): hold the power button. The next starts try PuzzleOS again:
   twice the new version, twice the previous one, then the spare piece.
 
-You can always press Esc at startup and pick PuzzleOS in the menu. A start that works ends all of this.
+You can always hold F4 at startup and pick PuzzleOS in the menu. A start that works ends all of this.
 
 To switch both off (administrator password), in PuzzleOS or in the spare piece:
 

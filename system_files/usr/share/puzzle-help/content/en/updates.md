@@ -13,7 +13,7 @@ To get a new version right away, open the terminal, type this and then restart:
 You can always go back to the version before:
 
 - **From the boot menu:** restart, and in the menu that appears while the computer starts, choose the older entry.
-  If no menu appears, press Esc a few times right after switching on.
+  If no menu appears, hold F4 (on many laptops Fn+F4) right after switching on.
 - **From the terminal:** `sudo bootc rollback`, then restart.
 
 Both bring back the system as it was. Your files and your apps stay as they are.
