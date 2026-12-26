@@ -65,7 +65,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Wi-Fi in the installer | Untested on real hardware |
 | Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
 | Install with nothing done for you, from your own Containerfile: [Install manual](install-manual.md) | VM, see the page |
-| 0.6, not released: an AI agent you fetch yourself does the install; you choose the disk and type the passwords: [Install with an AI agent](install-with-ai.md) | **Not tested yet** |
+| 0.6, not released: an AI agent you fetch yourself does the install; you choose the disk and type the passwords: [Install with an AI agent](install-with-ai.md) | VM, once, with OpenCode |
 | Build, sign and use your own kernel, by hand: [A kernel of your own](kernel-by-hand.md) | **Not tested yet** |
 
 ## What it does not have

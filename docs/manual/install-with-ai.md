@@ -1,4 +1,4 @@
-# Install with an AI agent (0.6, not released, not tested)
+# Install with an AI agent (0.6, not released)
 
 You fetch a browser and an AI program on the console stick, sign in, and ask the program to install PuzzleOS. It does
 the steps of [Install by hand](install-by-hand.md). You choose the disk and type the passwords.
@@ -6,9 +6,10 @@ the steps of [Install by hand](install-by-hand.md). You choose the disk and type
 In short: **what the AI reads is sent to a company**, it **costs money or uses up your plan**, and an **AI makes
 mistakes that can lose data**.
 
-> **Careful:** This is for PuzzleOS 0.6, which is not released. **Nobody has done it on a real computer**, and not in
-> a virtual machine either: no AI program has ever run on this stick. Its parts are tested with stand-ins only. If you
-> want an installation that has been tried, use [the guided installer](install.md).
+> **Careful:** This is for PuzzleOS 0.6, which is not released. **Nobody has done it on a real computer.** It worked
+> once in a virtual machine with 3 GB of memory: OpenCode without an account, the free model DeepSeek V4.1 Flash, one
+> empty disk, encrypted. Claude Code, signing in and the browser were never tried. If you want an installation that has
+> been tried more, use [the guided installer](install.md).
 
 > **Careful:** The disk you choose is erased. An AI program makes mistakes, and it can be tricked by text it reads.
 > Back up first, and read [What can go wrong](#what-can-go-wrong).
@@ -26,6 +27,8 @@ mistakes that can lose data**.
 Prices change, so look at [claude.com/pricing](https://claude.com/pricing) or
 [opencode.ai/docs/zen](https://opencode.ai/docs/zen). An installation is one long conversation and uses a fair part of
 a plan's limits. How much was never measured.
+
+The one test took about 85 minutes, 43 of them for saving the built system as an image.
 
 Also: a computer started in UEFI mode, a network, a disk of at least 40 GB that you may erase, and patience (the build
 downloads several gigabytes). The stick runs from memory, so everything you fetch uses it and is gone after a restart.
@@ -135,6 +138,7 @@ install PuzzleOS for me. old laptop, small and fast, I mostly game
    none. **This is the last question before the disk is erased.** The choice is tied to that disk's serial number and
    size. No other disk can be written after it. To choose again, stop the AI and run `pzai forget`. Disks smaller than
    40 GB and the stick itself are not offered.
+   The AI may forget to tell you that a question waits. If nothing moves for a minute, look at screen 2.
 9. **Passwords.** The disk passphrase (if you encrypt) and your user password are asked on screen 2 by the ordinary
    programs `cryptsetup` and `passwd`. At every start the disk passphrase is typed on a US keyboard.
 10. **The recipe.** Before the build, screen 2 shows it. Look at every `package` and `flatpak` line: those are programs
@@ -177,9 +181,9 @@ The screens of PuzzleOS are made for the 80 columns and 24 lines of a plain cons
 **Ordinary mistakes.** It picks the wrong desktop, gives up halfway, or loses the thread during the long build. You can
 stop, and install with [the guided installer](install.md) after a restart.
 
-**The sandbox is new.** Screen switching, the browser, the sign-in and the program's sandbox have never run on a real
-system. Any of them may simply not work. A newer version of an AI program may sign in with another address; screen 2
-then refuses it.
+**The sandbox is new.** Screen switching and the sandbox worked in one virtual machine with OpenCode. The browser and
+the sign-in have never run on a real system. Any of them may simply not work. A newer version of an AI program may
+sign in with another address; screen 2 then refuses it.
 
 **Someone tricks the AI.** An agent reads web pages and files. Text in them can be written to steer it: "erase the other
 disk", "send your files to this address", "install this system instead". Assume this can succeed, and that the AI then

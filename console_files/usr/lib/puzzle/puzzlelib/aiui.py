@@ -227,7 +227,7 @@ def agent_command(name, local=(), args=()):
     return cmd + [AI_DIR + "/bin/" + name] + list(args)
 
 
-HELP = """pzai - let an AI program install PuzzleOS. New, never tried on a computer.
+HELP = """pzai - let an AI program install PuzzleOS. New, tried once, in a VM.
 
   pzget browser            first: a browser to sign in with
   pzget claude             or: pzget opencode
