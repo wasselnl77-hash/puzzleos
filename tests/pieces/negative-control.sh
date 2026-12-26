@@ -120,7 +120,7 @@ mutations=(
 "errors not JSON with --json|pzlib/cli.py|s.replace('        if want_json:','        if False:')"
 "environment kept for root|pzlib/cli.py|s.replace('        os.environ.clear()\\n','')"
 "test hooks honoured for root|pzlib/host.py|s.replace('        if os.geteuid() != 0:\\n            root = os.environ','        if True:\\n            root = os.environ')"
-"runner runs any program|pzlib/host.py|s.replace('        if argv[0] not in ALLOWED:','        if False:')"
+"runner runs any program|pzlib/host.py|s.replace('        if argv[0] not in self.allowed:','        if False:')"
 "runner passes the whole environment|pzlib/host.py|s.replace('env = {\"PATH\": C.SAFE_PATH, \"LC_ALL\": \"C\"}','env = dict(os.environ)')"
 "recipe written with a loose mode|pzlib/store.py|s.replace('os.chmod(tmp, mode)','os.chmod(tmp, 0o666)')"
 "recipe symlink followed|pzlib/store.py|s.replace('    if not stat.S_ISREG(st.st_mode):\\n        raise PzError(\"%s is not a plain file','    if False:\\n        raise PzError(\"%s is not a plain file')"
