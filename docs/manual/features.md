@@ -39,6 +39,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [Put](put.md): hourly snapshots of your files, one before each update, a window to bring files back | Snapshots work; the window VM; the Dolphin menus untested |
 | [Unstick](unstick.md): put back one change since things last worked; back to the previous version after two failed starts of a new one | VM |
 | [The spare piece](spare-piece.md): a tiny text system beside PuzzleOS, in the boot menu, for when PuzzleOS does not start | VM, also with Secure Boot and encryption; it put itself on a real laptop, but was never started on one |
+| [What changed?](updates.md#what-changed): `puzzle changes` lists what an update changed; one notice at login after a bigger one. Planned for 0.6, not released | The command: tried on one real laptop; the notice: never seen in a real session |
 | [flpkg](installing-software.md): one command for Flathub, Ubuntu, Arch and Fedora packages | Partly tested on real hardware |
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
 | [Pieces](pieces.md): your own system from a recipe, with any Fedora package and Flathub app you name | VM; built once on a real laptop (cinnamon, office) |

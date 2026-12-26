@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Notice after an update
+Exec=/usr/bin/puzzle changes _notice
+NoDisplay=true
+X-KDE-autostart-phase=2

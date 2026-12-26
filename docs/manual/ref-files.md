@@ -172,7 +172,8 @@ warning, not meant to be removed.
 `puzzleos-flatpak-preinstall.service`, `unstick-boot.service`, `unstick-ok.timer` and `.service`,
 `unstick-held.path` and `.service`, `unstick.target`, `unstick-screen.service`,
 `/usr/lib/systemd/user/unstick-session.service`, `/usr/lib/systemd/user/puzzleos-keep-awake.service` and
-`/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop`. All are described on [Services and timers](ref-services.md).
+`/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop`, `/etc/xdg/autostart/puzzle-changes-notice.desktop`.
+All are described on [Services and timers](ref-services.md).
 
 ## What PuzzleOS writes outside the image
 
@@ -187,6 +188,7 @@ warning, not meant to be removed.
 | `~/.local/state/flpkg/` | `flpkg`: what it installed. |
 | `~/.local/bin/`, `~/.local/share/applications/` | `flpkg`, through Distrobox: commands and menu entries. |
 | `~/.local/share/containers/` | Podman: the boxes and their images. |
+| `~/.local/state/puzzleos/changes.json`, `~/.config/puzzleos/changes-notice-off` | [`puzzle changes`](ref-changes.md): the notice after an update (0.6, not released). |
 | `~/.local/state/puzzleos-keep-awake-lid.json` | `keep-awake`: the lid settings from before. |
 | `~/.config/powerdevilrc` | `keep-awake`, temporarily: `LidAction` of three power profiles. |
 | `/var/lib/puzzleos/flatpak-preinstall.sha` | The preinstall script: the first apps were installed (when). |

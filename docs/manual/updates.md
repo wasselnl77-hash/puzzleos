@@ -100,6 +100,43 @@ and you are told at the next login. The details, and how to switch this off (`un
 
 If there is only one version on the disk, there is nothing to go back to.
 
+## What changed?
+
+*New in 0.6, which is not released yet.* When something acts weird after an update, this shows what is different:
+
+```
+puzzle changes
+```
+
+It compares the running system with the one that was there before, and lists the kernel, the desktop and the browser
+first. On a real laptop, after an update:
+
+```
+since the update of yesterday 20:22 (testing.20261220-f8d0d5c -> testing.20261225-cf49133)
+  kernel        7.3.9 -> 7.3.10, boot loader 2.12-83 -> 2.12-84
+  desktop       no change
+  graphics      no change
+  sound         no change
+  network       no change
+  our programs  Unstick (new), flpkg changed, pry changed, puzzle tools changed,
+                Help Center changed, spare piece (new)
+  security      the change notes name 16 security holes (CVE): --all
+  added         1 program: Unstick
+  removed       none
+  and 6 smaller parts: --all
+  not in this list: apps from Flathub, such as Firefox (see: flatpak history)
+  acting weird? unstick
+```
+
+`puzzle changes --next` compares the running system with the update that waits for the next start.
+
+It changes nothing, needs no `sudo` and no internet. Apps from Flathub, Firefox among them, are not in the list: they
+update on their own, and `flatpak history` shows when. A line in the list says that something changed, not that it
+causes your problem.
+
+After an update that changed the kernel, the graphics or the desktop, one notification at your next login names what
+changed. `puzzle changes notice off` turns it off. Every option is in [puzzle changes](ref-changes.md).
+
 ## Is an update genuine?
 
 Installed systems take updates from `ghcr.io/wasselnl77-hash/puzzleos:latest` and accept that image only if it carries

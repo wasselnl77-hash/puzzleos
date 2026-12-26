@@ -20,7 +20,8 @@ class Result:
 class RealRunner:
     """The only place where programs are started. argv[0] must be one of the compiled-in absolute paths; no shell."""
 
-    def __init__(self, rootless=False, tmpdir=None):
+    def __init__(self, rootless=False, tmpdir=None, allowed=ALLOWED):
+        self.allowed = allowed
         self.rootless = rootless
         self.tmpdir = tmpdir
 
@@ -37,19 +38,22 @@ class RealRunner:
         return env
 
     def run(self, argv, stream=False, log=None, stdin=None, timeout=None):
-        if argv[0] not in ALLOWED:
+        if argv[0] not in self.allowed:
             raise PzError("internal error: %s is not a program pz may run" % argv[0], 4)
+        env = self.env()
+        if argv[0] == C.NOTIFY:    # only reaches the running session
+            env.update({k: os.environ[k] for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if k in os.environ})
         try:
             if stream:
                 p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                     env=self.env(), cwd="/", text=True, errors="replace")
+                                     env=env, cwd="/", text=True, errors="replace")
                 for line in p.stdout:
                     sys.stdout.write(line)
                     sys.stdout.flush()
                     if log:
                         log.write(line)
                 return Result(p.wait(), "", "")
-            r = subprocess.run(argv, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env(), cwd="/",
+            r = subprocess.run(argv, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd="/",
                                text=True, errors="replace", timeout=timeout)
             if log:
                 log.write(r.stdout + r.stderr)

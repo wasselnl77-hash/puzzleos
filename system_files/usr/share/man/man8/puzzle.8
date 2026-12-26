@@ -1,10 +1,13 @@
 .TH "PUZZLE" "8" "2026-12-25" "PuzzleOS" "puzzle"
 .SH NAME
-puzzle \- share a puzzle as one text file, or use a shared one
+puzzle \- share a puzzle, or show what an update changed
 .SH SYNOPSIS
 .nf
 puzzle share [NAME] [\-\-as NAME] [\-\-description TEXT] [\-o FILE]
 puzzle get LINK\-or\-FILE [\-\-dry\-run] [\-\-as NAME]
+puzzle changes [\-\-next | FROM [TO]] [\-\-all] [\-\-json]
+puzzle changes list
+puzzle changes notice [on|off]
 puzzle help
 .fi
 .SH DESCRIPTION
@@ -16,6 +19,15 @@ whole file and asks before it writes. It uploads nothing and carries no files, s
 reads such a file from an https link or a path, checks it, shows the file and everything it would build, and asks. Yes
 saves a new puzzle recipe; nothing is built. It needs root, except with
 .BR \-\-dry\-run .
+.PP
+.B puzzle changes
+shows what is different between the running system and the one before, with
+.B \-\-next
+the one that starts next, or between two numbers from
+.BR "puzzle changes list" .
+It lists the kernel, the desktop and the browser first, then graphics, sound, network, our own programs, security
+notes and added or removed programs. Apps from Flathub are not in it.
+It changes nothing and needs no root and no internet. New in 0.6, not released.
 .SH OPTIONS
 .TP
 .B \-\-as NAME
@@ -43,4 +55,4 @@ sudo pzsw \-\-puzzle NAME \-\-keep\-default
 sudo pzdrop NAME        (to throw it away)
 .fi
 .SH SEE ALSO
-The handbook pages "Share a puzzle" and "Share: the file format and the commands".
+The handbook pages "Updates and going back", "puzzle changes", "Share a puzzle" and "Share: the file format and the commands".

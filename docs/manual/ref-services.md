@@ -95,6 +95,12 @@ To look at it: `systemctl status puzzleos-flatpak-preinstall.service`.
 at logout. The autostart entry `/etc/xdg/autostart/puzzleos-keep-awake-reset.desktop` runs `keep-awake reset` at login.
 See [keep-awake](ref-keep-awake.md).
 
+### Notice after an update
+
+The autostart entry `/etc/xdg/autostart/puzzle-changes-notice.desktop` runs `puzzle changes _notice` at login. It says
+once when an update changed something big, and ends (0.6, not released). See
+[puzzle changes](ref-changes.md#the-notice).
+
 ## Other units PuzzleOS turns on
 
 The image build runs `systemctl enable` for these two as well:

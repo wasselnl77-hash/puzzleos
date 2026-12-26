@@ -602,12 +602,19 @@ def get_cmd(host, argv):
 
 USAGE = """puzzle share [NAME] [--as NAME] [--description TEXT] [-o FILE]
 puzzle get LINK-or-FILE [--dry-run] [--as NAME]
+puzzle changes [--next | FROM [TO]] [--all] [--json]
+puzzle changes list
+puzzle changes notice [on|off]
 
 share writes a puzzle to one file (names only, nothing is uploaded). get reads such a file, shows what it would
-build and asks before it saves the recipe. Nothing is built by either. See: man puzzle"""
+build and asks before it saves the recipe. Nothing is built by either. changes shows what is different
+since the last update; it changes nothing and needs no root. See: man puzzle"""
 
 
 def main(host, argv):
+    if argv and argv[0] == "changes":
+        from . import changes
+        return changes.main(host, argv[1:])
     if argv and argv[0] == "share":
         return share_cmd(host, argv[1:])
     if argv and argv[0] == "get":
@@ -617,4 +624,4 @@ def main(host, argv):
         return 0
     if argv and argv[0] == "install":
         raise PzError("'puzzle install' is on the PuzzleOS console ISO, not on an installed system", 2)
-    raise PzError("use 'puzzle share' or 'puzzle get' (see puzzle help)", 2)
+    raise PzError("use 'puzzle share', 'puzzle get' or 'puzzle changes' (see puzzle help)", 2)
