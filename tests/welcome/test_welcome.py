@@ -612,6 +612,9 @@ check("themes: Cinnamon recoloured, our panel rule added", "#9a4fcf" in css and 
 gtk = get(share + "/themes/PuzzleOS/gtk-3.0/gtk.css") or ""
 check("themes: GTK on top of adw-gtk3 with our accent", gtk.startswith('@import url("../../adw-gtk3-dark/gtk-3.0/gtk.css");')
       and "@define-color accent_bg_color #9a4fcf;" in gtk and "gradient" not in gtk, gtk)
+light = get(share + "/themes/PuzzleOS-Light/gtk-3.0/gtk.css") or ""
+check("themes: text on the light Xfce bar is dark", "@define-color panel_fg_color #232629;" in light
+      and "@define-color panel_bg_color #dee0e2;" in light and "@define-color panel_bg_color #202326;" in gtk, light)
 check("themes: GNOME css only speaks in its own style",
       (get(share + "/themes/PuzzleOS/gtk-4.0/puzzleos.css") or "").startswith("@media (prefers-color-scheme: dark)"))
 icon = get(share + "/icons/PuzzleOS/places/48/folder.svg") or ""

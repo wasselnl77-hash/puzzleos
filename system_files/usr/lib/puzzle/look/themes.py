@@ -97,7 +97,8 @@ def defines(variant):
             out.append("@define-color %s_%s_color %s;" % (part, kind, c["%s_%s" % (part, kind)]))
     out += ["@define-color headerbar_backdrop_color %s;" % c["headerbar_bg"],
             "@define-color sidebar_backdrop_color %s;" % c["sidebar_bg"],
-            "@define-color headerbar_shade_color transparent;", "@define-color sidebar_border_color transparent;"]
+            "@define-color headerbar_shade_color transparent;", "@define-color sidebar_border_color transparent;",
+            "@define-color panel_bg_color %s;" % CINNAMON[variant]["panel"], "@define-color panel_fg_color %s;" % c["window_fg"]]
     return "\n".join(out) + "\n"
 
 

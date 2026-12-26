@@ -8,6 +8,8 @@ Window {
     height: 560
     minimumWidth: 860
     minimumHeight: 560
+    x: Screen.virtualX + Math.round((Screen.width - width) / 2)
+    y: Screen.virtualY + Math.round((Screen.height - height) / 2)
     visible: true
     title: tx("Welcome")
     color: bg
