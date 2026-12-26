@@ -1,7 +1,7 @@
 # puzzle changes
 
 Every option of `puzzle changes`, which lists what is different between two systems on the disk. The short guide is in
-[Updates and going back](updates.md#what-changed). *New in 0.6, which is not released yet.*
+[Updates and going back](updates.md#what-changed). *New in 0.6.*
 
 ## Synopsis
 

@@ -1,6 +1,6 @@
 # Known problems
 
-What we know is wrong or odd in PuzzleOS 0.5, and in older installers that people may still have. If you find something
+What we know is wrong or odd in PuzzleOS 0.6, and in older installers that people may still have. If you find something
 that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos/issues).
 
 ## Installing
@@ -13,17 +13,20 @@ that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos
   Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
   only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
 - **Up to 0.5 the installer erases the whole disk you choose.** Keeping Windows or another system is
-  [version 0.6](next-to-windows.md), not released. Tested with Windows 11 in a virtual machine, never
-  on a real computer.
+  new in [version 0.6](next-to-windows.md). Tested with Windows 11 in a virtual machine, never on a real computer.
+- **The 0.5 installer can leave a letter out of a password.** It does not accept letters such as `ä`, `ß` or `é`. 0.5
+  says so in a line that goes away with the next key, leaves the letter out and goes on, and in a password field you
+  cannot see that it is missing. If your password does not work on a system installed with 0.5, try it without that
+  letter. Fixed in 0.6: it takes no password in which a key was refused.
 - **0.5 and older leave dead start entries in the firmware** when you install again on the same disk. They do no harm.
   You can remove one in the firmware setup, or with `sudo efibootmgr -b NUMBER -B`; be sure of the number.
 - **A disk you copied and then unplugged.** If you install over the original while the copy is not connected, the
   installer cannot know the copy exists, and removes the start entry that the copy would have used too. Its files are
   not touched; start it once with "boot from file" in the firmware.
 - **0.4 cannot install without encryption over an encrypted system.** It stops with "unknown filesystem type
-  'crypto_LUKS'". Use the 0.5 ISO.
+  'crypto_LUKS'". Use the 0.6 ISO.
 - **0.4 can fail with "no space left on device"** on a computer with little memory (seen with 2 GB), because it unpacks
-  the system in memory. Use the 0.5 ISO.
+  the system in memory. Use the 0.6 ISO.
 - **0.4 may not restart after you pull the stick.** On the last screen it says to remove the stick and press Enter, but
   it can still need the stick: you see "Bus error". The installation is finished; switch the computer off and on.
 - **In 0.4 the entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from
@@ -80,6 +83,6 @@ This part is experimental. A *puzzle* is one of several systems on the same comp
 
 ## Not tested enough
 
-- PuzzleOS runs every day on one laptop (HP, AMD graphics). Intel graphics, NVIDIA cards, desktops, several screens,
-  printers and touch screens: nobody has told us yet.
+- PuzzleOS runs on two laptops (an HP with AMD graphics, and an Acer). Intel graphics, NVIDIA cards, desktops,
+  several screens, printers and touch screens: not confirmed yet.
 - `pry` has only run in virtual machines. Do not try it on a computer you need tomorrow.

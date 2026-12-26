@@ -5,11 +5,11 @@ features.md|What it has, and what it does not have
 before-you-install.md|Before you install
 install.md|Install PuzzleOS, screen by screen
 virtual-machine.md|Try it in a virtual machine
-next-to-windows.md|Install next to Windows (0.6, not released)
+next-to-windows.md|Install next to Windows
 install-by-hand.md|Install by hand
 install-manual.md|Install manual: nothing is done for you
-by-hand-next-to.md|By hand, next to another system (0.6, not released)
-install-with-ai.md|Install with an AI agent (0.6, not released)
+by-hand-next-to.md|By hand, next to another system
+install-with-ai.md|Install with an AI agent
 kernel-by-hand.md|A kernel of your own (not tested yet)
 first-hour.md|Your first hour
 ## Everyday use

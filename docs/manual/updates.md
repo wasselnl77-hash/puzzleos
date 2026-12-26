@@ -102,7 +102,7 @@ If there is only one version on the disk, there is nothing to go back to.
 
 ## What changed?
 
-*New in 0.6, which is not released yet.* When something acts weird after an update, this shows what is different:
+*New in 0.6.* When something acts weird after an update, this shows what is different:
 
 ```
 puzzle changes

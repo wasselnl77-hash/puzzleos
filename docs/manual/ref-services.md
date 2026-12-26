@@ -102,7 +102,7 @@ See [keep-awake](ref-keep-awake.md).
 ### Notice after an update
 
 The autostart entry `/etc/xdg/autostart/puzzle-changes-notice.desktop` runs `puzzle changes _notice` at login. It says
-once when an update changed something big, and ends (0.6, not released). See
+once when an update changed something big, and ends (new in 0.6). See
 [puzzle changes](ref-changes.md#the-notice).
 
 ## Other units PuzzleOS turns on

@@ -195,7 +195,7 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `bluetooth` | extra | bluez, blueman; enables `bluetooth.service`. |
 | `printing` | extra | CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units. |
 | `gaming` | extra | Steam, Gamescope, MangoHud, GameMode. |
-| `windows` | extra | Wine, winetricks, Bottles (Flathub): [Windows programs](windows-programs.md). Its `build.sh` stops Wine from adding file types. 0.6, not released, not run yet. |
+| `windows` | extra | Wine, winetricks, Bottles (Flathub): [Windows programs](windows-programs.md). Its `build.sh` stops Wine from adding file types. New in 0.6; a few small programs were tried in a virtual machine, Bottles was not. |
 | `dev` | extra | Compilers, build tools, debuggers, git, tmux. Option `editor`: `neovim` (default), `helix`, `vim`, `emacs`. |
 | `office` | extra | LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer. |
 | `put` | extra | Put: hourly snapshots of your home folders (enables its timers; the tool itself is in every system). |

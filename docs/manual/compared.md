@@ -6,8 +6,8 @@ for, where PuzzleOS is behind, and where it differs. The facts about other syste
 
 An **atomic** (or image-based) system, a word used below, is updated as one whole and can go back as one whole.
 
-> **Careful:** PuzzleOS 0.5 is a pre-release used on one laptop. Older, larger systems are tested by far more people. If
-> you need a system you can rely on today, that counts more than any feature below.
+> **Careful:** PuzzleOS 0.6 is a pre-release that runs on two laptops. Older, larger systems are tested by far more
+> people. If you need a system you can rely on today, that counts more than any feature below.
 
 ## Where PuzzleOS stands
 
@@ -75,8 +75,8 @@ up first.
 ## Where PuzzleOS is the wrong choice
 
 - You need NVIDIA's own graphics driver, or your computer has only BIOS (no UEFI).
-- You want a well-tried way to keep Windows next to Linux. PuzzleOS 0.4 erases the whole disk; 0.6 (not released)
-  can use unallocated space, tested only on image files.
+- You want a well-tried way to keep Windows next to Linux. Since 0.6 PuzzleOS can use
+  unallocated space, tested with Windows 11 in a virtual machine only.
 - You need a system many other people have tested.
 - You rely on software that must be installed into the system (some VPN clients, drivers, system services).
 - You want a project with a support team. PuzzleOS has one maintainer.

@@ -83,8 +83,8 @@ takes the same names, separated by spaces; a name that does not exist is shown a
 
 ### Windows programs
 
-The piece `windows` (0.6, not released, not tried yet) adds Wine, winetricks and Bottles. See
-[Windows programs](windows-programs.md) for what it can and cannot do.
+The piece `windows` (new in 0.6) adds Wine, winetricks and Bottles. Only a few small programs were tried, in a virtual
+machine, and Bottles was not. See [Windows programs](windows-programs.md) for what it can and cannot do.
 
 ### Moving the panel to the left
 

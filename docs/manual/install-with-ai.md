@@ -1,4 +1,4 @@
-# Install with an AI agent (0.6, not released)
+# Install with an AI agent
 
 You fetch a browser and an AI program on the console stick, sign in, and ask the program to install PuzzleOS. It does
 the steps of [Install by hand](install-by-hand.md). You choose the disk and type the passwords.
@@ -6,7 +6,7 @@ the steps of [Install by hand](install-by-hand.md). You choose the disk and type
 In short: **what the AI reads is sent to a company**, it **costs money or uses up your plan**, and an **AI makes
 mistakes that can lose data**.
 
-> **Careful:** This is for PuzzleOS 0.6, which is not released. **Nobody has done it on a real computer.** It worked
+> **Careful:** This is new in PuzzleOS 0.6 and experimental. **Nobody has done it on a real computer.** It worked
 > once in a virtual machine with 3 GB of memory: OpenCode without an account, the free model DeepSeek V4.1 Flash, one
 > empty disk, encrypted. Claude Code, signing in and the browser were never tried. If you want an installation that has
 > been tried more, use [the guided installer](install.md).

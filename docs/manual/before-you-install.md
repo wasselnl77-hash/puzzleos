@@ -3,13 +3,13 @@
 This page lists what you need, what the installer will do to your disk, and what has and has not been tested, so that
 you can decide before anything is erased.
 
-> **Careful:** The released installer (0.4) erases the whole disk you choose. It cannot keep another system next to
-> PuzzleOS and it cannot keep your files on that disk. If Windows is on it, Windows is erased too, with all its
-> programs and the passwords saved in its browsers.
+> **Careful:** The installer erases the whole disk you choose, unless you made free space on it and pick **Use only the
+> free space**. Erasing keeps nothing: if Windows is on that disk, Windows is erased too, with all its programs and the
+> passwords saved in its browsers. The ISOs of 0.5 and older always erase the whole disk.
 
-Version 0.6, not released yet, can also use only unallocated space and keep Windows:
-[Install next to Windows](next-to-windows.md). It was tested with Windows 11 in a virtual
-machine, never on a real computer.
+Since 0.6 the installer can use only unallocated space and keep Windows:
+[Install next to Windows](next-to-windows.md). It was tested with Windows 11 in a virtual machine, never on a real
+computer.
 
 Do this first:
 
@@ -51,7 +51,7 @@ How the numbers were found:
 
 ## What the installer does to the disk
 
-It uses the whole disk (0.6: or only its unallocated space) and makes the same three parts. A disk is divided into
+It uses the whole disk, or only its unallocated space, and makes the same three parts. A disk is divided into
 parts called partitions:
 
 | Partition | Size | File system | Purpose |
@@ -69,7 +69,7 @@ readable, because the computer must read the kernel before it can ask for the pa
 ## What is not offered
 
 - Choosing partitions yourself, shrinking another system to make room, or keeping the old home folder. Keeping a
-  second system needs version 0.6 (not released) and room that you made before.
+  second system needs room that you made before.
 - A recovery key for the disk passphrase (the password of an encrypted disk). If you forget it, the files are gone.
 - Choosing a different desktop or set of programs during the install. The installer installs PuzzleOS Base. You can
   make other systems afterwards, see [the puzzle menu](pieces.md#the-puzzle-menu).
@@ -99,7 +99,7 @@ If your case is in the "not tested" rows, expect to find problems and report the
    the `.sha256` file (open that with Notepad).
 
    ```
-   certutil -hashfile puzzleos-0.5-x86_64.iso SHA256
+   certutil -hashfile puzzleos-0.6-x86_64.iso SHA256
    ```
 
 3. Write the ISO to a USB stick. **This erases the stick.** On Windows and macOS, use Fedora Media Writer

@@ -19,7 +19,7 @@ If it does not start, type `flatpak run com.valvesoftware.Steam` in the terminal
 Windows games run through **Proton**, Steam's tool for that (Steam's compatibility settings). Whether it works for your
 games on PuzzleOS was not tested.
 
-For Windows programs that are not games, see [Windows programs](windows-programs.md) (0.6, not released).
+For Windows programs that are not games, see [Windows programs](windows-programs.md) (new in 0.6).
 
 ## What the system provides
 

@@ -1,7 +1,7 @@
 # Windows programs
 
 This page is for you if you come from Windows: how to try a `.exe` or `.msi` on PuzzleOS, how to remove it again, and
-what usually does not work. It is for PuzzleOS 0.6, which is **not released yet**.
+what usually does not work. It is new in PuzzleOS 0.6.
 
 > **Careful:** only a few small programs were tried, in a virtual machine: see
 > [Does my program work?](#does-my-program-work). Bottles was not tried. Expect to find things out yourself.

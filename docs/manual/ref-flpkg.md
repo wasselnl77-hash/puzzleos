@@ -50,7 +50,7 @@ flpkg install [--from=SOURCE] [--yes] NAME...
 The name `flstudio` (also `fl studio` or `fl-studio`, in any case) is answered in two lines and nothing is installed,
 with every `--from`: FL Studio is a Windows program by Image-Line, not one of ours, and only sounds like the
 fl-names of FreeLFS. The exit code is 1. Other names on the same line are still installed. See
-[Windows programs](windows-programs.md). (0.6, not released.)
+[Windows programs](windows-programs.md). (New in 0.6.)
 
 For each NAME, in the order given:
 
