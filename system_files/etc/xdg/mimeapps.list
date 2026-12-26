@@ -1,0 +1,9 @@
+# Windows files open with a question first (puzzle-winopen); your own choice in ~/.config/mimeapps.list wins.
+[Default Applications]
+application/x-msdownload=org.puzzleos.winopen.desktop
+application/x-ms-dos-executable=org.puzzleos.winopen.desktop
+application/vnd.microsoft.portable-executable=org.puzzleos.winopen.desktop
+application/x-dosexec=org.puzzleos.winopen.desktop
+application/x-ms-ne-executable=org.puzzleos.winopen.desktop
+application/x-msi=org.puzzleos.winopen.desktop
+application/x-ms-shortcut=org.puzzleos.winopen.desktop

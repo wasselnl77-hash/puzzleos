@@ -47,6 +47,11 @@ A source is a place software comes from. They are always tried in this order.
 flpkg install [--from=SOURCE] [--yes] NAME...
 ```
 
+The name `flstudio` (also `fl studio` or `fl-studio`, in any case) is answered in two lines and nothing is installed,
+with every `--from`: FL Studio is a Windows program by Image-Line, not one of ours, and only sounds like the
+fl-names of FreeLFS. The exit code is 1. Other names on the same line are still installed. See
+[Windows programs](windows-programs.md). (0.6, not released.)
+
 For each NAME, in the order given:
 
 1. With `--from=apt|pacman|dnf`: the name is used as typed. If the box does not exist, it is created after a question.

@@ -1,0 +1,367 @@
+#!/usr/bin/python3
+# The question before a Windows program runs: the default handler of .exe, .msi and .lnk files.
+# Nothing is started without an answer or as root, and nothing stays running. SPDX-License-Identifier: Apache-2.0
+import os
+import re
+import stat
+import subprocess
+import sys
+import unicodedata
+from urllib.parse import urlsplit
+
+WINE = "/usr/bin/wine"
+FLATPAK = "/usr/bin/flatpak"
+NOTIFY = "/usr/bin/notify-send"
+SH = "/bin/sh"
+BOTTLES = "com.usebottles.bottles"
+TITLE = "Windows program"
+NAME_LIMIT = 56
+INVISIBLE = "\u115f\u1160\u3164\uffa0\u2800\u034f\u17b4\u17b5"
+KINDS = {".msi": "Windows installer", ".lnk": "Windows shortcut"}
+# how these files begin. Wine runs anything else it is given as a Linux program, whatever the name says
+STARTS = {".msi": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",), ".lnk": (b"L\0\0\0\x01\x14\x02\0",), None: (b"MZ", b"ZM")}
+FIRST_TIME = "The first time, Wine sets up its folder .wine in your home folder. That can take a few minutes."
+FAILED = ("Wine could not start it. If no Windows program starts at all, move the folder .wine in your home folder to the "
+          "trash and try again. Programs installed in it are removed with it.")
+# waits only for "wine start", which ends once the program is running
+RUN_SCRIPT = '''"$1" start /unix "$4" || exec "$2" -- "Windows program" "$3"'''
+
+
+def hidden(ch):
+    return unicodedata.category(ch)[0] == "C" or ch in INVISIBLE or (ch != " " and ch.isspace())
+
+
+def clean(text, limit=NAME_LIMIT):
+    """A file name or host as it may be shown: one line, no hidden or direction characters, bounded."""
+    out, marks = [], 0
+    for ch in text:
+        if unicodedata.category(ch)[0] == "M":
+            marks += 1
+            if marks > 2:
+                continue
+        else:
+            marks = 0
+        out.append("\ufffd" if hidden(ch) else ch)
+    s = re.sub(" {3,}", " \u2026 ", "".join(out))
+    if len(s) > limit:
+        tail = limit // 3
+        s = s[:limit - tail - 1] + "\u2026" + s[-tail:]
+    return s
+
+
+def isolate(s):
+    # keeps right-to-left letters in a name from moving what stands around it
+    return "\u2066" + s + "\u2069"
+
+
+def human(n):
+    if n < 1000:
+        return "%d bytes" % n
+    for unit in ("kB", "MB", "GB", "TB"):
+        n /= 1000.0
+        if n < 999.95 or unit == "TB":
+            return "%.1f %s" % (n, unit)
+
+
+def host_of(path, attribute):
+    try:
+        url = os.getxattr(path, attribute)[:4096].decode("utf-8", "replace")
+        parts = urlsplit(url.strip("\0 \n"))
+        if parts.scheme not in ("http", "https", "ftp") or not parts.hostname:
+            return None
+        name = parts.hostname
+        try:
+            name = name.encode("idna").decode("ascii")   # look-alike letters show as xn--...
+        except UnicodeError:
+            pass
+        return clean(name, 48)
+    except (OSError, ValueError):
+        return None
+
+
+def came_from(path):
+    origin = host_of(path, "user.xdg.origin.url")
+    page = host_of(path, "user.xdg.referrer.url")
+    if origin and page and page != origin:
+        return "Downloaded from: %s (page: %s)" % (origin, page)
+    if origin or page:
+        return "Downloaded from: %s" % (origin or page)
+    return "Where it came from is not recorded."
+
+
+def bottles_installed(env):
+    home = env.get("XDG_DATA_HOME") or os.path.join(env.get("HOME", "/"), ".local/share")
+    system = env.get("FLATPAK_SYSTEM_DIR") or "/var/lib/flatpak"
+    return os.access(FLATPAK, os.X_OK) and any(os.path.isdir(os.path.join(d, "app", BOTTLES, "current"))
+                                                for d in (os.path.join(home, "flatpak"), system))
+
+
+def is_windows_file(path):
+    with open(path, "rb") as f:
+        head = f.read(8)
+    return head.startswith(STARTS.get(os.path.splitext(path)[1].lower(), STARTS[None]))
+
+
+def new_prefix(env):
+    prefix = env.get("WINEPREFIX") or os.path.join(env.get("HOME", "/"), ".wine")
+    return not os.path.exists(os.path.join(prefix, "system.reg"))
+
+
+def question(path, st, wine, bottles, first=False):
+    """(heading, lines, [(answer, button)]). The last button is the default and starts nothing."""
+    name = os.path.basename(path)
+    kind = KINDS.get(os.path.splitext(name)[1].lower(), "Windows program")
+    heading = isolate(clean(name))
+    if not wine and not bottles:
+        return heading, ["This is a %s. This PuzzleOS cannot run those yet." % kind,
+                         "To add that, type in a terminal: flpkg install bottles",
+                         "Or build your system with the piece 'windows'. Not every Windows program works."], [("cancel", "Close")]
+    lines = ["%s, %s" % (kind, human(st.st_size))]
+    real = os.path.realpath(path)
+    if os.path.basename(real) != name:
+        lines.append("It is a link to: " + isolate(clean(os.path.basename(real))))
+    lines.append(came_from(path))
+    try:
+        genuine = is_windows_file(path)
+    except OSError:
+        return heading, lines + ["It cannot be read."], [("cancel", "Close")]
+    if not genuine:
+        lines.append("Its name says %s, but what is inside is something else. It is not started." % kind)
+        return heading, lines, [("cancel", "Close")]
+    if any(unicodedata.category(c) == "Cf" for c in name):
+        lines.append("Its name holds hidden characters that can change how it reads.")
+    if any(c in '"`$\\' or unicodedata.category(c) == "Cc" for c in path):
+        # Windows cannot have most of these in a name, and they end up inside command lines
+        lines.append("Its name or folder holds characters that are not safe to pass on (\" ` $ \\ or a line break). "
+                     "Rename it first.")
+        return heading, lines, [("cancel", "Close")]
+    lines.append("A Windows program can read and change your files, like any other program you start.")
+    if kind == "Windows shortcut":
+        lines.append("A shortcut can start something else than its name says, also a Linux program.")
+    if wine and first:
+        lines.append(FIRST_TIME)
+    buttons = []
+    if wine:
+        buttons.append(("run", "Run"))
+    if bottles:
+        buttons.append(("bottles", "Open in Bottles"))
+    return heading, lines, buttons + [("cancel", "Cancel")]
+
+
+def command(answer, path):
+    if answer == "run":
+        return [SH, "-c", RUN_SCRIPT, "puzzle-winopen", WINE, NOTIFY, FAILED, path]
+    if answer == "bottles":
+        return [FLATPAK, "run", "--file-forwarding", BOTTLES, "--executable", "@@", path, "@@"]
+    return None
+
+
+# ---- dialogs: the toolkit the desktop has already -----------------------------------------------
+def qt_dialog(heading, lines, buttons):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QStyle, QVBoxLayout
+    global APP     # without this Python drops the application on return, and the dialog with it
+    APP = app = QApplication.instance() or QApplication(["puzzle-winopen"])
+    app.setDesktopFileName("org.puzzleos.winopen")
+    d = QDialog()
+    d.setWindowTitle(TITLE)
+    d.answer = "cancel"
+    text = QVBoxLayout()
+    d.labels = []
+    for i, line in enumerate([heading] + lines):
+        label = QLabel()
+        label.setTextFormat(Qt.TextFormat.PlainText)     # never read a file name as rich text
+        label.setText(line)
+        label.setWordWrap(True)
+        label.setMinimumWidth(440)
+        if i == 0:
+            font = label.font()
+            font.setBold(True)
+            label.setFont(font)
+        text.addWidget(label)
+        d.labels.append(label)
+    icon = QLabel()
+    icon.setPixmap(d.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning).pixmap(48, 48))
+    top = QHBoxLayout()
+    top.addWidget(icon, 0, Qt.AlignmentFlag.AlignTop)
+    top.addLayout(text)
+    box = QDialogButtonBox()
+    d.buttons = {}
+
+    def chose(answer):
+        d.answer = answer
+        d.accept() if answer != "cancel" else d.reject()
+
+    for answer, label in buttons:
+        role = QDialogButtonBox.ButtonRole.RejectRole if answer == "cancel" else QDialogButtonBox.ButtonRole.ActionRole
+        b = box.addButton(label, role)
+        b.setAutoDefault(False)
+        b.clicked.connect(lambda _=False, a=answer: chose(a))
+        d.buttons[answer] = b
+    d.buttons["cancel"].setAutoDefault(True)
+    d.buttons["cancel"].setDefault(True)
+    outer = QVBoxLayout(d)
+    outer.addLayout(top)
+    outer.addWidget(box)
+    d.buttons["cancel"].setFocus()     # after it is in the window, or Qt forgets it
+    return d
+
+
+def ask_qt(heading, lines, buttons):
+    d = qt_dialog(heading, lines, buttons)
+    d.exec()
+    return d.answer
+
+
+def gtk_load(version):
+    import gi
+    gi.require_version("Gtk", version)
+    from gi.repository import Gtk
+    if not (Gtk.init_check([])[0] if version == "3.0" else Gtk.init_check()):
+        raise RuntimeError("no display")
+    return Gtk
+
+
+def gtk_window(Gtk, heading, lines, buttons, done):
+    """A plain window that works in Gtk 3 and 4. done(answer) is called for every way out."""
+    four = Gtk.get_major_version() == 4
+    from gi.repository import Pango
+    w = Gtk.Window(title=TITLE, resizable=False)
+
+    def add(box, child):
+        box.append(child) if four else box.pack_start(child, False, False, 0)
+
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                    margin_top=16, margin_bottom=16, margin_start=16, margin_end=16)
+    w.labels = []
+    for i, line in enumerate([heading] + lines):
+        label = Gtk.Label(label=line)                     # plain text: no markup, no mnemonics
+        label.set_wrap(True) if four else label.set_line_wrap(True)
+        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR) if four else label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        label.set_max_width_chars(56)
+        label.set_width_chars(48)
+        label.set_xalign(0)
+        attrs = Pango.AttrList()
+        attrs.insert(Pango.attr_insert_hyphens_new(False))  # a made-up hyphen would change a file name
+        if i == 0:
+            attrs.insert(Pango.attr_weight_new(Pango.Weight.BOLD))
+        label.set_attributes(attrs)
+        add(outer, label)
+        w.labels.append(label)
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, halign=Gtk.Align.END, margin_top=8)
+    w.buttons = {}
+    for answer, label in [buttons[-1]] + buttons[:-1]:
+        b = Gtk.Button(label=label)
+        b.connect("clicked", lambda _b, a=answer: done(a))
+        add(row, b)
+        w.buttons[answer] = b
+    add(outer, row)
+    cancel = w.buttons["cancel"]
+
+    def key(value):
+        if value == 0xff1b:     # Escape
+            done("cancel")
+            return True
+        return False
+
+    if four:
+        w.set_child(outer)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", lambda _c, value, *_: key(value))
+        w.add_controller(keys)
+        w.connect("close-request", lambda *_: done("cancel"))
+        w.set_default_widget(cancel)
+    else:
+        w.add(outer)
+        w.connect("key-press-event", lambda _w, e: key(e.keyval))
+        w.connect("delete-event", lambda *_: done("cancel"))
+        cancel.set_can_default(True)
+        cancel.grab_default()
+    cancel.grab_focus()
+    return w
+
+
+def ask_gtk(version, heading, lines, buttons):
+    Gtk = gtk_load(version)
+    from gi.repository import GLib
+    loop, answer = GLib.MainLoop(), []
+
+    def done(a):
+        if not answer:
+            answer.append(a)
+        loop.quit()
+        return False
+
+    w = gtk_window(Gtk, heading, lines, buttons, done)
+    w.present() if version == "4.0" else w.show_all()
+    w.buttons["cancel"].grab_focus()
+    loop.run()
+    return answer[0] if answer else "cancel"
+
+
+def backends(env):
+    desktop = env.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
+    gtk = ["4.0", "3.0"] if "GNOME" in desktop else ["3.0", "4.0"]
+    return ["qt"] + gtk if set(desktop) & {"KDE", "LXQT"} else gtk + ["qt"]
+
+
+def ask(heading, lines, buttons, env=os.environ):
+    """The answer, or None when no dialog can be shown here."""
+    if not (env.get("WAYLAND_DISPLAY") or env.get("DISPLAY")):
+        return None
+    for b in backends(env):
+        try:
+            return ask_qt(heading, lines, buttons) if b == "qt" else ask_gtk(b, heading, lines, buttons)
+        except Exception as e:                                    # a missing or broken toolkit: try the next one
+            print("puzzle-winopen: %s dialog: %s" % (b, type(e).__name__), file=sys.stderr)
+    return None
+
+
+def tell(text):
+    print("puzzle-winopen: " + text, file=sys.stderr)
+    if os.access(NOTIFY, os.X_OK):
+        subprocess.run([NOTIFY, "--", TITLE, text.replace("&", "&amp;").replace("<", "&lt;")], check=False)
+
+
+def main(argv, env=None, ask=ask, execv=os.execv, tell=tell):
+    env = os.environ if env is None else env
+    args = argv[1:] if argv[:1] == ["--"] else argv
+    if len(args) != 1:
+        print("usage: puzzle-winopen [--] FILE", file=sys.stderr)
+        return 2
+    if os.geteuid() == 0:
+        tell("Windows programs are not run as root. Open the file as your own user.")
+        return 1
+    path = os.path.join(os.getcwd(), args[0])     # no ".." folding: it would lie about linked folders
+    try:
+        st = os.stat(path)
+    except (OSError, ValueError):
+        tell("That file is not there: " + clean(os.path.basename(path)))
+        return 1
+    if not stat.S_ISREG(st.st_mode):
+        tell("That is not a file: " + clean(os.path.basename(path)))
+        return 1
+    first = new_prefix(env)
+    heading, lines, buttons = question(path, st, os.access(WINE, os.X_OK), bottles_installed(env), first)
+    answer = ask(heading, lines, buttons)
+    if answer is None:
+        tell("Cannot show the question here, so nothing was started: " + heading)
+        return 3
+    if answer not in [a for a, _ in buttons]:
+        answer = "cancel"
+    cmd = command(answer, path)
+    if cmd is None:
+        return 0
+    try:
+        os.chdir(os.path.dirname(path))    # programs look for their files beside themselves
+        if answer == "run" and first:
+            tell(FIRST_TIME)
+        execv(cmd[0], cmd)
+    except OSError as e:
+        tell("It could not be started: %s" % e.strerror)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

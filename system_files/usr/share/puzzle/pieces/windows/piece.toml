@@ -1,0 +1,12 @@
+name = "windows"
+summary = "Run Windows programs: Wine, winetricks and Bottles. Not every program works."
+kind = "extra"
+conflicts = ["none"]
+# wine-core carries the 32-bit Windows parts itself. zenity is named so that winetricks does not bring kdialog and KDE.
+# libnotify and Gtk: the question and messages of puzzle-winopen also on desktops without Qt
+packages = [
+    "wine-core", "wine-common", "wine-mono", "mingw32-wine-gecko", "mingw64-wine-gecko", "wine-winefonts",
+    "wine-pulseaudio", "wine-alsa", "wine-cms", "winetricks", "zenity", "libnotify", "python3-gobject-base", "gtk3",
+]
+flatpaks = ["com.usebottles.bottles"]
+services = ["puzzleos-flatpak-preinstall.service"]

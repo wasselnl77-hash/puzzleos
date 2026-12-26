@@ -187,13 +187,14 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `sway` | desktop | Sway with the PuzzleOS bar, colours and wallpaper. Needs `lean`. |
 | `niri` | desktop | Niri with the same bar and colours. Needs `lean`. Not run in a VM yet (see the guide). |
 | `tiny` | desktop | labwc with a solid 48 px bar on the left edge. Needs `lean`. |
-| `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`. |
+| `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`, `windows`. |
 | `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. With `zsh` there is no first-run wizard, and without a `~/.zshrc` of your own you get history, completion and a short prompt. |
 | `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |
 | `xlogin` | extra | lightdm, the X server, sound and network tools for `xfce` and `cinnamon`. |
 | `bluetooth` | extra | bluez, blueman; enables `bluetooth.service`. |
 | `printing` | extra | CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units. |
 | `gaming` | extra | Steam, Gamescope, MangoHud, GameMode. |
+| `windows` | extra | Wine, winetricks, Bottles (Flathub): [Windows programs](windows-programs.md). Its `build.sh` stops Wine from adding file types. 0.6, not released, not run yet. |
 | `dev` | extra | Compilers, build tools, debuggers, git, tmux. Option `editor`: `neovim` (default), `helix`, `vim`, `emacs`. |
 | `office` | extra | LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer. |
 | `put` | extra | Put: hourly snapshots of your home folders (enables its timers; the tool itself is in every system). |

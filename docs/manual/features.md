@@ -48,6 +48,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot; used once on a real laptop |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
 | [Share a puzzle](share.md): a puzzle as one text file, names only; `puzzle get` shows it and asks. | VM |
+| A question before a `.exe`, `.msi` or `.lnk` file runs, and the `windows` piece: [Windows programs](windows-programs.md). 0.6, not released | Untested |
 
 ## Installing
 

@@ -50,6 +50,27 @@ check "--from=nix: not available yet, nothing run" 'grep -q "Nix is not availabl
 reset; run '' install --from=bogus foo
 check "unknown source is an error" '[ "$(cat "$d/rc")" != 0 ] && grep -q "unknown source" "$d/out"'
 
+echo "a name that only sounds like ours"
+for n in flstudio "fl studio" "fl-studio" "FL Studio" FL_Studio; do
+	reset; run '' install "$n"
+	check "'$n': two lines, nothing run or installed, exit 1" '[ "$(cat "$d/rc")" = 1 ] && [ ! -s "$LOG" ] && [ "$(wc -l < "$d/out")" = 2 ] && grep -q "not one of ours" "$d/out" && grep -q "by Image-Line" "$d/out" && grep -q "Bottles" "$d/out"'
+done
+reset; run '' install fl studio
+check "without quotes: one answer, not 'fl' and 'studio'" '[ "$(cat "$d/rc")" = 1 ] && [ ! -s "$LOG" ] && [ "$(wc -l < "$d/out")" = 2 ]'
+reset; run '' install --from=apt --yes flstudio
+check "--from does not change the answer, no container is made" '[ "$(cat "$d/rc")" = 1 ] && [ ! -s "$LOG" ] && grep -q "not one of ours" "$d/out"'
+reset; run '' install --from=nix flstudio
+check "--from=nix is still refused first" 'grep -q "Nix is not available" "$d/out" && ! grep -q "not one of ours" "$d/out"'
+reset; run '' install flstudio firefox
+check "another name in the same line is still installed, exit stays 1" '[ "$(cat "$d/rc")" = 1 ] && grep -q "not one of ours" "$d/out" && grep -q "^flatpak install.*org.mozilla.firefox" "$LOG"'
+reset; run '' install studio
+check "'studio' alone is an ordinary name" '! grep -q "not one of ours" "$d/out"'
+reset; run '' install flstudio-docs
+check "only the name itself, not names that start with it" '! grep -q "not one of ours" "$d/out"'
+printf 'root=live:x rd.live.image\n' > "$d/cmdline"; reset; run '' install flstudio
+check "live session: answered without the warning" '! grep -q "live session" "$d/out" && grep -q "not one of ours" "$d/out"'
+printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"
+
 echo "install: Flathub"
 reset; run '' install firefox
 check "search then install per user (--user, no root)" 'grep -q "^flatpak search --user" "$LOG" && grep -q "^flatpak install --user -y --noninteractive flathub org.mozilla.firefox" "$LOG"'

@@ -192,6 +192,8 @@ mutations=(
 "an old tools image breaks the build|pzlib/gen.py|s.replace('/usr/bin/puzzle | *unstick*) continue', '/nothing) continue')"
 "any missing tool is skipped|pzlib/gen.py|s.replace('/usr/bin/puzzle | *unstick*) continue', '*) continue')"
 "an image from before Unstick breaks the build|pzlib/gen.py|s.replace(' | *unstick*)', ' | */unstick | */unstick.1)')"
+"an image from before the Windows question breaks the build|pzlib/gen.py|s.replace('case \$p in *winopen* | */mimeapps.list | */wine.conf) continue ;; esac', ':')"
+"none takes windows|pieces/windows/piece.toml|s.replace('conflicts = [\"none\"]', 'conflicts = []')"
 "saved recipes are not listed|pzlib/cmds.py|s.replace('return [(n, bool(', 'return [] and [(n, bool(')"
 "a built puzzle looks not built|pzlib/cmds.py|s.replace('bool(Z.state_of(host, n, i).get(\"built\"))', 'False')"
 "kept puzzles listed as not built|pzlib/cmds.py|s.replace('and not i.get(\"kept\") and not any(', 'and not any(')"

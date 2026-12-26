@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows program (asks first)
+Comment=Asks before a Windows program runs
+Exec=/usr/bin/puzzle-winopen %f
+Icon=application-x-ms-dos-executable
+NoDisplay=true
+Terminal=false
+MimeType=application/x-msdownload;application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-dosexec;application/x-ms-ne-executable;application/x-msi;application/x-ms-shortcut;

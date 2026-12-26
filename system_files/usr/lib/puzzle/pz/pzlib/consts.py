@@ -69,6 +69,7 @@ TOOLS = [
     "/usr/share/man/man8", "/usr/share/polkit-1/actions", "/usr/share/wallpapers/PuzzleOS-Facets",
     "/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg", "/usr/share/icons/hicolor/scalable/apps/puzzleos.svg",
     "/usr/share/flatpak/preinstall.d/puzzleos.preinstall",
+    "/usr/bin/puzzle-winopen", "/usr/share/applications/org.puzzleos.winopen.desktop", "/etc/xdg/mimeapps.list", "/etc/binfmt.d/wine.conf",
     "/etc/pki/containers/puzzleos.pub", "/etc/containers/policy.json", "/etc/containers/registries.d/puzzleos.yaml",
     "/etc/profile.d", "/etc/systemd/zram-generator.conf", "/etc/xdg/kitty", "/etc/xdg/fastfetch",
 ]

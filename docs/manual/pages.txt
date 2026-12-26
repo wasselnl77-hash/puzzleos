@@ -20,6 +20,7 @@ backups.md|Backups
 keep-awake.md|Keep awake
 look.md|Wallpaper, colours and the terminal
 gaming.md|Games
+windows-programs.md|Windows programs
 development.md|Programming on PuzzleOS
 pieces.md|Building your own system from pieces
 share.md|Share a puzzle

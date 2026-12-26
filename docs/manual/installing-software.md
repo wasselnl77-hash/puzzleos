@@ -3,9 +3,9 @@
 This page explains how to get programs onto PuzzleOS, how to remove them, and how `flpkg` (PuzzleOS's install command)
 decides where a program comes from. The complete option list is in [flpkg](ref-flpkg.md).
 
-A `.exe` installer from Windows does not work here. Programs come from **Flathub**, a large collection of Linux apps
-(packaged as "Flatpak" apps), or from a **container**: a small second Linux (Ubuntu, Arch or Fedora) that runs inside
-yours.
+A `.exe` installer from Windows is not the way here (see [Windows programs](windows-programs.md)). Programs come from
+**Flathub**, a large collection of Linux apps (packaged as "Flatpak" apps), or from a **container**: a small second
+Linux (Ubuntu, Arch or Fedora) that runs inside yours.
 
 ## Three ways in
 

@@ -18,3 +18,10 @@ Ubuntu, Arch or Fedora instead. Those run inside a small container that flpkg se
 tells you how much it downloads first), so your system stays untouched. Programs from a container appear in the
 menu like any other app. `flpkg list` shows what you installed, `flpkg remove NAME` takes it away and
 `flpkg upgrade` updates everything. `flpkg help` shows all commands.
+
+## Windows programs
+
+A `.exe` or `.msi` file from Windows is not installed like an app. Look for a Linux program first. If you need the
+Windows one, type `flpkg install bottles`, then open the file: PuzzleOS asks before anything runs. Not every program
+works, and games with anti-cheat in the Windows kernel do not. A Windows program can read and change the files it gets to,
+so run only programs you trust.

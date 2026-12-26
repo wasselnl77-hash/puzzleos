@@ -162,6 +162,11 @@ warning, not meant to be removed.
   20 codes.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
   app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`.
+- `/usr/bin/puzzle-winopen`: the question before a Windows program runs
+  ([Windows programs](windows-programs.md)), with `/usr/share/applications/org.puzzleos.winopen.desktop` and
+  `/etc/xdg/mimeapps.list`, which makes it the default for `.exe`, `.msi` and `.lnk` files. 0.6, not released.
+- `/etc/binfmt.d/wine.conf`: only a comment. It hides Wine's rule that would run a `.exe` file directly, should Wine's
+  `wine-systemd` package ever be in your system. Delete it if you want that.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.
