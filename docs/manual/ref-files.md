@@ -162,6 +162,13 @@ warning, not meant to be removed.
   20 codes.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
   app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`.
+  Pages named `NAME-other.md` are shown instead of `NAME.md` on desktops other than Plasma.
+- `/usr/bin/puzzle-welcome`, `/usr/share/puzzle-welcome/`: [Welcome](welcome.md). Its menu entry is
+  `/usr/share/applications/org.puzzleos.welcome.desktop`, its start at the first login
+  `/etc/xdg/autostart/org.puzzleos.welcome.desktop` (both links to `entries/` in its folder).
+- `/usr/bin/puzzle-look`, `/usr/lib/puzzle/look/`: the PuzzleOS look ([Welcome](welcome.md)). `themes.py` makes the
+  themes `PuzzleOS` and `PuzzleOS-Light` (`/usr/share/themes/`, `/usr/share/icons/`) when a puzzle with Cinnamon,
+  Xfce or GNOME is built; Base does not have them.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.
@@ -183,6 +190,8 @@ warning, not meant to be removed.
 | `/boot/grub2/custom.cfg`, marked blocks | The boot entry of the spare piece (or of Unstick) and the count of failed starts. |
 | `/boot/flshbos/BUILT/` | The spare piece: `vmlinuz`, `initramfs.img`, `version.json`. About 50 MB, twice that between an update and the next good start. |
 | `/var/lib/unstick/spare.json` | Why the spare piece was not copied, if it was not. |
+| `~/.local/state/puzzleos/` | Welcome: `welcome-DESKTOP` (it was shown). `puzzle-look`: `look-DESKTOP.json`, the old settings. |
+| `~/.config/gtk-4.0/gtk.css`, Cinnamon applet settings, `~/.config/xfce4/panel/docklike-102.rc` | `puzzle-look`, undone by `puzzle-look undo`. |
 | `~/.local/state/put/restores.jsonl` | `put back` and `put undo`: the log of put-backs. |
 | `~/.local/state/flpkg/` | `flpkg`: what it installed. |
 | `~/.local/bin/`, `~/.local/share/applications/` | `flpkg`, through Distrobox: commands and menu entries. |

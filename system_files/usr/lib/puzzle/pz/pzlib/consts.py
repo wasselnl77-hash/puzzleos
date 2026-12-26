@@ -51,6 +51,10 @@ TOOLS = [
     "/usr/lib/systemd/system/puzzle-sync-save.service",
     "/usr/lib/systemd/system/puzzle-menu.target", "/usr/lib/systemd/system/puzzle-menu.service",
     "/usr/share/applications/puzzles.desktop",
+    # Welcome, puzzle-look and the Help Center; the pieces cinnamon, xfce and gnome put them in the menu
+    "/usr/bin/puzzle-welcome", "/usr/bin/puzzle-look", "/usr/share/puzzle-welcome", "/usr/bin/puzzle-help",
+    "/usr/share/puzzle-help", "/usr/share/icons/hicolor/scalable/apps/puzzle-welcome.svg",
+    "/usr/share/icons/hicolor/scalable/apps/puzzle-help.svg",
     "/usr/bin/unstick", "/usr/lib/unstick", "/usr/libexec/unstick", "/usr/share/man/man1/unstick.1",
     "/usr/share/applications/org.puzzleos.unstick.desktop", "/etc/xdg/autostart/unstick-notice.desktop",
     "/usr/lib/systemd/system/unstick-boot.service", "/usr/lib/systemd/system/unstick-ok.service",

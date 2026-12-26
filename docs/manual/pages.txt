@@ -10,6 +10,7 @@ kernel-by-hand.md|A kernel of your own (not tested yet)
 first-hour.md|Your first hour
 ## Everyday use
 desktop.md|The desktop
+welcome.md|Welcome and the PuzzleOS look
 quick-settings.md|Quick Settings
 installing-software.md|Installing software
 updates.md|Updates and going back

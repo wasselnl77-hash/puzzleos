@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run by build.sh of the pieces cinnamon, xfce and gnome: the themes, and Welcome and the Help Center in the menu.
+set -eu
+python3 -B /usr/lib/puzzle/look/themes.py
+entries=/usr/share/puzzle-welcome/entries
+install -Dm644 $entries/org.puzzleos.welcome.desktop /usr/share/applications/org.puzzleos.welcome.desktop
+install -Dm644 $entries/org.puzzleos.welcome-autostart.desktop /etc/xdg/autostart/org.puzzleos.welcome.desktop
+install -Dm644 /usr/share/puzzle-help/puzzle-help.desktop /usr/share/applications/puzzle-help.desktop
+chmod +x /usr/bin/puzzle-welcome /usr/bin/puzzle-look /usr/bin/puzzle-help
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true

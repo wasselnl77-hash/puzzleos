@@ -27,7 +27,9 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | [Keep awake](keep-awake.md): no sleep, no screen-off, no lock until you turn it off | Works |
 | Animated wallpaper, off by default | Untested on real hardware |
 | Login and lock screen in the same look | Login works, lock screen untested |
-| Help Center with the basics, in English | Works |
+| Help Center with the basics, in English | Works on Plasma; its pages for the other desktops are untested |
+| [Welcome](welcome.md): first steps after the first login; on Plasma bar, wallpaper, what is missing | Untested |
+| [The PuzzleOS look](welcome.md) for Cinnamon, Xfce and GNOME, and taking it back | Untested on a real computer |
 | kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
 | Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
 | Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works, the others VM |

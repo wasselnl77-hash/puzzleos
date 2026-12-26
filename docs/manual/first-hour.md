@@ -8,6 +8,9 @@ while you type it. That is normal.
 
 ## 1. Look around (5 minutes)
 
+At the first login the [Welcome](welcome.md) window opens. It shows what this computer does not have yet. Close it
+when you are done; it is in the menu if you want it again.
+
 - The panel (the taskbar) is on the left edge. Top: a small arrow button (Quick Settings). Middle: Help Center,
   Firefox, Discover, Mission Center, kitty. Bottom: network icon, clock, and the P> menu button, which works like the
   Windows Start button. See [The desktop](desktop.md).

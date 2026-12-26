@@ -4,4 +4,9 @@ kind = "desktop"
 base = "ghcr.io/ublue-os/silverblue-main:latest"
 memory = { mb = 1155, date = "2026-12-20" }
 session = "gnome"
+packages = [
+    # Welcome and the PuzzleOS look
+    "python3-pyqt6", "qt6-qtwayland", "adw-gtk3-theme", "breeze-icon-theme", "gnome-shell-extension-dash-to-panel",
+    "google-noto-sans-fonts",
+]
 services = ["gdm.service"]

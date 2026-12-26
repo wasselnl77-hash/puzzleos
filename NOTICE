@@ -12,6 +12,15 @@ This repository started from Universal Blue's image-template
 PuzzleOS images are built on Universal Blue and Fedora images. Their software
 keeps its own licenses.
 
+When a puzzle with Cinnamon, Xfce or GNOME is built, /usr/lib/puzzle/look/themes.py makes the themes PuzzleOS and
+PuzzleOS-Light from packages installed in it. What it makes keeps the licence of its source:
+- the icons (/usr/share/icons/PuzzleOS*) are recoloured folder icons of Breeze Icons (KDE, https://invent.kde.org/
+  frameworks/breeze-icons), LGPL-2.1-or-later and LGPL-3.0-or-later (some artwork CC-BY-SA-4.0);
+- the Cinnamon theme (/usr/share/themes/PuzzleOS*/cinnamon) is a recoloured copy of Mint-Y (Linux Mint,
+  https://github.com/linuxmint/mint-themes), GPL-3.0-or-later, with our rules added;
+- the GTK theme only imports adw-gtk3 (https://github.com/lassekongo83/adw-gtk3), LGPL-2.1-only, and sets colours.
+The window frames for Xfce are drawn by themes.py itself. Dash to Panel (GPL-2.0-or-later) is installed unchanged.
+
 PuzzleOS's own files are licensed under the Apache License, Version 2.0 (see
 LICENSE). If you redistribute PuzzleOS or a work based on it, keep this NOTICE
 file and mark the files you changed (Apache License 2.0, section 4).

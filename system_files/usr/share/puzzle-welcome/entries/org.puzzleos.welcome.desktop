@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Comment=The first steps on PuzzleOS
+Exec=puzzle-welcome
+Icon=puzzle-welcome
+Terminal=false
+Categories=System;Settings;
+Keywords=welcome;look;theme;first steps;puzzleos;

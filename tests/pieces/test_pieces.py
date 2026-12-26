@@ -488,6 +488,7 @@ def golden(name, text):
 for gname, rtext in (("tiny", "recipe 1\ndesktop tiny\nshell zsh\npiece gaming\npiece put\n"), ("dev", "recipe 1\ndesktop tiny\nshell fish\npiece dev\noption dev editor helix\npiece flpkg\n"),
                      ("plasma", "recipe 1\ndesktop plasma\nshell bash\npiece office\npiece flpkg\n"),
                      ("gnome", "recipe 1\ndesktop gnome\nshell bash\npackage htop\nflatpak org.gimp.GIMP\npiece bluetooth\npiece printing\n"),
+                     ("cinnamon", "recipe 1\ndesktop cinnamon\nshell bash\n"), ("xfce", "recipe 1\ndesktop xfce\nshell bash\n"),
                      ("none", "recipe 1\ndesktop none\nshell fish\npiece dev\n")):
     rc = R.parse(rtext)
     pl = resolve.resolve(rc, pcs)

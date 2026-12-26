@@ -82,7 +82,8 @@ takes the same names, separated by spaces; a name that does not exist is shown a
 ### Moving the panel to the left
 
 A puzzle starts with that desktop's own panel, where that desktop puts it. `tiny`, `sway` and `niri` use the PuzzleOS
-bar, which is on the left already. For the others, run the commands as your own user, without `sudo`.
+bar, which is on the left already. On Cinnamon and Xfce, and on GNOME with the PuzzleOS look, open
+[Welcome](welcome.md) and choose `Left` under `Bar position`. By hand, as your own user, without `sudo`:
 
 **Cinnamon.** Right-click an empty part of the panel, choose `Move`, then pick the left edge. Or:
 
@@ -106,8 +107,8 @@ mkdir -p ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1
 echo Left > ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1/anchor
 ```
 
-**GNOME** cannot move its top bar. Only an extension can do that, for example Dash to Panel. PuzzleOS does not install
-one.
+**GNOME** cannot move its top bar by itself. The extension Dash to Panel can, and the `gnome` piece installs it: it is
+used by the [PuzzleOS look](welcome.md).
 
 None of these steps has been tried on a puzzle yet. The names were checked against the Cinnamon 6.8.4 package and, for
 Xfce and COSMIC, only partly against their source code.
@@ -300,6 +301,18 @@ looks or on Secure Boot. In text mode you need a cable or a Wi-Fi network that w
   local and is not signed.
 - **Why only three programs.** The `pz` commands start `podman`, `bootc` and `systemctl` by full path, without a
   shell, and a recipe value is always a quoted string in the Containerfile.
+
+### Cinnamon, Xfce and GNOME: Welcome and the PuzzleOS look
+
+These three pieces also install [Welcome](welcome.md), the Help Center and what the PuzzleOS look needs. Added to the
+size of the system (worked out with `dnf5` from the packages of 2026-12-26, rounded;
+`gnome` without its base image, so roughly):
+
+| Piece | Added | Most of it |
+|---|---|---|
+| `cinnamon` | about 250 MB | Qt for Welcome and the Help Center, Breeze icons |
+| `xfce` | about 250 MB | the same, and two panel plugins |
+| `gnome` | about 310 MB | the same, and Dash to Panel |
 
 ## What was and was not tested
 
