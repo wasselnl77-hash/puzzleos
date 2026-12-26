@@ -30,6 +30,13 @@ Press **What changed?** to see which files are new, changed or deleted between t
 Snapshots are cleaned up over time: the latest 24 are kept, then one a day for a week and one a week for four weeks. To keep one
 for good, **right-click its place on the slider** and choose **Pin**. You can give it a name, like "before the move".
 
+## Leave a big folder out
+
+Games and virtual machine disks can fill the disk, because snapshots keep their old data. In a terminal,
+`put skip ~/Games` leaves that folder out. After that there is **no way back** through Put for files in it. Older
+snapshots still hold the old files until they are deleted. `put skip --list` shows what is left out, and
+`put unskip ~/Games` takes it in again.
+
 ## Good to know
 
 - Put protects against mistakes. It is **not a backup**: it lives on the same disk, so a broken disk takes it along.

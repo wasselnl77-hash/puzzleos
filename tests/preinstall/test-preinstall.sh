@@ -11,4 +11,10 @@ rm "$T/offline"; run; t "first start with a network: installs" "$rc $n" "0 1"
 t "an app lost in an interrupted download is installed again, the others not" "$(grep got "$T/calls")" "got b.lost"
 run; t "second start: nothing" "$rc $n" "0 0"
 echo 0123abcd > "$T/state/flatpak-preinstall.sha"; run; t "a system from 0.1: nothing" "$rc $n" "0 0"
+# Plasma reads the icon folders that exist when it starts, so they have to be there before the apps are (tmpfiles.d).
+C=${PUZZLEOS_TMPFILES:-$(dirname "$S")/../lib/tmpfiles.d/puzzleos-flatpak-exports.conf}; R=$T/root; E=$R/var/lib/flatpak/exports/share; mkdir -p "$R"
+systemd-tmpfiles --root="$R" --create "$C" > /dev/null 2>&1
+t "boot: the folder for menu entries exists before the first app" "$([ -d "$E/applications" ] && echo y)" y
+m=; for s in 16x16 22x22 24x24 32x32 48x48 64x64 128x128 256x256 512x512 scalable symbolic; do [ -d "$E/icons/hicolor/$s/apps" ] || m="$m $s"; done
+t "boot: every icon folder an app can use exists" "$m" ""
 [ $f = 0 ] && echo "preinstall tests: PASS" || echo "preinstall tests: FAILED"; exit $f

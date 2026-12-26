@@ -150,6 +150,65 @@ Snapshots contain the whole of `/var/home`, so `~/.cache`, Flatpak data in `~/.v
 `~/.local/share/containers` are part of them. These folders are hidden from the Put window and from `put changed` and
 `put deleted`: `.cache`, `.local/share/Trash` and `.put`. You cannot put back files in those.
 
+## Leave a folder out
+
+Games and virtual machine disks are big and change all the time. Each snapshot keeps the old data, so they can fill the
+disk. You can leave such a folder out of Put.
+
+> **Careful:** From then on there is **no way back through Put** for the files in that folder. What you delete or save
+> over there is gone. Keep nothing in it that you cannot lose.
+
+1. Close the programs that use the folder (the game, the virtual machine) and any terminal that is inside it.
+2. In a terminal:
+
+```
+put skip ~/Games
+```
+
+3. Read the question and type `yes`.
+
+You see `Copying`, `Comparing`, `Switching`, `Removing the old copy`, and then that the folder is left out. Comparing
+reads every file once, so a big folder takes some minutes. The files stay where they are and take no extra space.
+
+**The space does not come back at once.** Snapshots taken before still hold the old files until they are deleted:
+automatic ones within four weeks, manual and pinned ones when you delete them (`put list`, `put delete N`). Until then
+you can still get the old versions from them: `put back ~/Games/save.dat`.
+
+```
+put skip --list
+put unskip ~/Games
+```
+
+`--list` shows what is left out, wherever you have moved it to. `unskip` takes a folder back in: it is kept again from
+the next snapshot on. Nothing from the time it was left out can be got back.
+
+What it does: the folder becomes a btrfs **subvolume** of its own, and snapshots stop at the border of a subvolume.
+First a new one is made next to the folder and filled with copies that share the data. Names, contents, owners, times,
+attributes, SELinux labels and hard links inside the folder are compared. Then the two swap names in one step, and only
+after that the old one is removed. So the folder is never missing or half there.
+
+It refuses, and changes nothing, if a program has a file of the folder open or stands in it; if the folder is a link,
+your whole home folder, a mount point or not yours; if a file in it belongs to another user or is hard linked with a
+file outside; if it holds another subvolume, a socket or a device file; or if the disk is nearly full.
+
+**If it is interrupted** (power cut, closed terminal):
+
+- before the switch: your folder is as it was. A hidden half copy named `.Games.put-skip` may stay next to it; the next
+  `put skip` removes it. If it was stopped in the very first moment, that hidden folder is empty and `put skip` asks you
+  to remove it yourself.
+- after the switch: your folder is complete and left out. The old one stays as `.Games.put-skip`. `put skip ~/Games`
+  and `put skip --list` tell you where it is; look, then remove it.
+
+Things that are different in a left-out folder:
+
+- Moving a file between it and the rest of your home copies the data instead of only renaming it.
+- Some programs see it as another disk. Moving a file to the Trash from it may then work differently. This was not
+  tried in Dolphin yet.
+- A file a program opens in the middle of the switch keeps both folders: nothing is removed then, and you are told.
+
+The window does not do this yet; use the terminal. `put deleted` and `put changed` say which folders they did not look
+at. The window does not say it: in snapshots taken later, a left-out folder simply looks empty there.
+
 ## Limits
 
 - Only your home folders are covered. The system, `/etc` and everything outside `/var/home` is not.
@@ -182,6 +241,9 @@ graphical password prompt, `pkexec`). Add `--json` for machine-readable output. 
 | `put pin 12 "name"`, `put unpin 12` | keep or release snapshot 12 |
 | `put rename 12 "name"` | names a snapshot |
 | `put delete 12` | deletes snapshot 12, asks for the administrator password |
+| `put skip FOLDER` | leaves a folder out of the snapshots, asks first |
+| `put skip --list` | shows what is left out |
+| `put unskip FOLDER` | takes it in again, asks first |
 
 Times you can use after `--from` and in `put changed`: a snapshot number, `now`, `yesterday` (the end of yesterday),
 `2h ago`, `30m ago`, `3d ago`, `1w ago`, `before update` (the newest update snapshot), or a date like `2026-12-10`

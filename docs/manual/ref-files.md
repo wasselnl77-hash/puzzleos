@@ -170,6 +170,12 @@ warning, not meant to be removed.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.
+- `/usr/lib/tmpfiles.d/puzzleos-flatpak-exports.conf`: makes the folders for Flatpak's menu entries and icons at boot,
+  so icons of apps that arrive later are found without logging out.
+- `org.kde.khelpcenter.desktop` gets `NoDisplay=true` (`build_files/kde-help.sh`): KDE's Help Center is not listed in
+  the menu, so that only ours is. It is still installed and still opens `help:` links and F1.
+- `/usr/lib/systemd/user/grub-boot-success.timer.d/50-puzzleos.conf`: keeps Fedora's `grub-boot-success.timer` off
+  ([Services and timers](ref-services.md)).
 
 ## Units
 

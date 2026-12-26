@@ -27,8 +27,11 @@ or its switch is off. If it does not connect, check the password and that Airpla
 
 On the first start with a network, the system downloads four apps from Flathub in the background: **Firefox** (web),
 **Okular** (PDF), **Gwenview** (pictures) and **Mission Center** (processor, memory and disks). That takes a few
-minutes. Until then the Firefox and Mission Center icons in the panel are blank or do nothing. If the computer was
-offline, the download is tried again every 5 minutes.
+minutes. Until then the Firefox and Mission Center icons in the panel are blank or do nothing. When an app has arrived,
+its icon fills in by itself; you do not need to log out. If the computer was offline, the download is tried again every
+5 minutes.
+
+In PuzzleOS 0.5 and older the icon could stay blank until you logged out once.
 
 To see whether they have arrived, open the menu and look for them, or type this in the terminal:
 

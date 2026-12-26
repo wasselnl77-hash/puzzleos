@@ -782,6 +782,8 @@ class WholePlan(Base):
         for luks in (False, True):
             job = job_for(img, luks=luks)
             plan = engine.build_plan(engine_config(job, luks))
+            self.assertFalse([p for p in plan if p.each or p.argv[0] in ("efibootmgr", "wipefs", "sgdisk")],
+                             "nothing here may clean up start entries or erase: the other system stays")
             argvs = [p.argv for p in plan]
             flat = [x for a in argvs for x in a]
             for tool in ("sgdisk", "sfdisk", "wipefs", "parted", "efibootmgr"):

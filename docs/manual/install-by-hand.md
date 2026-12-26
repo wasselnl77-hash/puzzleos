@@ -134,8 +134,8 @@ pzdd /mnt
 `puzzle install base` uses. It puts the boot loader only on the partition mounted at `/mnt/boot/efi`, which must be
 empty (`I0125`), and adds a firmware start entry named PuzzleOS; no other entry is removed. It then writes your recipe
 and the build state into the new system, adds the fstab line for `/var/lib/containers` (and the crypttab line if the
-disk is encrypted), and turns every service off except those a system cannot start or be logged in to without. The
-network is off too.
+disk is encrypted), and turns every service off except those a system cannot start or be logged in to without, and
+`bootloader-update`, which keeps the boot loader on the EFI partition up to date. The network is off too.
 
 The new system does not boot yet: `pzdd` leaves out the kernel arguments only you know.
 
@@ -160,7 +160,8 @@ visudo
 `visudo` only shows you the rules (the line for the group `wheel` is already active). Without a member of `wheel` with
 a password, or a root password, nobody can administer the system and `pzck` says so (`I0331`).
 
-Turn on what you want. All services are off after `pzdd`. For the tiny desktop that is the login screen and the network:
+Turn on what you want. Services are off after `pzdd`, apart from the ones named above. For the tiny desktop that is
+the login screen and the network:
 
 ```
 systemctl enable greetd NetworkManager

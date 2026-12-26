@@ -45,7 +45,7 @@ Last steps, each with its own diagnostic when it is wrong: \fBpzkey \-f\fR, \fBp
 .IP \(bu 3
 \fBuseradd\fR, \fBpasswd\fR, \fBusermod \-aG wheel\fR, \fBvisudo\fR inside \fBpzroot\fR. A new user has no administrator rights. Purpose: nothing has rights you did not give.
 .IP \(bu 3
-\fBsystemctl enable\fR inside \fBpzroot\fR. After \fBpzdd\fR every service is off, the network included. Purpose: only what you chose runs.
+\fBsystemctl enable\fR inside \fBpzroot\fR. After \fBpzdd\fR the services are off, the network included (boot loader updates stay on). Purpose: only what you chose runs.
 .IP \(bu 3
 \fBsystemd\-firstboot\fR inside \fBpzroot\fR sets language, keyboard and time zone. Purpose: nothing is decided for you.
 .IP \(bu 3

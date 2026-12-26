@@ -68,6 +68,7 @@ mutations=(
 "no login on the other consoles|puzzlelib/inst.py|s.replace(' \"kmsconvt@\",', '')"
 "login services switched off|puzzlelib/inst.py|s.replace('KEEP_PREFIX = (\"systemd-\", \"dbus\", \"getty\", ','KEEP_PREFIX = (\"systemd-\", ')"
 "boot services switched off|puzzlelib/inst.py|s.replace('\"ostree-\", ','')"
+"boot loader updates switched off|puzzlelib/inst.py|s.replace('\"bootloader-update.\")','\"x-none\")')"
 "binds released in the wrong order|puzzlelib/inst.py|s.replace('for where in reversed(done):','for where in done:')"
 "binds not released|puzzlelib/inst.py|s.replace('            env.run([\"umount\", \"-R\", where])','            pass')"
 "labels not set after pzroot|puzzlelib/inst.py|s.replace('    ok = relabel(env, pol, d, \"etc\") and relabel(env, pol, dep[\"var\"], \"home\", \"/var\")','    ok = False')"

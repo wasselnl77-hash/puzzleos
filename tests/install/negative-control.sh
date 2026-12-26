@@ -65,6 +65,20 @@ mutations+=(
 "whole disk file system shown as empty|puzzlelib/disks.py|s.replace('if not lines and d.get(\"fstype\"):','if False:')"
 "refused start entry told as a broken install|puzzlelib/tui.py|s.replace('if step and step.argv == [beside.HELPER, \"entry\"]:','if False:')"
 )
+mutations+=(
+"dead start entries stay|puzzlelib/engine.py|s.replace('add(Step(\"Removing dead start entries\", list(firmware.DELETE)','(lambda x: None)(Step(\"Removing dead start entries\", list(firmware.DELETE)')"
+"entries of a copied disk removed|puzzlelib/firmware.py|s.replace(' and seen.count(ident) == 1','')"
+"copy plugged in during the install ignored|puzzlelib/firmware.py|s.replace(' and m.group(2).lower() not in still_there','')"
+"entries of every disk removed|puzzlelib/firmware.py|s.replace('if on == disk and kind','if kind').replace('re.escape(disk) + r\"p?([0-9]+)\", path','r\".*?([0-9]+)\", path')"
+"entries of data partitions removed|puzzlelib/firmware.py|s.replace(' and kind == ESP_TYPE','')"
+"the firmware's own long entries removed|puzzlelib/firmware.py|s.replace('FILE_ON_PARTITION.match(','FILE_ON_PARTITION.search(')"
+"partition number not compared|puzzlelib/firmware.py|s.replace('== int(m.group(1))','is not None')"
+"the entry we started from removed|puzzlelib/firmware.py|s.replace('number == current.group(1) or ','')"
+"a reused number removed|puzzlelib/firmware.py|s.replace('before.get(number) != text or ','')"
+"a number listed twice believed|puzzlelib/firmware.py|s.replace('if k not in twice','')"
+"unreadable disks after erasing believed|puzzlelib/firmware.py|s.replace(' or not any(on == disk for _, _, on in now.values())','')"
+"output of a failed command believed|puzzlelib/engine.py|s.replace('out.strip() if rc == 0 else \"\"','out.strip()')"
+)
 for m in "${mutations[@]}"; do
   IFS='|' read -r name file code <<<"$m"
   rm -rf "$work/lib"; cp -r "$src" "$work/lib"

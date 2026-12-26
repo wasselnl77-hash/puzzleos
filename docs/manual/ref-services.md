@@ -89,6 +89,10 @@ to stop the automatic going back.
 
 To look at it: `systemctl status puzzleos-flatpak-preinstall.service`.
 
+The apps arrive after you have logged in, and Plasma only looks for icons in folders that existed when it started. So
+`/usr/lib/tmpfiles.d/puzzleos-flatpak-exports.conf` makes the folders Flatpak puts its menu entries and icons in
+(under `/var/lib/flatpak/exports/share`) at every boot. It is not a service; nothing keeps running.
+
 ### Keep awake
 
 `puzzleos-keep-awake.service` is a **user** unit. It is **not enabled**: it runs only while Keep awake is on, and ends
@@ -159,7 +163,7 @@ The update path, rollback and signatures are explained in [Updates and going bac
 - `rpm-ostree-countme.timer` (enabled; 5 minutes after boot, then every 3 days): runs `rpm-ostree countme`, which
   lets Fedora count how many systems use its update servers. It is Fedora's, not ours. To turn it off:
   `sudo systemctl disable --now rpm-ostree-countme.timer`. See [What talks to the internet](privacy.md).
-- For your user: `drkonqi-coredump-cleanup.timer` and `grub-boot-success.timer`.
+- For your user: `drkonqi-coredump-cleanup.timer`. Fedora's `grub-boot-success.timer` does not run: see below.
 
 ## Services PuzzleOS makes quiet
 
@@ -168,5 +172,9 @@ These are not units, but they change what runs after login:
 - KDE Connect's daemon and Discover's update notifier are not started at login (`Hidden=true` autostart entries).
 - The on-screen keyboard is off.
 - File search keeps names only.
+- `grub-boot-success.timer` does not start (`/usr/lib/systemd/user/grub-boot-success.timer.d/50-puzzleos.conf`). It
+  would tell GRUB after two minutes that the start went well, by writing to `/boot`. On an atomic system `/boot` is
+  read-only, so it failed at every login, and the boot menu of PuzzleOS does not read that flag. Going back after a
+  failed start is the job of [Unstick](unstick.md), which has its own count.
 
 See [Files](ref-files.md#system-wide-defaults-written-by-the-image-build).

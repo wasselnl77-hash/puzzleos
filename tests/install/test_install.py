@@ -51,6 +51,8 @@ class PlanTest(unittest.TestCase):
         exp = [
             ["test", "-d", "/sys/firmware/efi"],
             ["/usr/lib/puzzle/check-image.sh", "ghcr.io/wasselnl77-hash/puzzleos:latest", "signed"],
+            ["lsblk", "-J", "-o", "NAME,PATH,TYPE,PARTUUID,PARTTYPE"],
+            ["efibootmgr", "-v"],
             ["wipefs", "--all", "--force", "/dev/vda"],
             ["sgdisk", "--zap-all", "--clear", "--new=1:0:+600M", "--typecode=1:ef00", "--change-name=1:EFI",
              "--new=2:0:+2G", "--typecode=2:8300", "--change-name=2:boot", "--new=3:0:0", "--typecode=3:8300",
@@ -60,6 +62,8 @@ class PlanTest(unittest.TestCase):
             ["wipefs", "--all", "--force", "/dev/vda1", "/dev/vda2", "/dev/vda3"],
             ["mkfs.fat", "-F", "32", "-n", "EFI", "/dev/vda1"],
             ["mkfs.ext4", "-F", "-q", "-L", "boot", "/dev/vda2"],
+            ["lsblk", "-J", "-o", "NAME,PATH,TYPE,PARTUUID,PARTTYPE"],
+            ["efibootmgr", "-v"],
             ["mkfs.btrfs", "--force", "--label", "puzzleos", "/dev/vda3"],
             ["blkid", "-s", "UUID", "-o", "value", "/dev/vda3"],
             ["mkdir", "-p", P, T],
@@ -323,7 +327,7 @@ class FailureTest(unittest.TestCase):
         seen = []
         f = Fake()
         engine.run_plan(engine.build_plan(cfg()), f, unchanged=lambda: not seen.append(len(f.calls)))
-        self.assertEqual(seen, [2])   # after the UEFI and image checks, before anything is wiped
+        self.assertEqual(seen, [4])   # after the checks and the two reads, before anything is wiped
 
     def test_fatal_step_stops_the_plan(self):
         class FailOnPull(Fake):
@@ -350,6 +354,219 @@ def disk(name, size_gb=100, **kw):
          "mountpoints": [None], "children": []}
     d.update(kw)
     return d
+
+
+ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+DATA = "0fc63daf-8483-4772-8e79-3d69d8477de4"
+
+
+def guid(n):
+    return "%08x-1111-2222-3333-444444444444" % n
+
+
+def lsblk(disks):
+    """disks: {"/dev/sda": [(partition id, type), ..]}; every partition is labelled alike"""
+    out = []
+    for path, parts in disks.items():
+        kids = [{"name": path[5:] + str(n), "path": "%s%s%d" % (path, "p" if path[-1].isdigit() else "", n),
+                 "type": "part", "partuuid": ident, "parttype": kind} for n, (ident, kind) in enumerate(parts, 1)]
+        out.append({"name": path[5:], "path": path, "type": "disk", "partuuid": None, "parttype": None, "children": kids})
+    return json.dumps({"blockdevices": out})
+
+
+def on(ident, number=1, file="\\EFI\\fedora\\shimx64.efi"):
+    return "HD(%d,GPT,%s,0x800,0x12c000)/%s" % (number, ident, file)
+
+
+class Machine(Fake):
+    """A computer with disks and a firmware: lsblk and efibootmgr answer, sgdisk gives the disk new partitions."""
+
+    def __init__(self, disks, nvram, target="/dev/sda", current="0009"):
+        super().__init__()
+        self.disks, self.nvram, self.target, self.current = dict(disks), dict(nvram), target, current
+        self.nvram.setdefault("0009", ("USB stick", "PciRoot(0x0)/Pci(0x14,0x0)/USB(1,0)"))
+        self.fail, self.text, self.after_erase = {}, {}, None
+        self.erased = False
+
+    def listing(self):
+        lines = ["BootCurrent: %s" % self.current, "Timeout: 1 seconds", "BootOrder: " + ",".join(sorted(self.nvram))]
+        for number, (label, path) in sorted(self.nvram.items()):
+            lines += ["Boot%s* %s\t%s" % (number, label, path), "      dp: 04 01 2a 00 / 7f ff 04 00"]
+        return "\n".join(lines + ["version 18"])
+
+    def run(self, step, on_line=None):
+        rc, out = super().run(step, on_line)
+        a = step.argv
+        when = "after" if self.erased else "before"
+        if a[0] == "lsblk":
+            return self.fail.get(("lsblk", when), 0), self.text.get(("lsblk", when), lsblk(self.disks))
+        if a == ["efibootmgr", "-v"]:
+            return self.fail.get(("list", when), 0), self.text.get(("list", when), self.listing())
+        if a[:3] == ["efibootmgr", "--delete-bootnum", "--bootnum"]:
+            if "delete" in self.fail:
+                return 1, "Could not delete variable"
+            del self.nvram[a[3]]
+        if a[0] == "sgdisk":
+            self.erased = True
+            self.disks[self.target] = [(guid(901), ESP), (guid(902), DATA), (guid(903), DATA)]
+            if self.after_erase:
+                self.after_erase()
+        if a[:2] == ["/usr/lib/puzzle/beside", "entry"]:
+            self.nvram["000F"] = ("PuzzleOS", on(guid(901)))
+        return rc, out
+
+
+class StartListTest(unittest.TestCase):
+    """Entries of the erased disk go; 0.4 removed those of other systems too, so every doubt keeps an entry."""
+    OLD = [(guid(1), ESP), (guid(2), DATA)]
+    OTHER = [(guid(11), ESP), (guid(12), DATA)]
+
+    def machine(self, disks=None, nvram=None, **kw):
+        if nvram is None:
+            nvram = {"0000": ("Windows Boot Manager", on(guid(11), file="\\EFI\\Microsoft\\Boot\\bootmgfw.efi57494e444f5753")),
+                     "0001": ("PuzzleOS", on(guid(1))), "0002": ("Fedora", on(guid(11))), "0003": ("PuzzleOS", on(guid(1)))}
+        return Machine(disks or {"/dev/sda": list(self.OLD), "/dev/sdb": list(self.OTHER)}, nvram, **kw)
+
+    def install(self, m, disk="/dev/sda", **kw):
+        engine.run_plan(engine.build_plan(cfg(disk=disk, **kw)), m)
+        return sorted(m.nvram)
+
+    def deleted(self, m):
+        return [c.argv[3] for c in m.calls if c.argv[:2] == ["efibootmgr", "--delete-bootnum"]]
+
+    ALL = ["0000", "0001", "0002", "0003", "0009", "000F"]
+
+    def test_the_entries_of_the_erased_disk_go_and_no_others(self):
+        m = self.machine()
+        self.assertEqual(self.install(m), ["0000", "0002", "0009", "000F"])
+        self.assertEqual(self.deleted(m), ["0001", "0003"])
+
+    def test_read_before_erasing_removed_after_before_the_new_one(self):
+        m = self.machine()
+        self.install(m)
+        names = [c.argv[0] for c in m.calls]
+        self.assertLess(names.index("lsblk"), names.index("wipefs"))
+        self.assertLess(names.index("efibootmgr"), names.index("wipefs"))
+        args = [c.argv[:2] for c in m.calls]
+        self.assertLess(args.index(["efibootmgr", "--delete-bootnum"]), args.index(["/usr/lib/puzzle/beside", "entry"]))
+        self.assertGreater(args.index(["efibootmgr", "--delete-bootnum"]), [c.argv[0] for c in m.calls].index("mkfs.fat"))
+
+    def test_nvme_names(self):
+        m = self.machine({"/dev/nvme0n1": list(self.OLD), "/dev/sdb": list(self.OTHER)}, target="/dev/nvme0n1")
+        self.assertEqual(self.install(m, "/dev/nvme0n1"), ["0000", "0002", "0009", "000F"])
+
+    def test_windows_on_the_erased_disk_is_gone_with_it(self):
+        m = self.machine(target="/dev/sdb")
+        self.assertEqual(self.install(m, "/dev/sdb"), ["0001", "0003", "0009", "000F"])
+
+    def test_two_disks_with_the_same_labels(self):
+        label = "PuzzleOS"
+        m = self.machine(nvram={"0001": (label, on(guid(1))), "0002": (label, on(guid(11)))})
+        self.assertEqual(self.install(m), ["0002", "0009", "000F"])
+
+    def keeps_all(self, m, what):
+        self.install(m)
+        self.assertEqual((self.deleted(m), sorted(m.nvram)), ([], self.ALL), what)
+        self.assertEqual(m.calls[-1].argv[:2], ["/usr/lib/puzzle/beside", "entry"], what)
+
+    def test_a_copied_disk_has_the_same_ids(self):
+        self.keeps_all(self.machine({"/dev/sda": list(self.OLD), "/dev/sdb": list(self.OLD)}), "copy")
+
+    def test_a_usb_stick_with_the_same_id(self):
+        self.keeps_all(self.machine({"/dev/sda": list(self.OLD), "/dev/sdb": list(self.OTHER), "/dev/sdc": [(guid(1), DATA)]}), "stick")
+
+    def test_the_copy_is_plugged_in_during_the_install(self):
+        m = self.machine()
+        m.after_erase = lambda: m.disks.update({"/dev/sdc": list(self.OLD)})
+        self.keeps_all(m, "plugged in")
+
+    def test_the_copy_is_unplugged_during_the_install(self):
+        m = self.machine({"/dev/sda": list(self.OLD), "/dev/sdb": list(self.OTHER), "/dev/sdc": list(self.OLD)})
+        m.after_erase = lambda: m.disks.pop("/dev/sdc")
+        self.keeps_all(m, "unplugged")
+
+    def test_another_disk_unplugged_during_the_install(self):
+        m = self.machine()
+        m.after_erase = lambda: m.disks.pop("/dev/sdb")
+        self.install(m)
+        self.assertEqual(self.deleted(m), ["0001", "0003"])
+
+    def test_missing_id(self):
+        for ident in (None, "", "1234abcd-01"):
+            self.keeps_all(self.machine({"/dev/sda": [(ident, ESP), (guid(2), DATA)], "/dev/sdb": list(self.OTHER)}), ident)
+
+    def test_not_an_efi_partition(self):
+        self.keeps_all(self.machine({"/dev/sda": [(guid(1), DATA)], "/dev/sdb": list(self.OTHER)}), "data partition")
+
+    def test_unreadable_output_keeps_everything(self):
+        good = self.machine().listing()
+        for key, text in ((("lsblk", "before"), ""), (("lsblk", "before"), "lsblk: warning\n{}"), (("lsblk", "before"), "[1]"),
+                          (("lsblk", "before"), '{"blockdevices": [1]}'), (("lsblk", "after"), "nonsense"),
+                          (("lsblk", "after"), '{"blockdevices": []}'), (("list", "before"), "EFI variables are not supported"),
+                          (("list", "after"), "\x00\ufffd garbage"), (("list", "after"), good.replace("BootCurrent", "Boot?")),
+                          (("list", "before"), good.replace("\t", " ")), (("list", "after"), good.replace("\t", " ")),
+                          (("lsblk", "after"), lsblk({"/dev/sdb": self.OTHER}))):
+            m = self.machine()
+            m.text[key] = text
+            self.keeps_all(m, (key, text[:30]))
+
+    def test_a_failed_command_is_not_believed(self):
+        for key in (("lsblk", "before"), ("lsblk", "after"), ("list", "before"), ("list", "after")):
+            m = self.machine()
+            m.fail[key] = 1          # with output that would otherwise do
+            self.keeps_all(m, key)
+
+    def test_without_uefi_nothing_is_read_or_removed(self):
+        class NoUefi(Machine):
+            def run(self, step, on_line=None):
+                super().run(step, on_line)
+                return (1, "") if step.argv == engine.CHECK_UEFI else (0, "")
+        m = NoUefi({"/dev/sda": list(self.OLD)}, {"0001": ("PuzzleOS", on(guid(1)))})
+        with self.assertRaises(engine.StepFailed):
+            self.install(m)
+        self.assertEqual([c.argv for c in m.calls], [engine.CHECK_UEFI])
+
+    def test_unusual_entries_stay(self):
+        for path in ("PciRoot(0x0)/Pci(0x2,0x2)/NVMe(0x1)/" + on(guid(1))[:-len("/\\EFI\\fedora\\shimx64.efi")],
+                     "PciRoot(0x0)/Pci(0x2,0x2)/" + on(guid(1)),           # the firmware's own long form
+                     on(guid(1), number=2),                                  # not that partition's number
+                     on(guid(1)).split("/")[0],                              # no file
+                     on(guid(1)).replace("GPT," + guid(1), "MBR,0x1234abcd"),
+                     on(guid(11)) + "," + on(guid(1)),
+                     on(guid(1)) + "\t" + on(guid(11)),                       # a label with a tab in it
+                     "VenHw(99e275e7)", ""):
+            m = self.machine(nvram={"0001": ("x", path)})
+            self.install(m)
+            self.assertEqual(self.deleted(m), [], path)
+
+    def test_a_number_listed_twice_stays(self):
+        m = self.machine(nvram={"0001": ("x", on(guid(1)))})
+        m.text[("list", "after")] = m.text[("list", "before")] = m.listing() + "\nBoot0001* other\t" + on(guid(1))
+        self.install(m)
+        self.assertEqual(self.deleted(m), [])
+
+    def test_the_other_forms_of_the_same_entry(self):
+        for path in (on(guid(1).upper()), on(guid(1), file="File(\\EFI\\x.efi)")):
+            m = self.machine(nvram={"0001": ("x", path)})
+            self.install(m)
+            self.assertEqual(self.deleted(m), ["0001"], path)
+
+    def test_a_number_that_changed_hands_stays(self):
+        m = self.machine()
+        m.after_erase = lambda: m.nvram.update({"0001": ("Other system", on(guid(1)))})
+        self.install(m)
+        self.assertEqual(self.deleted(m), ["0003"])
+
+    def test_the_entry_this_computer_started_from_stays(self):
+        m = self.machine(current="0001")
+        self.install(m)
+        self.assertEqual(self.deleted(m), ["0003"])
+
+    def test_a_refused_removal_does_not_stop_the_install(self):
+        m = self.machine()
+        m.fail["delete"] = True
+        self.assertEqual(self.install(m), self.ALL)
+        self.assertEqual(m.calls[-1].argv[:2], ["/usr/lib/puzzle/beside", "entry"])
 
 
 class ScreenUI:
@@ -393,7 +610,7 @@ class InstallScreenTest(unittest.TestCase):
             self.assertEqual((seen[0], code), ("Nothing was installed", 1))
             self.assertIn("not as it was", seen[1])
             self.assertEqual([a[0] for a in ran if a[0] not in ("umount", "cryptsetup")],
-                             ["test", "/usr/lib/puzzle/check-image.sh"])
+                             ["test", "/usr/lib/puzzle/check-image.sh", "lsblk", "efibootmgr"])
 
     def test_a_computer_without_uefi_is_left_alone(self):
         ran, seen, code = self.install(fail=["test", "-d"])

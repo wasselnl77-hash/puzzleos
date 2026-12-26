@@ -84,6 +84,24 @@ runs the installer's tests, its negative control and a syntax check of its scrip
   also says "unbroken copy: FAIL (control is meaningless)" on PuzzleOS. On a GitHub runner both pass.
 - **Does not prove:** anything about real btrfs, `pkexec` or the window. See the next suite.
 
+### Leaving folders out: `tests/put/test-skip.py`
+
+- **How:** `python3 tests/put/test-skip.py`, also run by `bash tests/put/test-put.sh`. With
+  `PUT_BTRFS_DIR=DIR` (a folder on btrfs, no root) it runs a second time with real subvolumes, reflinks and snapshots,
+  only with files it makes in DIR.
+- **Covers:** `put skip` and `put unskip`: everything about the files is the same afterwards, every refusal, a program
+  killed or failing at each step, writes by others during the copy and the switch, a bad copy, and what the other
+  commands say afterwards. The negative control breaks these rules too (with `PUT_BTRFS_DIR`, two more).
+- **Does not prove:** Put's read-only snapshots (the test takes writable ones, which it can remove again), a full disk,
+  files of another user (both faked), a real power cut, or Dolphin.
+
+### Menu entry and boot timer: `tests/desktop/test-desktop.sh`
+
+- **How:** `bash tests/desktop/test-desktop.sh`. Plain files, no root.
+- **Covers:** KDE's Help Center entry is hidden at build time and ours is not, and the `grub-boot-success` timer is
+  switched off on image-based systems.
+- **Does not prove:** what the menu shows or what systemd does on an installed system.
+
 ### Put on real btrfs: `tests/put/vm-btrfs.sh`
 
 - **How:** as root, in a virtual machine only: `sudo PUT_VM_TEST=yes bash tests/put/vm-btrfs.sh`. It refuses to run

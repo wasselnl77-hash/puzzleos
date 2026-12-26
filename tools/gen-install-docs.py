@@ -56,7 +56,7 @@ turn on.
 - `pzarg "root=UUID=... rw rootflags=subvol=root,compress=zstd:1"` sets the kernel command line of the new system. Purpose: you know how the system finds its root. `pzdd` leaves out exactly what it cannot know. `pzarg` edits the `options` line of the boot entry that ostree wrote.
 - `efibootmgr -v` shows the firmware boot entries. `pzdd` has already added one (named PuzzleOS, it starts the shim on your EFI partition); `efibootmgr --create ...` is for a firmware that refused or lost it. Purpose: you know what the firmware starts.
 - `useradd`, `passwd`, `usermod -aG wheel`, `visudo` inside `pzroot`. A new user has no administrator rights. Purpose: nothing has rights you did not give.
-- `systemctl enable` inside `pzroot`. After `pzdd` every service is off, the network included. Purpose: only what you chose runs.
+- `systemctl enable` inside `pzroot`. After `pzdd` the services are off, the network included (boot loader updates stay on). Purpose: only what you chose runs.
 - `systemd-firstboot` inside `pzroot` sets language, keyboard and time zone. Purpose: nothing is decided for you.
 - `pzck` runs every check and lists every failed diagnostic. `pzseal` works only within 5 minutes after a passing `pzck`, only if nothing changed since, and then releases the disk.
 

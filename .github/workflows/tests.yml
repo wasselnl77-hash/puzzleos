@@ -43,6 +43,8 @@ jobs:
         run: bash tests/preinstall/test-preinstall.sh
       - name: Put
         run: bash tests/put/test-put.sh
+      - name: Menu entry and boot timer
+        run: bash tests/desktop/test-desktop.sh
       - name: pry
         run: python3 tests/pry/test-pry.py
       - name: pry documentation is complete and up to date
