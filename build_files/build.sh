@@ -41,7 +41,7 @@ dnf5 remove -y --no-autoremove tuned-ppd tuned xwaylandvideobridge
 
 # Up to 3 tries with fresh metadata: a mirror sometimes serves a damaged file ("Checksum error", 2026-12-19).
 for try in 1 2 3; do
-    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon fastfetch && break
+    dnf5 install -y kitty python3-pyqt6 distrobox btrfs-progs dolphin jetbrains-mono-fonts power-profiles-daemon fastfetch gettext-runtime && break
     [ "$try" = 3 ] && exit 1
     dnf5 clean all
     sleep $((try * 20))
@@ -109,6 +109,11 @@ systemctl enable power-profiles-daemon.service
 ### Our logo where Fedora's is (after the packages, which bring it); also sets LOGO= in os-release
 python3 /usr/lib/puzzle/pz/brand/brand-logos.py
 grep -qx 'LOGO=puzzleos-logo' /usr/lib/os-release
+
+### Translations (usr/share/puzzleos/po): compiled, and added to menu entries, permission questions and widget names
+python3 /usr/lib/puzzle/pzl10n.py build /
+command -v gettext
+test -s /usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo
 
 ### Check the lean set, so a base image change cannot bring the heavy programs back unnoticed
 for p in tuned tuned-ppd xwaylandvideobridge; do

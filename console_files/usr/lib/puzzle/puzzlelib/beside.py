@@ -14,6 +14,7 @@ import sys
 import uuid
 
 from . import disks, gpt, validate
+from .l10n import N_, tr
 
 HELPER = "/usr/lib/puzzle/beside"
 TARGET = "/mnt/puzzle-target"
@@ -31,17 +32,17 @@ DROPIN = "etc/systemd/system/bootloader-update.service.d/50-puzzle-own-esp.conf"
 
 BASIC = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7"
 TYPES = {
-    gpt.ESP: "EFI (boot files)", "e3c9e316-0b5c-4db8-817d-f92df00215ae": "Microsoft reserved",
-    "de94bba4-06d1-4d40-a16a-bfd50179d6ac": "Windows recovery", gpt.LINUX: "Linux", gpt.LUKS: "Linux, encrypted",
-    "4f68bce3-e8cd-4db1-96e7-fbcaf984b709": "Linux system", "933ac7e1-2eb4-4f13-b844-0e14e2aef915": "Linux home",
-    "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f": "Linux swap", "e6d6d379-f507-44c2-a23c-238f2a3df928": "Linux LVM",
-    "a19d880f-05fc-4d3b-a006-743f0f84911e": "Linux RAID", "bc13c2ff-59e6-4262-a352-b275fd6f7172": "Linux boot",
+    gpt.ESP: N_("EFI (boot files)"), "e3c9e316-0b5c-4db8-817d-f92df00215ae": N_("Microsoft reserved"),
+    "de94bba4-06d1-4d40-a16a-bfd50179d6ac": N_("Windows recovery"), gpt.LINUX: N_("Linux"), gpt.LUKS: N_("Linux, encrypted"),
+    "4f68bce3-e8cd-4db1-96e7-fbcaf984b709": N_("Linux system"), "933ac7e1-2eb4-4f13-b844-0e14e2aef915": N_("Linux home"),
+    "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f": N_("Linux swap"), "e6d6d379-f507-44c2-a23c-238f2a3df928": N_("Linux LVM"),
+    "a19d880f-05fc-4d3b-a006-743f0f84911e": N_("Linux RAID"), "bc13c2ff-59e6-4262-a352-b275fd6f7172": N_("Linux boot"),
 }
 MANAGED = {
-    "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3": "a Windows dynamic disk",
-    "af9b60a0-1431-4f62-bc68-3311714a69ad": "a Windows dynamic disk",
-    "e75caf8f-f680-4cee-afa3-b001e56efc2d": "part of Windows Storage Spaces",
-    "558d43c5-a1ac-43c0-aac8-d1472b2923d1": "part of a Windows storage replica",
+    "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3": N_("a Windows dynamic disk"),
+    "af9b60a0-1431-4f62-bc68-3311714a69ad": N_("a Windows dynamic disk"),
+    "e75caf8f-f680-4cee-afa3-b001e56efc2d": N_("part of Windows Storage Spaces"),
+    "558d43c5-a1ac-43c0-aac8-d1472b2923d1": N_("part of a Windows storage replica"),
 }
 Refuse = gpt.Refuse
 
@@ -88,33 +89,33 @@ def analyze(path, node, sector=None, uefi=None):
     a = Analysis()
     try:
         if not (os.path.isdir("/sys/firmware/efi") if uefi is None else uefi):
-            raise Refuse("the computer was not started in UEFI mode")
+            raise Refuse(tr("the computer was not started in UEFI mode"))
         if node.get("fstype"):
-            raise Refuse("the disk as a whole is marked as %s (RAID or another manager)" % node["fstype"])
+            raise Refuse(tr("the disk as a whole is marked as %s (RAID or another manager)") % node["fstype"])
         with gpt.Disk(path, sector) as d:
             t = a.table = table(d)
         for e in t.entries:
             if e.type in MANAGED:
-                raise Refuse("partition %d is %s" % (e.slot + 1, MANAGED[e.type]))
+                raise Refuse(tr("partition %d is %s") % (e.slot + 1, tr(MANAGED[e.type])))
         for c in node.get("children") or []:
             if c.get("children") or [m for m in c.get("mountpoints") or [] if m]:
-                raise Refuse("%s is in use (mounted, swap, LVM, RAID or unlocked)" % c["name"])
+                raise Refuse(tr("%s is in use (mounted, swap, LVM, RAID or unlocked)") % c["name"])
         a.unfinished = [e for e in t.entries if role_of(e, t.sector, UNFINISHED)]
         a.repair = t.damaged
         if t.damaged:
-            raise Refuse("the two copies of the partition table differ, as after an interrupted write")
+            raise Refuse(tr("the two copies of the partition table differ, as after an interrupted write"))
         found = t.free_regions()
         a.regions = sorted((r for r in found if (r[1] - r[0] + 1) * t.sector >= MIN_FREE), key=lambda r: r[0] - r[1])
         if not a.regions:
             largest = max([(r[1] - r[0] + 1) * t.sector for r in found] or [0])
-            raise Refuse("not enough unallocated space: the largest piece has %s, needed are %s" %
+            raise Refuse(tr("not enough unallocated space: the largest piece has %s, needed are %s") %
                          (disks.human(largest), disks.human(MIN_FREE)))
         if len(t.free_slots()) < len(ROLES):
-            raise Refuse("the partition table has no free entries left")
+            raise Refuse(tr("the partition table has no free entries left"))
     except Refuse as e:
         a.reason = str(e)
     except OSError as e:
-        a.reason = "the disk could not be read (%s)" % e.strerror
+        a.reason = tr("the disk could not be read (%s)") % e.strerror
     return a
 
 
@@ -175,30 +176,30 @@ def number_of(job, role):
 def what(entry, child):
     fs = child.get("fstype") or ""
     if entry.guid.endswith(TAG):
-        return "PuzzleOS" + (" (unfinished)" if entry.name.startswith("PuzzleOS-new") else "")
+        return "PuzzleOS" + (tr(" (unfinished)") if entry.name.startswith("PuzzleOS-new") else "")
     if entry.type == BASIC:
         if fs == "ntfs":
             return "Windows (NTFS)"
         if fs.lower() == "bitlocker":
             return "Windows, BitLocker"
-        return "data (%s)" % (fs or "unknown")
+        return tr("data (%s)") % (fs or tr("unknown"))
     if entry.type in TYPES:
-        return TYPES[entry.type]
-    return "other: %s" % (child.get("label") or child.get("partlabel") or entry.name or fs or "unknown")
+        return tr(TYPES[entry.type])
+    return tr("other: %s") % (child.get("label") or child.get("partlabel") or entry.name or fs or tr("unknown"))
 
 
 def rows(t, node, job=None):
     """The table as text lines, with the free space; with a job: as it will be afterwards."""
     children = {(c.get("partuuid") or "").lower(): c for c in node.get("children") or []}
-    items = [(e.first, e.last, e.slot + 1, what(e, children.get(e.guid, {})), "not touched") for e in t.entries]
+    items = [(e.first, e.last, e.slot + 1, what(e, children.get(e.guid, {})), tr("not touched")) for e in t.entries]
     if job:
-        names = {"efi": "PuzzleOS boot files", "boot": "PuzzleOS kernels", "root": "PuzzleOS system"}
-        items += [(p["first"], p["last"], p["slot"] + 1, names[p["role"]], "NEW") for p in job["parts"]]
+        names = {"efi": tr("PuzzleOS boot files"), "boot": tr("PuzzleOS kernels"), "root": tr("PuzzleOS system")}
+        items += [(p["first"], p["last"], p["slot"] + 1, names[p["role"]], tr("NEW")) for p in job["parts"]]
     taken = sorted((i[0], i[1]) for i in items)
     at = t.first
     for first, last in taken + [(t.last + 1, t.last + 1)]:
         if (first - at) * t.sector >= 16 * gpt.MIB:
-            items.append((at, first - 1, None, "unallocated", ""))
+            items.append((at, first - 1, None, tr("unallocated"), ""))
         at = max(at, last + 1)
     out = []
     for first, last, number, name, note in sorted(items, key=lambda i: i[0]):
@@ -210,27 +211,20 @@ def rows(t, node, job=None):
 
 def sectors(t):
     """Start and end of every partition: with this on a photo the old table can be typed in again."""
-    return ["%3d  start %-12d end %-12d" % (e.slot + 1, e.first, e.last) for e in t.entries]
+    return [tr("%3d  start %-12d end %-12d") % (e.slot + 1, e.first, e.last) for e in t.entries]
 
 
 def preview(path, t, node, job):
-    return (["Disk %s. Only unallocated space is used." % os.path.basename(path), "", "NOW"] + rows(t, node) +
-            ["", "AFTERWARDS"] + rows(t, node, job) +
-            ["", "No partition listed as 'not touched' is shrunk, moved, formatted or",
-             "written. Only new entries are added to the partition table.",
-             "",
-             "BitLocker: if Windows is encrypted (also 'device encryption'), it may",
-             "ask for its RECOVERY KEY after this. Have the key on paper or on your",
-             "phone BEFORE you go on. Without it the Windows files are lost.",
-             "",
-             "Windows must have been shut down fully, not asleep or hibernated.",
-             "",
-             "The firmware's start list gets a new entry, PuzzleOS, and starts it",
-             "first. No existing entry is removed. The PuzzleOS menu offers Windows",
-             "if it finds it.",
-             "",
-             "Take a photo of this screen and of the sector numbers below.",
-             ] + sectors(t))
+    text = tr("No partition listed as 'not touched' is shrunk, moved, formatted or\nwritten. Only new entries are added to the "
+              "partition table.\n\n"
+              "BitLocker: if Windows is encrypted (also 'device encryption'), it may\nask for its RECOVERY KEY after this. "
+              "Have the key on paper or on your\nphone BEFORE you go on. Without it the Windows files are lost.\n\n"
+              "Windows must have been shut down fully, not asleep or hibernated.\n\n"
+              "The firmware's start list gets a new entry, PuzzleOS, and starts it\nfirst. No existing entry is removed. "
+              "The PuzzleOS menu offers Windows\nif it finds it.\n\n"
+              "Take a photo of this screen and of the sector numbers below.")
+    return ([tr("Disk %s. Only unallocated space is used.") % os.path.basename(path), "", tr("NOW")] + rows(t, node) +
+            ["", tr("AFTERWARDS")] + rows(t, node, job) + [""] + text.split("\n") + sectors(t))
 
 
 # ---- boot loader, firmware entry, the installed system -------------------------------------------------------------

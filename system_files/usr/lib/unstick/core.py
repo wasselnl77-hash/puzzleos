@@ -14,6 +14,7 @@ import time
 
 import fsafe as F
 import kinds as K
+from kinds import N_, tr, trd
 
 OSTREE = "/usr/bin/ostree"
 RPM_OSTREE = "/usr/bin/rpm-ostree"
@@ -28,6 +29,7 @@ STATE = "/var/lib/unstick"
 USER_STATE = ".local/state/unstick"
 WORKED_SECONDS = 300
 KEEP = 20
+N_("since before this start"), N_("in the last 7 days")  # asked for by span()
 
 
 class Error(Exception):
@@ -43,7 +45,7 @@ def mock_root():
 
 class Sys:
     outside = False  # True in the spare piece, which works on a system that is not running
-    since = "before this start"
+    since = N_("before this start")
 
     def writable(self, what, rel=None, who=None):
         return contextlib.nullcontext()
@@ -238,16 +240,19 @@ def baseline(s, who, back):
     if pts:
         back = max(0, min(back, len(pts) - 1))
         pt = pts[-1 - back]
-        return pt, pt["start"], "changed since it last worked (%s):" % when(pt["start"]), back + 1 < len(pts)
+        return pt, pt["start"], tr("changed since it last worked (%s):") % when(pt["start"]), back + 1 < len(pts)
     cut = time.time() - s.uptime()
-    return None, cut, "no session that worked is recorded yet. changed %s%s:" % (
-        "" if s.outside else "since ", s.since), False
+    return None, cut, tr("no session that worked is recorded yet. changed %s:") % span(s), False
+
+
+def span(s):
+    return tr(s.since) if s.outside else tr("since " + s.since)
 
 
 def when(t):
     d, now = datetime.datetime.fromtimestamp(t), datetime.datetime.now()
     days = (now.date() - d.date()).days
-    day = "today" if days == 0 else "yesterday" if days == 1 else d.strftime("%d %b")
+    day = tr("today") if days == 0 else tr("yesterday") if days == 1 else d.strftime(trd("%d %b"))
     return "%s %s" % (day, d.strftime("%H:%M"))
 
 
@@ -304,10 +309,10 @@ def snapshot_home(s, who, cut):
         if snap["epoch"] <= cut:
             best = snap
     if best is None:
-        raise Error("Put has no snapshot that old, so home settings cannot be compared.")
+        raise Error(tr("Put has no snapshot that old, so home settings cannot be compared."))
     rel = os.path.relpath(who.home, os.path.realpath(s.put.subvol()))
     if rel.startswith(".."):
-        raise Error("Your home folder is not one that Put keeps.")
+        raise Error(tr("Your home folder is not one that Put keeps."))
     return best["number"], os.path.normpath(os.path.join(s.put.snap_path(best["number"]), rel))
 
 
@@ -321,7 +326,7 @@ def _read(base, rel):
 def home_items(s, who, cut):
     number, snap = snapshot_home(s, who, cut)
     if not os.path.isdir(snap):
-        raise Error("Your home folder is not in that snapshot.")
+        raise Error(tr("Your home folder is not in that snapshot."))
     items = []
     for rel in sorted(walk(who.home) | walk(snap)):
         if K.secret_path(rel):
@@ -364,7 +369,7 @@ def owner_stopped(s, env, rel):
         yield
         return
     if s.run([SYSTEMCTL, "--user", "stop", unit], env)[0] != 0:
-        raise Error("The desktop is holding this setting. Nothing was changed. Restart and choose Unstick.")
+        raise Error(tr("The desktop is holding this setting. Nothing was changed. Restart and choose Unstick."))
     try:
         yield
     finally:
@@ -381,14 +386,14 @@ def poke(s, env, rel):
     elif rel in (K.APPLETS, ".config/plasmashellrc") or rel.startswith(".local/state/wireplumber/"):
         return ""
     else:
-        return "\nlog out and in to see it everywhere."
+        return tr("\nlog out and in to see it everywhere.")
     return ""
 
 
 def kscreen(s, env, args):
     if args is None or s.run([KSCREEN] + args, env, timeout=30)[0] != 0:
-        raise Error("The running desktop did not take this display setting. Nothing was changed. "
-                    "Restart and choose Unstick.")
+        raise Error(tr("The running desktop did not take this display setting. Nothing was changed. "
+                       "Restart and choose Unstick."))
 
 
 def _file(s_old, cur, data, who, mtime=None):
@@ -399,9 +404,9 @@ def _file(s_old, cur, data, who, mtime=None):
 
 def done_text(it):
     name = it["name"]
-    head = it.get("done") or "%s is back as it was" % name
-    mine = "your %s" % it["mine"] if it.get("mine") else "the newer setting"
-    return "%s. %s is kept: unstick undo" % (head, mine)
+    head = it.get("done") or tr("%s is back as it was") % name
+    mine = tr("your %s") % it["mine"] if it.get("mine") else tr("the newer setting")
+    return tr("%s. %s is kept: unstick undo") % (head, mine)
 
 
 def home_put(s, who, it):
@@ -415,7 +420,7 @@ def home_put(s, who, it):
     if it.get("disp") and env:
         back = K.kscreen_args(it["disp"], 4)
         if back is None:
-            raise Error("This display setting cannot be changed while the desktop runs. Restart and choose Unstick.")
+            raise Error(tr("This display setting cannot be changed while the desktop runs. Restart and choose Unstick."))
         entry["before"], entry["after"] = F.pack(F.read(who.home, rel)), None
         kscreen(s, env, K.kscreen_args(it["disp"], 3))
         entry["live"] = back
@@ -455,7 +460,7 @@ def home_undo(s, who, force=False):
     """Returns the message, or None if the file changed again and force is needed."""
     log = home_log(who)
     if not log:
-        raise Error("There is nothing to undo.")
+        raise Error(tr("There is nothing to undo."))
     e = log[-1]
     rel = e["rel"]
     F.parts(rel)
@@ -480,7 +485,7 @@ def home_undo(s, who, force=False):
             F.write(who.home, rel, new)
         extra = poke(s, env, rel)
     save_user(who, "log.json", log[:-1])
-    return "%s: your change is back (%s).%s" % (K.clean(e["name"]), K.clean(e["what"], 80), extra)
+    return tr("%s: your change is back (%s).%s") % (K.clean(e["name"]), K.clean(e["what"], 80), extra)
 
 
 # ---- /etc --------------------------------------------------------------------------------------------------------------
@@ -542,7 +547,7 @@ def etc_items(s, since, deps):
         # other folders only root can list get new times at every update: naming them all would only be noise
         try:
             if os.lstat(ex.filename).st_mtime > since and os.path.relpath(ex.filename, top) == K.NM.rstrip("/"):
-                notes.append("network: something changed that only an administrator can see: sudo unstick")
+                notes.append(tr("network: something changed that only an administrator can see: sudo unstick"))
         except OSError:
             pass
 
@@ -603,13 +608,13 @@ def log_system(s, entry):
 
 def etc_put(s, rel):
     if not etc_allowed(rel):
-        raise Error("That file is never changed by Unstick.")
+        raise Error(tr("That file is never changed by Unstick."))
     deps = deployments(s)
     top = s.p("/etc")
     cur = F.read(top, rel)
     old = etc_old(s, etc_sources(s, deps), rel, cur, 0)
     if old is None:
-        raise Error("There is nothing to take back there.")
+        raise Error(tr("There is nothing to take back there."))
     name, _ = K.etc_item(rel, "changed")
     new = dict(old)
     if new["t"] == "file":
@@ -622,7 +627,7 @@ def etc_put(s, rel):
     if cur["t"] == "none":
         s.run(["/usr/sbin/restorecon", s.p("/etc/" + rel)])
     etc_after(s, rel)
-    return "%s: /etc/%s is back as it was. the newer one is kept: unstick undo" % (name, K.clean(rel, 60))
+    return tr("%s: /etc/%s is back as it was. the newer one is kept: unstick undo") % (name, K.clean(rel, 60))
 
 
 # ---- the system version ------------------------------------------------------------------------------------------------
@@ -637,7 +642,7 @@ def system_item(s, pt, deps):
         t = os.lstat(s.p(b["dir"])).st_mtime
     except OSError:
         t = time.time()
-    return {"scope": "system", "kind": "system", "name": "system", "time": t, "target": was["checksum"],
+    return {"scope": "system", "kind": "system", "name": tr("system"), "time": t, "target": was["checksum"],
             "what": "%s -> %s" % (K.clean(was["version"]), K.clean(b["version"])), "done": None}
 
 
@@ -652,11 +657,11 @@ def set_default(s, checksum):
     deps = deployments(s)
     want = next((d for d in deps if d["checksum"] == checksum and not d["staged"]), None)
     if not want:
-        raise Error("That system version is not on this computer any more.")
+        raise Error(tr("That system version is not on this computer any more."))
     if default_of(deps)["checksum"] != checksum:
         rc, out = s.run([OSTREE, "admin", "set-default", str(want["index"])], timeout=600)
         if rc != 0:
-            raise Error("ostree could not change the boot order: %s" % K.clean(out.strip(), 200))
+            raise Error(tr("ostree could not change the boot order: %s") % K.clean(out.strip(), 200))
     return want
 
 
@@ -664,31 +669,31 @@ def system_put(s, checksum):
     deps = deployments(s)
     b, d = booted_of(deps), default_of(deps)
     if not b or checksum == b["checksum"]:
-        raise Error("That is the running system.")
+        raise Error(tr("That is the running system."))
     want = next((x for x in deps if x["checksum"] == checksum and not x["staged"]), None)
     if not want:
-        raise Error("That system version is not on this computer any more.")
+        raise Error(tr("That system version is not on this computer any more."))
     log_system(s, {"time": time.time(), "scope": "system", "name": "system", "default": d["checksum"],
                    "digest": b["digest"]})
     set_default(s, checksum)
     hold(s, b["digest"], True)
-    return ("system is at %s after a restart. your %s is kept: unstick undo\n"
-            "it is not installed again by itself; a newer one is." % (K.clean(want["version"]), K.clean(b["version"])))
+    return tr("system is at %s after a restart. your %s is kept: unstick undo\n"
+              "it is not installed again by itself; a newer one is.") % (K.clean(want["version"]), K.clean(b["version"]))
 
 
 def system_undo(s, force=False):
     log = system_log(s)
     if not log:
-        raise Error("There is nothing to undo.")
+        raise Error(tr("There is nothing to undo."))
     e = log[-1]
     if e["scope"] == "system":
         want = set_default(s, e["default"])
         hold(s, e.get("digest"), False)
-        msg = "system: %s starts again after a restart." % K.clean(want["version"])
+        msg = tr("system: %s starts again after a restart.") % K.clean(want["version"])
     else:
         rel = e["rel"]
         if not etc_allowed(rel):
-            raise Error("That file is never changed by Unstick.")
+            raise Error(tr("That file is never changed by Unstick."))
         top = s.p("/etc")
         if F.digest(F.read(top, rel)) != e.get("after") and not force:
             return None
@@ -697,7 +702,7 @@ def system_undo(s, force=False):
             old["mtime"] = time.time_ns()  # the puzzle sync goes by time: with its old one it would be overwritten again
         F.write(top, rel, old, trusted=os.geteuid())
         etc_after(s, rel)
-        msg = "%s: your change to /etc/%s is back." % (e["name"], K.clean(rel, 60))
+        msg = tr("%s: your change to /etc/%s is back.") % (e["name"], K.clean(rel, 60))
     s.save("log.json", log[:-1], 0o600)
     s.save("last.json", {"time": log[-2]["time"] if len(log) > 1 else 0})
     return msg
@@ -720,4 +725,6 @@ def collect(s, who, back=0):
     if sy:
         items.append(sy)
     items.sort(key=lambda i: (K.rank(i), -i["time"]))
-    return {"header": header, "items": items, "notes": notes, "older": older}
+    none = tr("nothing changed since it last worked (%s).") % when(pt["start"]) if pt else \
+        tr("no session that worked is recorded yet. nothing changed %s.") % span(s)
+    return {"header": header, "none": none, "items": items, "notes": notes, "older": older}

@@ -9,22 +9,25 @@ import sys
 import unicodedata
 from urllib.parse import urlsplit
 
+sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../lib/puzzle"))
+from pzl10n import N_, tr  # noqa: E402
+
 WINE = "/usr/bin/wine"
 FLATPAK = "/usr/bin/flatpak"
 NOTIFY = "/usr/bin/notify-send"
 SH = "/bin/sh"
 BOTTLES = "com.usebottles.bottles"
-TITLE = "Windows program"
+TITLE = N_("Windows program")
 NAME_LIMIT = 56
 INVISIBLE = "\u115f\u1160\u3164\uffa0\u2800\u034f\u17b4\u17b5"
-KINDS = {".msi": "Windows installer", ".lnk": "Windows shortcut"}
+KINDS = {".msi": N_("Windows installer"), ".lnk": N_("Windows shortcut")}
 # how these files begin. Wine runs anything else it is given as a Linux program, whatever the name says
 STARTS = {".msi": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",), ".lnk": (b"L\0\0\0\x01\x14\x02\0",), None: (b"MZ", b"ZM")}
-FIRST_TIME = "The first time, Wine sets up its folder .wine in your home folder. That can take a few minutes."
-FAILED = ("Wine could not start it. If no Windows program starts at all, move the folder .wine in your home folder to the "
+FIRST_TIME = N_("The first time, Wine sets up its folder .wine in your home folder. That can take a few minutes.")
+FAILED = N_("Wine could not start it. If no Windows program starts at all, move the folder .wine in your home folder to the "
           "trash and try again. Programs installed in it are removed with it.")
 # waits only for "wine start", which ends once the program is running
-RUN_SCRIPT = '''"$1" start /unix "$4" || exec "$2" -- "Windows program" "$3"'''
+RUN_SCRIPT = '''"$1" start /unix "$5" || exec "$2" -- "$3" "$4"'''
 
 
 def hidden(ch):
@@ -56,7 +59,7 @@ def isolate(s):
 
 def human(n):
     if n < 1000:
-        return "%d bytes" % n
+        return tr("%d bytes") % n
     for unit in ("kB", "MB", "GB", "TB"):
         n /= 1000.0
         if n < 999.95 or unit == "TB":
@@ -83,10 +86,10 @@ def came_from(path):
     origin = host_of(path, "user.xdg.origin.url")
     page = host_of(path, "user.xdg.referrer.url")
     if origin and page and page != origin:
-        return "Downloaded from: %s (page: %s)" % (origin, page)
+        return tr("Downloaded from: %s (page: %s)") % (origin, page)
     if origin or page:
-        return "Downloaded from: %s" % (origin or page)
-    return "Where it came from is not recorded."
+        return tr("Downloaded from: %s") % (origin or page)
+    return tr("Where it came from is not recorded.")
 
 
 def bottles_installed(env):
@@ -113,44 +116,44 @@ def question(path, st, wine, bottles, first=False):
     kind = KINDS.get(os.path.splitext(name)[1].lower(), "Windows program")
     heading = isolate(clean(name))
     if not wine and not bottles:
-        return heading, ["This is a %s. This PuzzleOS cannot run those yet." % kind,
-                         "To add that, type in a terminal: flpkg install bottles",
-                         "Or build your system with the piece 'windows'. Not every Windows program works."], [("cancel", "Close")]
-    lines = ["%s, %s" % (kind, human(st.st_size))]
+        return heading, [tr("%s. This PuzzleOS cannot run those yet.") % tr(kind),
+                         tr("To add that, type in a terminal: flpkg install bottles"),
+                         tr("Or build your system with the piece 'windows'. Not every Windows program works.")], [("cancel", tr("Close"))]
+    lines = ["%s, %s" % (tr(kind), human(st.st_size))]
     real = os.path.realpath(path)
     if os.path.basename(real) != name:
-        lines.append("It is a link to: " + isolate(clean(os.path.basename(real))))
+        lines.append(tr("It is a link to: ") + isolate(clean(os.path.basename(real))))
     lines.append(came_from(path))
     try:
         genuine = is_windows_file(path)
     except OSError:
-        return heading, lines + ["It cannot be read."], [("cancel", "Close")]
+        return heading, lines + [tr("It cannot be read.")], [("cancel", tr("Close"))]
     if not genuine:
-        lines.append("Its name says %s, but what is inside is something else. It is not started." % kind)
-        return heading, lines, [("cancel", "Close")]
+        lines.append(tr("Its name says %s, but what is inside is something else. It is not started.") % tr(kind))
+        return heading, lines, [("cancel", tr("Close"))]
     if any(unicodedata.category(c) == "Cf" for c in name):
-        lines.append("Its name holds hidden characters that can change how it reads.")
+        lines.append(tr("Its name holds hidden characters that can change how it reads."))
     if any(c in '"`$\\' or unicodedata.category(c) == "Cc" for c in path):
         # Windows cannot have most of these in a name, and they end up inside command lines
-        lines.append("Its name or folder holds characters that are not safe to pass on (\" ` $ \\ or a line break). "
-                     "Rename it first.")
-        return heading, lines, [("cancel", "Close")]
-    lines.append("A Windows program can read and change your files, like any other program you start.")
+        lines.append(tr("Its name or folder holds characters that are not safe to pass on (\" ` $ \\ or a line break). "
+                     "Rename it first."))
+        return heading, lines, [("cancel", tr("Close"))]
+    lines.append(tr("A Windows program can read and change your files, like any other program you start."))
     if kind == "Windows shortcut":
-        lines.append("A shortcut can start something else than its name says, also a Linux program.")
+        lines.append(tr("A shortcut can start something else than its name says, also a Linux program."))
     if wine and first:
-        lines.append(FIRST_TIME)
+        lines.append(tr(FIRST_TIME))
     buttons = []
     if wine:
-        buttons.append(("run", "Run"))
+        buttons.append(("run", tr("Run")))
     if bottles:
-        buttons.append(("bottles", "Open in Bottles"))
-    return heading, lines, buttons + [("cancel", "Cancel")]
+        buttons.append(("bottles", tr("Open in Bottles")))
+    return heading, lines, buttons + [("cancel", tr("Cancel"))]
 
 
 def command(answer, path):
     if answer == "run":
-        return [SH, "-c", RUN_SCRIPT, "puzzle-winopen", WINE, NOTIFY, FAILED, path]
+        return [SH, "-c", RUN_SCRIPT, "puzzle-winopen", WINE, NOTIFY, tr(TITLE), tr(FAILED), path]
     if answer == "bottles":
         return [FLATPAK, "run", "--file-forwarding", BOTTLES, "--executable", "@@", path, "@@"]
     return None
@@ -164,7 +167,7 @@ def qt_dialog(heading, lines, buttons):
     APP = app = QApplication.instance() or QApplication(["puzzle-winopen"])
     app.setDesktopFileName("org.puzzleos.winopen")
     d = QDialog()
-    d.setWindowTitle(TITLE)
+    d.setWindowTitle(tr(TITLE))
     d.answer = "cancel"
     text = QVBoxLayout()
     d.labels = []
@@ -226,7 +229,7 @@ def gtk_window(Gtk, heading, lines, buttons, done):
     """A plain window that works in Gtk 3 and 4. done(answer) is called for every way out."""
     four = Gtk.get_major_version() == 4
     from gi.repository import Pango
-    w = Gtk.Window(title=TITLE, resizable=False)
+    w = Gtk.Window(title=tr(TITLE), resizable=False)
 
     def add(box, child):
         box.append(child) if four else box.pack_start(child, False, False, 0)
@@ -320,7 +323,7 @@ def ask(heading, lines, buttons, env=os.environ):
 def tell(text):
     print("puzzle-winopen: " + text, file=sys.stderr)
     if os.access(NOTIFY, os.X_OK):
-        subprocess.run([NOTIFY, "--", TITLE, text.replace("&", "&amp;").replace("<", "&lt;")], check=False)
+        subprocess.run([NOTIFY, "--", tr(TITLE), text.replace("&", "&amp;").replace("<", "&lt;")], check=False)
 
 
 def main(argv, env=None, ask=ask, execv=os.execv, tell=tell):
@@ -330,22 +333,22 @@ def main(argv, env=None, ask=ask, execv=os.execv, tell=tell):
         print("usage: puzzle-winopen [--] FILE", file=sys.stderr)
         return 2
     if os.geteuid() == 0:
-        tell("Windows programs are not run as root. Open the file as your own user.")
+        tell(tr("Windows programs are not run as root. Open the file as your own user."))
         return 1
     path = os.path.join(os.getcwd(), args[0])     # no ".." folding: it would lie about linked folders
     try:
         st = os.stat(path)
     except (OSError, ValueError):
-        tell("That file is not there: " + clean(os.path.basename(path)))
+        tell(tr("That file is not there: ") + clean(os.path.basename(path)))
         return 1
     if not stat.S_ISREG(st.st_mode):
-        tell("That is not a file: " + clean(os.path.basename(path)))
+        tell(tr("That is not a file: ") + clean(os.path.basename(path)))
         return 1
     first = new_prefix(env)
     heading, lines, buttons = question(path, st, os.access(WINE, os.X_OK), bottles_installed(env), first)
     answer = ask(heading, lines, buttons)
     if answer is None:
-        tell("Cannot show the question here, so nothing was started: " + heading)
+        tell(tr("Cannot show the question here, so nothing was started: ") + heading)
         return 3
     if answer not in [a for a, _ in buttons]:
         answer = "cancel"
@@ -355,10 +358,10 @@ def main(argv, env=None, ask=ask, execv=os.execv, tell=tell):
     try:
         os.chdir(os.path.dirname(path))    # programs look for their files beside themselves
         if answer == "run" and first:
-            tell(FIRST_TIME)
+            tell(tr(FIRST_TIME))
         execv(cmd[0], cmd)
     except OSError as e:
-        tell("It could not be started: %s" % e.strerror)
+        tell(tr("It could not be started: %s") % e.strerror)
         return 1
     return 0
 

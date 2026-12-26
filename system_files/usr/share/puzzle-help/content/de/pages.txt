@@ -1,0 +1,7 @@
+# Hilfeseiten in Reihenfolge: DATEI|Titel
+welcome.md|Willkommen
+apps.md|Apps installieren
+updates.md|Updates und zurückgehen
+files.md|Deine Dateien und Sicherungen
+getting-files-back.md|Dateien zurückholen
+help.md|Hilfe bekommen

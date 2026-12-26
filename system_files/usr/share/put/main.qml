@@ -23,21 +23,27 @@ ApplicationWindow {
     readonly property bool isNow: pos >= count
     readonly property int snapNumber: isNow || count === 0 ? 0 : snaps[pos].number
 
+    // the text in the person's language, with %1, %2 filled in
+    function tx(english) {
+        var args = arguments
+        return l10n.tr(english).replace(/%([1-9])/g, function (m, i) { return i < args.length ? args[i] : m })
+    }
     function parse(text) {
-        try { return JSON.parse(text) } catch (e) { return { error: "Unreadable answer." } }
+        try { return JSON.parse(text) } catch (e) { return { error: tx("Unreadable answer.") } }
     }
     function whenText(i) {
-        if (i >= count) return "Now"
+        if (i >= count) return tx("Now")
         var s = snaps[i]
-        var d = Qt.formatDateTime(new Date(s.epoch * 1000), "ddd d MMM yyyy, HH:mm")
-        var what = s.name !== "" ? s.name : s.reason
-        return d + (what !== "" ? "  -  " + what : "") + (s.pinned ? "   (pinned)" : "")
+        var d = new Date(s.epoch * 1000).toLocaleString(Qt.locale(l10n.locale), tx("ddd d MMM yyyy, HH:mm"))
+        var what = s.name !== "" ? s.name : s.reason_text || s.reason
+        return d + (what !== "" ? "  -  " + what : "") + (s.pinned ? "   " + tx("(pinned)") : "")
     }
     function sizeText(n) {
         if (n < 1000) return n + " B"
-        if (n < 1e6) return (n / 1e3).toFixed(1) + " KB"
-        if (n < 1e9) return (n / 1e6).toFixed(1) + " MB"
-        return (n / 1e9).toFixed(1) + " GB"
+        var num = function (x) { return x.toLocaleString(Qt.locale(l10n.locale), "f", 1) }
+        if (n < 1e6) return num(n / 1e3) + " KB"
+        if (n < 1e9) return num(n / 1e6) + " MB"
+        return num(n / 1e9) + " GB"
     }
     function join(a, b) { return a === "" ? b : a + "/" + b }
     function refresh() {
@@ -59,8 +65,8 @@ ApplicationWindow {
     function say(title, text) { msg.title = title; msgText.text = text; msg.open() }
     function putBack(snap, rel) {
         var r = parse(backend.putBack(snap, rel))
-        if (r.error) say("Could not put it back", r.error)
-        else say("Put back", "Your old version is next to the current one:\n\n" + r.name + "\n\n(from " + r.from + ")")
+        if (r.error) say(tx("Could not put it back"), r.error)
+        else say(tx("Put back"), tx("Your old version is next to the current one:\n\n%1\n\n(from %2)", r.name, r.from))
         refresh()
     }
     function openChanged(folderRel) {
@@ -90,9 +96,9 @@ ApplicationWindow {
         width: Math.min(parent.width - 80, 520)
         visible: !info.supported
         spacing: 14
-        Label { text: "Put cannot keep old versions of your files here"; font.bold: true; font.pixelSize: 20; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        Label { text: win.tx("Put cannot keep old versions of your files here"); font.bold: true; font.pixelSize: 20; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Label { text: info.reason; wrapMode: Text.Wrap; Layout.fillWidth: true }
-        Label { text: "Nothing is wrong with your files. They are just not covered by Put."; opacity: 0.7; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        Label { text: win.tx("Nothing is wrong with your files. They are just not covered by Put."); opacity: 0.7; wrapMode: Text.Wrap; Layout.fillWidth: true }
     }
 
     // ---- the main window -------------------------------------------------------------------------------------
@@ -102,7 +108,7 @@ ApplicationWindow {
         spacing: 10
         visible: info.supported
 
-        Label { text: "Drag the slider back in time"; font.bold: true; font.pixelSize: 16 }
+        Label { text: win.tx("Drag the slider back in time"); font.bold: true; font.pixelSize: 16 }
 
         Item {
             Layout.fillWidth: true
@@ -146,7 +152,7 @@ ApplicationWindow {
 
         Label {
             Layout.fillWidth: true
-            text: win.count === 0 ? "No snapshots yet. Put takes one every hour, so the first appears soon." : win.whenText(win.pos)
+            text: win.count === 0 ? win.tx("No snapshots yet. Put takes one every hour, so the first appears soon.") : win.whenText(win.pos)
             font.pixelSize: 15
             elide: Text.ElideRight
         }
@@ -154,7 +160,7 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            Button { text: "Home"; flat: true; onClicked: { win.folder = ""; win.selected = ""; win.refresh() } }
+            Button { text: win.tx("Home"); flat: true; onClicked: { win.folder = ""; win.selected = ""; win.refresh() } }
             Repeater {
                 model: win.folder === "" ? [] : win.folder.split("/")
                 RowLayout {
@@ -168,8 +174,8 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Switch { text: "Ghost files"; checked: win.ghosts; onToggled: { win.ghosts = checked; win.refresh() } }
-            Button { text: "What changed?"; onClicked: win.openChanged(win.folder) }
+            Switch { text: win.tx("Ghost files"); checked: win.ghosts; onToggled: { win.ghosts = checked; win.refresh() } }
+            Button { text: win.tx("What changed?"); onClicked: win.openChanged(win.folder) }
         }
 
         Label { visible: win.problem !== ""; text: win.problem; color: "#c0392b"; wrapMode: Text.Wrap; Layout.fillWidth: true }
@@ -179,9 +185,9 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.leftMargin: 8
             Layout.rightMargin: 8
-            Label { text: "Name"; font.bold: true; Layout.fillWidth: true }
-            Label { text: "Size"; font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
-            Label { text: "Changed"; font.bold: true; Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight }
+            Label { text: win.tx("Name"); font.bold: true; Layout.fillWidth: true }
+            Label { text: win.tx("Size"); font.bold: true; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
+            Label { text: win.tx("Changed"); font.bold: true; Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight }
         }
 
         ListView {
@@ -214,19 +220,19 @@ ApplicationWindow {
                 contentItem: RowLayout {
                     spacing: 8
                     Label {
-                        text: (modelData.is_dir ? "▸ " : "") + modelData.name + (modelData.ghost ? "   (deleted)" : "")
+                        text: (modelData.is_dir ? "▸ " : "") + modelData.name + (modelData.ghost ? "   " + win.tx("(deleted)") : "")
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         font.bold: modelData.is_dir
                     }
                     Label { text: modelData.is_dir ? "" : win.sizeText(modelData.size); Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
-                    Label { text: Qt.formatDateTime(new Date(modelData.mtime * 1000), "yyyy-MM-dd HH:mm"); Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight }
+                    Label { text: Qt.formatDateTime(new Date(modelData.mtime * 1000), win.tx("yyyy-MM-dd HH:mm")); Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight }
                 }
             }
             Label {
                 anchors.centerIn: parent
                 visible: win.entries.length === 0 && win.problem === ""
-                text: "Nothing here" + (win.isNow ? "." : " at that time.")
+                text: win.isNow ? win.tx("Nothing here.") : win.tx("Nothing here at that time.")
                 opacity: 0.6
             }
         }
@@ -237,13 +243,13 @@ ApplicationWindow {
         id: fileMenu
         property var entry: ({ name: "", is_dir: false, ghost: false, snapshot: 0 })
         MenuItem {
-            text: "Put back"
+            text: win.tx("Put back")
             enabled: !fileMenu.entry.is_dir
             onTriggered: win.putBack(fileMenu.entry.ghost ? fileMenu.entry.snapshot : win.snapNumber,
                                      win.join(win.folder, fileMenu.entry.name))
         }
         MenuItem {
-            text: "Show what changed here"
+            text: win.tx("Show what changed here")
             onTriggered: win.openChanged(fileMenu.entry.is_dir ? win.join(win.folder, fileMenu.entry.name) : win.folder)
         }
     }
@@ -251,26 +257,26 @@ ApplicationWindow {
     Menu {
         id: timelineMenu
         MenuItem {
-            text: "Pin"
+            text: win.tx("Pin")
             enabled: win.menuIndex >= 0 && win.menuIndex < win.count && !win.snaps[win.menuIndex].pinned
             onTriggered: {
                 var n = win.snaps[win.menuIndex].number
                 var r = win.parse(backend.pin(n, win.snaps[win.menuIndex].name))
-                if (r.error) win.say("Could not pin", r.error)
+                if (r.error) win.say(win.tx("Could not pin"), r.error)
                 win.reload(win.snapNumber)
             }
         }
         MenuItem {
-            text: "Rename…"
+            text: win.tx("Rename…")
             enabled: win.menuIndex >= 0 && win.menuIndex < win.count
             onTriggered: { renameField.text = win.snaps[win.menuIndex].name; renameDialog.open() }
         }
         MenuItem {
-            text: "Unpin"
+            text: win.tx("Unpin")
             enabled: win.menuIndex >= 0 && win.menuIndex < win.count && win.snaps[win.menuIndex].pinned
             onTriggered: {
                 var r = win.parse(backend.unpin(win.snaps[win.menuIndex].number))
-                if (r.error) win.say("Could not unpin", r.error)
+                if (r.error) win.say(win.tx("Could not unpin"), r.error)
                 win.reload(win.snapNumber)
             }
         }
@@ -283,21 +289,21 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.Ok
         width: Math.min(win.width - 60, 460)
-        Label { id: msgText; width: parent.width; wrapMode: Text.Wrap }
+        contentItem: Label { id: msgText; wrapMode: Text.Wrap }
     }
 
     Dialog {
         id: renameDialog
         modal: true
-        title: "Name this moment"
+        title: win.tx("Name this moment")
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.Ok | Dialog.Cancel
         width: 380
-        TextField { id: renameField; width: parent.width; maximumLength: 80; placeholderText: "For example: before the move" }
+        TextField { id: renameField; width: parent.width; maximumLength: 80; placeholderText: win.tx("For example: before the move") }
         onAccepted: {
             var keep = win.snapNumber
             var r = win.parse(backend.rename(win.snaps[win.menuIndex].number, renameField.text))
-            if (r.error) win.say("Could not rename", r.error)
+            if (r.error) win.say(win.tx("Could not rename"), r.error)
             win.reload(keep)
         }
     }
@@ -305,7 +311,7 @@ ApplicationWindow {
     Dialog {
         id: chg
         modal: true
-        title: "What changed?"
+        title: win.tx("What changed?")
         property string folderRel: ""
         anchors.centerIn: Overlay.overlay
         width: Math.min(win.width - 40, 640)
@@ -322,27 +328,28 @@ ApplicationWindow {
         }
         function run() {
             results.clear()
-            if (win.count === 0) { summary.text = "No snapshots yet."; return }
+            if (win.count === 0) { summary.text = win.tx("No snapshots yet."); return }
             var a = fromBox.currentIndex, b = toBox.currentIndex
-            if (a >= win.count) { summary.text = "Pick an earlier point for \"From\"."; return }
+            if (a >= win.count) { summary.text = win.tx("Pick an earlier point for \"From\"."); return }
             var r = win.parse(backend.changed(win.snaps[a].number, b >= win.count ? 0 : win.snaps[b].number, folderRel))
             if (r.error) { summary.text = r.error; return }
-            var kinds = [["new", "New"], ["changed", "Changed"], ["deleted", "Deleted"]]
+            var kinds = [["new", win.tx("New")], ["changed", win.tx("Changed")], ["deleted", win.tx("Deleted")]]
             var total = 0
             for (var k = 0; k < kinds.length; k++) {
                 var list = r[kinds[k][0]]
                 for (var i = 0; i < list.length && total < 2000; i++) { results.append({ kind: kinds[k][1], path: list[i] }); total++ }
             }
-            summary.text = (folderRel === "" ? "In your home folder: " : "In " + folderRel + ": ")
-                + r["new"].length + " new, " + r["changed"].length + " changed, " + r["deleted"].length + " deleted"
+            var n = r["new"].length, c = r["changed"].length, d = r["deleted"].length
+            summary.text = folderRel === "" ? win.tx("In your home folder: %1 new, %2 changed, %3 deleted", n, c, d)
+                                            : win.tx("In %4: %1 new, %2 changed, %3 deleted", n, c, d, folderRel)
         }
         ColumnLayout {
             anchors.fill: parent
             spacing: 8
             RowLayout {
-                Label { text: "From" }
+                Label { text: win.tx("From") }
                 ComboBox { id: fromBox; Layout.fillWidth: true; onActivated: chg.run() }
-                Label { text: "to" }
+                Label { text: win.tx("to") }
                 ComboBox { id: toBox; Layout.fillWidth: true; onActivated: chg.run() }
             }
             Label { id: summary; Layout.fillWidth: true; wrapMode: Text.Wrap; font.bold: true }

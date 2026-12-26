@@ -13,6 +13,9 @@ if os.geteuid() != 0 and "PKEXEC_UID" not in os.environ and os.environ.get("PUT_
 sys.path.insert(0, _lib)
 import putlib as P  # noqa: E402
 
+argparse._ = P.tr  # argparse's own words ("usage: ", "options" ...)
+ARGPARSE = (P.N_("usage: "), P.N_("positional arguments"), P.N_("options"), P.N_("show this help message and exit"))
+
 
 def size(n):
     for u in ("B", "KB", "MB", "GB"):
@@ -29,25 +32,26 @@ def show(obj, as_json, text):
 
 
 def snap_line(s):
-    flag = " [pinned]" if s["pinned"] else ""
-    return "%4d  %s  %-7s %s%s" % (s["number"], s["date"].replace("T", " ")[:16], s["kind"],
-                                   (s["name"] + ": " if s["name"] else "") + s["reason"], flag)
+    flag = P.tr(" [pinned]") if s["pinned"] else ""
+    width = max([7] + [len(P.tr(k)) for k in P.KINDS])
+    return "%4d  %s  %-*s %s%s" % (s["number"], s["date"].replace("T", " ")[:16], width, P.kind_text(s["kind"]),
+                                   (s["name"] + ": " if s["name"] else "") + P.reason_text(s), flag)
 
 
 def cmd_list(a):
     P.require_support(False)
     snaps = P.load_snaps()
-    show(snaps, a.json, "\n".join(snap_line(s) for s in snaps) or "No snapshots yet.")
+    show(snaps, a.json, "\n".join(snap_line(s) for s in snaps) or P.tr("No snapshots yet."))
 
 
 def cmd_status(a):
     st = P.status()
     if st["supported"]:
-        text = "Put is working. %d snapshots, %s%% of the disk free." % (st["snapshots"], st["free_percent"])
+        text = P.tr("Put is working. %d snapshots, %s%% of the disk free.") % (st["snapshots"], st["free_percent"])
         if st["newest"]:
-            text += "\nNewest: " + P.label(st["newest"])
+            text += P.tr("\nNewest: ") + P.label(st["newest"])
     else:
-        text = "Put cannot be used here.\n" + st["reason"]
+        text = P.tr("Put cannot be used here.\n") + st["reason"]
     show(st, a.json, text)
 
 
@@ -58,23 +62,23 @@ def point(spec, snaps):
 def left_out_lines(folders):
     if not folders:
         return []
-    names = ", ".join("your whole home folder" if f == "." else f for f in folders)
-    return ["Left out of Put (put skip), so not looked at: " + names,
-            "Snapshots from before it was left out may still hold its files: put back FILE --from N"]
+    names = ", ".join(P.tr("your whole home folder") if f == "." else f for f in folders)
+    return [P.tr("Left out of Put (put skip), so not looked at: %s") % names,
+            P.tr("Snapshots from before it was left out may still hold its files: put back FILE --from N")]
 
 
 def ask(a, text):
     if a.yes:
         return
     if a.json:
-        raise P.PutError("With --json the question cannot be asked: add --yes.")
+        raise P.PutError(P.tr("With --json the question cannot be asked: add --yes."))
     print(text)
     try:
-        answer = input("Type yes to go on: ")
+        answer = input(P.tr("Type yes to go on: "))
     except (EOFError, KeyboardInterrupt):
         answer = ""
-    if answer.strip().lower() != "yes":
-        raise P.PutError("Nothing was changed.")
+    if answer.strip().lower() not in ("yes", P.tr("yes")):
+        raise P.PutError(P.tr("Nothing was changed."))
 
 
 def say(text):
@@ -85,32 +89,32 @@ def cmd_skip(a):
     import skiplib as S
     if a.list:
         if a.folder:
-            raise P.PutError("put skip --list takes no folder.")
+            raise P.PutError(P.tr("put skip --list takes no folder."))
         P.require_support()
         r = S.listing()
-        lines = ["your whole home folder" if f == "." else S.plain(f) for f in r["folders"]]
-        text = "\n".join(["Left out of Put:"] + ["  " + x for x in lines]) if lines else "Nothing is left out."
+        lines = [P.tr("your whole home folder") if f == "." else S.plain(f) for f in r["folders"]]
+        text = "\n".join([P.tr("Left out of Put:")] + ["  " + x for x in lines]) if lines else P.tr("Nothing is left out.")
         for x in r["leftovers"]:
-            text += "\nLeft behind by an interrupted put skip or unskip: %s" % S.plain(x)
+            text += "\n" + P.tr("Left behind by an interrupted put skip or unskip: %s") % S.plain(x)
         show(r, a.json, text)
         return
     if not a.folder:
-        raise P.PutError("Which folder? put skip FOLDER, or put skip --list.")
+        raise P.PutError(P.tr("Which folder? put skip FOLDER, or put skip --list."))
     info = S.check(a.folder, True)
     name = S.plain(info["folder"])
     if info["done"] and not info["cleanup"]:
-        show(info, a.json, "%s is already left out." % name)
+        show(info, a.json, P.tr("%s is already left out.") % name)
         return
     if not info["done"]:
-        ask(a, "Leave %s out of Put? (%d files, %s)\n\n"
+        ask(a, P.tr("Leave %s out of Put? (%d files, %s)\n\n"
                "From now on there is NO way back through Put for files in this folder: what you delete or save over\n"
                "there is gone. Snapshots taken before now still hold the old files, and those keep their disk space,\n"
                "until the snapshots are deleted (automatic ones go within 4 weeks, manual and pinned ones stay).\n\n"
-               "The folder becomes a btrfs subvolume of its own. Close the programs that use it first."
+               "The folder becomes a btrfs subvolume of its own. Close the programs that use it first.")
             % (name, info["files"], size(info["bytes"])))
     r = S.convert(a.folder, True, say)
-    again = S.quoted(r["folder"]) if r["folder"].isprintable() else "FOLDER"
-    show(r, a.json, "%s is left out of Put now. To take it back: put unskip %s" % (name, again))
+    again = S.quoted(r["folder"]) if r["folder"].isprintable() else P.tr("FOLDER")
+    show(r, a.json, P.tr("%s is left out of Put now. To take it back: put unskip %s") % (name, again))
 
 
 def cmd_unskip(a):
@@ -118,34 +122,34 @@ def cmd_unskip(a):
     info = S.check(a.folder, False)
     name = S.plain(info["folder"])
     if info["done"] and not info["cleanup"]:
-        show(info, a.json, "%s is not left out." % name)
+        show(info, a.json, P.tr("%s is not left out.") % name)
         return
     if not info["done"]:
-        ask(a, "Take %s back into Put? (%d files, %s)\n\n"
+        ask(a, P.tr("Take %s back into Put? (%d files, %s)\n\n"
                "From the next snapshot on it is kept again, and big files that change often make snapshots large.\n"
-               "Nothing from the time it was left out can be got back. Close the programs that use it first."
+               "Nothing from the time it was left out can be got back. Close the programs that use it first.")
             % (name, info["files"], size(info["bytes"])))
     r = S.convert(a.folder, False, say)
-    show(r, a.json, "%s is in Put again from the next snapshot on." % name)
+    show(r, a.json, P.tr("%s is in Put again from the next snapshot on.") % name)
 
 
 def cmd_back(a):
     P.require_support()
     snap = point(a.frm, P.load_snaps()) if a.frm else None
     if a.frm and snap is None:
-        raise P.PutError("--from needs a time in the past, not now.")
+        raise P.PutError(P.tr("--from needs a time in the past, not now."))
     r = P.put_back(a.file, snap)
-    text = "Put back as: %s\n(from %s)" % (r["restored"], r["snapshot_label"])
+    text = P.tr("Put back as: %s\n(from %s)") % (r["restored"], r["snapshot_label"])
     if r["left_out"] is not None:
-        text += ("\nNote: %s is left out of Put now (put skip). This version is from before that."
-                 % (r["left_out"] or "your home folder"))
+        text += "\n" + P.tr("Note: %s is left out of Put now (put skip). This version is from before that.") % (
+            r["left_out"] or P.tr("your home folder"))
     show(r, a.json, text)
 
 
 def cmd_undo(a):
     P.require_support()
     r = P.undo()
-    show(r, a.json, "Moved to the trash: %s" % r["trashed"])
+    show(r, a.json, P.tr("Moved to the trash: %s") % r["trashed"])
 
 
 def cmd_changed(a):
@@ -153,12 +157,12 @@ def cmd_changed(a):
     snaps = P.load_snaps()
     pa, pb = point(a.a, snaps), point(a.b, snaps)
     if pa is None:
-        raise P.PutError("The first time must be in the past.")
+        raise P.PutError(P.tr("The first time must be in the past."))
     rel = P.home_rel_of(a.folder) if a.folder else ""
     r = P.changed(pa, pb, rel)
     r["from"], r["to"] = pa["number"], pb["number"] if pb else 0
-    lines = ["Between %s and %s:" % (P.label(pa), P.label(pb) if pb else "now")]
-    for key, title in (("new", "New"), ("changed", "Changed"), ("deleted", "Deleted")):
+    lines = [P.tr("Between %s and %s:") % (P.label(pa), P.label(pb) if pb else P.tr("now"))]
+    for key, title in (("new", P.tr("New")), ("changed", P.tr("Changed")), ("deleted", P.tr("Deleted"))):
         lines += ["%s (%d):" % (title, len(r[key]))] + ["  " + x for x in r[key]]
     show(r, a.json, "\n".join(lines + left_out_lines(r["left_out"])))
 
@@ -167,84 +171,84 @@ def cmd_deleted(a):
     P.require_support()
     rel = P.home_rel_of(a.folder) if a.folder else ""
     r = P.deleted(rel)
-    lines = ["%s  (snapshot %d, %s)" % (f["path"], f["snapshot"], size(f["size"])) for f in r["files"]]
-    lines = (lines or ([] if rel and P.left_out(rel) is not None else ["No deleted files found."]))
+    lines = [P.tr("%s  (snapshot %d, %s)") % (f["path"], f["snapshot"], size(f["size"])) for f in r["files"]]
+    lines = (lines or ([] if rel and P.left_out(rel) is not None else [P.tr("No deleted files found.")]))
     show(r, a.json, "\n".join(lines + left_out_lines(r["left_out"])))
 
 
 def cmd_snap(a):
     P.require_support(False)
     s = P.call_helper(["snap", a.note or "manual"])
-    show(s, a.json, "Snapshot %d taken." % s["number"])
+    show(s, a.json, P.tr("Snapshot %d taken.") % s["number"])
 
 
 def cmd_pin(a):
     P.require_support(False)
     s = P.call_helper(["pin", str(a.n)] + ([a.name] if a.name else []))
-    show(s, a.json, "Snapshot %d is pinned." % s["number"])
+    show(s, a.json, P.tr("Snapshot %d is pinned.") % s["number"])
 
 
 def cmd_unpin(a):
     P.require_support(False)
     s = P.call_helper(["unpin", str(a.n)])
-    show(s, a.json, "Snapshot %d is no longer pinned." % s["number"])
+    show(s, a.json, P.tr("Snapshot %d is no longer pinned.") % s["number"])
 
 
 def cmd_rename(a):
     P.require_support(False)
     s = P.call_helper(["rename", str(a.n), a.name])
-    show(s, a.json, "Snapshot %d is now called \"%s\"." % (s["number"], s["name"]))
+    show(s, a.json, P.tr("Snapshot %d is now called \"%s\".") % (s["number"], s["name"]))
 
 
 def cmd_delete(a):
     P.require_support(False)
     r = P.call_helper(["delete", str(a.n)])
-    show(r, a.json, "Snapshot %d deleted." % a.n)
+    show(r, a.json, P.tr("Snapshot %d deleted.") % a.n)
 
 
 def build():
-    ap = argparse.ArgumentParser(prog="put", description="Get old versions of your files back.")
+    ap = argparse.ArgumentParser(prog="put", description=P.tr("Get old versions of your files back."))
     sub = ap.add_subparsers(dest="cmd", metavar="COMMAND")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--json", action="store_true", help="machine-readable output")
+    common.add_argument("--json", action="store_true", help=P.tr("machine-readable output"))
 
     def add(name, fn, help_):
-        p = sub.add_parser(name, parents=[common], help=help_, description=help_)
+        p = sub.add_parser(name, parents=[common], help=P.tr(help_), description=P.tr(help_))
         p.set_defaults(fn=fn)
         return p
-    add("list", cmd_list, "list the snapshots")
-    add("status", cmd_status, "is Put usable here, and how is it doing")
-    p = add("back", cmd_back, "put an old version of FILE back, next to the current one")
+    add("list", cmd_list, P.N_("list the snapshots"))
+    add("status", cmd_status, P.N_("is Put usable here, and how is it doing"))
+    p = add("back", cmd_back, P.N_("put an old version of FILE back, next to the current one"))
     p.add_argument("file")
-    p.add_argument("--from", dest="frm", metavar="N|TIME", help="snapshot number, yesterday, 2h ago, 3d ago, "
-                   "before update, 2026-12-10 (default: the newest older version)")
-    add("undo", cmd_undo, "move the last put-back copy to the trash")
-    p = add("changed", cmd_changed, "what is new, changed or deleted between two points in time")
+    p.add_argument("--from", dest="frm", metavar="N|TIME", help=P.tr("snapshot number, yesterday, 2h ago, 3d ago, "
+                   "before update, 2026-12-10 (default: the newest older version)"))
+    add("undo", cmd_undo, P.N_("move the last put-back copy to the trash"))
+    p = add("changed", cmd_changed, P.N_("what is new, changed or deleted between two points in time"))
     p.add_argument("a", metavar="A")
     p.add_argument("b", metavar="B", nargs="?", default="now")
-    p.add_argument("--in", dest="folder", metavar="FOLDER", help="only below this folder (default: all of home)")
-    p = add("deleted", cmd_deleted, "files that exist in snapshots but not any more")
+    p.add_argument("--in", dest="folder", metavar="FOLDER", help=P.tr("only below this folder (default: all of home)"))
+    p = add("deleted", cmd_deleted, P.N_("files that exist in snapshots but not any more"))
     p.add_argument("folder", nargs="?")
-    p = add("snap", cmd_snap, "take a snapshot now")
+    p = add("snap", cmd_snap, P.N_("take a snapshot now"))
     p.add_argument("note", nargs="?")
-    p = add("pin", cmd_pin, "keep a snapshot for good")
+    p = add("pin", cmd_pin, P.N_("keep a snapshot for good"))
     p.add_argument("n", type=int)
     p.add_argument("name", nargs="?")
-    p = add("unpin", cmd_unpin, "let a snapshot be cleaned up again")
+    p = add("unpin", cmd_unpin, P.N_("let a snapshot be cleaned up again"))
     p.add_argument("n", type=int)
-    p = add("rename", cmd_rename, "give a snapshot a name")
+    p = add("rename", cmd_rename, P.N_("give a snapshot a name"))
     p.add_argument("n", type=int)
     p.add_argument("name")
-    p = add("delete", cmd_delete, "delete a snapshot (asks for the administrator password)")
+    p = add("delete", cmd_delete, P.N_("delete a snapshot (asks for the administrator password)"))
     p.add_argument("n", type=int)
-    p = add("skip", cmd_skip, "leave a folder out of the snapshots (games, virtual machine disks)")
+    p = add("skip", cmd_skip, P.N_("leave a folder out of the snapshots (games, virtual machine disks)"))
     p.add_argument("folder", nargs="?")
-    p.add_argument("--list", action="store_true", help="show the folders that are left out")
-    p.add_argument("--yes", action="store_true", help="do not ask")
-    p = add("unskip", cmd_unskip, "take a left-out folder into the snapshots again")
+    p.add_argument("--list", action="store_true", help=P.tr("show the folders that are left out"))
+    p.add_argument("--yes", action="store_true", help=P.tr("do not ask"))
+    p = add("unskip", cmd_unskip, P.N_("take a left-out folder into the snapshots again"))
     p.add_argument("folder")
-    p.add_argument("--yes", action="store_true", help="do not ask")
-    sub.add_parser("help", help="this text").set_defaults(fn=None)
+    p.add_argument("--yes", action="store_true", help=P.tr("do not ask"))
+    sub.add_parser("help", help=P.tr("this text")).set_defaults(fn=None)
     return ap
 
 

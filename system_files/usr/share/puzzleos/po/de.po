@@ -1,0 +1,3236 @@
+# German. Plain, short, friendly; "du". Text console: only code page 437 (no typographic quotes or dashes there).
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bin/put
+msgid "usage: "
+msgstr "Aufruf: "
+
+#: bin/put
+msgid "positional arguments"
+msgstr "Argumente"
+
+#: bin/put
+msgid "options"
+msgstr "Optionen"
+
+#: bin/put
+msgid "show this help message and exit"
+msgstr "diese Hilfe zeigen und beenden"
+
+#: bin/put
+msgid " [pinned]"
+msgstr " [angeheftet]"
+
+#: bin/put
+msgid "list the snapshots"
+msgstr "die Schnappschüsse auflisten"
+
+#: bin/put
+msgid "is Put usable here, and how is it doing"
+msgstr "geht Put hier, und wie steht es"
+
+#: bin/put
+msgid "put an old version of FILE back, next to the current one"
+msgstr "eine alte Version von DATEI neben die jetzige legen"
+
+#: bin/put
+msgid "move the last put-back copy to the trash"
+msgstr "die letzte zurückgeholte Kopie in den Papierkorb legen"
+
+#: bin/put
+msgid "what is new, changed or deleted between two points in time"
+msgstr "was zwischen zwei Zeitpunkten neu, geändert oder gelöscht ist"
+
+#: bin/put
+msgid "files that exist in snapshots but not any more"
+msgstr "Dateien, die nur noch in Schnappschüssen sind"
+
+#: bin/put
+msgid "take a snapshot now"
+msgstr "jetzt einen Schnappschuss machen"
+
+#: bin/put
+msgid "keep a snapshot for good"
+msgstr "einen Schnappschuss für immer behalten"
+
+#: bin/put
+msgid "let a snapshot be cleaned up again"
+msgstr "einen Schnappschuss wieder aufräumen lassen"
+
+#: bin/put
+msgid "give a snapshot a name"
+msgstr "einem Schnappschuss einen Namen geben"
+
+#: bin/put
+msgid "delete a snapshot (asks for the administrator password)"
+msgstr "einen Schnappschuss löschen (fragt nach dem Administrator-Passwort)"
+
+#: bin/put
+msgid "No snapshots yet."
+msgstr "Noch keine Schnappschüsse."
+
+#: bin/put
+msgid "Put is working. %d snapshots, %s%% of the disk free."
+msgstr "Put läuft. %d Schnappschüsse, %s%% des Laufwerks frei."
+
+#: bin/put
+msgid "Put cannot be used here.\n"
+msgstr "Put geht hier nicht.\n"
+
+#: bin/put
+msgid "--from needs a time in the past, not now."
+msgstr "--from braucht einen Zeitpunkt in der Vergangenheit, nicht jetzt."
+
+#: bin/put
+msgid "Put back as: %s\n(from %s)"
+msgstr "Zurückgeholt als: %s\n(von %s)"
+
+#: bin/put
+msgid "Moved to the trash: %s"
+msgstr "In den Papierkorb gelegt: %s"
+
+#: bin/put
+msgid "The first time must be in the past."
+msgstr "Der erste Zeitpunkt muss in der Vergangenheit liegen."
+
+#: bin/put
+msgid "Between %s and %s:"
+msgstr "Zwischen %s und %s:"
+
+#: bin/put
+msgid "New"
+msgstr "Neu"
+
+#: bin/put
+msgid "Changed"
+msgstr "Geändert"
+
+#: bin/put
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#: bin/put
+msgid "%s  (snapshot %d, %s)"
+msgstr "%s  (Schnappschuss %d, %s)"
+
+#: bin/put
+msgid "No deleted files found."
+msgstr "Keine gelöschten Dateien gefunden."
+
+#: bin/put
+msgid "Snapshot %d taken."
+msgstr "Schnappschuss %d gemacht."
+
+#: bin/put
+msgid "Snapshot %d is pinned."
+msgstr "Schnappschuss %d ist angeheftet."
+
+#: bin/put
+msgid "Snapshot %d is no longer pinned."
+msgstr "Schnappschuss %d ist nicht mehr angeheftet."
+
+#: bin/put
+msgid "Snapshot %d is now called \"%s\"."
+msgstr "Schnappschuss %d heißt jetzt „%s“."
+
+#: bin/put
+msgid "Snapshot %d deleted."
+msgstr "Schnappschuss %d gelöscht."
+
+#: bin/put
+msgid "Get old versions of your files back."
+msgstr "Hol alte Versionen deiner Dateien zurück."
+
+#: bin/put
+msgid "machine-readable output"
+msgstr "Ausgabe für Skripte"
+
+#: bin/put
+msgid "snapshot number, yesterday, 2h ago, 3d ago, before update, 2026-12-10 (default: the newest older version)"
+msgstr "Nummer eines Schnappschusses, yesterday, 2h ago, 3d ago, before update, 2026-12-10 (ohne Angabe: die neueste ältere Version)"
+
+#: bin/put
+msgid "only below this folder (default: all of home)"
+msgstr "nur unterhalb dieses Ordners (ohne Angabe: dein ganzer persönlicher Ordner)"
+
+#: bin/put
+msgid "\nNewest: "
+msgstr "\nNeuester: "
+
+#: bin/put
+msgid "now"
+msgstr "jetzt"
+
+#: bin/put
+msgid "this text"
+msgstr "diese Hilfe"
+
+#: bin/keep-awake
+msgid "Keep awake"
+msgstr "Wach bleiben"
+
+#: bin/keep-awake
+msgid "Keep awake is on"
+msgstr "Wach bleiben ist an"
+
+#: bin/keep-awake
+msgid "Keep awake is off"
+msgstr "Wach bleiben ist aus"
+
+#: bin/keep-awake
+msgid "No sleep, screen-off or lock until you turn it off."
+msgstr "Kein Ruhezustand, Bildschirm-Aus oder Sperren, bis du es ausschaltest."
+
+#: bin/keep-awake
+msgid "Sleep and screen-off work as usual again."
+msgstr "Ruhezustand und Bildschirm-Aus gehen wieder wie gewohnt."
+
+#: bin/keep-awake
+msgid "It could not be switched: see journalctl --user -u %s"
+msgstr "Das Umschalten hat nicht geklappt: siehe journalctl --user -u %s"
+
+#: bin/keep-awake
+msgid "Click to turn it off"
+msgstr "Zum Ausschalten klicken"
+
+#: lib/put/putlib.py
+msgid "hourly"
+msgstr "stündlich"
+
+#: lib/put/putlib.py
+msgid "daily"
+msgstr "täglich"
+
+#: lib/put/putlib.py
+msgid "weekly"
+msgstr "wöchentlich"
+
+#: lib/put/putlib.py
+msgid "manual"
+msgstr "von Hand"
+
+#: lib/put/putlib.py
+msgid "update"
+msgstr "Update"
+
+#: lib/put/putlib.py
+msgid "a new version"
+msgstr "eine neue Version"
+
+#: lib/put/putlib.py
+msgid "%a %d %b %H:%M"
+msgstr "%d.%m.%Y %H:%M"
+
+#: lib/put/putlib.py
+msgid "The reason"
+msgstr "Der Grund"
+
+#: lib/put/putlib.py
+msgid "The name"
+msgstr "Der Name"
+
+#: lib/put/putlib.py
+msgid "There is no snapshot number %s."
+msgstr "Es gibt keinen Schnappschuss mit der Nummer %s."
+
+#: lib/put/putlib.py
+msgid "before update to %s"
+msgstr "vor dem Update auf %s"
+
+#: lib/put/putlib.py
+msgid "There are no snapshots yet."
+msgstr "Es gibt noch keine Schnappschüsse."
+
+#: lib/put/putlib.py
+msgid "A snapshot number is digits only."
+msgstr "Die Nummer eines Schnappschusses besteht nur aus Ziffern."
+
+#: lib/put/putlib.py
+msgid "Unknown snapshot kind."
+msgstr "Unbekannte Art von Schnappschuss."
+
+#: lib/put/putlib.py
+msgid "Permission was not given."
+msgstr "Keine Erlaubnis erhalten."
+
+#: lib/put/putlib.py
+msgid "That is not a file Put keeps old versions of."
+msgstr "Von dieser Datei speichert Put keine alten Versionen."
+
+#: lib/put/putlib.py
+msgid "Put can only put back regular files, not folders or links."
+msgstr "Put kann nur normale Dateien zurückholen, keine Ordner oder Verknüpfungen."
+
+#: lib/put/putlib.py
+msgid "That path leaves the snapshot; refusing."
+msgstr "Dieser Pfad führt aus dem Schnappschuss hinaus; abgelehnt."
+
+#: lib/put/putlib.py
+msgid "There is nothing to undo."
+msgstr "Es gibt nichts rückgängig zu machen."
+
+#: lib/put/putlib.py
+msgid "That restored copy is already gone."
+msgstr "Diese zurückgeholte Kopie ist schon weg."
+
+#: lib/put/putlib.py
+msgid "I need gio or kioclient to move it to the trash; I never delete files."
+msgstr "Ich brauche gio oder kioclient, um sie in den Papierkorb zu legen; ich lösche nie Dateien."
+
+#: lib/put/putlib.py
+msgid "Your home folders are not on a btrfs disk, so Put cannot keep old versions of your files. Put needs a btrfs file system."
+msgstr "Die persönlichen Ordner liegen nicht auf einem btrfs-Laufwerk, deshalb kann Put keine alten Versionen deiner Dateien speichern. Put braucht das Dateisystem btrfs."
+
+#: lib/put/putlib.py
+msgid "The btrfs tools are missing from this system."
+msgstr "Die btrfs-Werkzeuge fehlen in diesem System."
+
+#: lib/put/putlib.py
+msgid "There is no snapshot from before an update."
+msgstr "Es gibt keinen Schnappschuss von vor einem Update."
+
+#: lib/put/putlib.py
+msgid "There is no snapshot that old. The oldest is from %s."
+msgstr "So alt ist kein Schnappschuss. Der älteste ist vom %s."
+
+#: lib/put/putlib.py
+msgid "%s must be one line of at most %d characters."
+msgstr "%s darf nur eine Zeile mit höchstens %d Zeichen sein."
+
+#: lib/put/putlib.py
+msgid "%s must be one printable line."
+msgstr "%s darf nur eine Zeile ohne Steuerzeichen sein."
+
+#: lib/put/putlib.py
+msgid "%s failed: %s"
+msgstr "%s ist fehlgeschlagen: %s"
+
+#: lib/put/putlib.py
+msgid "%s is not a folder."
+msgstr "%s ist kein Ordner."
+
+#: lib/put/putlib.py
+msgid "%s is only run by the system timer."
+msgstr "%s wird nur vom Zeitplan des Systems ausgeführt."
+
+#: lib/put/putlib.py
+msgid "The helper gave an answer I cannot read."
+msgstr "Das Hilfsprogramm hat eine Antwort gegeben, die ich nicht lesen kann."
+
+#: lib/put/putlib.py
+msgid "%s is not inside your home folder."
+msgstr "%s liegt nicht in deinem persönlichen Ordner."
+
+#: lib/put/putlib.py
+msgid "I found no older version of this file."
+msgstr "Ich habe keine ältere Version dieser Datei gefunden."
+
+#: lib/put/putlib.py
+msgid "Could not move it to the trash: %s"
+msgstr "Konnte sie nicht in den Papierkorb legen: %s"
+
+#: lib/put/putlib.py
+msgid "Test folder %s is missing."
+msgstr "Der Testordner %s fehlt."
+
+#: lib/put/putlib.py
+msgid "This system has no %s folder, so Put cannot keep old versions of your files here."
+msgstr "Dieses System hat keinen Ordner %s, deshalb kann Put hier keine alten Versionen deiner Dateien speichern."
+
+#: lib/put/putlib.py
+msgid "Your home folders (%s) are not a separate btrfs subvolume, so Put cannot take snapshots of them yet."
+msgstr "Die persönlichen Ordner (%s) sind kein eigenes btrfs-Subvolume, deshalb kann Put noch keine Schnappschüsse davon machen."
+
+#: lib/put/putlib.py
+msgid "Your home folder (%s) is not inside %s, so Put cannot see old versions of it."
+msgstr "Dein persönlicher Ordner (%s) liegt nicht in %s, deshalb sieht Put keine alten Versionen davon."
+
+#: lib/put/putlib.py
+msgid "%s is not valid text."
+msgstr "%s ist kein gültiger Text."
+
+#: lib/put/putlib.py
+msgid "Could not run %s: %s"
+msgstr "Konnte %s nicht starten: %s"
+
+#: lib/put/putlib.py
+msgid "%s is not owned by root or is writable by others; refusing to use it."
+msgstr "%s gehört nicht root oder ist für andere beschreibbar; ich benutze es nicht."
+
+#: lib/put/putlib.py
+msgid "The note"
+msgstr "Die Notiz"
+
+#: lib/put/putlib.py
+msgid "The helper failed (exit %d)."
+msgstr "Das Hilfsprogramm ist fehlgeschlagen (Code %d)."
+
+#: lib/put/putlib.py
+msgid "This file did not exist in that snapshot (%s)."
+msgstr "Diese Datei gab es in diesem Schnappschuss noch nicht (%s)."
+
+#: lib/put/putlib.py
+msgid "I do not understand the time \"%s\". Use a snapshot number, yesterday, 2h ago, 3d ago, before update or a date like 2026-12-10."
+msgstr "Ich verstehe die Zeit „%s“ nicht. Nimm die Nummer eines Schnappschusses, yesterday, 2h ago, 3d ago, before update oder ein Datum wie 2026-12-10."
+
+#: share/put/put-gui.py
+msgid "Something went wrong: %s"
+msgstr "Etwas ist schiefgegangen: %s"
+
+#: share/puzzle-help/puzzle-help.py
+msgid "Help Center"
+msgstr "Hilfe"
+
+#: lib/puzzle/menu-login
+msgid "\nRestarting into the normal boot menu..."
+msgstr "\nNeustart ins normale Bootmenü..."
+
+#: lib/puzzle/menu-login
+msgid "\n  Unstick\n  Log in with your name and password, as usual.\n"
+msgstr "\n  Unstick\n  Melde dich wie gewohnt mit Name und Passwort an.\n"
+
+#: lib/puzzle/menu-login
+msgid "  That is not a valid account name."
+msgstr "  Das ist kein gültiger Benutzername."
+
+#: lib/puzzle/menu-login
+msgid "  Password: "
+msgstr "  Passwort: "
+
+#: lib/puzzle/menu-login
+msgid "  Wrong name or password.\n"
+msgstr "  Name oder Passwort falsch.\n"
+
+#: lib/puzzle/menu-login
+msgid "  Name (just press Enter to restart): "
+msgstr "  Name (nur Enter drücken startet neu): "
+
+#: lib/puzzle/menu-login
+msgid "\n  Press Enter to restart. "
+msgstr "\n  Drück Enter für den Neustart. "
+
+#: lib/unstick/cli.py
+msgid "That is a part of the system: it needs an administrator account."
+msgstr "Das gehört zum System: Dafür braucht es ein Administrator-Konto."
+
+#: lib/unstick/cli.py
+msgid "usage: unstick            list what changed since it last worked, and ask what to put back\n       unstick list       only list\n       unstick undo       bring the last change you put back back again\n       unstick auto       say if \"go back after two failed starts\" is on\n       unstick auto off   switch that off (auto on: on again)\n       unstick spare      which spare piece is on this computer\n\nIt asks before it changes anything. It takes back one change at a time and never resets everything.\n  list --back N     compare with the Nth working session before the last one\nSee: man unstick"
+msgstr "Aufruf: unstick            zeigen, was sich seit dem letzten guten Start\n                           geändert hat, und fragen, was zurück soll\n        unstick list       nur zeigen\n        unstick undo       das zuletzt Zurückgenommene wieder herstellen\n        unstick auto       zeigen, ob \"nach zwei Fehlstarts zurückgehen\" an ist\n        unstick auto off   das ausschalten (auto on: wieder an)\n        unstick spare      welches Ersatzteil (spare piece) hier installiert ist\n\nEs fragt, bevor es etwas ändert. Es nimmt immer nur eine Änderung zurück\nund setzt nie alles zurück.\n  list --back N     mit der N-ten guten Sitzung vor der letzten vergleichen\nSiehe: man unstick"
+
+#: lib/unstick/cli.py
+msgid "note: %s"
+msgstr "Hinweis: %s"
+
+#: lib/unstick/cli.py
+msgid "Enter: restart"
+msgstr "Enter: Neustart"
+
+#: lib/unstick/cli.py
+msgid "\nEnter closes this window."
+msgstr "\nEnter schließt dieses Fenster."
+
+#: lib/unstick/cli.py
+msgid "and %d older one"
+msgid_plural "and %d older ones"
+msgstr[0] "und %d älterer"
+msgstr[1] "und %d ältere"
+
+#: lib/unstick/cli.py
+msgid "it changed again since. undo anyway and lose that? [y/N] "
+msgstr "seitdem wurde es wieder geändert.\ntrotzdem rückgängig machen und das verlieren? [j/N] "
+
+#: lib/unstick/cli.py
+msgid "nothing changed."
+msgstr "nichts geändert."
+
+#: lib/unstick/cli.py
+msgid "that is only run by the system"
+msgstr "das führt nur das System aus"
+
+#: lib/unstick/cli.py
+msgid "y yes"
+msgstr "j ja"
+
+#: lib/unstick/cli.py
+msgid "o: look further back"
+msgstr "o: weiter zurückschauen"
+
+#: lib/unstick/cli.py
+msgid "u: undo"
+msgstr "u: rückgängig"
+
+#: lib/unstick/cli.py
+msgid "there is no %s in the list. nothing changed."
+msgstr "%s steht nicht in der Liste. nichts geändert."
+
+#: lib/unstick/cli.py
+msgid "put back which?%s "
+msgstr "was soll zurück?%s "
+
+#: lib/unstick/cli.py
+msgid "it changed again since. run: sudo unstick undo"
+msgstr "seitdem wurde es wieder geändert. führe aus: sudo unstick undo"
+
+#: lib/unstick/cli.py
+msgid "going back after two failed starts is %s."
+msgstr "nach zwei Fehlstarts zurückgehen: %s."
+
+#: lib/unstick/cli.py
+msgid "off"
+msgstr "aus"
+
+#: lib/unstick/cli.py
+msgid "on"
+msgstr "an"
+
+#: lib/unstick/core.py
+msgid "since before this start"
+msgstr "gegenüber dem Stand vor diesem Start"
+
+#: lib/unstick/core.py
+msgid "in the last 7 days"
+msgstr "in den letzten 7 Tagen"
+
+#: lib/unstick/core.py
+msgid "before this start"
+msgstr "vor diesem Start"
+
+#: lib/unstick/core.py
+msgid "today"
+msgstr "heute"
+
+#: lib/unstick/core.py
+msgid "the newer setting"
+msgstr "Die neuere Einstellung"
+
+#: lib/unstick/core.py
+msgid "%s. %s is kept: unstick undo"
+msgstr "%s. %s bleibt gespeichert: unstick undo"
+
+#: lib/unstick/core.py
+msgid "%s: your change is back (%s).%s"
+msgstr "%s: deine Änderung ist wieder da (%s).%s"
+
+#: lib/unstick/core.py
+msgid "%s: /etc/%s is back as it was. the newer one is kept: unstick undo"
+msgstr "%s: /etc/%s ist wieder wie vorher.\ndie neuere Version bleibt gespeichert: unstick undo"
+
+#: lib/unstick/core.py
+msgid "system"
+msgstr "System"
+
+#: lib/unstick/core.py
+msgid "system is at %s after a restart. your %s is kept: unstick undo\nit is not installed again by itself; a newer one is."
+msgstr "nach einem Neustart ist das System auf %s.\ndeine Version %s bleibt gespeichert: unstick undo\nsie wird nicht von allein wieder installiert; eine neuere schon."
+
+#: lib/unstick/core.py
+msgid "no session that worked is recorded yet. changed %s:"
+msgstr "noch ist kein funktionierender Start vermerkt. geändert %s:"
+
+#: lib/unstick/core.py
+msgid "yesterday"
+msgstr "gestern"
+
+#: lib/unstick/core.py
+msgid "Put has no snapshot that old, so home settings cannot be compared."
+msgstr "Put hat keinen so alten Schnappschuss,\ndeshalb lassen sich die Einstellungen nicht vergleichen."
+
+#: lib/unstick/core.py
+msgid "Your home folder is not one that Put keeps."
+msgstr "Put sichert deinen persönlichen Ordner nicht."
+
+#: lib/unstick/core.py
+msgid "Your home folder is not in that snapshot."
+msgstr "Dein persönlicher Ordner ist nicht in diesem Schnappschuss."
+
+#: lib/unstick/core.py
+msgid "The desktop is holding this setting. Nothing was changed. Restart and choose Unstick."
+msgstr "Die Arbeitsfläche hält diese Einstellung fest. Nichts wurde geändert.\nStarte neu und wähle Unstick."
+
+#: lib/unstick/core.py
+msgid "The running desktop did not take this display setting. Nothing was changed. Restart and choose Unstick."
+msgstr "Die laufende Arbeitsfläche hat diese Bildschirm-Einstellung nicht angenommen.\nNichts wurde geändert. Starte neu und wähle Unstick."
+
+#: lib/unstick/core.py
+msgid "%s is back as it was"
+msgstr "%s ist wieder wie vorher"
+
+#: lib/unstick/core.py
+msgid "your %s"
+msgstr "Deine Änderung (%s)"
+
+#: lib/unstick/core.py
+msgid "That file is never changed by Unstick."
+msgstr "Diese Datei ändert Unstick nie."
+
+#: lib/unstick/core.py
+msgid "There is nothing to take back there."
+msgstr "Dort gibt es nichts zurückzunehmen."
+
+#: lib/unstick/core.py
+msgid "That system version is not on this computer any more."
+msgstr "Diese Version des Systems ist nicht mehr auf dem Computer."
+
+#: lib/unstick/core.py
+msgid "That is the running system."
+msgstr "Das ist das laufende System."
+
+#: lib/unstick/core.py
+msgid "system: %s starts again after a restart."
+msgstr "System: %s startet nach einem Neustart wieder."
+
+#: lib/unstick/core.py
+msgid "%s: your change to /etc/%s is back."
+msgstr "%s: deine Änderung an /etc/%s ist wieder da."
+
+#: lib/unstick/core.py
+msgid "nothing changed since it last worked (%s)."
+msgstr "seit dem letzten guten Start (%s) hat sich nichts geändert."
+
+#: lib/unstick/core.py
+msgid "no session that worked is recorded yet. nothing changed %s."
+msgstr "noch ist kein funktionierender Start vermerkt. nichts geändert %s."
+
+#: lib/unstick/core.py
+msgid "changed since it last worked (%s):"
+msgstr "seit dem letzten guten Start (%s) geändert:"
+
+#: lib/unstick/core.py
+msgid "%d %b"
+msgstr "%d.%m."
+
+#: lib/unstick/core.py
+msgid "\nlog out and in to see it everywhere."
+msgstr "\nmelde dich ab und wieder an, damit man es überall sieht."
+
+#: lib/unstick/core.py
+msgid "This display setting cannot be changed while the desktop runs. Restart and choose Unstick."
+msgstr "Diese Bildschirm-Einstellung lässt sich nicht ändern, während die\nArbeitsfläche läuft. Starte neu und wähle Unstick."
+
+#: lib/unstick/core.py
+msgid "network: something changed that only an administrator can see: sudo unstick"
+msgstr "Netzwerk: etwas hat sich geändert, das nur ein Administrator sieht: sudo unstick"
+
+#: lib/unstick/core.py
+msgid "ostree could not change the boot order: %s"
+msgstr "ostree konnte die Startreihenfolge nicht ändern: %s"
+
+#: lib/unstick/kinds.py
+msgid "top"
+msgstr "oben"
+
+#: lib/unstick/kinds.py
+msgid "bottom"
+msgstr "unten"
+
+#: lib/unstick/kinds.py
+msgid "left"
+msgstr "links"
+
+#: lib/unstick/kinds.py
+msgid "right"
+msgstr "rechts"
+
+#: lib/unstick/kinds.py
+msgid "panel"
+msgstr "Leiste"
+
+#: lib/unstick/kinds.py
+msgid "desktop"
+msgstr "Arbeitsfläche"
+
+#: lib/unstick/kinds.py
+msgid "keyboard"
+msgstr "Tastatur"
+
+#: lib/unstick/kinds.py
+msgid "theme"
+msgstr "Design"
+
+#: lib/unstick/kinds.py
+msgid "fonts"
+msgstr "Schrift"
+
+#: lib/unstick/kinds.py
+msgid "display"
+msgstr "Bildschirm"
+
+#: lib/unstick/kinds.py
+msgid "mouse"
+msgstr "Maus"
+
+#: lib/unstick/kinds.py
+msgid "sound"
+msgstr "Ton"
+
+#: lib/unstick/kinds.py
+msgid "night light"
+msgstr "Nachtlicht"
+
+#: lib/unstick/kinds.py
+msgid "windows"
+msgstr "Fenster"
+
+#: lib/unstick/kinds.py
+msgid "shortcuts"
+msgstr "Kurzbefehle"
+
+#: lib/unstick/kinds.py
+msgid "apps"
+msgstr "Programme"
+
+#: lib/unstick/kinds.py
+msgid "lock screen"
+msgstr "Sperrbildschirm"
+
+#: lib/unstick/kinds.py
+msgid "power"
+msgstr "Energie"
+
+#: lib/unstick/kinds.py
+msgid "scale "
+msgstr "Skalierung "
+
+#: lib/unstick/kinds.py
+msgid "rotation "
+msgstr "Drehung "
+
+#: lib/unstick/kinds.py
+msgid "adaptive sync "
+msgstr "Adaptive Sync "
+
+#: lib/unstick/kinds.py
+msgid "colour range "
+msgstr "Farbbereich "
+
+#: lib/unstick/kinds.py
+msgid "overscan "
+msgstr "Overscan "
+
+#: lib/unstick/kinds.py
+msgid "wide colour "
+msgstr "Großer Farbraum "
+
+#: lib/unstick/kinds.py
+msgid "shell"
+msgstr "Shell"
+
+#: lib/unstick/kinds.py
+msgid "added"
+msgstr "neu"
+
+#: lib/unstick/kinds.py
+msgid "removed"
+msgstr "entfernt"
+
+#: lib/unstick/kinds.py
+msgid "changed"
+msgstr "geändert"
+
+#: lib/unstick/kinds.py
+msgid "default"
+msgstr "Standard"
+
+#: lib/unstick/kinds.py
+msgid "autostart"
+msgstr "Autostart"
+
+#: lib/unstick/kinds.py
+msgid "network"
+msgstr "Netzwerk"
+
+#: lib/unstick/kinds.py
+msgid "language"
+msgstr "Sprache"
+
+#: lib/unstick/kinds.py
+msgid "time zone"
+msgstr "Zeitzone"
+
+#: lib/unstick/kinds.py
+msgid "computer name"
+msgstr "Computername"
+
+#: lib/unstick/kinds.py
+msgid "disks"
+msgstr "Laufwerke"
+
+#: lib/unstick/kinds.py
+msgid "service"
+msgstr "Dienst"
+
+#: lib/unstick/kinds.py
+msgid "move"
+msgstr "verschoben"
+
+#: lib/unstick/kinds.py
+msgid "widgets changed"
+msgstr "Miniprogramme geändert"
+
+#: lib/unstick/kinds.py
+msgid "that screen is not in the file any more"
+msgstr "dieser Bildschirm steht nicht mehr in der Datei"
+
+#: lib/unstick/kinds.py
+msgid "connection %s %s"
+msgstr "Verbindung %s %s"
+
+#: lib/unstick/kinds.py
+msgid "system keyboard %s"
+msgstr "Tastatur des Systems %s"
+
+#: lib/unstick/kinds.py
+msgid "moved to the %s"
+msgstr "nach %s verschoben"
+
+#: lib/unstick/kinds.py
+msgid "panel is at the %s"
+msgstr "Leiste ist wieder %s"
+
+#: lib/unstick/kinds.py
+msgid "shape changed"
+msgstr "Form geändert"
+
+#: lib/unstick/kinds.py
+msgid "wallpaper changed"
+msgstr "Hintergrundbild geändert"
+
+#: lib/unstick/kinds.py
+msgid "display %sis %s"
+msgstr "Bildschirm wieder: %s%s"
+
+#: lib/unstick/kinds.py
+msgid "screens on/off changed"
+msgstr "Bildschirme an/aus geändert"
+
+#: lib/unstick/kinds.py
+msgid "screen arrangement changed"
+msgstr "Anordnung der Bildschirme geändert"
+
+#: lib/unstick/kinds.py
+msgid "layout changed"
+msgstr "Aufbau geändert"
+
+#: lib/unstick/kinds.py
+msgid "display is at %s"
+msgstr "Bildschirm wieder auf %s"
+
+#: lib/unstick/kinds.py
+msgid "display is at %sx%s %s"
+msgstr "Bildschirm wieder auf %sx%s %s"
+
+#: lib/unstick/kinds.py
+msgid "settings %s"
+msgstr "Einstellungen %s"
+
+#: lib/unstick/kinds.py
+msgid "thickness %s -> %s"
+msgstr "Dicke %s -> %s"
+
+#: lib/unstick/kinds.py
+msgid "panel thickness is %s"
+msgstr "Leistendicke wieder %s"
+
+#: lib/unstick/kinds.py
+msgid "keyboard settings changed"
+msgstr "Tastatur-Einstellungen geändert"
+
+#: lib/unstick/kinds.py
+msgid "default device changed"
+msgstr "Standardgerät geändert"
+
+#: lib/unstick/kinds.py
+msgid "keyboard is %s"
+msgstr "Tastatur wieder: %s"
+
+#: lib/unstick/kinds.py
+msgid "colours "
+msgstr "Farben "
+
+#: lib/unstick/kinds.py
+msgid "icons "
+msgstr "Symbole "
+
+#: lib/unstick/kinds.py
+msgid "cursor "
+msgstr "Mauszeiger "
+
+#: lib/unstick/kinds.py
+msgid "style "
+msgstr "Stil "
+
+#: lib/unstick/kinds.py
+msgid "accent "
+msgstr "Akzentfarbe "
+
+#: lib/unstick/kinds.py
+msgid "colours changed"
+msgstr "Farben geändert"
+
+#: lib/unstick/kinds.py
+msgid "volume or port changed"
+msgstr "Lautstärke oder Anschluss geändert"
+
+#: lib/unstick/kinds.py
+msgid "theme %sis %s"
+msgstr "Design wieder: %s%s"
+
+#: lib/unstick/kinds.py
+msgid "the default"
+msgstr "Standard"
+
+#: lib/unstick/boot.py
+msgid "an update (%s) was not installed: it is the version that did not start, or that you went back from.\nto try it again: unstick undo"
+msgstr "ein Update (%s) wurde nicht installiert: es ist die Version,\ndie nicht gestartet ist oder von der du zurückgegangen bist.\nnoch einmal versuchen: unstick undo"
+
+#: lib/unstick/boot.py
+msgid "the new system (%s) did not start twice in a row. you are on the previous one (%s).\nthe new one is not installed again by itself. to try it again: unstick undo"
+msgstr "das neue System (%s) ist zweimal nacheinander nicht gestartet.\ndu bist auf dem vorherigen (%s).\ndas neue wird nicht von allein wieder installiert.\nnoch einmal versuchen: unstick undo"
+
+#: lib/unstick/boot.py
+msgid "could not change the GRUB environment: %s"
+msgstr "konnte die GRUB-Umgebung nicht ändern: %s"
+
+#: lib/unstick/boot.py
+msgid "could not remove the staged version: %s"
+msgstr "konnte die vorbereitete Version nicht entfernen: %s"
+
+#: lib/unstick/boot.py
+msgid "the new system (%s) did not start twice in a row. you are on the previous one (%s).\nit could not be made the default: %s"
+msgstr "das neue System (%s) ist zweimal nacheinander nicht gestartet.\ndu bist auf dem vorherigen (%s).\nes ließ sich nicht zum Standard machen: %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Up/Down: choose   Enter: select   Esc: back"
+msgstr "Pfeile: wählen   Enter: bestätigen   Esc: zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Enter: continue   Esc: back"
+msgstr "Enter: weiter   Esc: zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Enter: continue"
+msgstr "Enter: weiter"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "PuzzleOS could not be reached. Is the internet connection working? Nothing was changed on your disk."
+msgstr "PuzzleOS war nicht erreichbar. Geht die Internetverbindung? Auf deinem Laufwerk wurde nichts geändert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The current PuzzleOS release is not signed, so it will not be installed. Nothing was changed on your disk."
+msgstr "Die aktuelle PuzzleOS-Version ist nicht signiert, deshalb wird sie nicht installiert. Auf deinem Laufwerk wurde nichts geändert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Welcome! This installs PuzzleOS Base: the ready-made desktop with the PuzzleOS look.\n\nI will ask a few questions. It takes 15 to 40 minutes, most of it for the download (3.5 GB). You need an internet connection (cable or Wi-Fi).\n\nUse the arrow keys and Enter. Esc goes one step back."
+msgstr "Willkommen! Jetzt installierst du PuzzleOS Base: die fertige Version, schon komplett eingerichtet.\n\nIch stelle dir ein paar Fragen. Das Ganze dauert 15 bis 40 Minuten, das meiste davon ist der Download (3.5 GB). Du brauchst Internet (Kabel oder WLAN).\n\nBedient wird mit den Pfeiltasten und Enter. Esc geht einen Schritt zurück."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "last step"
+msgstr "letzter Schritt"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Hello"
+msgstr "Hallo"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Encrypt the disk?"
+msgstr "Laufwerk verschlüsseln?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "With encryption nobody can read your files if the computer is lost. You type the passphrase at every start. If you forget it, the files are gone for good."
+msgstr "Mit Verschlüsselung kann niemand deine Dateien lesen, wenn der Computer weg ist. Du tippst die Passphrase bei jedem Start ein. Vergisst du sie, sind die Dateien für immer verloren."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Which keyboard do you have? You can type the first letter to jump."
+msgstr "Welche Tastatur hast du? Mit dem ersten Buchstaben kannst du springen."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Your account"
+msgstr "Dein Konto"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Pick a user name. Small letters and digits only, for example: anna"
+msgstr "Such dir einen Benutzernamen aus. Nur kleine Buchstaben und Ziffern, zum Beispiel: anna"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Computer name"
+msgstr "Computername"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "How should this computer be called on the network? Small letters, digits and - only."
+msgstr "Wie soll dieser Computer im Netzwerk heißen? Nur kleine Buchstaben, Ziffern und -."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Ready to install"
+msgstr "Bereit zum Installieren"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Starting"
+msgstr "Es geht los"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "PuzzleOS is installed"
+msgstr "PuzzleOS ist installiert"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "All done!\n\nRemove the USB stick now, then press Enter. The computer restarts into PuzzleOS."
+msgstr "Fertig!\n\nZieh jetzt den USB-Stick ab und drück Enter. Der Computer startet neu in PuzzleOS."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "PuzzleOS installer"
+msgstr "PuzzleOS-Installation"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Installing PuzzleOS"
+msgstr "PuzzleOS wird installiert"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Please wait. This takes a while, do not turn the computer off."
+msgstr "Bitte warten. Das dauert etwas, schalte den Computer nicht aus."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "\n\nWARNING: test mode. Image %s is installed WITHOUT the signature check."
+msgstr "\n\nWARNUNG: Testmodus. Das Abbild %s wird OHNE Prüfung der Signatur installiert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Network"
+msgstr "Netzwerk"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "You are not online. PuzzleOS is downloaded during the installation."
+msgstr "Du bist nicht online. PuzzleOS wird während der Installation heruntergeladen."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Disk"
+msgstr "Laufwerk"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Where should PuzzleOS go?"
+msgstr "Wohin soll PuzzleOS?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s  (%s, %s)\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n"
+msgstr "%s  (%s, %s)\nDas ist jetzt darauf:\n%s\n\nALLES darauf wird gelöscht und kommt nicht wieder.\n"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "No (default)"
+msgstr "Nein (Standard)"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Yes, lock the disk with a passphrase"
+msgstr "Ja, mit einer Passphrase schützen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Passphrase"
+msgstr "Passphrase"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Choose a passphrase for the disk."
+msgstr "Such dir eine Passphrase für das Laufwerk aus."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Type it again to be sure."
+msgstr "Zur Sicherheit noch einmal tippen."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The two did not match. Try again."
+msgstr "Die beiden waren nicht gleich. Versuch es noch einmal."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Time zone: region"
+msgstr "Zeitzone: Gegend"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Where are you?"
+msgstr "Wo bist du?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Your password"
+msgstr "Dein Passwort"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Type the password again to be sure."
+msgstr "Tipp das Passwort zur Sicherheit noch einmal."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Disk:        %s  (%s) will be erased"
+msgstr "Laufwerk:      %s  (%s) wird gelöscht"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Encryption:  %s"
+msgstr "Verschlüsselt: %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Keyboard:    %s"
+msgstr "Tastatur:      %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Time zone:   %s"
+msgstr "Zeitzone:      %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Language:    %s"
+msgstr "Sprache:       %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "User:        %s"
+msgstr "Benutzer:      %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Computer:    %s"
+msgstr "Computer:      %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Install PuzzleOS now"
+msgstr "PuzzleOS jetzt installieren"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Go back and change something"
+msgstr "Zurück und etwas ändern"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The installation stopped"
+msgstr "Die Installation hat angehalten"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "step %d of %d"
+msgstr "Schritt %d von %d"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Connect to a Wi-Fi network"
+msgstr "Mit einem WLAN verbinden"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "I connected a cable: check again"
+msgstr "Ich habe ein Kabel eingesteckt: noch mal prüfen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Skip (I know what I do)"
+msgstr "Überspringen (ich weiß, was ich tue)"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Still no connection. Is the cable plugged in?"
+msgstr "Immer noch keine Verbindung. Steckt das Kabel?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "No Wi-Fi card found. Plug in a network cable, then choose 'check again'."
+msgstr "Keine WLAN-Karte gefunden. Steck ein Netzwerkkabel ein und wähle dann \"noch mal prüfen\"."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "No Wi-Fi networks found. Move closer to the router and try again."
+msgstr "Keine WLANs gefunden. Geh näher an den Router und versuch es noch einmal."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Wi-Fi networks"
+msgstr "WLANs"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Pick your network."
+msgstr "Wähle dein Netzwerk."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Connected."
+msgstr "Verbunden."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Connected to Wi-Fi but no internet. Try another network."
+msgstr "Mit dem WLAN verbunden, aber kein Internet. Nimm ein anderes Netzwerk."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "I found no disk I may install to (needs at least %d GB, not the stick you booted from). Nothing was changed."
+msgstr "Ich habe kein Laufwerk gefunden, auf das ich installieren darf (mindestens %d GB, nicht der Start-Stick). Nichts wurde geändert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Esc: back"
+msgstr "Esc: zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "  ... and %d more"
+msgstr "  ... und %d weitere"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Pick the city next to you."
+msgstr "Wähle die Stadt in deiner Nähe."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Choose a password for %s. You use it to log in and for administrator tasks."
+msgstr "Such dir ein Passwort für %s aus. Du brauchst es zum Anmelden und für Verwaltungsaufgaben."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "yes"
+msgstr "ja"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "no"
+msgstr "nein"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Nothing was installed"
+msgstr "Nichts wurde installiert"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s failed (exit code %s)"
+msgstr "Fehler bei: %s (Code %s)"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s\n\n%s\n\nThe full log is in %s. Nothing is lost on other disks. You can try again with: puzzle install base"
+msgstr "%s\n\n%s\n\nDas ganze Protokoll steht in %s. Auf anderen Laufwerken ist nichts verloren. Du kannst es noch einmal versuchen: puzzle install base"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Enter: leave the installer"
+msgstr "Enter: Installation verlassen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Wi-Fi password"
+msgstr "WLAN-Passwort"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Erase this disk?"
+msgstr "Dieses Laufwerk löschen?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Not erased"
+msgstr "Nicht gelöscht"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "That was not the name. Nothing was changed."
+msgstr "Das war nicht der Name. Nichts wurde geändert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Time zone: %s"
+msgstr "Zeitzone: %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Connection lost, try %s of %s: "
+msgstr "Neuer Versuch %s von %s: "
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s\n\nYou can try again with: puzzle install base"
+msgstr "%s\n\nDu kannst es noch einmal versuchen: puzzle install base"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Only letters without accents, digits and signs work here. That key was not added."
+msgstr "Hier gehen nur Buchstaben ohne Akzent und Umlaut, Ziffern und Zeichen. Die Taste wurde nicht übernommen."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "open"
+msgstr "offen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "locked"
+msgstr "gesperrt"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Password for %s:"
+msgstr "Passwort für %s:"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Enter: confirm   Esc: pick another disk"
+msgstr "Enter: bestätigen   Esc: anderes Laufwerk"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "To confirm, type its name: %s"
+msgstr "Zum Bestätigen tipp den Namen ein: %s"
+
+#: lib/puzzle/puzzlelib/cli.py
+msgid "Please run this as root (you are root on the PuzzleOS console)."
+msgstr "Bitte als root starten (auf der PuzzleOS-Konsole bist du root)."
+
+#: lib/puzzle/puzzlelib/cli.py
+msgid "The installed system will update from this image, not from the official one."
+msgstr "Das installierte System holt seine Updates aus diesem Abbild, nicht aus dem offiziellen."
+
+#: lib/puzzle/puzzlelib/cli.py
+msgid "WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature."
+msgstr "WARNUNG: --image ist zum Testen. %s wird NICHT gegen die PuzzleOS-Signatur geprüft."
+
+#: lib/puzzle/puzzlelib/cli.py
+msgid "Refusing to install: this console image has no signature rule for %s.\nThat means it was built without the PuzzleOS key. Nothing was changed."
+msgstr "Ich installiere nicht: Dieses Konsolen-Abbild hat keine Signaturregel für %s.\nEs wurde also ohne den PuzzleOS-Schlüssel gebaut. Nichts wurde geändert."
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Checking that PuzzleOS can be downloaded"
+msgstr "Es wird geprüft, ob PuzzleOS geladen werden kann"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Preparing the disk"
+msgstr "Laufwerk wird vorbereitet"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Partitioning the disk"
+msgstr "Laufwerk wird aufgeteilt"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Waiting for the partitions"
+msgstr "Warten auf die Partitionen"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Formatting the boot partitions"
+msgstr "Startpartitionen werden formatiert"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Creating the file system"
+msgstr "Dateisystem wird angelegt"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Reading the file system id"
+msgstr "Kennung des Dateisystems wird gelesen"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Mounting the new system"
+msgstr "Neues System wird eingebunden"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Downloading PuzzleOS"
+msgstr "PuzzleOS wird heruntergeladen"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Setting up your account"
+msgstr "Dein Konto wird eingerichtet"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Finishing"
+msgstr "Letzte Handgriffe"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Done"
+msgstr "Fertig"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Encrypting the disk"
+msgstr "Laufwerk wird verschlüsselt"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Unlocking the disk"
+msgstr "Laufwerk wird entsperrt"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Reading the encryption id"
+msgstr "Kennung der Verschlüsselung wird gelesen"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "%.1f of %.1f GB"
+msgstr "%.1f von %.1f GB"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid ", about a minute left"
+msgstr ", noch etwa eine Minute"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid ", unpacking"
+msgstr ", wird entpackt"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Cleaning up"
+msgstr "Aufräumen"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "%.1f GB so far"
+msgstr "bisher %.1f GB"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid ", about %d minutes left"
+msgstr ", noch etwa %d Minuten"
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "Please type a user name."
+msgstr "Bitte gib einen Benutzernamen ein."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "The user name can have at most 32 characters."
+msgstr "Der Benutzername darf höchstens 32 Zeichen lang sein."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "Use only small letters a-z, digits, - and _, and start with a letter."
+msgstr "Nur a-z, Ziffern, - und _ (klein), am Anfang ein Buchstabe."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "Please type a computer name."
+msgstr "Bitte gib einen Computernamen ein."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "The computer name can have at most 63 characters."
+msgstr "Der Computername darf höchstens 63 Zeichen lang sein."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "Use only small letters, digits and -, and do not start or end with -."
+msgstr "Nur a-z (klein), Ziffern und -; kein - am Anfang oder Ende."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "The password cannot contain a line break."
+msgstr "Das Passwort darf keinen Zeilenumbruch enthalten."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "'%s' is used by the system. Please pick another name."
+msgstr "'%s' benutzt das System selbst. Nimm bitte einen anderen Namen."
+
+#: lib/puzzle/puzzlelib/validate.py
+msgid "The password needs at least %d characters."
+msgstr "Das Passwort braucht mindestens %d Zeichen."
+
+#: lib/puzzle/puzzlelib/wifi.py
+msgid "Could not connect. Is the password right?"
+msgstr "Keine Verbindung. Stimmt das Passwort?"
+
+#: lib/puzzle/puzzlelib/disks.py
+msgid "unknown model"
+msgstr "unbekanntes Modell"
+
+#: lib/puzzle/puzzlelib/disks.py
+msgid "empty (no partitions)"
+msgstr "leer (keine Partitionen)"
+
+#: lib/puzzle/puzzlelib/disks.py
+msgid "no file system"
+msgstr "kein Dateisystem"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "German (QWERTZ)"
+msgstr "Deutsch (QWERTZ)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "US English"
+msgstr "Englisch (USA)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "UK English"
+msgstr "Englisch (UK)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "German, no dead keys"
+msgstr "Deutsch, ohne Tottasten"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Swiss German"
+msgstr "Deutsch (Schweiz)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "French (AZERTY)"
+msgstr "Französisch (AZERTY)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Spanish"
+msgstr "Spanisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Italian"
+msgstr "Italienisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Dutch"
+msgstr "Niederländisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Polish"
+msgstr "Polnisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Portuguese"
+msgstr "Portugiesisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Portuguese (Brazil)"
+msgstr "Portugiesisch (Brasilien)"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Swedish"
+msgstr "Schwedisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Norwegian"
+msgstr "Norwegisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Danish"
+msgstr "Dänisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Finnish"
+msgstr "Finnisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Czech"
+msgstr "Tschechisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Turkish"
+msgstr "Türkisch"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Russian"
+msgstr "Russisch"
+
+#: share/put/main.qml
+msgid "Unreadable answer."
+msgstr "Unlesbare Antwort."
+
+#: share/put/main.qml
+msgid "Now"
+msgstr "Jetzt"
+
+#: share/put/main.qml
+msgid "ddd d MMM yyyy, HH:mm"
+msgstr "ddd, d. MMM yyyy, HH:mm"
+
+#: share/put/main.qml
+msgid "(pinned)"
+msgstr "(angeheftet)"
+
+#: share/put/main.qml
+msgid "Could not put it back"
+msgstr "Zurückholen hat nicht geklappt"
+
+#: share/put/main.qml
+msgid "Put back"
+msgstr "Zurückholen"
+
+#: share/put/main.qml
+msgid "Your old version is next to the current one:\n\n%1\n\n(from %2)"
+msgstr "Deine alte Version liegt neben der jetzigen:\n\n%1\n\n(von %2)"
+
+#: share/put/main.qml
+msgid "Put cannot keep old versions of your files here"
+msgstr "Put kann hier keine alten Versionen deiner Dateien speichern"
+
+#: share/put/main.qml
+msgid "Nothing is wrong with your files. They are just not covered by Put."
+msgstr "Mit deinen Dateien ist alles in Ordnung. Put deckt sie nur nicht ab."
+
+#: share/put/main.qml
+msgid "Drag the slider back in time"
+msgstr "Zieh den Regler in die Vergangenheit"
+
+#: share/put/main.qml
+msgid "No snapshots yet. Put takes one every hour, so the first appears soon."
+msgstr "Noch keine Schnappschüsse. Put macht jede Stunde einen, der erste kommt also bald."
+
+#: share/put/main.qml
+msgid "Home"
+msgstr "Persönlicher Ordner"
+
+#: share/put/main.qml
+msgid "Ghost files"
+msgstr "Gelöschte zeigen"
+
+#: share/put/main.qml
+msgid "What changed?"
+msgstr "Was ist anders?"
+
+#: share/put/main.qml
+msgid "Name"
+msgstr "Name"
+
+#: share/put/main.qml
+msgid "Size"
+msgstr "Größe"
+
+#: share/put/main.qml
+msgid "(deleted)"
+msgstr "(gelöscht)"
+
+#: share/put/main.qml
+msgid "yyyy-MM-dd HH:mm"
+msgstr "dd.MM.yyyy HH:mm"
+
+#: share/put/main.qml
+msgid "Nothing here."
+msgstr "Hier ist nichts."
+
+#: share/put/main.qml
+msgid "Nothing here at that time."
+msgstr "Zu dieser Zeit war hier nichts."
+
+#: share/put/main.qml
+msgid "Show what changed here"
+msgstr "Zeigen, was hier anders ist"
+
+#: share/put/main.qml
+msgid "Pin"
+msgstr "Anheften"
+
+#: share/put/main.qml
+msgid "Could not pin"
+msgstr "Anheften hat nicht geklappt"
+
+#: share/put/main.qml
+msgid "Rename…"
+msgstr "Umbenennen …"
+
+#: share/put/main.qml
+msgid "Unpin"
+msgstr "Lösen"
+
+#: share/put/main.qml
+msgid "Could not unpin"
+msgstr "Lösen hat nicht geklappt"
+
+#: share/put/main.qml
+msgid "Name this moment"
+msgstr "Gib diesem Stand einen Namen"
+
+#: share/put/main.qml
+msgid "For example: before the move"
+msgstr "Zum Beispiel: vor dem Umzug"
+
+#: share/put/main.qml
+msgid "Could not rename"
+msgstr "Umbenennen hat nicht geklappt"
+
+#: share/put/main.qml
+msgid "Pick an earlier point for \"From\"."
+msgstr "Wähle für „Von“ einen früheren Stand."
+
+#: share/put/main.qml
+msgid "In your home folder: %1 new, %2 changed, %3 deleted"
+msgstr "In deinem persönlichen Ordner: %1 neu, %2 geändert, %3 gelöscht"
+
+#: share/put/main.qml
+msgid "In %4: %1 new, %2 changed, %3 deleted"
+msgstr "In %4: %1 neu, %2 geändert, %3 gelöscht"
+
+#: share/put/main.qml
+msgid "From"
+msgstr "Von"
+
+#: share/put/main.qml
+msgid "to"
+msgstr "bis"
+
+#: share/plasma/wallpapers/org.puzzleos.facets.animated/contents/ui/config.qml
+msgid "Seconds per full loop:"
+msgstr "Sekunden pro Runde:"
+
+#: share/plasma/wallpapers/org.puzzleos.facets.animated/contents/ui/config.qml
+msgid "Pause while a window is maximized or full screen"
+msgstr "Anhalten, wenn ein Fenster maximiert oder im Vollbild ist"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/config/config.qml
+msgid "General"
+msgstr "Allgemein"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/ConfigGeneral.qml
+msgid "Open:"
+msgstr "Öffnen:"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/ConfigGeneral.qml
+msgid "Open on hover (opens after a short delay, closes when the pointer leaves)"
+msgstr "Beim Daraufzeigen öffnen (nach kurzer Zeit, schließt beim Wegfahren)"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/ConfigGeneral.qml
+msgid "Animation:"
+msgstr "Animation:"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/ConfigGeneral.qml
+msgid "Animate inside the popup instead of the window manager's popup effect"
+msgstr "Im Fenster selbst animieren statt mit dem Effekt der Fensterverwaltung"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/ConfigGeneral.qml
+msgid "The window manager's popup effect moves the whole window on the compositor and cannot drop frames, so it is the default. The in-popup animation also slides the window's content but the popup frame itself appears at once."
+msgstr "Der Effekt der Fensterverwaltung bewegt das ganze Fenster und verliert keine Bilder, deshalb ist er voreingestellt. Die Animation im Fenster schiebt auch den Inhalt, aber der Rahmen erscheint sofort."
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "%1 h %2 min"
+msgstr "%1 Std. %2 Min."
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "%1 min"
+msgstr "%1 Min."
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Charging, %1 until full"
+msgstr "Lädt, noch %1 bis voll"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Charging"
+msgstr "Lädt"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "%1 left"
+msgstr "%1 verbleibend"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "On battery"
+msgstr "Akkubetrieb"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Fully charged"
+msgstr "Vollständig geladen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Plugged in"
+msgstr "Am Netz"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Not charging"
+msgstr "Wird nicht geladen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Saver"
+msgstr "Sparen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Balanced"
+msgstr "Ausgeglichen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Performance"
+msgstr "Leistung"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "All outputs"
+msgstr "Alle Ausgänge"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Airplane mode"
+msgstr "Flugmodus"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "On"
+msgstr "An"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Off"
+msgstr "Aus"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Night Light"
+msgstr "Nachtlicht"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Set up"
+msgstr "Einrichten"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Do Not Disturb"
+msgstr "Nicht stören"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Power profile"
+msgstr "Energieprofil"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Previous"
+msgstr "Zurück"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Pause"
+msgstr "Pause"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Play"
+msgstr "Wiedergabe"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Next"
+msgstr "Weiter"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "No notifications"
+msgstr "Keine Benachrichtigungen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "1 notification"
+msgstr "1 Benachrichtigung"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "%1 notifications"
+msgstr "%1 Benachrichtigungen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "All settings"
+msgstr "Alle Einstellungen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Back"
+msgstr "Zurück"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Sound output"
+msgstr "Tonausgabe"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Clear all"
+msgstr "Alle löschen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/QsContent.qml
+msgid "Dismiss"
+msgstr "Verwerfen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/main.qml
+msgid "Quick Settings"
+msgstr "Schnelleinstellungen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/contents/ui/backends/BluetoothBackend.qml
+msgid "%1 devices"
+msgstr "%1 Geräte"
+
+#: bin/flpkg
+msgid "flpkg: one command for all software on PuzzleOS\n\n  flpkg install [--from=SOURCE] [--yes] NAME...   install (the first source that has it)\n  flpkg remove  [--from=SOURCE] [--yes] NAME...   remove (from the source that installed it)\n  flpkg upgrade                                   update everything flpkg installed\n  flpkg search TEXT                               search all sources\n  flpkg list                                      show what is installed\n  flpkg help\n\nSOURCE is flatpak (Flathub), apt (Ubuntu), pacman (Arch) or dnf (Fedora).\nApps from Flathub are installed for your account only. apt, pacman and dnf packages live in\na container (Distrobox) that flpkg creates after asking; the system itself is never changed."
+msgstr "flpkg: ein Befehl für alle Programme auf PuzzleOS\n\n  flpkg install [--from=SOURCE] [--yes] NAME...   installieren (aus der ersten Quelle, die es hat)\n  flpkg remove  [--from=SOURCE] [--yes] NAME...   entfernen (aus der Quelle, die es installiert hat)\n  flpkg upgrade                                   alles aktualisieren, was flpkg installiert hat\n  flpkg search TEXT                               in allen Quellen suchen\n  flpkg list                                      zeigen, was installiert ist\n  flpkg help\n\nSOURCE ist flatpak (Flathub), apt (Ubuntu), pacman (Arch) oder dnf (Fedora).\nApps von Flathub werden nur für dein Konto installiert. Pakete von apt, pacman und dnf liegen in\neinem Container (Distrobox), den flpkg nach einer Rückfrage anlegt; das System selbst bleibt unberührt."
+
+#: bin/flpkg
+msgid "about 30 MB download, 150 MB on disk"
+msgstr "etwa 30 MB Download, 150 MB auf dem Laufwerk"
+
+#: bin/flpkg
+msgid "about 135 MB download, 450 MB on disk"
+msgstr "etwa 135 MB Download, 450 MB auf dem Laufwerk"
+
+#: bin/flpkg
+msgid "about 75 MB download, 250 MB on disk"
+msgstr "etwa 75 MB Download, 250 MB auf dem Laufwerk"
+
+#: bin/flpkg
+msgid "unknown option %s for flpkg %s (see 'flpkg help')"
+msgstr "unbekannte Option %s für flpkg %s (siehe 'flpkg help')"
+
+#: bin/flpkg
+msgid "Nix is not available on PuzzleOS yet"
+msgstr "Nix gibt es auf PuzzleOS noch nicht"
+
+#: bin/flpkg
+msgid "unknown source '%s' (flatpak, apt, pacman, dnf)"
+msgstr "unbekannte Quelle '%s' (flatpak, apt, pacman, dnf)"
+
+#: bin/flpkg
+msgid "adding the Flathub remote for your account (flatpak --user)"
+msgstr "füge Flathub für dein Konto hinzu (flatpak --user)"
+
+#: bin/flpkg
+msgid "%s needs distrobox (it is part of PuzzleOS: is it removed?)"
+msgstr "%s braucht Distrobox (gehört zu PuzzleOS: wurde es entfernt?)"
+
+#: bin/flpkg
+msgid "%s needs podman"
+msgstr "%s braucht podman"
+
+#: bin/flpkg
+msgid "no %s container yet. Creating one downloads %s (%s) and keeps it in your home (~/.local/share/containers)."
+msgstr "noch kein Container für %s. Zum Anlegen wird %s heruntergeladen (%s); er liegt in deinem persönlichen Ordner (~/.local/share/containers)."
+
+#: bin/flpkg
+msgid "Create the %s container?"
+msgstr "Container für %s anlegen?"
+
+#: bin/flpkg
+msgid "cancelled"
+msgstr "abgebrochen"
+
+#: bin/flpkg
+msgid "creating the container failed (is the network up?)"
+msgstr "der Container ließ sich nicht anlegen (geht das Netzwerk?)"
+
+#: bin/flpkg
+msgid "the %s container is gone, so %s is gone with it; dropping the record"
+msgstr "der Container für %s ist weg, damit auch %s; ich streiche den Eintrag"
+
+#: bin/flpkg
+msgid "Y/n"
+msgstr "J/n"
+
+#: bin/flpkg
+msgid "y/N"
+msgstr "j/N"
+
+#: bin/flpkg
+msgid "y Y yes"
+msgstr "j J ja Ja"
+
+#: bin/flpkg
+msgid "'%s' can be removed from %s places:"
+msgstr "'%s' lässt sich an %s Stellen entfernen:"
+
+#: bin/flpkg
+msgid "'%s' can be installed from %s places:"
+msgstr "'%s' gibt es aus %s Quellen:"
+
+#: bin/flpkg
+msgid "(preselected) "
+msgstr "(vorausgewählt) "
+
+#: bin/flpkg
+msgid "Which one? [1]"
+msgstr "Welche Quelle? [1]"
+
+#: bin/flpkg
+msgid "not a number"
+msgstr "das ist keine Zahl"
+
+#: bin/flpkg
+msgid "no such choice"
+msgstr "das steht nicht zur Wahl"
+
+#: bin/flpkg
+msgid "nothing is called '%s'. These only contain it somewhere:"
+msgstr "nichts heißt genau '%s'. Diese hier enthalten es nur im Namen:"
+
+#: bin/flpkg
+msgid "nothing installed. Give the full ID, or look with: flpkg search %s"
+msgstr "nichts installiert. Gib die ganze ID an oder such mit: flpkg search %s"
+
+#: bin/flpkg
+msgid "Install one of these?"
+msgstr "Eines davon installieren?"
+
+#: bin/flpkg
+msgid "%s: not on Flathub."
+msgstr "%s: nicht auf Flathub."
+
+#: bin/flpkg
+msgid "Try %s?"
+msgstr "Bei %s probieren?"
+
+#: bin/flpkg
+msgid "%s: nothing found in %s"
+msgstr "%s: nichts gefunden bei %s"
+
+#: bin/flpkg
+msgid "%s: nothing found"
+msgstr "%s: nichts gefunden"
+
+#: bin/flpkg
+msgid "installing %s from %s"
+msgstr "installiere %s von %s"
+
+#: bin/flpkg
+msgid "Flatpak is not installed"
+msgstr "Flatpak ist nicht installiert"
+
+#: bin/flpkg
+msgid "cannot add Flathub"
+msgstr "Flathub lässt sich nicht hinzufügen"
+
+#: bin/flpkg
+msgid "%s: the install failed"
+msgstr "%s: die Installation ist fehlgeschlagen"
+
+#: bin/flpkg
+msgid "(is %s in %s's repositories under that name? look with: flpkg search %s)"
+msgstr "(gibt es %s unter diesem Namen in den Paketquellen von %s? Such mit: flpkg search %s)"
+
+#: bin/flpkg
+msgid "installed - run it from the start menu, or with: flatpak run %s"
+msgstr "installiert - starte es aus dem Menü oder mit: flatpak run %s"
+
+#: bin/flpkg
+msgid "installed (it has no command of its own; look in the start menu)"
+msgstr "installiert (es hat keinen eigenen Befehl; schau ins Menü)"
+
+#: bin/flpkg
+msgid "installed - run it with: %s"
+msgstr "installiert - starte es mit: %s"
+
+#: bin/flpkg
+msgid "%s is not on the PATH of this terminal: open a new terminal, or run: export PATH=$PATH:%s"
+msgstr "%s liegt nicht im PATH dieses Terminals: öffne ein neues Terminal oder führe aus: export PATH=$PATH:%s"
+
+#: bin/flpkg
+msgid "%s is not installed from %s"
+msgstr "%s ist nicht von %s installiert"
+
+#: bin/flpkg
+msgid "%s is not installed"
+msgstr "%s ist nicht installiert"
+
+#: bin/flpkg
+msgid "removing %s (installed from %s)"
+msgstr "entferne %s (installiert von %s)"
+
+#: bin/flpkg
+msgid "%s: removing failed"
+msgstr "%s: das Entfernen ist fehlgeschlagen"
+
+#: bin/flpkg
+msgid "usage: flpkg search TEXT"
+msgstr "Aufruf: flpkg search TEXT"
+
+#: bin/flpkg
+msgid "nothing found for '%s'"
+msgstr "nichts gefunden für '%s'"
+
+#: bin/flpkg
+msgid "this is the live session from the USB stick: what you install lives in memory (%s MB free)"
+msgstr "das ist die Live-Sitzung vom USB-Stick: was du installierst, liegt im Arbeitsspeicher (%s MB frei)"
+
+#: bin/flpkg
+msgid "and is gone after a restart. If it fills up, the desktop can freeze. To keep software, install"
+msgstr "und ist nach einem Neustart weg. Läuft er voll, kann die Oberfläche einfrieren. Damit die Programme bleiben,"
+
+#: bin/flpkg
+msgid "PuzzleOS first (\"Install PuzzleOS\" on the desktop)."
+msgstr "installiere zuerst PuzzleOS (\"Install PuzzleOS\" auf der Arbeitsfläche)."
+
+#: bin/flpkg
+msgid "Install here anyway?"
+msgstr "Trotzdem hier installieren?"
+
+#: bin/flpkg
+msgid "usage: flpkg install [--from=SOURCE] NAME..."
+msgstr "Aufruf: flpkg install [--from=SOURCE] NAME..."
+
+#: bin/flpkg
+msgid "usage: flpkg remove [--from=SOURCE] NAME..."
+msgstr "Aufruf: flpkg remove [--from=SOURCE] NAME..."
+
+#: bin/flpkg
+msgid "unknown command '%s'"
+msgstr "unbekannter Befehl '%s'"
+
+#: system_files/etc/profile.d/puzzleos-pkg-hint.sh
+msgid "PuzzleOS: '%s' cannot install here: the system is a read-only image, so updates can\nswap it whole and roll it back. Install software like this instead:\n  flpkg install %s     (searches Flathub, then Ubuntu, Arch and Fedora boxes)\n  flpkg install --from=dnf %s   (Fedora packages, in a box)\n  Discover                  (apps, by clicking)\nMore: flpkg help, or the Help Center page \"Installing apps\"."
+msgstr "PuzzleOS: '%s' kann hier nichts installieren: Das System ist ein schreibgeschütztes Abbild, damit Updates\nes im Ganzen austauschen und zurücknehmen können. Installiere Programme stattdessen so:\n  flpkg install %s     (sucht bei Flathub, dann bei Ubuntu, Arch und Fedora)\n  flpkg install --from=dnf %s   (Fedora-Pakete, in einem Container)\n  Discover                  (Apps, per Klick)\nMehr: flpkg help, oder die Seite \"Apps installieren\" in der Hilfe."
+
+#: share/applications/put.desktop
+msgid "Put"
+msgstr "Put"
+
+#: share/applications/put.desktop
+msgid "Get files back"
+msgstr "Dateien zurückholen"
+
+#: share/applications/put.desktop
+msgid "Go back in time and put old versions of your files back"
+msgstr "Geh in der Zeit zurück und hol alte Versionen deiner Dateien wieder"
+
+#: share/applications/put.desktop
+msgid "backup;restore;snapshot;undo;old versions;deleted files;history;"
+msgstr "backup;restore;snapshot;undo;old versions;deleted files;history;sicherung;wiederherstellen;rückgängig;alte versionen;gelöschte dateien;"
+
+#: share/applications/puzzle-help.desktop
+msgid "Learn how to use PuzzleOS"
+msgstr "Lerne PuzzleOS kennen"
+
+#: share/applications/puzzle-help.desktop
+msgid "help;manual;guide;puzzleos;"
+msgstr "help;manual;guide;puzzleos;hilfe;handbuch;anleitung;"
+
+#: share/applications/keep-awake.desktop
+msgid "Turn sleep, screen-off and lock off or on again"
+msgstr "Ruhezustand, Bildschirm-Aus und Sperren aus- oder wieder einschalten"
+
+#: share/applications/keep-awake.desktop
+msgid "sleep;suspend;caffeine;awake;screen;lock;inhibit;"
+msgstr "sleep;suspend;caffeine;awake;screen;lock;inhibit;ruhezustand;wach;bildschirm;sperren;"
+
+#: share/applications/org.puzzleos.unstick.desktop
+msgid "Unstick"
+msgstr "Unstick"
+
+#: share/applications/org.puzzleos.unstick.desktop
+msgid "Put back one change"
+msgstr "Eine Änderung zurücknehmen"
+
+#: share/applications/org.puzzleos.unstick.desktop
+msgid "What changed since things last worked"
+msgstr "Was sich geändert hat, seit alles ging"
+
+#: share/kio/servicemenus/put.desktop
+msgid "Older versions…"
+msgstr "Frühere Versionen …"
+
+#: share/kio/servicemenus/put-folder.desktop
+msgid "Show deleted files here"
+msgstr "Hier gelöschte Dateien zeigen"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Take a snapshot of your files"
+msgstr "Einen Schnappschuss deiner Dateien machen"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Authentication is required to take a snapshot of your files"
+msgstr "Zum Erstellen eines Schnappschusses deiner Dateien ist eine Anmeldung nötig"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Keep a snapshot of your files"
+msgstr "Einen Schnappschuss deiner Dateien behalten"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Authentication is required to keep a snapshot of your files"
+msgstr "Zum Behalten eines Schnappschusses deiner Dateien ist eine Anmeldung nötig"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Stop keeping a snapshot of your files"
+msgstr "Einen Schnappschuss deiner Dateien nicht mehr behalten"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Authentication is required to stop keeping a snapshot of your files"
+msgstr "Zum Lösen eines Schnappschusses deiner Dateien ist eine Anmeldung nötig"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Rename a snapshot of your files"
+msgstr "Einen Schnappschuss deiner Dateien umbenennen"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Authentication is required to rename a snapshot of your files"
+msgstr "Zum Umbenennen eines Schnappschusses deiner Dateien ist eine Anmeldung nötig"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Delete a snapshot of your files"
+msgstr "Einen Schnappschuss deiner Dateien löschen"
+
+#: share/polkit-1/actions/org.puzzleos.put.policy
+msgid "Authentication is required to delete a snapshot of your files"
+msgstr "Zum Löschen eines Schnappschusses deiner Dateien ist eine Anmeldung nötig"
+
+#: share/polkit-1/actions/org.puzzleos.unstick.policy
+msgid "Put back a change to the system"
+msgstr "Eine Änderung am System zurücknehmen"
+
+#: share/polkit-1/actions/org.puzzleos.unstick.policy
+msgid "Unstick wants to put back a part of the system"
+msgstr "Unstick möchte einen Teil des Systems zurückholen"
+
+#: share/plasma/plasmoids/org.puzzleos.quicksettings/metadata.json
+msgid "Volume, brightness, network, Bluetooth, power and notifications in one popup"
+msgstr "Lautstärke, Helligkeit, Netzwerk, Bluetooth, Energie und Benachrichtigungen in einem Fenster"
+
+#: share/plasma/wallpapers/org.puzzleos.facets.animated/metadata.json
+msgid "PuzzleOS Facets (animated)"
+msgstr "PuzzleOS Facets (animiert)"
+
+#: share/plasma/wallpapers/org.puzzleos.facets.animated/metadata.json
+msgid "The PuzzleOS Facets wallpaper with a slow, smooth colour wave"
+msgstr "Das Hintergrundbild PuzzleOS Facets mit einer langsamen, weichen Farbwelle"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Checking the computer"
+msgstr "Computer wird geprüft"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Installing the boot loader"
+msgstr "Bootloader wird installiert"
+
+#: lib/puzzle/puzzlelib/disks.py
+msgid "the whole disk holds %s%s"
+msgstr "das ganze Laufwerk enthält %s%s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The disk you chose is not as it was: a disk was plugged in or out, or its partitions changed."
+msgstr "Das gewählte Laufwerk ist nicht mehr wie vorher: Es wurde eins an- oder abgesteckt, oder seine Partitionen haben sich geändert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "This computer was not started in UEFI mode, which PuzzleOS needs. Change that in the firmware."
+msgstr "Dieser Computer wurde nicht im UEFI-Modus gestartet, den PuzzleOS braucht. Stell das in der Firmware (BIOS) um."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s Nothing was written.\n\nYou can try again with: puzzle install base"
+msgstr "%s Es wurde nichts geschrieben.\n\nDu kannst es noch einmal versuchen: puzzle install base"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Installed, without a start entry"
+msgstr "Installiert, aber ohne Starteintrag"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Africa"
+msgstr "Afrika"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "America"
+msgstr "Amerika"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Antarctica"
+msgstr "Antarktis"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Arctic"
+msgstr "Arktis"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Asia"
+msgstr "Asien"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Atlantic"
+msgstr "Atlantik"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Australia"
+msgstr "Australien"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Europe"
+msgstr "Europa"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Indian"
+msgstr "Indischer Ozean"
+
+#: lib/puzzle/puzzlelib/data.py
+msgid "Pacific"
+msgstr "Pazifik"
+
+#: bin/put
+msgid "Snapshots from before it was left out may still hold its files: put back FILE --from N"
+msgstr "Schnappschüsse von davor können die Dateien noch enthalten: put back DATEI --from N"
+
+#: bin/put
+msgid "FOLDER"
+msgstr "ORDNER"
+
+#: bin/put
+msgid "leave a folder out of the snapshots (games, virtual machine disks)"
+msgstr "einen Ordner von den Schnappschüssen ausnehmen (Spiele, virtuelle Festplatten)"
+
+#: bin/put
+msgid "take a left-out folder into the snapshots again"
+msgstr "einen ausgenommenen Ordner wieder in die Schnappschüsse aufnehmen"
+
+#: bin/put
+msgid "Left out of Put (put skip), so not looked at: %s"
+msgstr "Von Put ausgenommen (put skip), deshalb nicht durchsucht: %s"
+
+#: bin/put
+msgid "With --json the question cannot be asked: add --yes."
+msgstr "Mit --json kann ich nicht nachfragen: nimm --yes dazu."
+
+#: bin/put
+msgid "Type yes to go on: "
+msgstr "Zum Fortfahren ja eintippen: "
+
+#: bin/put
+msgid "Nothing was changed."
+msgstr "Es wurde nichts geändert."
+
+#: bin/put
+msgid "Nothing is left out."
+msgstr "Nichts ist ausgenommen."
+
+#: bin/put
+msgid "Which folder? put skip FOLDER, or put skip --list."
+msgstr "Welcher Ordner? put skip ORDNER, oder put skip --list."
+
+#: bin/put
+msgid "%s is left out of Put now. To take it back: put unskip %s"
+msgstr "%s ist jetzt von Put ausgenommen. Rückgängig machen: put unskip %s"
+
+#: bin/put
+msgid "%s is in Put again from the next snapshot on."
+msgstr "%s ist ab dem nächsten Schnappschuss wieder in Put."
+
+#: bin/put
+msgid "show the folders that are left out"
+msgstr "die ausgenommenen Ordner anzeigen"
+
+#: bin/put
+msgid "do not ask"
+msgstr "nicht nachfragen"
+
+#: bin/put
+msgid "your whole home folder"
+msgstr "dein ganzer persönlicher Ordner"
+
+#: bin/put
+msgid "put skip --list takes no folder."
+msgstr "put skip --list braucht keinen Ordner."
+
+#: bin/put
+msgid "%s is already left out."
+msgstr "%s ist schon ausgenommen."
+
+#: bin/put
+msgid "Leave %s out of Put? (%d files, %s)\n\nFrom now on there is NO way back through Put for files in this folder: what you delete or save over\nthere is gone. Snapshots taken before now still hold the old files, and those keep their disk space,\nuntil the snapshots are deleted (automatic ones go within 4 weeks, manual and pinned ones stay).\n\nThe folder becomes a btrfs subvolume of its own. Close the programs that use it first."
+msgstr "%s von Put ausnehmen? (%d Dateien, %s)\n\nAb jetzt gibt es für Dateien in diesem Ordner KEINEN Weg zurück über Put: Was du dort löschst oder\nüberschreibst, ist weg. Ältere Schnappschüsse enthalten die alten Dateien noch und belegen weiter Platz,\nbis sie gelöscht werden (automatische nach höchstens 4 Wochen, eigene und angeheftete bleiben).\n\nDer Ordner wird ein eigenes btrfs-Subvolume. Schließ vorher die Programme, die ihn benutzen."
+
+#: bin/put
+msgid "%s is not left out."
+msgstr "%s ist nicht ausgenommen."
+
+#: bin/put
+msgid "Take %s back into Put? (%d files, %s)\n\nFrom the next snapshot on it is kept again, and big files that change often make snapshots large.\nNothing from the time it was left out can be got back. Close the programs that use it first."
+msgstr "%s wieder in Put aufnehmen? (%d Dateien, %s)\n\nAb dem nächsten Schnappschuss wird der Ordner wieder gesichert. Große Dateien, die sich oft ändern, machen\nSchnappschüsse groß. Aus der Zeit dazwischen lässt sich nichts zurückholen. Schließ vorher die Programme, die ihn benutzen."
+
+#: bin/put
+msgid "Note: %s is left out of Put now (put skip). This version is from before that."
+msgstr "Hinweis: %s ist jetzt von Put ausgenommen (put skip). Diese Version ist von davor."
+
+#: bin/put
+msgid "Left behind by an interrupted put skip or unskip: %s"
+msgstr "Übrig von einem abgebrochenen put skip oder unskip: %s"
+
+#: bin/put
+msgid "your home folder"
+msgstr "dein persönlicher Ordner"
+
+#: bin/put
+msgid "Left out of Put:"
+msgstr "Von Put ausgenommen:"
+
+#: lib/put/putlib.py
+msgid "%s is left out of Put (put skip): there is no older version of this file."
+msgstr "%s ist von Put ausgenommen (put skip): Es gibt keine ältere Version dieser Datei."
+
+#: lib/put/putlib.py
+msgid "Your home folder"
+msgstr "Dein persönlicher Ordner"
+
+#: lib/put/putlib.py
+msgid "%s was left out of Put (put skip) when that snapshot was taken (%s): it does not hold the file."
+msgstr "%s war von Put ausgenommen (put skip), als dieser Schnappschuss gemacht wurde (%s): Die Datei ist nicht darin."
+
+#: lib/put/skiplib.py
+msgid "in Dolphin, with hidden files shown (the name has unusual characters)"
+msgstr "in Dolphin mit eingeblendeten versteckten Dateien (der Name hat ungewöhnliche Zeichen)"
+
+#: lib/put/skiplib.py
+msgid "An earlier run was stopped after the switch. %s is complete and in use. The folder as it was before is\nstill here: %s\nLook at it, then remove it: %s"
+msgstr "Ein früherer Lauf wurde nach dem Umschalten abgebrochen. %s ist vollständig und in Benutzung. Der Ordner, wie er\nvorher war, ist noch da: %s\nSieh ihn dir an und entferne ihn dann: %s"
+
+#: lib/put/skiplib.py
+msgid "Run this as yourself, without sudo: it works on your own folders."
+msgstr "Starte das als du selbst, ohne sudo: Es arbeitet an deinen eigenen Ordnern."
+
+#: lib/put/skiplib.py
+msgid "That is your whole home folder. Put cannot leave that out."
+msgstr "Das ist dein ganzer persönlicher Ordner. Den kann Put nicht ausnehmen."
+
+#: lib/put/skiplib.py
+msgid "Copying (the data is shared, not doubled)..."
+msgstr "Kopieren (die Daten werden geteilt, nicht verdoppelt)..."
+
+#: lib/put/skiplib.py
+msgid "Comparing..."
+msgstr "Vergleichen..."
+
+#: lib/put/skiplib.py
+msgid "Switching..."
+msgstr "Umschalten..."
+
+#: lib/put/skiplib.py
+msgid "Removing the old copy..."
+msgstr "Alte Kopie wird entfernt..."
+
+#: lib/put/skiplib.py
+msgid "%s, process %s"
+msgstr "%s, Prozess %s"
+
+#: lib/put/skiplib.py
+msgid "process %s"
+msgstr "Prozess %s"
+
+#: lib/put/skiplib.py
+msgid "%s is a link. Name the folder it points to."
+msgstr "%s ist eine Verknüpfung. Nenne den Ordner, auf den sie zeigt."
+
+#: lib/put/skiplib.py
+msgid "%s belongs to Put itself."
+msgstr "%s gehört zu Put selbst."
+
+#: lib/put/skiplib.py
+msgid "The name of %s is too long."
+msgstr "Der Name von %s ist zu lang."
+
+#: lib/put/skiplib.py
+msgid "%s is, or holds, a mount point: another disk or a bound folder."
+msgstr "%s ist oder enthält einen Einhängepunkt: ein anderes Laufwerk oder ein eingebundener Ordner."
+
+#: lib/put/skiplib.py
+msgid "%s is read-only (a read-only snapshot or disk)."
+msgstr "%s ist schreibgeschützt (ein Schnappschuss oder Laufwerk nur zum Lesen)."
+
+#: lib/put/skiplib.py
+msgid "Not enough free space: at least %d MB are needed to do this safely."
+msgstr "Zu wenig freier Platz: Um das sicher zu machen, sind mindestens %d MB nötig."
+
+#: lib/put/skiplib.py
+msgid "You cannot write into %s."
+msgstr "Du darfst in %s nicht schreiben."
+
+#: lib/put/skiplib.py
+msgid "Something is mounted inside %s; it is not removed."
+msgstr "In %s ist etwas eingehängt; der Ordner wird nicht entfernt."
+
+#: lib/put/skiplib.py
+msgid "Removing the half made copy of an earlier run..."
+msgstr "Halbfertige Kopie eines früheren Laufs wird entfernt..."
+
+#: lib/put/skiplib.py
+msgid "Something changed the folder while it was copied. Close what uses it and try again. Nothing was changed."
+msgstr "Etwas hat den Ordner während des Kopierens geändert. Schließ, was ihn benutzt, und versuch es noch einmal. Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "%s belongs to another user. A copy could not keep that."
+msgstr "%s gehört einem anderen Benutzer. Das ginge in einer Kopie verloren."
+
+#: lib/put/skiplib.py
+msgid "%s belongs to a group you are not in. A copy could not keep that."
+msgstr "%s gehört einer Gruppe, in der du nicht bist. Das ginge in einer Kopie verloren."
+
+#: lib/put/skiplib.py
+msgid "%s is a subvolume or another disk inside the folder. Take that one out first (put unskip), or choose a smaller folder."
+msgstr "%s ist ein Subvolume oder ein anderes Laufwerk in diesem Ordner. Nimm das zuerst heraus (put unskip) oder wähle einen kleineren Ordner."
+
+#: lib/put/skiplib.py
+msgid "%s is a socket or a device file. Close the program it belongs to, or remove it."
+msgstr "%s ist ein Socket oder eine Gerätedatei. Schließ das Programm, zu dem sie gehört, oder entferne sie."
+
+#: lib/put/skiplib.py
+msgid "%s has file capabilities. A copy could not keep them."
+msgstr "%s hat Datei-Capabilities. Die gingen in einer Kopie verloren."
+
+#: lib/put/skiplib.py
+msgid "%s is hard linked with a file outside this folder. The two would stop being one file."
+msgstr "%s ist per Hardlink mit einer Datei außerhalb dieses Ordners verbunden. Danach wären es zwei getrennte Dateien."
+
+#: lib/put/skiplib.py
+msgid " (a terminal that is inside it? type: cd ~)"
+msgstr " (ein Terminal, das gerade darin ist? tippe: cd ~)"
+
+#: lib/put/skiplib.py
+msgid "I cannot look at all of the folder (%s). Nothing was changed."
+msgstr "Ich kann den Ordner nicht ganz ansehen (%s). Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "%s is in the way. Move it somewhere else."
+msgstr "%s ist im Weg. Verschieb es woandershin."
+
+#: lib/put/skiplib.py
+msgid "%s is already left out: it is inside %s."
+msgstr "%s ist schon ausgenommen: Es liegt in %s."
+
+#: lib/put/skiplib.py
+msgid "%s is inside %s, which is left out as a whole. Name that one."
+msgstr "%s liegt in %s, und das ist als Ganzes ausgenommen. Nenne diesen Ordner."
+
+#: lib/put/skiplib.py
+msgid "The copy is not like the original at %s. Nothing was changed."
+msgstr "Die Kopie gleicht dem Original nicht: %s. Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "The copy of %s has another content. Nothing was changed."
+msgstr "Die Kopie von %s hat einen anderen Inhalt. Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "%s is on another disk or subvolume; it is not removed."
+msgstr "%s liegt auf einem anderen Laufwerk oder Subvolume; es wird nicht entfernt."
+
+#: lib/put/skiplib.py
+msgid "It could not be done (%s). Nothing was changed."
+msgstr "Das ging nicht (%s). Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "Something changed the folder while it was switched. Nothing is lost: both are kept.\n"
+msgstr "Etwas hat den Ordner während des Umschaltens geändert. Nichts ist verloren: Beide bleiben erhalten.\n"
+
+#: lib/put/skiplib.py
+msgid "You cannot read %s."
+msgstr "Du darfst %s nicht lesen."
+
+#: lib/put/skiplib.py
+msgid "%s is marked unchangeable (chattr +i or +a). A copy could not keep that."
+msgstr "%s ist als unveränderlich markiert (chattr +i oder +a). Das ginge in einer Kopie verloren."
+
+#: lib/put/skiplib.py
+msgid "The folder is in use by %s%s. Close it and try again. Nothing was changed."
+msgstr "Der Ordner wird gerade benutzt von %s%s. Schließ das und versuch es noch einmal. Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "A program still uses the folder as it was. Nothing is lost: both are kept. (%s)\n%s"
+msgstr "Ein Programm benutzt noch den Ordner, wie er vorher war. Nichts ist verloren: Beide bleiben erhalten. (%s)\n%s"
+
+#: lib/put/skiplib.py
+msgid "Stopped. "
+msgstr "Abgebrochen. "
+
+#: lib/put/skiplib.py
+msgid "I cannot check whether %s is in use (%s). Nothing was changed."
+msgstr "Ich kann nicht prüfen, ob %s benutzt wird (%s). Es wurde nichts geändert."
+
+#: lib/put/skiplib.py
+msgid "the folder"
+msgstr "der Ordner"
+
+#: lib/put/skiplib.py
+msgid "It could not be finished (%s). "
+msgstr "Das konnte nicht abgeschlossen werden (%s). "
+
+#: lib/put/skiplib.py
+msgid "%s is open in a program. Close it and try again. Nothing was changed."
+msgstr "%s ist in einem Programm geöffnet. Schließ es und versuch es noch einmal. Es wurde nichts geändert."
+
+#: bin/puzzle-winopen
+msgid "Windows program"
+msgstr "Windows-Programm"
+
+#: bin/puzzle-winopen
+msgid "The first time, Wine sets up its folder .wine in your home folder. That can take a few minutes."
+msgstr "Beim ersten Mal legt Wine seinen Ordner .wine in deinem persönlichen Ordner an. Das kann ein paar Minuten dauern."
+
+#: bin/puzzle-winopen
+msgid "Wine could not start it. If no Windows program starts at all, move the folder .wine in your home folder to the trash and try again. Programs installed in it are removed with it."
+msgstr "Wine konnte es nicht starten. Startet gar kein Windows-Programm, leg den Ordner .wine aus deinem persönlichen Ordner in den Papierkorb und versuch es noch einmal. Darin installierte Programme sind dann auch weg."
+
+#: bin/puzzle-winopen
+msgid "Windows installer"
+msgstr "Windows-Installationsprogramm"
+
+#: bin/puzzle-winopen
+msgid "Windows shortcut"
+msgstr "Windows-Verknüpfung"
+
+#: bin/puzzle-winopen
+msgid "Where it came from is not recorded."
+msgstr "Woher die Datei kommt, ist nicht vermerkt."
+
+#: bin/puzzle-winopen
+msgid "A Windows program can read and change your files, like any other program you start."
+msgstr "Ein Windows-Programm kann deine Dateien lesen und ändern, wie jedes andere Programm, das du startest."
+
+#: bin/puzzle-winopen
+msgid "%d bytes"
+msgstr "%d Byte"
+
+#: bin/puzzle-winopen
+msgid "Downloaded from: %s (page: %s)"
+msgstr "Heruntergeladen von: %s (Seite: %s)"
+
+#: bin/puzzle-winopen
+msgid "Downloaded from: %s"
+msgstr "Heruntergeladen von: %s"
+
+#: bin/puzzle-winopen
+msgid "Its name holds hidden characters that can change how it reads."
+msgstr "Der Name enthält unsichtbare Zeichen, durch die er anders aussehen kann, als er ist."
+
+#: bin/puzzle-winopen
+msgid "Its name or folder holds characters that are not safe to pass on (\" ` $ \\ or a line break). Rename it first."
+msgstr "Der Name oder der Ordner enthält Zeichen, die sich nicht sicher weitergeben lassen (\" ` $ \\ oder einen Zeilenumbruch). Benenne die Datei zuerst um."
+
+#: bin/puzzle-winopen
+msgid "A shortcut can start something else than its name says, also a Linux program."
+msgstr "Eine Verknüpfung kann etwas anderes starten, als ihr Name sagt, auch ein Linux-Programm."
+
+#: bin/puzzle-winopen
+msgid "Windows programs are not run as root. Open the file as your own user."
+msgstr "Windows-Programme werden nicht als root gestartet. Öffne die Datei mit deinem eigenen Benutzer."
+
+#: bin/puzzle-winopen
+msgid "To add that, type in a terminal: flpkg install bottles"
+msgstr "Um das nachzurüsten, tippe in einem Terminal: flpkg install bottles"
+
+#: bin/puzzle-winopen
+msgid "Or build your system with the piece 'windows'. Not every Windows program works."
+msgstr "Oder bau dein System mit dem Teil 'windows'. Nicht jedes Windows-Programm läuft."
+
+#: bin/puzzle-winopen
+msgid "It is a link to: "
+msgstr "Das ist eine Verknüpfung auf: "
+
+#: bin/puzzle-winopen
+msgid "Its name says %s, but what is inside is something else. It is not started."
+msgstr "Dem Namen nach ist das: %s. Der Inhalt ist aber etwas anderes. Die Datei wird nicht gestartet."
+
+#: bin/puzzle-winopen
+msgid "Run"
+msgstr "Starten"
+
+#: bin/puzzle-winopen
+msgid "Open in Bottles"
+msgstr "In Bottles öffnen"
+
+#: bin/puzzle-winopen
+msgid "That is not a file: "
+msgstr "Das ist keine Datei: "
+
+#: bin/puzzle-winopen
+msgid "Cannot show the question here, so nothing was started: "
+msgstr "Ich kann die Frage hier nicht anzeigen, deshalb wurde nichts gestartet: "
+
+#: bin/puzzle-winopen
+msgid "%s. This PuzzleOS cannot run those yet."
+msgstr "%s. Dieses PuzzleOS kann so etwas noch nicht starten."
+
+#: bin/puzzle-winopen
+msgid "Close"
+msgstr "Schließen"
+
+#: bin/puzzle-winopen
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: bin/puzzle-winopen
+msgid "That file is not there: "
+msgstr "Diese Datei gibt es nicht: "
+
+#: bin/puzzle-winopen
+msgid "It could not be started: %s"
+msgstr "Konnte nicht gestartet werden: %s"
+
+#: bin/puzzle-winopen
+msgid "It cannot be read."
+msgstr "Die Datei lässt sich nicht lesen."
+
+#: lib/puzzle/look/look.py
+msgid "The PuzzleOS look, for your account only."
+msgstr "Der PuzzleOS-Look, nur für dein Benutzerkonto."
+
+#: lib/puzzle/look/look.py
+msgid "default: the desktop you are using"
+msgstr "ohne Angabe: der Desktop, den du gerade benutzt"
+
+#: lib/puzzle/look/look.py
+msgid "what is on"
+msgstr "was eingeschaltet ist"
+
+#: lib/puzzle/look/look.py
+msgid "switch the PuzzleOS look on"
+msgstr "den PuzzleOS-Look einschalten"
+
+#: lib/puzzle/look/look.py
+msgid "change one thing"
+msgstr "eine Sache ändern"
+
+#: lib/puzzle/look/look.py
+msgid "dark or light; bottom, top, left or right; facets, plain or a picture file"
+msgstr "dark oder light; bottom, top, left oder right; facets, plain oder eine Bilddatei"
+
+#: lib/puzzle/look/look.py
+msgid "put your old settings back"
+msgstr "deine alten Einstellungen zurückholen"
+
+#: lib/puzzle/look/look.py
+msgid "also what you changed yourself since"
+msgstr "auch, was du seitdem selbst geändert hast"
+
+#: lib/puzzle/look/look.py
+msgid "There is no picture %s."
+msgstr "Es gibt kein Bild %s."
+
+#: lib/puzzle/look/look.py
+msgid "The PuzzleOS look is not installed for this desktop. Nothing was changed."
+msgstr "Der PuzzleOS-Look ist für diesen Desktop nicht installiert. Es wurde nichts geändert."
+
+#: lib/puzzle/look/look.py
+msgid "Dark and light can be chosen with the PuzzleOS look on Cinnamon, Xfce and GNOME."
+msgstr "Dunkel und hell lassen sich beim PuzzleOS-Look auf Cinnamon, Xfce und GNOME wählen."
+
+#: lib/puzzle/look/look.py
+msgid "Desktop: %s"
+msgstr "Desktop: %s"
+
+#: lib/puzzle/look/look.py
+msgid "PuzzleOS look: %s"
+msgstr "PuzzleOS-Look: %s"
+
+#: lib/puzzle/look/look.py
+msgid "Settings changed: %d"
+msgstr "Geänderte Einstellungen: %d"
+
+#: lib/puzzle/look/look.py
+msgid "Put back: %d settings."
+msgstr "Zurückgeholt: %d Einstellungen."
+
+#: lib/puzzle/look/look.py
+msgid "Left as they are, because you changed them yourself since:"
+msgstr "Unverändert gelassen, weil du sie seitdem selbst geändert hast:"
+
+#: lib/puzzle/look/look.py
+msgid "'puzzle-look undo --force' puts these back too."
+msgstr "'puzzle-look undo --force' holt auch diese zurück."
+
+#: lib/puzzle/look/look.py
+msgid "Changed: %d settings."
+msgstr "Geändert: %d Einstellungen."
+
+#: lib/puzzle/look/look.py
+msgid "These had been changed by hand and were set again:"
+msgstr "Diese waren von Hand geändert und wurden neu gesetzt:"
+
+#: lib/puzzle/look/look.py
+msgid "Failed: %s"
+msgstr "Fehlgeschlagen: %s"
+
+#: lib/puzzle/look/look.py
+msgid "Run puzzle-look as yourself, not as root: it changes your own settings only."
+msgstr "Starte puzzle-look als du selbst, nicht als root: Es ändert nur deine eigenen Einstellungen."
+
+#: lib/puzzle/look/look.py
+msgid "This works on Cinnamon, Xfce, GNOME and Plasma."
+msgstr "Das geht auf Cinnamon, Xfce, GNOME und Plasma."
+
+#: lib/puzzle/look/look.py
+msgid "The bar cannot be moved there."
+msgstr "Dort lässt sich die Leiste nicht verschieben."
+
+#: lib/puzzle/look/look.py
+msgid "not installed"
+msgstr "nicht installiert"
+
+#: lib/puzzle/look/look.py
+msgid "%s is damaged. Nothing was changed."
+msgstr "%s ist beschädigt. Es wurde nichts geändert."
+
+#: share/puzzle-welcome/missing.py
+msgid "Type these lines in a terminal, one at a time:"
+msgstr "Tippe diese Zeilen in ein Terminal, eine nach der anderen:"
+
+#: share/puzzle-welcome/missing.py
+msgid "Then restart. You need the internet, about 20 GB of free space and some time."
+msgstr "Danach neu starten. Du brauchst Internet, etwa 20 GB freien Platz und etwas Zeit."
+
+#: share/puzzle-welcome/missing.py
+msgid "This system is built by hand: add the packages to /etc/puzzle/hand/Containerfile, then run sudo pzup."
+msgstr "Dieses System ist von Hand gebaut: Trag die Pakete in /etc/puzzle/hand/Containerfile ein und führe dann sudo pzup aus."
+
+#: share/puzzle-welcome/missing.py
+msgid "Already here: %s and %s."
+msgstr "Schon da: %s und %s."
+
+#: share/puzzle-welcome/missing.py
+msgid "printing"
+msgstr "Drucken"
+
+#: share/puzzle-welcome/missing.py
+msgid "password storage"
+msgstr "Passwortspeicher"
+
+#: share/puzzle-welcome/missing.py
+msgid "App store"
+msgstr "App-Store"
+
+#: share/puzzle-welcome/missing.py
+msgid "For now, install apps with flpkg in a terminal."
+msgstr "Bis dahin installierst du Apps mit flpkg im Terminal."
+
+#: share/puzzle-welcome/missing.py
+msgid "Already here: %s."
+msgstr "Schon da: %s."
+
+#: share/puzzle-welcome/missing.py
+msgid "Wireless headphones, mice and keyboards."
+msgstr "Kabellose Kopfhörer, Mäuse und Tastaturen."
+
+#: share/puzzle-welcome/missing.py
+msgid "Printing and scanning"
+msgstr "Drucken und Scannen"
+
+#: share/puzzle-welcome/missing.py
+msgid "Printers and scanners."
+msgstr "Drucker und Scanner."
+
+#: share/puzzle-welcome/missing.py
+msgid "Password storage"
+msgstr "Passwortspeicher"
+
+#: share/puzzle-welcome/missing.py
+msgid "Programs cannot keep your passwords."
+msgstr "Programme können deine Passwörter nicht speichern."
+
+#: share/puzzle-welcome/missing.py
+msgid "Adding it is done by hand, for example with oo7. The handbook says how, on the page about pieces."
+msgstr "Das richtest du von Hand ein, zum Beispiel mit oo7. Wie das geht, steht im Handbuch auf der Seite über die Teile."
+
+#: share/puzzle-welcome/missing.py
+msgid "No Bluetooth adapter was found in this computer."
+msgstr "In diesem Computer wurde kein Bluetooth-Adapter gefunden."
+
+#: share/puzzle-welcome/missing.py
+msgid "Type these lines in a terminal, with the app's name for NAME:"
+msgstr "Tippe diese Zeilen in ein Terminal, mit dem Namen der App statt NAME:"
+
+#: share/puzzle-welcome/missing.py
+msgid "After the restart: flpkg install NAME"
+msgstr "Nach dem Neustart: flpkg install NAME"
+
+#: share/puzzle-welcome/welcome.py
+msgid "Some settings could not be changed: %s"
+msgstr "Einige Einstellungen ließen sich nicht ändern: %s"
+
+#: share/puzzle-welcome/welcome.py
+msgid "Fine-tuning"
+msgstr "Feinheiten"
+
+#: share/puzzle-welcome/welcome.py
+msgid "What is missing"
+msgstr "Was noch fehlt"
+
+#: share/puzzle-welcome/welcome.py
+msgid "Look"
+msgstr "Aussehen"
+
+#: share/puzzle-welcome/welcome.py
+msgid "Your picture"
+msgstr "Dein Bild"
+
+#: share/puzzle-welcome/welcome.py
+msgid "%d settings you changed yourself were left as they are."
+msgstr "%d Einstellungen, die du selbst geändert hast, sind so geblieben."
+
+#: share/puzzle-welcome/welcome.py
+msgid "Pictures"
+msgstr "Bilder"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Unfinished installation"
+msgstr "Unfertige Installation"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Before and after"
+msgstr "Vorher und nachher"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The stick you started from is not in this list. Next you see what happens to the disk you choose."
+msgstr "Der Stick, von dem du gestartet hast, steht nicht in der Liste. Als Nächstes siehst du, was mit dem gewählten Laufwerk passiert."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "How should PuzzleOS go on this disk?"
+msgstr "Wie soll PuzzleOS auf dieses Laufwerk?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "  partition %d  %s"
+msgstr "  Partition %d  %s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "An installation of PuzzleOS on %s did not finish. "
+msgstr "Eine Installation von PuzzleOS auf %s wurde nicht fertig. "
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "The two copies of the partition table differ; they can be made equal."
+msgstr "Die beiden Kopien der Partitionstabelle sind verschieden; sie lassen sich wieder angleichen."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Go back"
+msgstr "Zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Removing"
+msgstr "Wird entfernt"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Add PuzzleOS in the free space?"
+msgstr "PuzzleOS in den freien Platz installieren?"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Is the BitLocker recovery key at hand, and was Windows shut down fully? Nothing is written before the last step."
+msgstr "Liegt der BitLocker-Wiederherstellungsschlüssel bereit, und wurde Windows ganz heruntergefahren? Vor dem letzten Schritt wird nichts geschrieben."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Windows: choose it in the menu at start, or in the firmware's boot menu. If it asks for the BitLocker recovery key when started from our menu, use the firmware's boot menu."
+msgstr "Windows: Wähle es beim Start im Menü oder im Bootmenü der Firmware. Fragt es beim Start über unser Menü nach dem BitLocker-Wiederherstellungsschlüssel, nimm das Bootmenü der Firmware."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Use only the free space: everything else stays"
+msgstr "Nur den freien Platz nehmen: alles andere bleibt"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Erase the whole disk"
+msgstr "Das ganze Laufwerk löschen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s has unallocated space. PuzzleOS can use only that, or the whole disk."
+msgstr "%s hat freien Platz ohne Partition. PuzzleOS kann nur den nehmen oder das ganze Laufwerk."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Only the whole disk"
+msgstr "Nur das ganze Laufwerk"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Its partitions:\n%s\nThey can be removed; only these entries are taken out of the table."
+msgstr "Die Partitionen:\n%s\nSie lassen sich entfernen; nur diese Einträge kommen aus der Tabelle heraus."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Remove them"
+msgstr "Entfernen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Repair the table"
+msgstr "Tabelle reparieren"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Leave them and go on"
+msgstr "So lassen und weitermachen"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Done. Choose the disk again."
+msgstr "Fertig. Wähle das Laufwerk noch einmal."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Several pieces of free space"
+msgstr "Mehrere Stücke freier Platz"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "No, go back"
+msgstr "Nein, zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Yes: add PuzzleOS, keep everything else"
+msgstr "Ja: PuzzleOS dazu, alles andere behalten"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Disk:        %s, only %s of free space; the rest is kept"
+msgstr "Laufwerk:      %s, nur %s freier Platz; der Rest bleibt"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "PuzzleOS cannot be put next to what is on this disk:\n%s.\n\nTo keep what is there, press Esc. Enter goes on to erasing the whole disk."
+msgstr "Neben dem, was auf diesem Laufwerk ist, geht PuzzleOS nicht:\n%s.\n\nSoll das bleiben, drück Esc. Mit Enter geht es weiter zum Löschen des ganzen Laufwerks."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Large enough are pieces of %s. PuzzleOS uses one of them."
+msgstr "Groß genug sind diese Stücke: %s. PuzzleOS nimmt eins davon."
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "PuzzleOS is installed, but there is a problem with its start entry in the firmware.\n\nType: reboot\nTake the USB stick out when the screen goes black.\nIf PuzzleOS does not start, choose the disk in the firmware's boot menu, or 'boot from file': EFI/fedora/shimx64.efi\n\n%s"
+msgstr "PuzzleOS ist installiert, aber mit dem Starteintrag in der Firmware stimmt etwas nicht.\n\nTippe: reboot\nZieh den USB-Stick ab, wenn der Bildschirm schwarz wird.\nStartet PuzzleOS nicht, wähle das Laufwerk im Bootmenü der Firmware, oder dort 'boot from file': EFI/fedora/shimx64.efi\n\n%s"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "Use the largest one (%s)"
+msgstr "Das größte nehmen (%s)"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "%s\n\n%s\n\nYour other partitions were not moved or formatted. If PuzzleOS partitions were already added, run puzzle install base again: it offers to remove them. The log is %s, the old partition table is in %s. Both are in memory and gone after a restart."
+msgstr "%s\n\n%s\n\nDeine anderen Partitionen wurden nicht verschoben oder formatiert. Falls schon PuzzleOS-Partitionen angelegt wurden, starte puzzle install base noch einmal: Es bietet an, sie zu entfernen. Das Protokoll ist %s, die alte Partitionstabelle liegt in %s. Beides ist nur im Arbeitsspeicher und nach einem Neustart weg."
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Checking the start list"
+msgstr "Startliste wird geprüft"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "Removing dead start entries"
+msgstr "Tote Starteinträge werden entfernt"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "EFI (boot files)"
+msgstr "EFI (Startdateien)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Microsoft reserved"
+msgstr "Microsoft, reserviert"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Windows recovery"
+msgstr "Windows-Wiederherstellung"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux"
+msgstr "Linux"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux, encrypted"
+msgstr "Linux, verschlüsselt"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux system"
+msgstr "Linux-System"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux home"
+msgstr "Linux, persönliche Ordner"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux swap"
+msgstr "Linux-Swap"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux LVM"
+msgstr "Linux-LVM"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux RAID"
+msgstr "Linux-RAID"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Linux boot"
+msgstr "Linux-Startdateien"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "a Windows dynamic disk"
+msgstr "ein dynamischer Windows-Datenträger"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "part of Windows Storage Spaces"
+msgstr "Teil von Windows-Speicherplätzen"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "part of a Windows storage replica"
+msgstr "Teil eines Windows-Speicherreplikats"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "No partition listed as 'not touched' is shrunk, moved, formatted or\nwritten. Only new entries are added to the partition table.\n\nBitLocker: if Windows is encrypted (also 'device encryption'), it may\nask for its RECOVERY KEY after this. Have the key on paper or on your\nphone BEFORE you go on. Without it the Windows files are lost.\n\nWindows must have been shut down fully, not asleep or hibernated.\n\nThe firmware's start list gets a new entry, PuzzleOS, and starts it\nfirst. No existing entry is removed. The PuzzleOS menu offers Windows\nif it finds it.\n\nTake a photo of this screen and of the sector numbers below."
+msgstr "Keine Partition mit 'unberührt' wird verkleinert, verschoben,\nformatiert oder beschrieben. In die Partitionstabelle kommen nur\nneue Einträge.\n\nBitLocker: Ist Windows verschlüsselt (auch\n'Geräteverschlüsselung'), kann es danach nach seinem\nWIEDERHERSTELLUNGSSCHLÜSSEL fragen. Hab ihn auf Papier oder auf dem\nHandy, BEVOR du weitermachst. Ohne ihn sind die Windows-Dateien weg.\n\nWindows muss ganz heruntergefahren sein, nicht im Energiesparmodus\noder Ruhezustand.\n\nDie Startliste der Firmware bekommt einen neuen Eintrag, PuzzleOS,\nund startet ihn zuerst. Kein vorhandener Eintrag wird entfernt. Das\nPuzzleOS-Menü bietet Windows an, wenn es Windows findet.\n\nMach ein Foto von diesem Bildschirm und den Sektornummern unten."
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "other: %s"
+msgstr "anderes: %s"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "data (%s)"
+msgstr "Daten (%s)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "unknown"
+msgstr "unbekannt"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "not touched"
+msgstr "unberührt"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "PuzzleOS boot files"
+msgstr "PuzzleOS-Startdateien"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "PuzzleOS kernels"
+msgstr "PuzzleOS-Kernel"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "PuzzleOS system"
+msgstr "PuzzleOS-System"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "%3d  start %-12d end %-12d"
+msgstr "%3d  Anfang %-12d Ende %-12d"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "the computer was not started in UEFI mode"
+msgstr "Der Computer wurde nicht im UEFI-Modus gestartet"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "the two copies of the partition table differ, as after an interrupted write"
+msgstr "Die beiden Kopien der Partitionstabelle sind verschieden, wie nach einem abgebrochenen Schreibvorgang"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "the partition table has no free entries left"
+msgstr "In der Partitionstabelle ist kein Eintrag mehr frei"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "the disk could not be read (%s)"
+msgstr "Das Laufwerk ließ sich nicht lesen (%s)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid " (unfinished)"
+msgstr " (unfertig)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "NEW"
+msgstr "NEU"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "the disk as a whole is marked as %s (RAID or another manager)"
+msgstr "Das Laufwerk als Ganzes ist als %s markiert (RAID oder eine andere Verwaltung)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "not enough unallocated space: the largest piece has %s, needed are %s"
+msgstr "Zu wenig freier Platz ohne Partition: Das größte Stück hat %s, nötig sind %s"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "unallocated"
+msgstr "frei"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "partition %d is %s"
+msgstr "Partition %d ist %s"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "%s is in use (mounted, swap, LVM, RAID or unlocked)"
+msgstr "%s wird benutzt (eingehängt, Swap, LVM, RAID oder entsperrt)"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "AFTERWARDS"
+msgstr "NACHHER"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "NOW"
+msgstr "JETZT"
+
+#: lib/puzzle/puzzlelib/beside.py
+msgid "Disk %s. Only unallocated space is used."
+msgstr "Laufwerk %s. Nur freier Platz ohne Partition wird benutzt."
+
+#: share/puzzle-welcome/main.qml
+msgid "Welcome"
+msgstr "Willkommen"
+
+#: share/puzzle-welcome/main.qml
+msgid "Welcome to PuzzleOS"
+msgstr "Willkommen bei PuzzleOS"
+
+#: share/puzzle-welcome/main.qml
+msgid "Choose a look for your desktop. You can change it later."
+msgstr "Such dir einen Look für deinen Desktop aus. Du kannst ihn später ändern."
+
+#: share/puzzle-welcome/main.qml
+msgid "PuzzleOS look"
+msgstr "PuzzleOS-Look"
+
+#: share/puzzle-welcome/main.qml
+msgid "Dark surfaces, a purple accent and one bar with the P> menu."
+msgstr "Dunkle Flächen, ein violetter Akzent und eine Leiste mit dem P>-Menü."
+
+#: share/puzzle-welcome/main.qml
+msgid "Leave it as it is"
+msgstr "Lassen, wie es ist"
+
+#: share/puzzle-welcome/main.qml
+msgid "%1 as Fedora ships it, with the PuzzleOS wallpaper."
+msgstr "%1, wie es von Fedora kommt, mit dem PuzzleOS-Hintergrundbild."
+
+#: share/puzzle-welcome/main.qml
+msgid "Your files and apps stay as they are."
+msgstr "Deine Dateien und Apps bleiben, wie sie sind."
+
+#: share/puzzle-welcome/main.qml
+msgid "Changes show at once."
+msgstr "Änderungen siehst du sofort."
+
+#: share/puzzle-welcome/main.qml
+msgid "Colours"
+msgstr "Farben"
+
+#: share/puzzle-welcome/main.qml
+msgid "Dark"
+msgstr "Dunkel"
+
+#: share/puzzle-welcome/main.qml
+msgid "Light"
+msgstr "Hell"
+
+#: share/puzzle-welcome/main.qml
+msgid "Wallpaper"
+msgstr "Hintergrundbild"
+
+#: share/puzzle-welcome/main.qml
+msgid "Facets"
+msgstr "Facets"
+
+#: share/puzzle-welcome/main.qml
+msgid "Plain dark"
+msgstr "Einfarbig dunkel"
+
+#: share/puzzle-welcome/main.qml
+msgid "Your picture…"
+msgstr "Dein Bild…"
+
+#: share/puzzle-welcome/main.qml
+msgid "Bar position"
+msgstr "Position der Leiste"
+
+#: share/puzzle-welcome/main.qml
+msgid "Bottom"
+msgstr "Unten"
+
+#: share/puzzle-welcome/main.qml
+msgid "Top"
+msgstr "Oben"
+
+#: share/puzzle-welcome/main.qml
+msgid "Left"
+msgstr "Links"
+
+#: share/puzzle-welcome/main.qml
+msgid "Right"
+msgstr "Rechts"
+
+#: share/puzzle-welcome/main.qml
+msgid "PuzzleOS adds only what you choose. This computer does not have:"
+msgstr "PuzzleOS bringt nur mit, was du aussuchst. Auf diesem Computer fehlt:"
+
+#: share/puzzle-welcome/main.qml
+msgid "Nothing from our list is missing on this computer."
+msgstr "Aus unserer Liste fehlt auf diesem Computer nichts."
+
+#: share/puzzle-welcome/main.qml
+msgid "Hide steps"
+msgstr "Schritte ausblenden"
+
+#: share/puzzle-welcome/main.qml
+msgid "How to add"
+msgstr "So geht es"
+
+#: share/puzzle-welcome/main.qml
+msgid "Copied"
+msgstr "Kopiert"
+
+#: share/puzzle-welcome/main.qml
+msgid "Copy"
+msgstr "Kopieren"
+
+#: share/puzzle-welcome/main.qml
+msgid "You are all set"
+msgstr "Alles bereit"
+
+#: share/puzzle-welcome/main.qml
+msgid "If you get stuck, start here."
+msgstr "Wenn du nicht weiterkommst, fang hier an."
+
+#: share/puzzle-welcome/main.qml
+msgid "Short answers on this computer. No internet needed."
+msgstr "Kurze Antworten auf diesem Computer. Geht ohne Internet."
+
+#: share/puzzle-welcome/main.qml
+msgid "Handbook"
+msgstr "Handbuch"
+
+#: share/puzzle-welcome/main.qml
+msgid "The full guide, on the PuzzleOS website."
+msgstr "Die ausführliche Anleitung, auf der Website von PuzzleOS."
+
+#: share/puzzle-welcome/main.qml
+msgid "Open"
+msgstr "Öffnen"
+
+#: share/puzzle-welcome/main.qml
+msgid "You can open Welcome again from the menu."
+msgstr "Du kannst Willkommen jederzeit wieder über das Menü öffnen."
+
+#: share/puzzle-welcome/main.qml
+msgid "Changed your mind?"
+msgstr "Doch anders überlegt?"
+
+#: share/puzzle-welcome/main.qml
+msgid "This puts back the settings you had before."
+msgstr "Das holt die Einstellungen zurück, die du vorher hattest."
+
+#: share/puzzle-welcome/main.qml
+msgid "Undo the PuzzleOS look"
+msgstr "PuzzleOS-Look rückgängig machen"
+
+#: share/puzzle-welcome/main.qml
+msgid "Put the old settings back"
+msgstr "Alte Einstellungen zurückholen"
+
+#: share/puzzle-welcome/main.qml
+msgid "Put those back too"
+msgstr "Diese auch zurückholen"
+
+#: share/puzzle-welcome/entries/org.puzzleos.welcome.desktop
+msgid "The first steps on PuzzleOS"
+msgstr "Die ersten Schritte mit PuzzleOS"
+
+#: share/puzzle-welcome/entries/org.puzzleos.welcome.desktop
+msgid "welcome;look;theme;first steps;puzzleos;"
+msgstr "willkommen;aussehen;look;design;erste schritte;puzzleos;"
+
+#: share/applications/org.puzzleos.winopen.desktop
+msgid "Windows program (asks first)"
+msgstr "Windows-Programm (fragt vorher)"
+
+#: share/applications/org.puzzleos.winopen.desktop
+msgid "Asks before a Windows program runs"
+msgstr "Fragt nach, bevor ein Windows-Programm startet"

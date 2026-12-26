@@ -30,6 +30,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Help Center with the basics, in English | Works on Plasma; its pages for the other desktops are untested |
 | [Welcome](welcome.md): first steps after the first login; on Plasma bar, wallpaper, what is missing | Untested |
 | [The PuzzleOS look](welcome.md) for Cinnamon, Xfce and GNOME, and taking it back | Untested on a real computer |
+| German, as the first second language: Help Center, Put, Quick Settings, Keep awake, `flpkg`, Unstick and the guided installer. In work, not released | Tested on screenshots and in tests only, never on a computer |
 | kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
 | Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
 | Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works, the others VM |
@@ -83,7 +84,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | An offline installer. The system is downloaded during the installation | Not decided |
 | Old computers without UEFI, 32-bit computers, ARM computers | No |
 | An office suite, a mail program, a media player, games | Install them from Discover |
-| Help Center and installer in other languages than English. KDE itself speaks yours | Yes |
+| Help Center, own tools and installer in other languages than English (German is in work, not released). KDE itself speaks yours | Yes |
 | A graphical button for system updates. They install themselves | Not decided |
 | Backups. Put keeps old versions on the same disk, that is [not a backup](backups.md) | No, use a backup program |
 | A support team. This is a hobby project | No |

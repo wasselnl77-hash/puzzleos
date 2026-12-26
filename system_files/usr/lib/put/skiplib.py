@@ -123,36 +123,36 @@ def check_entries(root, entries):
         path = os.path.join(root, rel) if rel else root
         name = plain(path)
         if st.st_uid != os.getuid():
-            raise P.PutError("%s belongs to another user. A copy could not keep that." % name)
+            raise P.PutError(P.tr("%s belongs to another user. A copy could not keep that.") % name)
         if st.st_gid not in groups:
-            raise P.PutError("%s belongs to a group you are not in. A copy could not keep that." % name)
+            raise P.PutError(P.tr("%s belongs to a group you are not in. A copy could not keep that.") % name)
         if rel and stat.S_ISDIR(st.st_mode) and (st.st_dev != top.st_dev or P.left_out_dir(st)):
-            raise P.PutError("%s is a subvolume or another disk inside the folder. Take that one out first "
-                             "(put unskip), or choose a smaller folder." % name)
+            raise P.PutError(P.tr("%s is a subvolume or another disk inside the folder. Take that one out first "
+                             "(put unskip), or choose a smaller folder.") % name)
         kind = stat.S_IFMT(st.st_mode)
         if kind not in (stat.S_IFDIR, stat.S_IFREG, stat.S_IFLNK, stat.S_IFIFO):
-            raise P.PutError("%s is a socket or a device file. Close the program it belongs to, or remove it." % name)
+            raise P.PutError(P.tr("%s is a socket or a device file. Close the program it belongs to, or remove it.") % name)
         if kind in (stat.S_IFDIR, stat.S_IFREG):
             if not os.access(path, os.R_OK if kind == stat.S_IFREG else os.R_OK | os.X_OK):
-                raise P.PutError("You cannot read %s." % name)
+                raise P.PutError(P.tr("You cannot read %s.") % name)
             if get_flags(path) & (IMMUTABLE | APPEND):
-                raise P.PutError("%s is marked unchangeable (chattr +i or +a). A copy could not keep that." % name)
+                raise P.PutError(P.tr("%s is marked unchangeable (chattr +i or +a). A copy could not keep that.") % name)
         if "security.capability" in os.listxattr(path, follow_symlinks=False):
-            raise P.PutError("%s has file capabilities. A copy could not keep them." % name)
+            raise P.PutError(P.tr("%s has file capabilities. A copy could not keep them.") % name)
         if kind != stat.S_IFDIR and st.st_nlink > 1:
             n, first, total = links.get((st.st_dev, st.st_ino), (0, name, st.st_nlink))
             links[(st.st_dev, st.st_ino)] = (n + 1, first, total)
     for n, first, total in links.values():
         if n < total:
-            raise P.PutError("%s is hard linked with a file outside this folder. The two would stop being one file." % first)
+            raise P.PutError(P.tr("%s is hard linked with a file outside this folder. The two would stop being one file.") % first)
 
 
 def who(pid):
     try:
         with open("/proc/%s/comm" % pid, encoding="utf-8", errors="replace") as f:
-            return "%s, process %s" % (plain(f.read().strip()), pid)
+            return P.tr("%s, process %s") % (plain(f.read().strip()), pid)
     except OSError:
-        return "process %s" % pid
+        return P.tr("process %s") % pid
 
 
 def check_unused(root, entries):
@@ -172,8 +172,8 @@ def check_unused(root, entries):
             except OSError:
                 continue
             if (st.st_dev, st.st_ino) in inodes:
-                hint = " (a terminal that is inside it? type: cd ~)" if link == "cwd" else ""
-                raise P.PutError("The folder is in use by %s%s. Close it and try again. Nothing was changed."
+                hint = P.tr(" (a terminal that is inside it? type: cd ~)") if link == "cwd" else ""
+                raise P.PutError(P.tr("The folder is in use by %s%s. Close it and try again. Nothing was changed.")
                                  % (who(pid), hint))
     old = signal.signal(signal.SIGIO, signal.SIG_IGN)   # a lease that is broken sends it, and it would end us
     try:
@@ -187,9 +187,9 @@ def check_unused(root, entries):
                 fcntl.fcntl(fd, F_SETLEASE, fcntl.F_UNLCK)
             except OSError as e:
                 if e.errno in (errno.EAGAIN, errno.EBUSY):
-                    raise P.PutError("%s is open in a program. Close it and try again. Nothing was changed."
+                    raise P.PutError(P.tr("%s is open in a program. Close it and try again. Nothing was changed.")
                                      % plain(path))
-                raise P.PutError("I cannot check whether %s is in use (%s). Nothing was changed."
+                raise P.PutError(P.tr("I cannot check whether %s is in use (%s). Nothing was changed.")
                                  % (plain(path), e.strerror))
             finally:
                 os.close(fd)
@@ -201,26 +201,26 @@ def check_unused(root, entries):
 def target(folder):
     """The folder's full path, or why it cannot be used."""
     if os.geteuid() == 0:
-        raise P.PutError("Run this as yourself, without sudo: it works on your own folders.")
+        raise P.PutError(P.tr("Run this as yourself, without sudo: it works on your own folders."))
     P.require_support()
     given = os.path.abspath(os.path.expanduser(folder))
     if os.path.islink(given):
-        raise P.PutError("%s is a link. Name the folder it points to." % plain(given))
+        raise P.PutError(P.tr("%s is a link. Name the folder it points to.") % plain(given))
     home = P.home_dir()
     path = os.path.join(os.path.realpath(os.path.dirname(given)), os.path.basename(given))
     if path == home:
-        raise P.PutError("That is your whole home folder. Put cannot leave that out.")
+        raise P.PutError(P.tr("That is your whole home folder. Put cannot leave that out."))
     rel = P.home_rel_of(path)
     if not rel:
-        raise P.PutError("That is your whole home folder. Put cannot leave that out.")
+        raise P.PutError(P.tr("That is your whole home folder. Put cannot leave that out."))
     if not os.path.isdir(path):
-        raise P.PutError("%s is not a folder." % plain(path))
+        raise P.PutError(P.tr("%s is not a folder.") % plain(path))
     if rel.split("/")[0] == ".put" or os.path.basename(path).endswith(SUFFIX):
-        raise P.PutError("%s belongs to Put itself." % plain(path))
+        raise P.PutError(P.tr("%s belongs to Put itself.") % plain(path))
     if len(os.fsencode(os.path.basename(path))) > 240:
-        raise P.PutError("The name of %s is too long." % plain(path))
+        raise P.PutError(P.tr("The name of %s is too long.") % plain(path))
     if any(m == path or m.startswith(path + "/") for m in mount_points()):
-        raise P.PutError("%s is, or holds, a mount point: another disk or a bound folder." % plain(path))
+        raise P.PutError(P.tr("%s is, or holds, a mount point: another disk or a bound folder.") % plain(path))
     return path
 
 
@@ -230,9 +230,9 @@ def sibling(path):
 
 def leftover_text(path, other):
     how = ("chmod -R u+w %s && rm -rf %s" % (quoted(other), quoted(other)) if other.isprintable()
-           else "in Dolphin, with hidden files shown (the name has unusual characters)")
-    return ("An earlier run was stopped after the switch. %s is complete and in use. The folder as it was before is\n"
-            "still here: %s\nLook at it, then remove it: %s" % (plain(path), plain(other), how))
+           else P.tr("in Dolphin, with hidden files shown (the name has unusual characters)"))
+    return (P.tr("An earlier run was stopped after the switch. %s is complete and in use. The folder as it was before is\n"
+                 "still here: %s\nLook at it, then remove it: %s") % (plain(path), plain(other), how))
 
 
 def is_mark(path):
@@ -264,7 +264,7 @@ def check(folder, leave_out):
     try:
         return _check(folder, leave_out)
     except OSError as e:
-        raise P.PutError("I cannot look at all of the folder (%s). Nothing was changed." % cannot(e))
+        raise P.PutError(P.tr("I cannot look at all of the folder (%s). Nothing was changed.") % cannot(e))
 
 
 def _check(folder, leave_out):
@@ -277,11 +277,11 @@ def _check(folder, leave_out):
         if not (os.path.isdir(other) and not os.path.islink(other) and is_mark(other)):
             if os.path.isdir(other) and not os.path.islink(other):
                 raise P.PutError(leftover_text(path, other))
-            raise P.PutError("%s is in the way. Move it somewhere else." % plain(other))
+            raise P.PutError(P.tr("%s is in the way. Move it somewhere else.") % plain(other))
         info["cleanup"] = other   # a half made copy of ours: the folder itself was never touched
     if leave_out and out is not None:
         if out != rel:
-            raise P.PutError("%s is already left out: it is inside %s." % (plain(path), plain(out or "your home folder")))
+            raise P.PutError(P.tr("%s is already left out: it is inside %s.") % (plain(path), plain(out or P.tr("your home folder"))))
         info["done"] = True
         return info
     if not leave_out:
@@ -289,18 +289,18 @@ def _check(folder, leave_out):
             info["done"] = True
             return info
         if out != rel:
-            raise P.PutError("%s is inside %s, which is left out as a whole. Name that one." % (plain(path), plain(out)))
+            raise P.PutError(P.tr("%s is inside %s, which is left out as a whole. Name that one.") % (plain(path), plain(out)))
     if os.lstat(path).st_mode & stat.S_IWUSR and not os.access(path, os.W_OK):
-        raise P.PutError("%s is read-only (a read-only snapshot or disk)." % plain(path))
+        raise P.PutError(P.tr("%s is read-only (a read-only snapshot or disk).") % plain(path))
     entries = walk(path)
     check_entries(path, entries)
     check_unused(path, entries)
     st = os.statvfs(os.path.dirname(path))
     need = SPARE_BYTES + BYTES_PER_ENTRY * len(entries)
     if st.f_bavail * st.f_frsize < need:
-        raise P.PutError("Not enough free space: at least %d MB are needed to do this safely." % (need // 10**6))
+        raise P.PutError(P.tr("Not enough free space: at least %d MB are needed to do this safely.") % (need // 10**6))
     if not os.access(os.path.dirname(path), os.W_OK | os.X_OK):
-        raise P.PutError("You cannot write into %s." % plain(os.path.dirname(path)))
+        raise P.PutError(P.tr("You cannot write into %s.") % plain(os.path.dirname(path)))
     info["files"] = sum(1 for _, s in entries if not stat.S_ISDIR(s.st_mode))
     info["bytes"] = sum(s.st_size for _, s in entries if stat.S_ISREG(s.st_mode))
     return info
@@ -403,10 +403,10 @@ def compare(src, dst):
     a, b = facts(src), facts(dst)
     for rel in sorted(set(a) | set(b)):
         if a.get(rel) != b.get(rel):
-            raise P.PutError("The copy is not like the original at %s. Nothing was changed." % plain(rel or "the folder"))
+            raise P.PutError(P.tr("The copy is not like the original at %s. Nothing was changed.") % plain(rel or P.tr("the folder")))
     for rel, f in a.items():
         if f[0] == stat.S_IFREG and not same_content(os.path.join(src, rel), os.path.join(dst, rel)):
-            raise P.PutError("The copy of %s has another content. Nothing was changed." % plain(rel))
+            raise P.PutError(P.tr("The copy of %s has another content. Nothing was changed.") % plain(rel))
 
 
 def marks(root, moved=False):
@@ -420,12 +420,12 @@ def remove_tree(root):
     device = os.lstat(root).st_dev
     mounts = mount_points()
     if any(m == root or m.startswith(root + "/") for m in mounts):
-        raise P.PutError("Something is mounted inside %s; it is not removed." % plain(root))
+        raise P.PutError(P.tr("Something is mounted inside %s; it is not removed.") % plain(root))
 
     def down(path):
         st = os.lstat(path)
         if st.st_dev != device:
-            raise P.PutError("%s is on another disk or subvolume; it is not removed." % plain(path))
+            raise P.PutError(P.tr("%s is on another disk or subvolume; it is not removed.") % plain(path))
         os.chmod(path, stat.S_IMODE(st.st_mode) | 0o700)
         with os.scandir(path) as it:
             entries = list(it)
@@ -453,11 +453,11 @@ def convert(folder, leave_out, say=lambda text: None):
     path, other = info["folder"], sibling(info["folder"])
     try:
         if info["cleanup"]:
-            say("Removing the half made copy of an earlier run...")
+            say(P.tr("Removing the half made copy of an earlier run..."))
             remove_tree(other)
         unmark(path)   # an original never carries the mark: what carries it may be removed
     except OSError as e:
-        raise P.PutError("It could not be done (%s). Nothing was changed." % cannot(e))
+        raise P.PutError(P.tr("It could not be done (%s). Nothing was changed.") % cannot(e))
     if info["done"]:
         return info
     old = {s: signal.signal(s, _stop) for s in (signal.SIGTERM, signal.SIGHUP)}
@@ -465,7 +465,7 @@ def convert(folder, leave_out, say=lambda text: None):
     try:
         before = marks(path)
         entries = walk(path)
-        say("Copying (the data is shared, not doubled)...")
+        say(P.tr("Copying (the data is shared, not doubled)..."))
         if leave_out:
             make_subvolume(other)
         else:
@@ -473,28 +473,28 @@ def convert(folder, leave_out, say=lambda text: None):
         made = True
         os.setxattr(other, MARK, b"copy")
         fill(path, other, entries)
-        say("Comparing...")
+        say(P.tr("Comparing..."))
         compare(path, other)
         if marks(path) != before:
-            raise P.PutError("Something changed the folder while it was copied. Close what uses it and try again. "
-                             "Nothing was changed.")
+            raise P.PutError(P.tr("Something changed the folder while it was copied. Close what uses it and try again. "
+                             "Nothing was changed."))
         check_unused(path, entries)
         os.sync()
-        say("Switching...")
+        say(P.tr("Switching..."))
         exchange(path, other)
         switched = True
         unmark(path)
         os.sync()
         # whoever wrote between the last look and the switch wrote into the old one: then nothing is removed
         if marks(other, moved=True) != marks_moved(before):
-            raise P.PutError("Something changed the folder while it was switched. Nothing is lost: both are kept.\n"
+            raise P.PutError(P.tr("Something changed the folder while it was switched. Nothing is lost: both are kept.\n")
                              + leftover_text(path, other))
         try:
             check_unused(other, walk(other))
         except P.PutError as e:
-            raise P.PutError("A program still uses the folder as it was. Nothing is lost: both are kept. (%s)\n%s"
-                             % (str(e).replace(" Nothing was changed.", ""), leftover_text(path, other)))
-        say("Removing the old copy...")
+            raise P.PutError(P.tr("A program still uses the folder as it was. Nothing is lost: both are kept. (%s)\n%s")
+                             % (str(e).replace(P.tr("Nothing was changed."), "").rstrip(), leftover_text(path, other)))
+        say(P.tr("Removing the old copy..."))
         remove_tree(other)
     except BaseException as e:
         switched = switched or (made and is_mark(path))   # stopped between the switch and the note of it
@@ -507,10 +507,10 @@ def convert(folder, leave_out, say=lambda text: None):
             except (OSError, P.PutError):
                 pass   # it carries the mark: the next run removes it
         if isinstance(e, KeyboardInterrupt):
-            raise P.PutError("Stopped. " + (leftover_text(path, other) if switched else "Nothing was changed."))
+            raise P.PutError(P.tr("Stopped. ") + (leftover_text(path, other) if switched else P.tr("Nothing was changed.")))
         if isinstance(e, OSError):
-            raise P.PutError(("It could not be finished (%s). " % cannot(e))
-                             + (leftover_text(path, other) if switched else "Nothing was changed."))
+            raise P.PutError((P.tr("It could not be finished (%s). ") % cannot(e))
+                             + (leftover_text(path, other) if switched else P.tr("Nothing was changed.")))
         raise
     finally:
         for s, handler in old.items():

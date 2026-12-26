@@ -18,7 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SF = os.environ.get("TEST_SF", os.path.join(ROOT, "system_files"))
 sys.dont_write_bytecode = True
-sys.path[:0] = [os.path.join(SF, "usr/lib", d) for d in ("unstick", "put", "puzzle/pz")]
+sys.path[:0] = [os.path.join(SF, "usr/lib", d) for d in ("unstick", "put", "puzzle/pz", "puzzle")]
+os.environ["LC_ALL"] = "C"  # the checks read English; test_german() switches by itself
+os.environ.pop("LANGUAGE", None)
 os.umask(0o022)
 import boot as B  # noqa: E402
 import cli  # noqa: E402
@@ -191,6 +193,34 @@ class World:
         r = subprocess.run([sys.executable, os.path.join(SF, "usr/bin/unstick")] + list(args), env=env, text=True,
                            capture_output=True, stdin=subprocess.DEVNULL)
         return r.returncode, r.stdout + r.stderr
+
+
+def test_german():
+    import pzl10n
+    where = tempfile.mkdtemp(prefix="unstick-l10n-")
+    tmps.append(where)
+    shutil.copytree(os.path.join(ROOT, "system_files/usr/share/puzzleos/po"), where + "/usr/share/puzzleos/po")
+    pzl10n.build(where, kde=False)
+    locales = where + "/usr/share/puzzleos/locale"
+    w = settings_world()
+    before = tree(w.home + "/.config")
+    os.environ["PUZZLEOS_LOCALE_DIR"] = locales
+    try:
+        for lang in ("de_DE.UTF-8", "C"):
+            pzl10n.use(lang)
+            code, out = typed([""], lambda: cli.interactive(w.s, w.who, 0))
+            want = "was soll zurück?" if lang != "C" else "put back which?"
+            check("%s: asks in that language, Enter changes nothing" % lang, want in out and tree(w.home + "/.config") == before, out)
+            check("%s: yes and no" % lang, typed(["j"], lambda: cli.yes("?"))[0] == (lang != "C")
+                  and typed(["y"], lambda: cli.yes("?"))[0] and not typed(["n"], lambda: cli.yes("?"))[0])
+        env = {"PATH": "/usr/bin", "UNSTICK_ROOT": w.root, "UNSTICK_LIB": os.path.join(SF, "usr/lib/unstick"),
+               "PYTHONDONTWRITEBYTECODE": "1", "LANG": "de_DE.UTF-8", "PUZZLEOS_LOCALE_DIR": locales}
+        r = subprocess.run([sys.executable, os.path.join(SF, "usr/bin/unstick"), "--help"], env=env, text=True, capture_output=True)
+        check("command: help in German, command names as they are",
+              r.returncode == 0 and r.stdout.startswith("Aufruf: unstick") and "unstick auto off" in r.stdout, r.stdout + r.stderr)
+    finally:
+        del os.environ["PUZZLEOS_LOCALE_DIR"]
+        pzl10n.use("C")
 
 
 def typed(answers, fn):
@@ -552,7 +582,10 @@ def test_good_points():
     check("compared with the last good point", not res["items"] and res["older"], res)
     _, out = typed(["o", "1"], lambda: cli.interactive(w.s, w.who, 0))
     check("o looks further back", "nothing changed since it last worked" in out and b"=de" in get(w.home + "/.config/kxkbrc"), out)
-    _, out = typed([], lambda: cli.table({"header": "no session yet. changed in the last 7 days:", "items": [], "notes": []}))
+    seen = World()
+    seen.both(".config/kxkbrc", "[Layout]\nLayoutList=de\n", "[Layout]\nLayoutList=de\n")
+    seen.s.outside, seen.s.since = True, "in the last 7 days"
+    _, out = typed([], lambda: cli.table(C.collect(seen.s, seen.who)))
     check("an empty list from outside says nothing changed", "nothing changed in the last 7 days." in out, out)
     w = World()
     w.both(".config/kxkbrc", "[Layout]\nLayoutList=de\n", "[Layout]\nLayoutList=us\n")

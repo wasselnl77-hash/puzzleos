@@ -31,6 +31,18 @@ OSREL=${FLPKG_OS_RELEASE:-/etc/os-release}
 CMDLINE=${FLPKG_CMDLINE:-/proc/cmdline}
 STATE=${FLPKG_STATE:-${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}/flpkg}
 FEDORA_FALLBACK=43
+LOCALEDIR=${PUZZLEOS_LOCALE_DIR:-$(dirname "$(readlink -f "$0")")/../share/puzzleos/locale}
+
+# t ENGLISH [ARG...]: the text in the person's language, filled in like printf; English when there is none
+t() {
+	local en=$1 msg a b
+	shift
+	msg=$(TEXTDOMAINDIR=$LOCALEDIR gettext -d puzzleos -- "$en" 2> /dev/null) || msg=$en
+	a=${en//[^%]/} b=${msg//[^%]/}
+	[ -n "$msg" ] && [ "$a" = "$b" ] || msg=$en
+	# shellcheck disable=SC2059
+	printf -- "$msg" "$@"
+}
 
 fedora_version() {
 	local v
@@ -48,7 +60,7 @@ box_image() {
 }
 box_label() { case $1 in apt) echo "Ubuntu (apt)" ;; pacman) echo "Arch (pacman)" ;; dnf) echo "Fedora (dnf)" ;; esac; }
 # download and size on disk of the image alone (the first start installs a few more tools inside it)
-box_size() { case $1 in apt) echo "about 30 MB download, 150 MB on disk" ;; pacman) echo "about 135 MB download, 450 MB on disk" ;; dnf) echo "about 75 MB download, 250 MB on disk" ;; esac; }
+box_size() { case $1 in apt) t 'about 30 MB download, 150 MB on disk' ;; pacman) t 'about 135 MB download, 450 MB on disk' ;; dnf) t 'about 75 MB download, 250 MB on disk' ;; esac; }
 label() {
 	case $1 in
 		flatpak) echo "Flathub (Flatpak)" ;; nix) echo "Nix (nixpkgs)" ;;
@@ -63,7 +75,7 @@ have() { command -v "$1" > /dev/null 2>&1; }
 is_tty() { [ -n "${FLPKG_ASSUME_TTY:-}" ] || [ -t 0 ]; }
 
 usage() {
-	cat <<'U'
+	t "$(cat <<'U'
 flpkg: one command for all software on PuzzleOS
 
   flpkg install [--from=SOURCE] [--yes] NAME...   install (the first source that has it)
@@ -77,6 +89,8 @@ SOURCE is flatpak (Flathub), apt (Ubuntu), pacman (Arch) or dnf (Fedora).
 Apps from Flathub are installed for your account only. apt, pacman and dnf packages live in
 a container (Distrobox) that flpkg creates after asking; the system itself is never changed.
 U
+)"
+	echo
 }
 
 # ---- arguments ---------------------------------------------------------------------------
@@ -93,7 +107,7 @@ while [ $# -gt 0 ]; do
 		--from=*) FROM=${a#--from=} ;;
 		--yes | -y) YES=1 ;;
 		-h | --help) CMD=help ;;
-		-*) die "unknown option $a for flpkg $CMD (see 'flpkg help')" ;;
+		-*) die "$(t "unknown option %s for flpkg %s (see 'flpkg help')" "$a" "$CMD")" ;;
 		*) NAMES+=("$a") ;;
 	esac
 done
@@ -101,8 +115,8 @@ case $FROM in
 	'' | flatpak | apt | pacman | dnf) ;;
 	flathub) FROM=flatpak ;;
 	# --- Nix goes here later: add "nix" to the case above and source a sources-nix.sh. ---
-	nix) die "Nix is not available on PuzzleOS yet" ;;
-	*) die "unknown source '$FROM' (flatpak, apt, pacman, dnf)" ;;
+	nix) die "$(t 'Nix is not available on PuzzleOS yet')" ;;
+	*) die "$(t "unknown source '%s' (flatpak, apt, pacman, dnf)" "$FROM")" ;;
 esac
 
 # ---- the record of what installed what -----------------------------------------------------
@@ -135,7 +149,7 @@ exact_first() {
 fp_ok() { have "$FLATPAK"; }
 fp_remote() {
 	"$FLATPAK" remotes --user --columns=name 2> /dev/null | grep -qx flathub && return 0
-	say "adding the Flathub remote for your account (flatpak --user)"
+	say "$(t 'adding the Flathub remote for your account (flatpak --user)')"
 	"$FLATPAK" remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 }
 # "flatpak<TAB>app.id<TAB>version<TAB>name - description"
@@ -193,12 +207,12 @@ search_box() { # search_box BACKEND TERM -> "backend<TAB>name<TAB>version<TAB>su
 box_create() { # box_create BACKEND: asks first
 	local b=$1 img
 	box_exists "$b" && return 0
-	dbx_ok || die "$(label "$b") needs distrobox (it is part of PuzzleOS: is it removed?)"
-	[ -n "${FLPKG_DISTROBOX:-}" ] || have podman || die "$(label "$b") needs podman"
+	dbx_ok || die "$(t '%s needs distrobox (it is part of PuzzleOS: is it removed?)' "$(label "$b")")"
+	[ -n "${FLPKG_DISTROBOX:-}" ] || have podman || die "$(t '%s needs podman' "$(label "$b")")"
 	img=$(box_image "$b")
-	say "no $(label "$b") container yet. Creating one downloads $img ($(box_size "$b")) and keeps it in your home (~/.local/share/containers)."
-	confirm "Create the $(label "$b") container?" n || die "cancelled"
-	"$DBX" create --yes -n "$(box_name "$b")" -i "$img" --no-entry --unshare-process || die "creating the container failed (is the network up?)"
+	say "$(t 'no %s container yet. Creating one downloads %s (%s) and keeps it in your home (~/.local/share/containers).' "$(label "$b")" "$img" "$(box_size "$b")")"
+	confirm "$(t 'Create the %s container?' "$(label "$b")")" n || die "$(t 'cancelled')"
+	"$DBX" create --yes -n "$(box_name "$b")" -i "$img" --no-entry --unshare-process || die "$(t 'creating the container failed (is the network up?)')"
 }
 box_install() { # box_install BACKEND PKG
 	local b=$1 p=$2 bin
@@ -234,7 +248,7 @@ box_remove() {
 		pacman) box_run "$b" sudo pacman -R --noconfirm "$p" ;;
 		dnf) box_run "$b" sudo dnf remove -y "$p" ;;
 	esac || {
-		box_exists "$b" || { say "the $(label "$b") container is gone, so $p is gone with it; dropping the record"; return 0; }
+		box_exists "$b" || { say "$(t 'the %s container is gone, so %s is gone with it; dropping the record' "$(label "$b")" "$p")"; return 0; }
 		return 1
 	}
 }
@@ -244,8 +258,10 @@ confirm() { # confirm QUESTION [default y|n]
 	local d=${2:-y} r
 	[ -n "$YES" ] && return 0
 	is_tty || { [ "$d" = y ]; return; }
-	read -r -p "$1 [$([ "$d" = y ] && echo Y/n || echo y/N)] " r
-	case ${r:-$d} in y | Y | yes) return 0 ;; *) return 1 ;; esac
+	read -r -p "$1 [$([ "$d" = y ] && t 'Y/n' || t 'y/N')] " r
+	r=${r:-$d}
+	case $r in y | Y | yes) return 0 ;; esac
+	case " $(t 'y Y yes') " in *" $r "*) return 0 ;; *) return 1 ;; esac
 }
 
 # choose WHAT LINES -> the chosen line; LINES are "backend<TAB>id<TAB>version<TAB>text"
@@ -253,16 +269,20 @@ choose() {
 	local what=$1 lines=$2 n i=1 line pick=1 first
 	n=$(printf '%s\n' "$lines" | wc -l)
 	if [ "$n" -eq 1 ]; then printf '%s\n' "$lines"; return; fi
-	say "'${NAMES[0]:-?}' can be $what from $n places:"
+	if [ "$what" = removed ]; then
+		say "$(t "'%s' can be removed from %s places:" "${NAMES[0]:-?}" "$n")"
+	else
+		say "$(t "'%s' can be installed from %s places:" "${NAMES[0]:-?}" "$n")"
+	fi
 	while IFS=$'\t' read -r b id ver txt; do
-		printf '  %d) %-20s %-34s %s%s\n' "$i" "$(label "$b")" "$id${ver:+ $ver}" "$([ "$i" = 1 ] && echo '(preselected) ')" "${txt:0:50}" >&2
+		printf '  %d) %-20s %-34s %s%s\n' "$i" "$(label "$b")" "$id${ver:+ $ver}" "$([ "$i" = 1 ] && t '(preselected) ')" "${txt:0:50}" >&2
 		i=$((i + 1))
 	done <<< "$lines"
 	if is_tty && [ -z "$YES" ]; then
-		read -r -p "Which one? [1] " pick
+		read -r -p "$(t 'Which one? [1]') " pick
 		pick=${pick:-1}
-		case $pick in '' | *[!0-9]*) die "not a number" ;; esac
-		[ "$pick" -ge 1 ] && [ "$pick" -le "$n" ] || die "no such choice"
+		case $pick in '' | *[!0-9]*) die "$(t 'not a number')" ;; esac
+		[ "$pick" -ge 1 ] && [ "$pick" -le "$n" ] || die "$(t 'no such choice')"
 	fi
 	line=$(printf '%s\n' "$lines" | sed -n "${pick}p")
 	first=$(printf '%s\n' "$lines" | sed -n 1p)
@@ -296,39 +316,43 @@ do_install_one() { # do_install_one NAME
 		if [ -n "$line" ]; then
 			lines=$line
 		elif [ -n "$lines" ]; then
-			say "nothing is called '$name'. These only contain it somewhere:"
+			say "$(t "nothing is called '%s'. These only contain it somewhere:" "$name")"
 			printf '%s\n' "$lines" | awk -F'\t' '{ printf "  %s  (%s)\n", $4, $2 }' | cut -c1-110 >&2
 			if [ -n "$YES" ] || ! is_tty; then
-				say "nothing installed. Give the full ID, or look with: flpkg search $name"
+				say "$(t 'nothing installed. Give the full ID, or look with: flpkg search %s' "$name")"
 				return 1
 			fi
-			confirm "Install one of these?" n || lines=
+			confirm "$(t 'Install one of these?')" n || lines=
 		fi
 		if [ -z "$lines" ] && [ -z "$FROM" ] && dbx_ok && is_tty; then
-			say "$name: not on Flathub."
+			say "$(t '%s: not on Flathub.' "$name")"
 			for b in apt pacman dnf; do
 				lines=$(printf '%s\t%s\t\t\n' "$b" "$name")
-				confirm "Try $(label "$b")?" n && break
+				confirm "$(t 'Try %s?' "$(label "$b")")" n && break
 				lines=
 			done
 		fi
 	fi
-	[ -n "$lines" ] || { say "$name: nothing found${FROM:+ in $(label "$FROM")}"; return 1; }
+	if [ -z "$lines" ]; then
+		if [ -n "$FROM" ]; then say "$(t '%s: nothing found in %s' "$name" "$(label "$FROM")")"
+		else say "$(t '%s: nothing found' "$name")"; fi
+		return 1
+	fi
 	line=$(choose installed "$lines") || return 1
 	IFS=$'\t' read -r b id _ <<< "$line"
-	say "installing $id from $(label "$b")"
+	say "$(t 'installing %s from %s' "$id" "$(label "$b")")"
 	LAST_BIN=
 	case $b in
 		flatpak)
-			fp_ok || die "Flatpak is not installed"
-			fp_remote || die "cannot add Flathub"
+			fp_ok || die "$(t 'Flatpak is not installed')"
+			fp_remote || die "$(t 'cannot add Flathub')"
 			"$FLATPAK" install --user -y --noninteractive flathub "$id"
 			;;
 		*) box_install "$b" "$id" ;;
 	esac || {
-		say "$id: the install failed"
+		say "$(t '%s: the install failed' "$id")"
 		case $b in
-			apt | pacman | dnf) say "(is $id in $(label "$b")'s repositories under that name? look with: flpkg search $name)" ;;
+			apt | pacman | dnf) say "$(t "(is %s in %s's repositories under that name? look with: flpkg search %s)" "$id" "$(label "$b")" "$name")" ;;
 		esac
 		return 1
 	}
@@ -340,16 +364,16 @@ do_install_one() { # do_install_one NAME
 after_install() { # after_install BACKEND ID
 	local b=$1 id=$2 dir=$HOME/.local/bin
 	case $b in
-		flatpak) say "installed - run it from the start menu, or with: flatpak run $id"; return 0 ;;
+		flatpak) say "$(t 'installed - run it from the start menu, or with: flatpak run %s' "$id")"; return 0 ;;
 	esac
 	if [ -z "$LAST_BIN" ]; then
-		say "installed (it has no command of its own; look in the start menu)"
+		say "$(t 'installed (it has no command of its own; look in the start menu)')"
 		return 0
 	fi
-	say "installed - run it with: $LAST_BIN"
+	say "$(t 'installed - run it with: %s' "$LAST_BIN")"
 	case ":$PATH:" in
 		*":$dir:"*) ;;
-		*) say "$dir is not on the PATH of this terminal: open a new terminal, or run: export PATH=\$PATH:$dir" ;;
+		*) say "$(t '%s is not on the PATH of this terminal: open a new terminal, or run: export PATH=$PATH:%s' "$dir" "$dir")" ;;
 	esac
 }
 
@@ -367,10 +391,14 @@ do_remove_one() {
 		[ -n "$id" ] && cands+=$(printf 'flatpak\t%s\t\t\n' "$id")$'\n'
 	fi
 	cands=$(printf '%s' "$cands" | sed '/^$/d' | awk '!seen[$0]++')
-	[ -n "$cands" ] || { say "$name is not installed${FROM:+ from $(label "$FROM")}"; return 1; }
+	if [ -z "$cands" ]; then
+		if [ -n "$FROM" ]; then say "$(t '%s is not installed from %s' "$name" "$(label "$FROM")")"
+		else say "$(t '%s is not installed' "$name")"; fi
+		return 1
+	fi
 	line=$(choose removed "$cands") || return 1
 	IFS=$'\t' read -r b id _ <<< "$line"
-	say "removing $id (installed from $(label "$b"))"
+	say "$(t 'removing %s (installed from %s)' "$id" "$(label "$b")")"
 	case $b in
 		flatpak)
 			# user or system installation, whichever has it (a system one asks for your password)
@@ -381,7 +409,7 @@ do_remove_one() {
 			esac
 			;;
 		*) box_remove "$b" "$id" ;;
-	esac || { say "$id: removing failed"; return 1; }
+	esac || { say "$(t '%s: removing failed' "$id")"; return 1; }
 	record_del "$b" "$id"
 }
 
@@ -403,7 +431,7 @@ do_upgrade() {
 }
 
 do_search() {
-	[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg search TEXT"
+	[ "${#NAMES[@]}" -gt 0 ] || die "$(t 'usage: flpkg search TEXT')"
 	local t=${NAMES[*]} found=0 b lines
 	for b in $ORDER; do
 		[ -z "$FROM" ] || [ "$FROM" = "$b" ] || continue
@@ -415,7 +443,7 @@ do_search() {
 		found=1
 		printf '%s\n' "$lines" | sed 's/ *$//' | head -n 25
 	done
-	[ "$found" = 1 ] || { say "nothing found for '$t'"; return 1; }
+	[ "$found" = 1 ] || { say "$(t "nothing found for '%s'" "$t")"; return 1; }
 }
 
 do_list() {
@@ -435,10 +463,10 @@ live_session() { grep -qw 'rd.live.image' "$CMDLINE" 2> /dev/null; }
 live_warn() {
 	local free
 	free=$(df -Pm "${HOME:-/}" 2> /dev/null | awk 'NR == 2 { print $4 }')
-	say "this is the live session from the USB stick: what you install lives in memory (${free:-?} MB free)"
-	say "and is gone after a restart. If it fills up, the desktop can freeze. To keep software, install"
-	say "PuzzleOS first (\"Install PuzzleOS\" on the desktop)."
-	confirm "Install here anyway?" n || exit 1
+	say "$(t 'this is the live session from the USB stick: what you install lives in memory (%s MB free)' "${free:-?}")"
+	say "$(t 'and is gone after a restart. If it fills up, the desktop can freeze. To keep software, install')"
+	say "$(t 'PuzzleOS first ("Install PuzzleOS" on the desktop).')"
+	confirm "$(t 'Install here anyway?')" n || exit 1
 }
 
 # FreeLFS called its programs fl-something, so this name gets asked for. It is a Windows program.
@@ -467,17 +495,17 @@ rc=0
 case $CMD in install | upgrade) live_session && live_warn ;; esac
 case $CMD in
 	install)
-		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg install [--from=SOURCE] NAME..."
+		[ "${#NAMES[@]}" -gt 0 ] || die "$(t 'usage: flpkg install [--from=SOURCE] NAME...')"
 		for n in "${NAMES[@]}"; do do_install_one "$n" || rc=1; done
 		;;
 	remove)
-		[ "${#NAMES[@]}" -gt 0 ] || die "usage: flpkg remove [--from=SOURCE] NAME..."
+		[ "${#NAMES[@]}" -gt 0 ] || die "$(t 'usage: flpkg remove [--from=SOURCE] NAME...')"
 		for n in "${NAMES[@]}"; do do_remove_one "$n" || rc=1; done
 		;;
 	upgrade) do_upgrade || rc=1 ;;
 	search) do_search || rc=1 ;;
 	list) do_list ;;
 	help) usage ;;
-	*) say "unknown command '$CMD'"; usage >&2; rc=1 ;;
+	*) say "$(t "unknown command '%s'" "$CMD")"; usage >&2; rc=1 ;;
 esac
 exit $rc

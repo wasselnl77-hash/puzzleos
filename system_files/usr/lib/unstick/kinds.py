@@ -1,7 +1,18 @@
 """Which files count as settings, what a change in one of them is called, and how one change is put into a file.
 Only values of the known keys named here are ever shown; file contents never are. SPDX-License-Identifier: Apache-2.0"""
 import json
+import os
 import re
+import sys
+
+try:
+    sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../puzzle"))
+    from pzl10n import N_, tr, trd, trn
+except ImportError:  # the spare piece carries no translations: English
+    N_ = tr = trd = lambda text: text
+
+    def trn(one, many, n):
+        return one if n == 1 else many
 
 TOP_FILES = (".bashrc", ".bash_profile", ".profile", ".zshrc", ".zprofile", ".zshenv", ".xprofile", ".xinitrc",
              ".Xresources", ".gtkrc-2.0")
@@ -26,7 +37,7 @@ INI_PATHS = re.compile(r"(\.config/[^/]*(rc|\.conf|\.ini|globals|mimeapps\.list)
                        r"\.local/state/wireplumber/[^/]+)$")
 APPLETS = ".config/plasma-org.kde.plasma.desktop-appletsrc"
 DISPLAY = ".config/kwinoutputconfig.json"
-EDGE = {"3": "top", "4": "bottom", "5": "left", "6": "right"}
+EDGE = {"3": N_("top"), "4": N_("bottom"), "5": N_("left"), "6": N_("right")}
 
 
 def clean(s, n=40):
@@ -161,11 +172,11 @@ def _classify(rel, group, key, panels, one_sided):
             "mimeapps.list": "default-apps", "kscreenlockerrc": "lock-screen", "powerdevilrc": "power"}.get(base, "file")
 
 
-WORDS = {"panel-there": "panel", "panel-place": "panel", "panel-widgets": "panel", "panel-size": "panel",
-         "wallpaper": "desktop", "desktop-layout": "desktop", "keyboard": "keyboard", "theme": "theme",
-         "fonts": "fonts", "display": "display", "mouse": "mouse", "sound-device": "sound", "sound-volume": "sound",
-         "night-light": "night light", "windows": "windows", "shortcuts": "shortcuts", "default-apps": "apps",
-         "lock-screen": "lock screen", "power": "power"}
+WORDS = {"panel-there": N_("panel"), "panel-place": N_("panel"), "panel-widgets": N_("panel"), "panel-size": N_("panel"),
+         "wallpaper": N_("desktop"), "desktop-layout": N_("desktop"), "keyboard": N_("keyboard"), "theme": N_("theme"),
+         "fonts": N_("fonts"), "display": N_("display"), "mouse": N_("mouse"), "sound-device": N_("sound"), "sound-volume": N_("sound"),
+         "night-light": N_("night light"), "windows": N_("windows"), "shortcuts": N_("shortcuts"), "default-apps": N_("apps"),
+         "lock-screen": N_("lock screen"), "power": N_("power")}
 
 
 def _same_shortcut(a, b):
@@ -203,52 +214,53 @@ def _value(ch, key, group=None):
 
 
 def _describe(rel, kind, ch):
-    what, done, mine, v = "changed", None, None, None
+    what, done, mine, v = tr("changed"), None, None, None
     if kind == "panel-place":
         v = _value(ch, "location")
         if v and v[0] in EDGE and v[1] in EDGE:
-            what, done, mine = "moved to the %s" % EDGE[v[1]], "panel is at the %s" % EDGE[v[0]], "move"
+            what, done, mine = tr("moved to the %s") % tr(EDGE[v[1]]), tr("panel is at the %s") % tr(EDGE[v[0]]), tr("move")
     elif kind == "panel-there":
         v = _value(ch, "plugin")
-        what = "added" if v and v[0] is None else "removed" if v else "changed"
+        what = tr("added") if v and v[0] is None else tr("removed") if v else tr("changed")
     elif kind == "panel-widgets":
-        what = "widgets changed"
+        what = tr("widgets changed")
     elif kind == "panel-size":
         v = _value(ch, "thickness")
         if v and v[0] and v[1]:
-            what, done, mine = "thickness %s -> %s" % (clean(v[0]), clean(v[1])), "panel thickness is %s" % clean(v[0]), clean(v[1])
+            what, done, mine = tr("thickness %s -> %s") % (clean(v[0]), clean(v[1])), tr("panel thickness is %s") % clean(v[0]), clean(v[1])
         else:
-            what = "shape changed"
+            what = tr("shape changed")
     elif kind == "wallpaper":
-        what = "wallpaper changed"
+        what = tr("wallpaper changed")
     elif kind == "desktop-layout":
-        what = "layout changed"
+        what = tr("layout changed")
     elif kind == "keyboard":
         v = _value(ch, "LayoutList")
         if v:
-            what = "%s -> %s" % (clean(v[0] or "default"), clean(v[1] or "default"))
-            done, mine = "keyboard is %s" % clean(v[0] or "the default"), clean(v[1] or "default")
+            what = "%s -> %s" % (clean(v[0] or tr("default")), clean(v[1] or tr("default")))
+            done, mine = tr("keyboard is %s") % clean(v[0] or tr("the default")), clean(v[1] or tr("default"))
         else:
-            what = "keyboard settings changed"
+            what = tr("keyboard settings changed")
     elif kind == "theme":
-        for key, label in (("LookAndFeelPackage", ""), ("ColorScheme", "colours "), ("Theme", "icons "),
-                           ("gtk-theme-name", "GTK "), ("cursorTheme", "cursor "), ("name", "style "),
-                           ("AccentColor", "accent ")):
+        for key, label in (("LookAndFeelPackage", ""), ("ColorScheme", N_("colours ")), ("Theme", N_("icons ")),
+                           ("gtk-theme-name", "GTK "), ("cursorTheme", N_("cursor ")), ("name", N_("style ")),
+                           ("AccentColor", N_("accent "))):
             v = _value(ch, key)
             if v:
-                what = "%s%s -> %s" % (label, clean(v[0] or "default"), clean(v[1] or "default"))
-                done = "theme %sis %s" % (label, clean(v[0] or "the default"))
-                mine = clean(v[1] or "default")
+                label = tr(label) if label else ""
+                what = "%s%s -> %s" % (label, clean(v[0] or tr("default")), clean(v[1] or tr("default")))
+                done = tr("theme %sis %s") % (label, clean(v[0] or tr("the default")))
+                mine = clean(v[1] or tr("default"))
                 break
         else:
-            what = "colours changed" if any(c[0].startswith("[Colors:") for c in ch) else "changed"
+            what = tr("colours changed") if any(c[0].startswith("[Colors:") for c in ch) else tr("changed")
     elif kind == "sound-device":
-        what = "default device changed"
+        what = tr("default device changed")
     elif kind == "sound-volume":
-        what = "volume or port changed"
+        what = tr("volume or port changed")
     elif kind == "file":
-        return {"kind": "file", "name": clean(rel, 60), "what": "changed", "done": None, "ini": ch}
-    return {"kind": kind, "name": WORDS.get(kind, kind), "what": what, "done": done, "mine": mine, "ini": ch}
+        return {"kind": "file", "name": clean(rel, 60), "what": tr("changed"), "done": None, "ini": ch}
+    return {"kind": kind, "name": tr(WORDS.get(kind, kind)), "what": what, "done": done, "mine": mine, "ini": ch}
 
 
 # ---- KWin's display file ----
@@ -285,9 +297,9 @@ def _setups(doc):
     return out
 
 
-PROPS = {"mode": "", "scale": "scale ", "transform": "rotation ", "vrrPolicy": "adaptive sync ",
-         "highDynamicRange": "HDR ", "rgbRange": "colour range ", "overscan": "overscan ",
-         "wideColorGamut": "wide colour "}
+PROPS = {"mode": "", "scale": N_("scale "), "transform": N_("rotation "), "vrrPolicy": N_("adaptive sync "),
+         "highDynamicRange": "HDR ", "rgbRange": N_("colour range "), "overscan": N_("overscan "),
+         "wideColorGamut": N_("wide colour ")}
 ARRANGE = ("enabled", "position", "priority", "replicationSource")
 
 
@@ -297,11 +309,11 @@ def _hz(m):
 
 def _show(prop, v):
     if v is None:
-        return "default"
+        return tr("default")
     if prop == "scale":
         return "%d%%" % round(float(v) * 100)
     if isinstance(v, bool):
-        return "on" if v else "off"
+        return tr("on") if v else tr("off")
     return clean(v)
 
 
@@ -323,15 +335,16 @@ def display_items(old, new):
             if prop == "mode":
                 m, n = mode_of(p), mode_of(o)
                 if m[:2] == n[:2]:
-                    what, done = "%s -> %s" % (_hz(m), _hz(n)), "display is at %s" % _hz(m)
+                    what, done = "%s -> %s" % (_hz(m), _hz(n)), tr("display is at %s") % _hz(m)
                     mine = _hz(n)
                 else:
-                    what, done = "%sx%s -> %sx%s" % (m[0], m[1], n[0], n[1]), "display is at %sx%s %s" % (m[0], m[1], _hz(m))
+                    what, done = "%sx%s -> %sx%s" % (m[0], m[1], n[0], n[1]), tr("display is at %sx%s %s") % (m[0], m[1], _hz(m))
                     mine = "%sx%s" % n[:2]
             else:
+                label = tr(label) if label else ""
                 what = "%s%s -> %s" % (label, _show(prop, x), _show(prop, y))
-                done, mine = "display %sis %s" % (label, _show(prop, x)), _show(prop, y)
-            out.append({"kind": "display-" + prop, "name": "display", "what": pre + what, "done": done, "mine": mine,
+                done, mine = tr("display %sis %s") % (label, _show(prop, x)), _show(prop, y)
+            out.append({"kind": "display-" + prop, "name": tr("display"), "what": pre + what, "done": done, "mine": mine,
                         "disp": [["out", k, prop, x, y]]})
     sa, sb = _setups(a), _setups(b)
     for sk, rows in sb.items():
@@ -344,8 +357,9 @@ def display_items(old, new):
                 ch += [["setup", [sk, k], f, p.get(f), e.get(f)] for f in fields if p.get(f) != e.get(f)]
         if ch:
             off = any(c[2] == "enabled" for c in ch)
-            out.append({"kind": "display-arrange", "name": "display",
-                        "what": "screens on/off changed" if off else "screen arrangement changed", "done": None, "disp": ch})
+            out.append({"kind": "display-arrange", "name": tr("display"),
+                        "what": tr("screens on/off changed") if off else tr("screen arrangement changed"), "done": None,
+                        "disp": ch})
     return out
 
 
@@ -360,7 +374,7 @@ def display_set(data, changes, side):
         else:
             o, field = (setups.get(c[1][0]) or {}).get(c[1][1]), c[2]
         if o is None:
-            raise ValueError("that screen is not in the file any more")
+            raise ValueError(tr("that screen is not in the file any more"))
         if c[side] is None:
             o.pop(field, None)
         else:
@@ -403,6 +417,7 @@ def kscreen_args(changes, side):
 # ---- one file ----
 GTK_MADE = re.compile(r"\.gtkrc-2\.0$|\.config/gtk-[34]\.0/(gtk|colors)\.css$")
 NAMES = {".gtkrc-2.0": "gtk", ".Xresources": "x11", ".xinitrc": "x11", ".xprofile": "x11"}
+N_("shell"), N_("added"), N_("removed"), N_("changed")
 
 
 def _made_by_desktop(rel, f):
@@ -427,7 +442,7 @@ def describe(rel, old, new):
     od = old.get("data", b"") if old["t"] == "file" else b""
     nd = new.get("data", b"") if new["t"] == "file" else b""
     base = rel.rsplit("/", 1)[-1]
-    gone = "removed" if new["t"] == "none" else "added" if old["t"] == "none" else "changed"
+    gone = tr("removed") if new["t"] == "none" else tr("added") if old["t"] == "none" else tr("changed")
     links = "link" in (old["t"], new["t"])
     made = bool(GTK_MADE.match(rel)) and _made_by_desktop(rel, old) and _made_by_desktop(rel, new)
     # the desktop writes these itself the first time it starts: there is nothing to go back to
@@ -443,13 +458,13 @@ def describe(rel, old, new):
     if (INI_PATHS.match(rel) or made) and not links and new["t"] == "file" and (old["t"] == "file" or rel.endswith(("rc", "globals"))):
         return _ini_items(rel, od, nd)
     if rel.startswith(".config/autostart/"):
-        name, what = "autostart", "%s %s" % (clean(base.rsplit(".", 1)[0]), gone)
+        name, what = tr("autostart"), "%s %s" % (clean(base.rsplit(".", 1)[0]), gone)
     elif rel.startswith(".config/systemd/user/"):
-        name, what = "service", "%s %s" % (clean(base), gone)
+        name, what = tr("service"), "%s %s" % (clean(base), gone)
     elif rel in TOP_FILES or rel.startswith(".config/fish/"):
-        name, what = NAMES.get(rel, "shell"), "%s %s" % (clean(base), gone)
+        name, what = tr(NAMES.get(rel, "shell")), "%s %s" % (clean(base), gone)
     elif rel.startswith(".local/share/kscreen/") or rel == DISPLAY:
-        name, what = "display", "settings " + gone
+        name, what = tr("display"), tr("settings %s") % gone
     else:
         name, what = clean(rel, 60), gone
     return [{"kind": "whole", "name": name, "what": what, "done": None}]
@@ -465,15 +480,17 @@ NM = "NetworkManager/system-connections/"
 
 
 def etc_item(rel, gone):
+    """gone: "added", "removed" or "changed", in English."""
     base = clean(rel.rsplit("/", 1)[-1])
+    gone = tr(gone)
     if rel.startswith(NM):
-        return "network", "connection %s %s" % (base.rsplit(".nmconnection", 1)[0], gone)
+        return tr("network"), tr("connection %s %s") % (base.rsplit(".nmconnection", 1)[0], gone)
     if rel in ("vconsole.conf", "X11/xorg.conf.d/00-keyboard.conf"):
-        return "keyboard", "system keyboard %s" % gone
-    for prefix, name in (("locale.conf", "language"), ("localtime", "time zone"), ("hostname", "computer name"),
-                         ("fstab", "disks"), ("crypttab", "disks")):
+        return tr("keyboard"), tr("system keyboard %s") % gone
+    for prefix, name in (("locale.conf", N_("language")), ("localtime", N_("time zone")), ("hostname", N_("computer name")),
+                         ("fstab", N_("disks")), ("crypttab", N_("disks"))):
         if rel == prefix:
-            return name, gone
+            return tr(name), gone
     if rel.startswith("systemd/system/"):
-        return "service", "%s %s" % (base, gone)
+        return tr("service"), "%s %s" % (base, gone)
     return clean("/etc/" + rel, 60), gone

@@ -95,7 +95,7 @@ check("name, size and the warning are shown", "setup.exe" in heading and "102 by
       and any("read and change your files" in x for x in lines), lines)
 rc, seen, ran, _ = go(exe, "run")
 check("Run: through the small shell line, in the file's folder", rc == 0 and ran[0][0] ==
-      ["/bin/sh", "-c", W.RUN_SCRIPT, "puzzle-winopen", yes, W.NOTIFY, W.FAILED, exe]
+      ["/bin/sh", "-c", W.RUN_SCRIPT, "puzzle-winopen", yes, W.NOTIFY, W.TITLE, W.FAILED, exe]
       and ran[0][1] == os.path.realpath(os.path.dirname(exe)), ran)
 rc, seen, ran, _ = go(exe, "bottles")
 check("Bottles: through the file portal, one file", ran[0][0] == [yes, "run", "--file-forwarding", "com.usebottles.bottles",

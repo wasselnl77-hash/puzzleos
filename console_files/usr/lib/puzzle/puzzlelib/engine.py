@@ -15,6 +15,7 @@ from typing import Callable, List, Optional
 
 from . import beside, firmware, validate
 from .beside import BOOT_GIB, ESP_MIB
+from .l10n import tr
 
 OFFICIAL_IMAGE = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 POST_INSTALL = "/usr/lib/puzzle/post-install.sh"
@@ -262,15 +263,15 @@ class Download:
     def state(self, now_bytes, now):
         got = max(0, now_bytes - self.b0)
         if not self.size:
-            return 0.0, "%.1f GB so far" % (got / 1e9)
+            return 0.0, tr("%.1f GB so far") % (got / 1e9)
         frac = min(0.99, got / self.size)
-        text = "%.1f of %.1f GB" % (min(got, self.size) / 1e9, self.size / 1e9)
+        text = tr("%.1f of %.1f GB") % (min(got, self.size) / 1e9, self.size / 1e9)
         dt = now - self.t0
         if dt > 10 and got > 5e6 and frac < 0.99:
             left = (self.size - got) / (got / dt) / 60
-            text += ", about %d minutes left" % round(left) if left >= 1.5 else ", about a minute left"
+            text += tr(", about %d minutes left") % round(left) if left >= 1.5 else tr(", about a minute left")
         elif frac >= 0.99:
-            text += ", unpacking"
+            text += tr(", unpacking")
         return frac, text
 
 

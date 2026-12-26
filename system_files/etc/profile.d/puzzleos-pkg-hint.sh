@@ -7,13 +7,21 @@ case $- in *i*) ;; *) return 0 2> /dev/null || exit 0 ;; esac
 __puzzleos_pkg_hint() { # __puzzleos_pkg_hint TOOL NAME...
 	local tool=$1; shift
 	local names="$*"; [ -n "$names" ] || names=NAME
-	printf '%s\n' \
-		"PuzzleOS: '$tool' cannot install here: the system is a read-only image, so updates can" \
-		"swap it whole and roll it back. Install software like this instead:" \
-		"  flpkg install $names     (searches Flathub, then Ubuntu, Arch and Fedora boxes)" \
-		"  flpkg install --from=dnf $names   (Fedora packages, in a box)" \
-		"  Discover                  (apps, by clicking)" \
-		"More: flpkg help, or the Help Center page \"Installing apps\"." >&2
+	local en msg a b
+	en=$(cat <<'U'
+PuzzleOS: '%s' cannot install here: the system is a read-only image, so updates can
+swap it whole and roll it back. Install software like this instead:
+  flpkg install %s     (searches Flathub, then Ubuntu, Arch and Fedora boxes)
+  flpkg install --from=dnf %s   (Fedora packages, in a box)
+  Discover                  (apps, by clicking)
+More: flpkg help, or the Help Center page "Installing apps".
+U
+)
+	msg=$(TEXTDOMAINDIR=${PUZZLEOS_LOCALE_DIR:-/usr/share/puzzleos/locale} gettext -d puzzleos -- "$en" 2> /dev/null) || msg=$en
+	a=${en//[^%]/} b=${msg//[^%]/}
+	[ -n "$msg" ] && [ "$a" = "$b" ] || msg=$en
+	# shellcheck disable=SC2059
+	printf -- "$msg\n" "$tool" "$names" "$names" >&2
 	return 1
 }
 __puzzleos_dnf() { # dnf/yum: block only the subcommands that change the system

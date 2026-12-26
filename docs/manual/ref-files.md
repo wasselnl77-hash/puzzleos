@@ -161,7 +161,8 @@ warning, not meant to be removed.
   and their Markdown copies. 23 pages: the overview, the gates, the list of diagnostics and one page for each of the
   20 codes.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
-  app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`.
+  app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`; `content/de/` has the German pages
+  (in work, not released).
   Pages named `NAME-other.md` are shown instead of `NAME.md` on desktops other than Plasma.
 - `/usr/bin/puzzle-welcome`, `/usr/share/puzzle-welcome/`: [Welcome](welcome.md). Its menu entry is
   `/usr/share/applications/org.puzzleos.welcome.desktop`, its start at the first login
@@ -174,6 +175,10 @@ warning, not meant to be removed.
   `/etc/xdg/mimeapps.list`, which makes it the default for `.exe`, `.msi` and `.lnk` files. 0.6, not released.
 - `/etc/binfmt.d/wine.conf`: only a comment. It hides Wine's rule that would run a `.exe` file directly, should Wine's
   `wine-systemd` package ever be in your system. Delete it if you want that.
+- Translations (in work, not released): `/usr/lib/puzzle/pzl10n.py` reads them, `/usr/share/puzzleos/po/de.po` is the
+  German source, and the image build compiles it to `/usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo`, with
+  copies for the two Plasma parts under `/usr/share/locale/de/LC_MESSAGES/`. The language is the one of the system
+  (`LANG`). Where a translation is missing, the English text shows.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.

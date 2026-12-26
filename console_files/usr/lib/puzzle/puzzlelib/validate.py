@@ -1,6 +1,8 @@
 """Input checks. Everything the user types is checked here before it reaches a command line or a file."""
 import re
 
+from .l10n import tr
+
 RESERVED_USERS = {
     "root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail", "news", "uucp", "proxy", "nobody",
     "wheel", "adm", "sudo", "polkit", "sshd", "systemd-network", "systemd-resolve", "dbus", "gdm", "sddm",
@@ -14,31 +16,31 @@ class InputError(ValueError):
 
 def check_user_name(name):
     if not isinstance(name, str) or not name:
-        raise InputError("Please type a user name.")
+        raise InputError(tr("Please type a user name."))
     if len(name) > 32:
-        raise InputError("The user name can have at most 32 characters.")
+        raise InputError(tr("The user name can have at most 32 characters."))
     if not re.fullmatch(r"[a-z_][a-z0-9_-]*", name):
-        raise InputError("Use only small letters a-z, digits, - and _, and start with a letter.")
+        raise InputError(tr("Use only small letters a-z, digits, - and _, and start with a letter."))
     if name in RESERVED_USERS:
-        raise InputError("'%s' is used by the system. Please pick another name." % name)
+        raise InputError(tr("'%s' is used by the system. Please pick another name.") % name)
     return name
 
 
 def check_host_name(name):
     if not isinstance(name, str) or not name:
-        raise InputError("Please type a computer name.")
+        raise InputError(tr("Please type a computer name."))
     if len(name) > 63:
-        raise InputError("The computer name can have at most 63 characters.")
+        raise InputError(tr("The computer name can have at most 63 characters."))
     if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?", name):
-        raise InputError("Use only small letters, digits and -, and do not start or end with -.")
+        raise InputError(tr("Use only small letters, digits and -, and do not start or end with -."))
     return name
 
 
 def check_password(pw):
     if not isinstance(pw, str) or len(pw) < MIN_PASSWORD:
-        raise InputError("The password needs at least %d characters." % MIN_PASSWORD)
+        raise InputError(tr("The password needs at least %d characters.") % MIN_PASSWORD)
     if any(c in pw for c in "\n\r\0"):
-        raise InputError("The password cannot contain a line break.")
+        raise InputError(tr("The password cannot contain a line break."))
     return pw
 
 

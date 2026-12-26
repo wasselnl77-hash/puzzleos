@@ -6,6 +6,7 @@ import sys
 import core as C
 import boot as B
 import kinds as K
+from kinds import N_, tr, trn
 
 HELP = """usage: unstick            list what changed since it last worked, and ask what to put back
        unstick list       only list
@@ -28,8 +29,7 @@ def say(s=""):
 
 
 def table(res):
-    say(res["header"] if res["items"] else res["header"].replace("changed ", "nothing changed ", 1)
-        .rstrip(":") + ".")
+    say(res["header"] if res["items"] else res["none"])
     shown = res["items"][:30]
     if shown:
         w1 = max(len(i["name"]) for i in shown)
@@ -37,9 +37,10 @@ def table(res):
         for n, i in enumerate(shown, 1):
             say("  %2d  %-*s  %-*s  %s" % (n, w1, i["name"], w2, i["what"], C.when(i["time"])))
     if len(res["items"]) > len(shown):
-        say("      and %d older ones" % (len(res["items"]) - len(shown)))
+        older = len(res["items"]) - len(shown)
+        say("      " + trn("and %d older one", "and %d older ones", older) % older)
     for n in res["notes"]:
-        say("note: %s" % n)
+        say(tr("note: %s") % n)
     return shown
 
 
@@ -56,7 +57,7 @@ def must_ask(s):
 
 def need_admin(who):
     if not who.admin:
-        raise C.Error("That is a part of the system: it needs an administrator account.")
+        raise C.Error(tr("That is a part of the system: it needs an administrator account."))
 
 
 def apply(s, who, it):
@@ -84,14 +85,14 @@ def undo(s, who, ask):
         with s.writable("home", home[-1]["rel"], who):
             msg = C.as_user(who, lambda: C.home_undo(s, who))
             if msg is None:
-                if not ask("it changed again since. undo anyway and lose that? [y/N] "):
-                    say("nothing changed.")
+                if not ask(tr("it changed again since. undo anyway and lose that? [y/N] ")):
+                    say(tr("nothing changed."))
                     return 0
                 msg = C.as_user(who, lambda: C.home_undo(s, who, True))
             say(msg)
         return 0
     if not system_time:
-        raise C.Error("There is nothing to undo.")
+        raise C.Error(tr("There is nothing to undo."))
     need_admin(who)
     if must_ask(s):
         return helper(["undo"])
@@ -99,8 +100,8 @@ def undo(s, who, ask):
     with s.writable(last.get("scope", "system"), last.get("rel")):
         msg = B.locked(s, lambda: C.system_undo(s))
         if msg is None:
-            if not ask("it changed again since. undo anyway and lose that? [y/N] "):
-                say("nothing changed.")
+            if not ask(tr("it changed again since. undo anyway and lose that? [y/N] ")):
+                say(tr("nothing changed."))
                 return 0
             msg = B.locked(s, lambda: C.system_undo(s, True))
         say(msg)
@@ -112,7 +113,7 @@ def yes(prompt):
     if not sys.stdin.isatty():
         return False
     try:
-        return input(prompt).strip().lower() in ("y", "yes")
+        return input(prompt).strip().lower() in ["y", "yes"] + tr("y yes").split()
     except (EOFError, KeyboardInterrupt):
         print()
         return False
@@ -134,14 +135,14 @@ def interactive(s, who, back, screen=False):
     while True:
         res = C.collect(s, who, back)
         shown = table(res)
-        keys = [k for k, there in (("o: look further back", res["older"]), ("u: undo", screen)) if there]
+        keys = [tr(k) for k, there in ((N_("o: look further back"), res["older"]), (N_("u: undo"), screen)) if there]
         if not sys.stdin.isatty() or not (shown or keys):
             return 0
         if screen:
-            keys.append("Enter: restart")
+            keys.append(tr("Enter: restart"))
         extra = " (%s)" % ", ".join(keys) if keys else ""
         try:
-            a = input(("put back which?%s " % extra) if shown else "%s: " % ", ".join(keys)).strip()
+            a = input((tr("put back which?%s ") % extra) if shown else "%s: " % ", ".join(keys)).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             a = ""
@@ -150,13 +151,13 @@ def interactive(s, who, back, screen=False):
             continue
         if not a:
             if not screen:
-                say("nothing changed.")
+                say(tr("nothing changed."))
             return 0
         try:
             if a == "u" and screen:
                 undo(s, who, yes)
             elif not a.isdigit() or not 1 <= int(a) <= len(shown):
-                say("there is no %s in the list. nothing changed." % K.clean(a, 10))
+                say(tr("there is no %s in the list. nothing changed.") % K.clean(a, 10))
                 if not screen:
                     return 1
             else:
@@ -174,7 +175,7 @@ def run(argv, sys_=None, person=None):
     hold, screen = "--hold" in argv, "--screen" in argv
     argv = [a for a in argv if a not in ("--hold", "--screen")]
     if argv and argv[0] in ("-h", "--help", "help"):
-        say(HELP)
+        say(tr(HELP))
         return 0
     s = sys_ or C.Sys()
     who = person or C.person(s)
@@ -213,7 +214,7 @@ def run(argv, sys_=None, person=None):
             say(B.spare().status(s))
         elif cmd == "auto" and argv[1:] in ([], ["on"], ["off"]):
             if len(argv) == 1:
-                say("going back after two failed starts is %s." % ("off" if B.auto_off(s) else "on"))
+                say(tr("going back after two failed starts is %s.") % (tr("off") if B.auto_off(s) else tr("on")))
             elif must_ask(s):
                 need_admin(who)
                 code = helper(["auto", argv[1]])
@@ -221,11 +222,11 @@ def run(argv, sys_=None, person=None):
                 need_admin(who)
                 with s.writable("counter"):
                     B.locked(s, lambda: B.auto(s, argv[1] == "on"))
-                say("going back after two failed starts is %s." % argv[1])
+                say(tr("going back after two failed starts is %s.") % tr(argv[1]))
         else:
             raise Usage
     except Usage:
-        sys.stderr.write(HELP + "\n")
+        sys.stderr.write(tr(HELP) + "\n")
         code = 2
     except (C.Error, C.F.Unsafe, OSError, ValueError, KeyError, TypeError) as e:
         sys.stderr.write("unstick: %s\n" % e)
@@ -234,7 +235,7 @@ def run(argv, sys_=None, person=None):
         code = 1
     if hold:
         try:
-            input("\nEnter closes this window.")
+            input(tr("\nEnter closes this window."))
         except (EOFError, KeyboardInterrupt):
             pass
     return code
@@ -259,7 +260,7 @@ def helper_main(argv):
     try:
         if len(argv) == 1 and argv[0] in units:
             if via_pkexec:
-                raise C.Error("that is only run by the system")
+                raise C.Error(tr("that is only run by the system"))
             B.locked(s, lambda: units[argv[0]](s))
         elif len(argv) == 2 and argv[0] == "etc":
             say(B.locked(s, lambda: C.etc_put(s, argv[1])))
@@ -269,12 +270,12 @@ def helper_main(argv):
         elif argv == ["undo"]:
             msg = B.locked(s, lambda: C.system_undo(s))
             if msg is None:
-                raise C.Error("it changed again since. run: sudo unstick undo")
+                raise C.Error(tr("it changed again since. run: sudo unstick undo"))
             say(msg)
             B.sync_menu(s)
         elif len(argv) == 2 and argv[0] == "auto" and argv[1] in ("on", "off"):
             B.locked(s, lambda: B.auto(s, argv[1] == "on"))
-            say("going back after two failed starts is %s." % argv[1])
+            say(tr("going back after two failed starts is %s.") % tr(argv[1]))
         else:
             raise C.Error("usage: unstick-helper etc FILE | system CHECKSUM | undo | auto on|off | boot | shutdown | ok | held")
     except Exception as e:  # noqa: one line, never a trace with file contents

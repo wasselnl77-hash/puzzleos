@@ -3,6 +3,8 @@ import json
 import re
 import subprocess
 
+from .l10n import tr
+
 GIB = 1024 ** 3
 DISK_NAME = re.compile(r"vd[a-z]+|sd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+")  # the same as validate.check_disk_path
 MIN_DISK_GIB = 24
@@ -66,7 +68,7 @@ def installable_disks(lsblk, min_bytes=None):
 
 
 def describe(d):
-    model = " ".join(x for x in ((d.get("vendor") or "").strip(), (d.get("model") or "").strip()) if x) or "unknown model"
+    model = " ".join(x for x in ((d.get("vendor") or "").strip(), (d.get("model") or "").strip()) if x) or tr("unknown model")
     return {
         "path": d["path"], "name": d["name"], "size": int(d.get("size") or 0), "model": model,
         "tran": d.get("tran") or "", "content": contents(d),
@@ -78,12 +80,12 @@ def contents(d):
     lines = []
     for c in d.get("children") or []:
         for n in _walk(c):
-            what = n.get("fstype") or "no file system"
+            what = n.get("fstype") or tr("no file system")
             lab = n.get("label") or n.get("partlabel") or ""
             lines.append("%s  %s  %s%s" % (n["name"], human(int(n.get("size") or 0)), what, "  '%s'" % lab if lab else ""))
     if not lines and d.get("fstype"):
-        lines = ["the whole disk holds %s%s" % (d["fstype"], "  '%s'" % d["label"] if d.get("label") else "")]
-    return lines or ["empty (no partitions)"]
+        lines = [tr("the whole disk holds %s%s") % (d["fstype"], "  '%s'" % d["label"] if d.get("label") else "")]
+    return lines or [tr("empty (no partitions)")]
 
 
 def human(n):

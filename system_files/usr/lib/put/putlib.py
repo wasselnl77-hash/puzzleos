@@ -19,6 +19,15 @@ import subprocess
 import sys
 import time
 
+try:
+    sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../puzzle"))
+    from pzl10n import N_, lang, tr, trd
+except ImportError:  # the spare piece carries no translations: English
+    N_ = tr = trd = lambda text: text
+
+    def lang():
+        return "en"
+
 # ---- compiled-in constants (the helper never takes a path from its caller) --------------------------------------
 SUBVOL = "/var/home"                      # the home subvolume (Fedora atomic keeps homes in /var/home)
 BTRFS = "/usr/bin/btrfs"
@@ -33,6 +42,9 @@ KINDS = ("hourly", "daily", "weekly", "manual", "update")
 MAX_TEXT = 80
 # Folders full of churn that would drown "changed" and "deleted" (paths relative to the home folder).
 NOISE = (".cache", ".local/share/Trash", ".put")
+
+
+N_("hourly"), N_("daily"), N_("weekly"), N_("manual"), N_("update"), N_("a new version")  # shown with tr()
 
 
 class PutError(Exception):
@@ -131,23 +143,23 @@ def check_support(for_home=True):
     sv = subvol()
     if mock_dir():
         if not os.path.isdir(sv):
-            return False, "Test folder %s is missing." % sv
+            return False, tr("Test folder %s is missing.") % sv
     else:
         if not os.path.isdir(sv):
-            return False, "This system has no %s folder, so Put cannot keep old versions of your files here." % sv
+            return False, tr("This system has no %s folder, so Put cannot keep old versions of your files here.") % sv
         if fstype_of(sv) != "btrfs":
-            return False, ("Your home folders are not on a btrfs disk, so Put cannot keep old versions of your files. "
-                           "Put needs a btrfs file system.")
+            return False, tr("Your home folders are not on a btrfs disk, so Put cannot keep old versions of your files. "
+                            "Put needs a btrfs file system.")
         st = os.lstat(sv)
         if not stat.S_ISDIR(st.st_mode) or st.st_ino != 256:
-            return False, ("Your home folders (%s) are not a separate btrfs subvolume, so Put cannot take snapshots "
-                           "of them yet." % sv)
+            return False, tr("Your home folders (%s) are not a separate btrfs subvolume, so Put cannot take snapshots "
+                            "of them yet.") % sv
         if not os.path.exists(BTRFS):
-            return False, "The btrfs tools are missing from this system."
+            return False, tr("The btrfs tools are missing from this system.")
     if for_home:
         h = home_dir()
         if not (h == sv or h.startswith(os.path.realpath(sv).rstrip("/") + "/")):
-            return False, "Your home folder (%s) is not inside %s, so Put cannot see old versions of it." % (h, sv)
+            return False, tr("Your home folder (%s) is not inside %s, so Put cannot see old versions of it.") % (h, sv)
     return True, ""
 
 
@@ -196,7 +208,7 @@ def find_snap(snaps, n):
     for s in snaps:
         if s["number"] == n:
             return s
-    raise PutError("There is no snapshot number %s." % n)
+    raise PutError(tr("There is no snapshot number %s.") % n)
 
 
 def snap_home(n):
@@ -228,9 +240,24 @@ def under(path, folders):
 
 
 def label(s):
-    when = datetime.datetime.fromtimestamp(s["epoch"]).strftime("%a %d %b %H:%M")
-    what = s.get("name") or s.get("reason") or s.get("kind")
+    when = datetime.datetime.fromtimestamp(s["epoch"]).strftime(trd("%a %d %b %H:%M"))
+    what = s.get("name") or reason_text(s) or kind_text(s.get("kind"))
     return "%s (%s)" % (when, what)
+
+
+def kind_text(kind):
+    return tr(kind or "")
+
+
+def reason_text(s):
+    """The stored reason in the person's language; what is stored stays English."""
+    reason = s.get("reason") or ""
+    if reason in ("hourly", "manual"):
+        return tr(reason)
+    if reason.startswith("before update to "):
+        version = reason[len("before update to "):]
+        return tr("before update to %s") % (tr(version) if version == "a new version" else version)
+    return reason
 
 
 # ---- time words -------------------------------------------------------------------------------------------------
@@ -242,13 +269,13 @@ def resolve_time(spec, snaps, now_t=None):
     if low in ("", "now"):
         return None
     if not snaps:
-        raise PutError("There are no snapshots yet.")
+        raise PutError(tr("There are no snapshots yet."))
     if re.fullmatch(r"[0-9]{1,9}", low):
         return find_snap(snaps, int(low))
     if low == "before update":
         ups = [s for s in snaps if s["kind"] == "update"]
         if not ups:
-            raise PutError("There is no snapshot from before an update.")
+            raise PutError(tr("There is no snapshot from before an update."))
         return ups[-1]
     m = re.fullmatch(r"([0-9]+)\s*(m|min|h|d|w)\s*ago", low)
     if m:
@@ -261,8 +288,8 @@ def resolve_time(spec, snaps, now_t=None):
         try:
             dt = datetime.datetime.fromisoformat(spec)
         except ValueError:
-            raise PutError("I do not understand the time \"%s\". Use a snapshot number, yesterday, 2h ago, 3d ago, "
-                           "before update or a date like 2026-12-10." % spec)
+            raise PutError(tr("I do not understand the time \"%s\". Use a snapshot number, yesterday, 2h ago, 3d ago, "
+                              "before update or a date like 2026-12-10.") % spec)
         if dt.tzinfo is None and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", spec):
             t = (dt + datetime.timedelta(days=1)).timestamp() - 1  # a date alone means the end of that day
         else:
@@ -272,26 +299,26 @@ def resolve_time(spec, snaps, now_t=None):
         if s["epoch"] <= t:
             best = s
     if best is None:
-        raise PutError("There is no snapshot that old. The oldest is from %s." % label(snaps[0]))
+        raise PutError(tr("There is no snapshot that old. The oldest is from %s.") % label(snaps[0]))
     return best
 
 
 # ---- the root half: everything below here is used by put-helper -------------------------------------------------
 def check_text(s, what):
     if not isinstance(s, str) or len(s) > MAX_TEXT:
-        raise PutError("%s must be one line of at most %d characters." % (what, MAX_TEXT))
+        raise PutError(tr("%s must be one line of at most %d characters.") % (what, MAX_TEXT))
     try:
         s.encode("utf-8")
     except UnicodeEncodeError:
-        raise PutError("%s is not valid text." % what)
+        raise PutError(tr("%s is not valid text.") % what)
     if not s.isprintable():
-        raise PutError("%s must be one printable line." % what)
+        raise PutError(tr("%s must be one printable line.") % what)
     return s
 
 
 def check_number(s):
     if not isinstance(s, str) or not re.fullmatch(r"[0-9]{1,9}", s):
-        raise PutError("A snapshot number is digits only.")
+        raise PutError(tr("A snapshot number is digits only."))
     return int(s)
 
 
@@ -304,9 +331,9 @@ def _run(cmd, timeout=600):
         p = subprocess.run(cmd, env=_clean_env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE, timeout=timeout, check=False)
     except (OSError, subprocess.TimeoutExpired) as e:
-        raise PutError("Could not run %s: %s" % (cmd[0], e))
+        raise PutError(tr("Could not run %s: %s") % (cmd[0], e))
     if p.returncode != 0:
-        raise PutError("%s failed: %s" % (os.path.basename(cmd[0]), p.stderr.decode("utf-8", "replace").strip()))
+        raise PutError(tr("%s failed: %s") % (os.path.basename(cmd[0]), p.stderr.decode("utf-8", "replace").strip()))
     return p.stdout.decode("utf-8", "replace")
 
 
@@ -326,10 +353,10 @@ def ensure_put_dir():
         os.mkdir(p, 0o755)
     st = os.lstat(p)
     if not stat.S_ISDIR(st.st_mode):
-        raise PutError("%s is not a folder." % p)
+        raise PutError(tr("%s is not a folder.") % p)
     if not mock_dir():
         if st.st_uid != 0 or st.st_mode & 0o022:
-            raise PutError("%s is not owned by root or is writable by others; refusing to use it." % p)
+            raise PutError(tr("%s is not owned by root or is writable by others; refusing to use it.") % p)
 
 
 def _write_json(path, obj):
@@ -406,9 +433,9 @@ def free_percent():
 
 def create_snapshot(kind, reason, name="", keep_until=None):
     if kind not in KINDS:
-        raise PutError("Unknown snapshot kind.")
-    check_text(reason, "The reason")
-    check_text(name, "The name")
+        raise PutError(tr("Unknown snapshot kind."))
+    check_text(reason, tr("The reason"))
+    check_text(name, tr("The name"))
     ensure_put_dir()
     with Lock():
         n = _next_number()
@@ -432,7 +459,7 @@ def _update_meta(n, **changes):
 def pin(n, name=None):
     ch = {"pinned": True}
     if name is not None:
-        ch["name"] = check_text(name, "The name")
+        ch["name"] = check_text(name, tr("The name"))
     return _update_meta(n, **ch)
 
 
@@ -441,7 +468,7 @@ def unpin(n):
 
 
 def rename(n, name):
-    return _update_meta(n, name=check_text(name, "The name"))
+    return _update_meta(n, name=check_text(name, tr("The name")))
 
 
 def delete_snapshot(n):
@@ -572,14 +599,14 @@ def helper_main(argv):
     if cmd not in usage or not usage[cmd][0] <= len(args) <= usage[cmd][1]:
         raise PutError("usage: put-helper snap REASON | pin N [NAME] | unpin N | rename N NAME | delete N | auto | update")
     if cmd in ("auto", "update") and via_pkexec:
-        raise PutError("%s is only run by the system timer." % cmd)
+        raise PutError(tr("%s is only run by the system timer.") % cmd)
     if os.geteuid() == 0:
         os.umask(0o022)  # pkexec keeps the caller's umask; metadata must stay readable for the user
         os.environ.clear()  # nothing from the caller's environment is used past this point
         os.environ.update(_clean_env())
     require_support(for_home=False)
     if cmd == "snap":
-        out = create_snapshot("manual", check_text(args[0], "The note") or "manual")
+        out = create_snapshot("manual", check_text(args[0], tr("The note")) or "manual")
     elif cmd == "pin":
         out = pin(check_number(args[0]), args[1] if len(args) > 1 else None)
     elif cmd == "unpin":
@@ -612,13 +639,13 @@ def call_helper(args):
                        stderr=subprocess.PIPE, check=False)
     out, err = p.stdout.decode("utf-8", "replace").strip(), p.stderr.decode("utf-8", "replace").strip()
     if p.returncode in (126, 127) and not out:
-        raise PutError("Permission was not given.")
+        raise PutError(tr("Permission was not given."))
     if p.returncode != 0:
-        raise PutError(err or out or "The helper failed (exit %d)." % p.returncode)
+        raise PutError(err or out or tr("The helper failed (exit %d).") % p.returncode)
     try:
         return json.loads(out)
     except ValueError:
-        raise PutError("The helper gave an answer I cannot read.")
+        raise PutError(tr("The helper gave an answer I cannot read."))
 
 
 def _noise(home_rel):
@@ -634,7 +661,7 @@ def home_rel_of(path):
     if rel == ".":
         return ""
     if rel == ".." or rel.startswith("../") or os.path.isabs(rel):
-        raise PutError("%s is not inside your home folder." % path)
+        raise PutError(tr("%s is not inside your home folder.") % path)
     return rel
 
 
@@ -784,16 +811,16 @@ def put_back(path, snap=None):
     require_support()
     rel = home_rel_of(path)
     if not rel or _noise(rel):
-        raise PutError("That is not a file Put keeps old versions of.")
+        raise PutError(tr("That is not a file Put keeps old versions of."))
     snaps = load_snaps()
     out_now = left_out(rel)
     if snap is None:
         snap = default_snapshot_for(rel)
         if snap is None and out_now is not None:
-            raise PutError("%s is left out of Put (put skip): there is no older version of this file."
-                           % (out_now or "Your home folder"))
+            raise PutError(tr("%s is left out of Put (put skip): there is no older version of this file.")
+                           % (out_now or tr("Your home folder")))
         if snap is None:
-            raise PutError("I found no older version of this file.")
+            raise PutError(tr("I found no older version of this file."))
     snap_root = os.path.realpath(snap_path(snap["number"]))
     src = os.path.join(snap_home(snap["number"]), rel)
     try:
@@ -801,13 +828,13 @@ def put_back(path, snap=None):
     except OSError:
         out_then = left_out(rel, snap)
         if out_then is not None:
-            raise PutError("%s was left out of Put (put skip) when that snapshot was taken (%s): it does not hold the "
-                           "file." % (out_then or "Your home folder", label(snap)))
-        raise PutError("This file did not exist in that snapshot (%s)." % label(snap))
+            raise PutError(tr("%s was left out of Put (put skip) when that snapshot was taken (%s): it does not hold the "
+                              "file.") % (out_then or tr("Your home folder"), label(snap)))
+        raise PutError(tr("This file did not exist in that snapshot (%s).") % label(snap))
     if not stat.S_ISREG(st.st_mode):
-        raise PutError("Put can only put back regular files, not folders or links.")
+        raise PutError(tr("Put can only put back regular files, not folders or links."))
     if not os.path.realpath(src).startswith(snap_root + "/"):
-        raise PutError("That path leaves the snapshot; refusing.")
+        raise PutError(tr("That path leaves the snapshot; refusing."))
     dest_dir = os.path.dirname(os.path.join(home_dir(), rel))
     os.makedirs(dest_dir, exist_ok=True)
     base = os.path.basename(rel)
@@ -863,19 +890,19 @@ def undo():
     undone = {r["undo"] for r in recs if "undo" in r}
     todo = [r for r in recs if "dest" in r and r["dest"] not in undone]
     if not todo:
-        raise PutError("There is nothing to undo.")
+        raise PutError(tr("There is nothing to undo."))
     rec = todo[-1]
     dest = os.path.join(home_dir(), rec["dest"])
     if not os.path.lexists(dest):
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps({"time": int(now()), "undo": rec["dest"], "note": "already gone"}) + "\n")
-        raise PutError("That restored copy is already gone.")
+        raise PutError(tr("That restored copy is already gone."))
     cmd = _trash_cmd(dest)
     if not cmd:
-        raise PutError("I need gio or kioclient to move it to the trash; I never delete files.")
+        raise PutError(tr("I need gio or kioclient to move it to the trash; I never delete files."))
     p = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     if p.returncode != 0:
-        raise PutError("Could not move it to the trash: %s" % p.stderr.decode("utf-8", "replace").strip())
+        raise PutError(tr("Could not move it to the trash: %s") % p.stderr.decode("utf-8", "replace").strip())
     with open(log, "a", encoding="utf-8") as f:
         f.write(json.dumps({"time": int(now()), "undo": rec["dest"]}) + "\n")
     return {"trashed": dest}

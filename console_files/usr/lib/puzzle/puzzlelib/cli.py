@@ -9,6 +9,7 @@ import time
 
 from . import beside, engine, inst, mode, validate, wifi
 from .icodes import Diag, render
+from .l10n import tr
 
 HELP = """puzzle - the PuzzleOS console tools
 
@@ -106,7 +107,7 @@ def cmd_install(args):
             print("Unknown option: %s" % a, file=sys.stderr)
             return 2
     if os.geteuid() != 0 and not dry:
-        print("Please run this as root (you are root on the PuzzleOS console).", file=sys.stderr)
+        print(tr("Please run this as root (you are root on the PuzzleOS console)."), file=sys.stderr)
         return 1
     if not dry and mode.live(env):
         try:
@@ -115,12 +116,12 @@ def cmd_install(args):
             sys.stderr.write(render("puzzle", d))
             return 1
     if custom:
-        print("WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature." % image)
-        print("The installed system will update from this image, not from the official one.")
+        print(tr("WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature.") % image)
+        print(tr("The installed system will update from this image, not from the official one."))
         time.sleep(0 if dry else 4)
     elif not dry and not policy_requires_signature(image, env.p("/etc/containers/policy.json")):
-        print("Refusing to install: this console image has no signature rule for %s.\n"
-              "That means it was built without the PuzzleOS key. Nothing was changed." % image, file=sys.stderr)
+        print(tr("Refusing to install: this console image has no signature rule for %s.\n"
+                 "That means it was built without the PuzzleOS key. Nothing was changed.") % image, file=sys.stderr)
         return 1
     from . import tui
     lsblk = None

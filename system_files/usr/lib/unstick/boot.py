@@ -11,16 +11,17 @@ import sys
 import time
 
 import core as C
+from kinds import N_, tr
 
 EDITENV = "/usr/bin/grub2-editenv"
 GRUBENV = "/boot/grub2/grubenv"
 MARK_A, MARK_B = "# >>> unstick >>>", "# <<< unstick <<<"
 FELL = re.compile(r"(?:^| )unstick\.fell=([0-9a-f]{16})(?: |$)")
 UP_ENOUGH, SESSION_ENOUGH = 600, 120
-HELD = ("an update (%s) was not installed: it is the version that did not start, or that you went back from.\n"
-        "to try it again: unstick undo")
-NOTICE = ("the new system (%s) did not start twice in a row. you are on the previous one (%s).\n"
-          "the new one is not installed again by itself. to try it again: unstick undo")
+HELD = N_("an update (%s) was not installed: it is the version that did not start, or that you went back from.\n"
+          "to try it again: unstick undo")
+NOTICE = N_("the new system (%s) did not start twice in a row. you are on the previous one (%s).\n"
+            "the new one is not installed again by itself. to try it again: unstick undo")
 
 
 def _pz(s):
@@ -64,13 +65,13 @@ def editenv(s, *args):
     if s.outside:  # the spare piece has already made /boot writable
         rc, out = s.run([EDITENV, s.p(GRUBENV)] + list(args))
         if rc != 0:
-            raise C.Error("could not change the GRUB environment: %s" % out.strip()[:200])
+            raise C.Error(tr("could not change the GRUB environment: %s") % out.strip()[:200])
         return
     pz, host = _pz(s)
     with pz.boot_writable(host):
         rc, out = s.run([EDITENV, s.p(GRUBENV)] + list(args))
     if rc != 0:
-        raise C.Error("could not change the GRUB environment: %s" % out.strip()[:200])
+        raise C.Error(tr("could not change the GRUB environment: %s") % out.strip()[:200])
 
 
 def counter(s):
@@ -251,12 +252,12 @@ def boot(s):
         C.hold(s, a["digest"], True)
         C.log_system(s, {"time": time.time(), "scope": "system", "name": "system", "default": a["target"],
                          "digest": a["digest"]})
-        text = NOTICE % (a["version"], a["from"])
+        text = tr(NOTICE) % (a["version"], a["from"])
         try:
             C.set_default(s, b["checksum"])
         except C.Error as ex:
-            text = ("the new system (%s) did not start twice in a row. you are on the previous one (%s).\n"
-                    "it could not be made the default: %s" % (a["version"], a["from"], ex))
+            text = tr("the new system (%s) did not start twice in a row. you are on the previous one (%s).\n"
+                      "it could not be made the default: %s") % (a["version"], a["from"], ex)
             s.save("notice.json", {"id": time.time_ns(), "text": text})
             return
         s.save("notice.json", {"id": time.time_ns(), "text": text})
@@ -351,8 +352,8 @@ def held(s):
         return False
     rc, out = s.run([C.RPM_OSTREE, "cleanup", "--pending"], timeout=300)
     if rc != 0:
-        raise C.Error("could not remove the staged version: %s" % out.strip()[:200])
-    text = HELD % staged["version"]
+        raise C.Error(tr("could not remove the staged version: %s") % out.strip()[:200])
+    text = tr(HELD) % staged["version"]
     sys.stderr.write("unstick: %s\n" % text)
     if st.get("told") != staged["digest"]:
         st["told"] = staged["digest"]
