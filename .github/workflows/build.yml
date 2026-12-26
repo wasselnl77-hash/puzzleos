@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - main
+      - '0.6'   # the next version: gets one tag, dev-0.6-<commit>, and nothing else
     paths-ignore:
       - '**/README.md'
   workflow_dispatch:
@@ -95,6 +96,11 @@ jobs:
             alias_tags=$(tr ' ' '\n' <<< "$alias_tags" | grep -v -- "$sha" | paste -sd' ')
           fi
 
+          # a branch never touches the tags of main
+          if [ "$GITHUB_REF" != "refs/heads/${{ github.event.repository.default_branch }}" ]; then
+            alias_tags="dev-0.6-$(git rev-parse --short=7 HEAD)"
+          fi
+
           echo "Tags for this Action..."
           echo "${alias_tags}"
           echo "alias_tags=${alias_tags}" >> $GITHUB_OUTPUT
@@ -113,14 +119,14 @@ jobs:
       # They also check if the runner is on the default branch so that things like the merge queue (if you enable it), are going to work
       - name: Login to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.6')
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push To GHCR
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.6')
         id: push-image
         env:
           ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
