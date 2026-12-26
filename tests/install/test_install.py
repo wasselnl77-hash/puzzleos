@@ -789,6 +789,22 @@ class PolicyTest(unittest.TestCase):
         self.assertIn("pzseal", b.getvalue())
         self.assertIn("puzzle install base", b.getvalue())
 
+    def typed(self, data, **kw):
+        keys, win, shown = list(data.encode()), mock.Mock(), []
+        win.addstr.side_effect = lambda y, x, t, *a: shown.append(t)
+        ui = tui.UI.__new__(tui.UI)
+        ui.scr, ui.color, ui.step_text = mock.Mock(), False, ""
+        ui.scr.getch.side_effect = lambda: keys.pop(0)
+        ui.frame = lambda t, f: (win, 22, 76)
+        return ui.text("t", "p", **kw), shown
+
+    def test_a_password_never_loses_a_key_silently(self):
+        got, shown = self.typed("l\u00e4ztest12\nlaeztest12\n", secret=True)
+        self.assertEqual(got, "laeztest12")          # the first Enter took nothing
+        self.assertTrue(any("nothing was taken" in x for x in shown))
+        self.assertEqual(self.typed("\u00e4\x15abc\n", secret=True)[0], "abc")   # ctrl-u starts over
+        self.assertEqual(self.typed("abc\n", secret=True)[0], "abc")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -1224,6 +1224,10 @@ msgid "%s\n\nYou can try again with: puzzle install base"
 msgstr "%s\n\nDu kannst es noch einmal versuchen: puzzle install base"
 
 #: lib/puzzle/puzzlelib/tui.py
+msgid "A key did not work, so nothing was taken. Type it again without accents."
+msgstr "Eine Taste ging nicht, deshalb wurde nichts übernommen. Tipp es neu, ohne Umlaute und Akzente."
+
+#: lib/puzzle/puzzlelib/tui.py
 msgid "Only letters without accents, digits and signs work here. That key was not added."
 msgstr "Hier gehen nur Buchstaben ohne Akzent und Umlaut, Ziffern und Zeichen. Die Taste wurde nicht übernommen."
 

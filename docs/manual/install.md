@@ -23,7 +23,8 @@ each screen a line names the keys that work there.
 
 > **Careful:** Text fields accept only the printable ASCII characters (letters without accents, digits and the usual
 > signs). A character such as `ä`, `ß` or `é` is refused with a message and not added. Choose passwords without such
-> characters.
+> characters. From 0.6 on, a password in which a key was refused is not taken at all and has to be typed again. The 0.5
+> installer drops the key and goes on: if your new password does not work there, try it without that character.
 
 ## 1. Start the stick
 

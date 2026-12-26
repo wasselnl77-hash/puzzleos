@@ -141,6 +141,7 @@ class UI:
     def text(self, title, prompt, default="", secret=False, error="", footer=None):
         footer = tr(FOOT_INPUT) if footer is None else footer
         buf = default
+        bad = False
         while True:
             win, h, w = self.frame(title, footer)
             for i, line in enumerate(self.wrap(prompt, w - 8)[:h - 11]):
@@ -150,22 +151,27 @@ class UI:
             field = shown[-(w - 10):]
             win.addstr(yy, 3, "> " + field + "_")
             if error:
-                win.addstr(yy + 2, 3, error[:w - 6], self.attr("warn"))
+                for i, line in enumerate(self.wrap(error, w - 8)[:2]):
+                    win.addstr(yy + 2 + i, 3, line, self.attr("warn"))
             self.scr.refresh()
             k = self.key()
             if k in (10, 13, curses.KEY_ENTER):
-                return buf
+                if not bad:
+                    return buf
+                buf, bad = "", False
+                error = tr("A key did not work, so nothing was taken. Type it again without accents.")
+                continue
             if k == 27:
                 raise Back()
             if k in (curses.KEY_BACKSPACE, 127, 8):
                 buf = buf[:-1]
             elif k == 21:  # ctrl-u
-                buf = ""
+                buf, bad, error = "", False, ""
             elif 32 <= k < 127:
                 buf += chr(k)
-                error = ""
+                error = error if bad else ""
             elif 160 <= k <= 255:  # a letter like a-umlaut arrives as bytes; never swallow it silently, least of all in a password
-                curses.flushinp()
+                bad = secret  # it cannot be seen in the stars: Enter must not take a password with a key missing
                 error = tr("Only letters without accents, digits and signs work here. That key was not added.")
 
     def validated(self, title, prompt, check, default="", secret=False):
