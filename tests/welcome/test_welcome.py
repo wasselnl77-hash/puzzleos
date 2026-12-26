@@ -665,25 +665,23 @@ check("no accent picker, no gradient", not re.search(r"Gradient|Accent colour", 
 
 # the Help Center's pages for the other desktops
 helpdir = os.path.join(SF, "usr/share/puzzle-help")
-others = sorted(f for f in os.listdir(helpdir + "/content/en") if f.endswith("-other.md"))
-wrong = [f for f in others if re.search(r"Plasma|Discover|Dolphin|kitty|Quick Settings|taskbar", get(helpdir + "/content/en/" + f))
-         and f != "welcome-other.md"]
-check("help: pages for other desktops name nothing of Plasma", len(others) >= 4 and not wrong, (others, wrong))
-helper = get(helpdir + "/puzzle-help.py")
-if "def page_path" in helper:
-    code = "import importlib.util,os,sys\ns=importlib.util.spec_from_file_location('h',sys.argv[1]);h=importlib.util.module_from_spec(s)\n" \
-           "import types\nfor m in ('PyQt6','PyQt6.QtCore','PyQt6.QtGui','PyQt6.QtQml'):\n x=types.ModuleType(m);x.QObject=object;x.QUrl=None\n x.pyqtSlot=lambda *a,**k:(lambda f:f);x.QGuiApplication=x.QIcon=x.QQmlApplicationEngine=None;sys.modules[m]=x\n" \
-           "s.loader.exec_module(h)\nprint(''.join(p['text'] for p in h.load_pages()))"
+WORDS = r"Discover|Dolphin|kitty|Quick Settings|Schnelleinstellungen|taskbar"
+for lang in ("en", "de"):
+    others = sorted(f for f in os.listdir(helpdir + "/content/" + lang) if f.endswith("-other.md"))
+    wrong = [f for f in others if re.search(WORDS + ("" if f == "welcome-other.md" else "|Plasma"), get(helpdir + "/content/" + lang + "/" + f))]
+    check("help: %s pages for other desktops name nothing of Plasma" % lang, len(others) == 5 and not wrong, (others, wrong))
+code = "import importlib.util,os,sys\ns=importlib.util.spec_from_file_location('h',sys.argv[1]);h=importlib.util.module_from_spec(s)\n" \
+       "import types\nfor m in ('PyQt6','PyQt6.QtCore','PyQt6.QtGui','PyQt6.QtQml'):\n x=types.ModuleType(m);x.QObject=object;x.QUrl=None\n x.pyqtSlot=lambda *a,**k:(lambda f:f);x.QGuiApplication=x.QIcon=x.QQmlApplicationEngine=None;sys.modules[m]=x\n" \
+       "s.loader.exec_module(h)\nprint(''.join(p['title'] + p['text'] for p in h.load_pages()))"
+for lang, mine, both in (("C.UTF-8", "panel sits on the left", "Installing apps"), ("de_DE.UTF-8", "am linken Rand", "Apps installieren")):
     texts = {}
     for desk in ("KDE", "X-Cinnamon"):
         r = subprocess.run([sys.executable, "-c", code, helpdir + "/puzzle-help.py"], capture_output=True, text=True,
-                           env={"PATH": os.environ["PATH"], "XDG_CURRENT_DESKTOP": desk, "LANG": "C.UTF-8"})
+                           env={"PATH": os.environ["PATH"], "XDG_CURRENT_DESKTOP": desk, "LANG": lang})
         texts[desk] = r.stdout + r.stderr
-    check("help: Plasma keeps its pages", "Discover" in texts["KDE"] and "panel sits on the left" in texts["KDE"], texts["KDE"][:200])
-    check("help: Cinnamon gets the others", "Discover" not in texts["X-Cinnamon"] and "Dolphin" not in texts["X-Cinnamon"]
+    check("help: Plasma keeps its pages, " + lang, all(w in texts["KDE"] for w in ("Discover", mine, both)), texts["KDE"][:200])
+    check("help: Cinnamon gets the others, " + lang, not re.search(WORDS, texts["X-Cinnamon"]) and both in texts["X-Cinnamon"]
           and "flpkg" in texts["X-Cinnamon"], texts["X-Cinnamon"][:200])
-else:
-    check("help: Help Center picks the page for the desktop", False, "no page_path")
 
 
 # ---- the window, offscreen ------------------------------------------------------------------------------------------
