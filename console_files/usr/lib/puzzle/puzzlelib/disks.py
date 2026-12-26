@@ -3,7 +3,7 @@ import json
 import re
 import subprocess
 
-from .l10n import tr
+from .l10n import num, tr
 
 GIB = 1024 ** 3
 DISK_NAME = re.compile(r"vd[a-z]+|sd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+")  # the same as validate.check_disk_path
@@ -91,9 +91,12 @@ def contents(d):
 def human(n):
     for unit, div in (("TB", 1000 ** 4), ("GB", 1000 ** 3), ("MB", 1000 ** 2)):
         if n >= div:
-            return "%.1f %s" % (n / div, unit) if n < 100 * div else "%d %s" % (n // div, unit)
+            return "%s %s" % (num(n / div), unit) if n < 100 * div else "%d %s" % (n // div, unit)
     return "%d kB" % (n // 1000)
 
 
 def disk_label(d):
-    return "%-14s %9s  %s%s" % (d["name"], human(d["size"]), d["model"], "  (USB)" if d.get("tran") == "usb" else "")
+    usb = "  (USB)" if d.get("tran") == "usb" else ""
+    room = 66 - 21 - len(usb)
+    model = d["model"] if len(d["model"]) <= room else d["model"][:room - 3] + "..."
+    return "%-9s %9s  %s%s" % (d["name"], human(d["size"]), model, usb)

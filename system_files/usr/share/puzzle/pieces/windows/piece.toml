@@ -1,5 +1,5 @@
 name = "windows"
-summary = "Run Windows programs: Wine, winetricks and Bottles. Not every program works."
+summary = "Windows programs (Wine, Bottles). Not all work."
 kind = "extra"
 conflicts = ["none"]
 # wine-core carries the 32-bit Windows parts itself. zenity is named so that winetricks does not bring kdialog and KDE.

@@ -23,6 +23,7 @@ from . import resolve
 from . import puzzles as Z
 from . import store
 from .errors import PzError, RecipeError
+from .l10n import N_
 
 
 class Args(argparse.ArgumentParser):
@@ -208,10 +209,10 @@ def _menu(host, title, names, multi=False, neutral=False):
         host.say("please type a number from the list")
 
 
-LOOKS = [("PuzzleOS look", "Purple and dark, with the Welcome app and the Help Center. About 250 MB more. You can switch it off later."),
-         ("as it comes", "The desktop as its makers ship it, nothing extra. 'pzadd look' adds the look later.")]
+LOOKS = [(N_("PuzzleOS look"), "Purple and dark, with the Welcome app and the Help Center. About 250 MB more. You can switch it off later."),
+         (N_("as it comes"), "The desktop as its makers ship it, nothing extra. 'pzadd look' adds the look later.")]
 
-LOOKS_SHORT = [(LOOKS[0][0], "purple and dark, like Base"), (LOOKS[1][0], "as its makers ship it, nothing extra")]
+LOOKS_SHORT = [(LOOKS[0][0], N_("purple and dark, like Base")), (LOOKS[1][0], N_("as its makers ship it, nothing extra"))]
 
 
 def _choose(host, pieces):

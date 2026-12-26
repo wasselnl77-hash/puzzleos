@@ -18,6 +18,19 @@ Du kannst immer zur vorherigen Version zurück:
 
 Beides holt das System so zurück, wie es war. Deine Dateien und Apps bleiben, wie sie sind.
 
+## Was hat sich geändert?
+
+Benimmt sich nach einem Update etwas komisch, öffne das Terminal und tippe:
+
+`puzzle changes`
+
+Das zeigt, was anders ist als in der Version davor: Kernel, Desktop, Grafik, Ton, Netzwerk und Programme. Es ändert nichts
+und braucht kein Internet. Apps von Flathub wie Firefox stehen nicht in der Liste; sie aktualisieren sich selbst. Willst du
+eine deiner eigenen Einstellungen zurückholen, tippe `unstick`.
+
+Nach einem größeren Update bekommst du beim nächsten Anmelden einen kurzen Hinweis. `puzzle changes notice off` schaltet
+ihn ab.
+
 ## Ist das wirklich von uns?
 
 Offizielle Versionen sind signiert, und dein System prüft die Signatur, bevor es eine neue Version annimmt. Ein

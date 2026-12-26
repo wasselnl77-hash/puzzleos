@@ -1,5 +1,5 @@
 name = "niri"
-summary = "Niri: scrolling windows (untested: VM has no GPU)"
+summary = "Niri: windows in a scrolling row"
 kind = "desktop"
 session = "puzzle-niri"
 needs = ["lean"]

@@ -1,5 +1,5 @@
 name = "xfce"
-summary = "Xfce: light and traditional, with panel and menu"
+summary = "Xfce: light, traditional, panel and menu"
 kind = "desktop"
 memory = { mb = 610, date = "2026-12-20" }
 session = "xfce"

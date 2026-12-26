@@ -5,8 +5,10 @@ No root, no podman: a stub plays podman, bootc and ostree. SPDX-License-Identifi
 import curses
 import fcntl
 import json
+import locale
 import os
 import pty
+import re
 import select
 import shutil
 import struct
@@ -28,6 +30,8 @@ SF = os.path.join(ROOT, "system_files")
 LIB = os.environ.get("TEST_LIB", os.path.join(SF, "usr", "lib", "puzzle", "pz"))
 sys.dont_write_bytecode = True
 sys.path.insert(0, LIB)
+sys.path.append(os.path.join(SF, "usr", "lib", "puzzle"))
+import pzl10n  # noqa: E402
 from pzlib import consts as C, host as H, jobs, puzzles as Z, tui, ui  # noqa: E402
 
 tmp = tempfile.mkdtemp(prefix="pz-ui-")
@@ -146,11 +150,15 @@ def scene(deps=None, build_rc=0, delay=0.0, recipe=PLASMA, boot_kb=2 << 30):
 
 
 class Term:
-    def __init__(self, root, host, first=None):
+    def __init__(self, root, host, first=None, lang="C.UTF-8"):
         self.root, self.host = root, host
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
-            os.environ.update(TERM="linux", ESCDELAY="25", LANG="C.UTF-8")
+            os.environ.update(TERM="linux", ESCDELAY="25", LANG=lang)
+            for k in ("LC_ALL", "LC_MESSAGES", "LANGUAGE"):
+                os.environ.pop(k, None)
+            pzl10n.use()
+            locale.setlocale(locale.LC_CTYPE, "C.UTF-8")
             threads = []
 
             def spawn(name, kind):
@@ -508,6 +516,50 @@ for rc_build, label in ((1, "failed"), (0, "removed")):
         t.key("D"); t.key("E"); t.key("D"); t.key("E", 1.0)
         check("saved: remove asks and removes", not os.path.exists(root + Z.pdir("got")) and "got" not in t.text(), t.text())
     t.end()
+
+# ---------------------------------------------------------------- German
+os.environ["PUZZLEOS_LOCALE_DIR"] = os.path.join(tmp, "locale")
+for name in ("de",):
+    path = os.path.join(tmp, "locale", name, "LC_MESSAGES", "puzzleos.mo")
+    os.makedirs(os.path.dirname(path))
+    open(path, "wb").write(pzl10n.mo_bytes(pzl10n.read_po(os.path.join(SF, "usr/share/puzzleos/po", name + ".po"))))
+root, host = scene()
+t = Term(root, host, lang="de_DE.UTF-8")
+seen = []
+
+
+def german(what, *words):
+    tx = t.text()
+    seen.append(tx)
+    t.shot("de-" + what)
+    check("German: " + what, all(w in tx for w in words), tx)
+
+
+german("list", "Deine Puzzles", "l\u00e4uft, startet zuerst", "Tage", "Neues Puzzle", "Bootmen\u00fc: startet das erste Puzzle sofort", "Esc: verlassen")
+t.key("D"); t.key("E")
+german("manage", "Von allein starten lassen", "Teile \u00e4ndern", "pers\u00f6nlichen Ordner")
+t.key("ESC"); t.key("n")
+german("name", "Name des neuen Puzzles", "Schritt 1 von 6")
+t.type("spiele"); t.key("E")
+german("desktop", "Welcher Desktop?", "KDE Plasma, das normale PuzzleOS", "Schritt 2 von 6")
+for _ in range(20):
+    if "> xfce" in t.text():
+        break
+    t.key("D")
+t.key("E")
+german("look", "Wie soll xfce aussehen?", "PuzzleOS-Look", "wie geliefert")
+t.key("E")
+german("shell", "Welche Shell?", "bash, die \u00fcbliche")
+t.key("E")
+german("extras", "ankreuzen", "Drucker und Scanner")
+t.key("E")
+german("more", "Noch etwas?", "Leer lassen")
+t.key("E", 1.5)
+german("ready", "'spiele' kann gebaut werden", "Jetzt bauen", "Download: etwa", "15 bis 40 Minuten")
+t.key("ESC"); t.key("ESC"); t.key("ESC"); t.key("ESC"); t.key("ESC"); t.key("ESC"); t.key("ESC")
+check("German: no English is left on these screens", not re.search(r"\b(the|your|you|puzzle is|step|choose|Extras: +none|with|and)\b", "\n".join(seen)),
+      re.findall(r".*\b(?:the|your|you|step|choose|with|and)\b.*", "\n".join(seen)))
+t.end()
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\n%d passed, %d failed" % (passes, len(fails)))

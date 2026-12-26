@@ -1316,8 +1316,8 @@ msgid "Reading the encryption id"
 msgstr "Kennung der Verschlüsselung wird gelesen"
 
 #: lib/puzzle/puzzlelib/engine.py
-msgid "%.1f of %.1f GB"
-msgstr "%.1f von %.1f GB"
+msgid "%s of %s GB"
+msgstr "%s von %s GB"
 
 #: lib/puzzle/puzzlelib/engine.py
 msgid ", about a minute left"
@@ -1332,8 +1332,8 @@ msgid "Cleaning up"
 msgstr "Aufräumen"
 
 #: lib/puzzle/puzzlelib/engine.py
-msgid "%.1f GB so far"
-msgstr "bisher %.1f GB"
+msgid "%s GB so far"
+msgstr "bisher %s GB"
 
 #: lib/puzzle/puzzlelib/engine.py
 msgid ", about %d minutes left"
@@ -3234,3 +3234,691 @@ msgstr "Windows-Programm (fragt vorher)"
 #: share/applications/org.puzzleos.winopen.desktop
 msgid "Asks before a Windows program runs"
 msgstr "Fragt nach, bevor ein Windows-Programm startet"
+
+#: lib/unstick/boot.py
+msgid "Unstick: previous system"
+msgstr "Unstick: vorheriges System"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Hidden: the first puzzle starts at once (hold Esc at startup to see the menu)"
+msgstr "Versteckt: Das erste Puzzle startet sofort (Esc beim Start zeigt das Menü)"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "5 seconds"
+msgstr "5 Sekunden"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "10 seconds"
+msgstr "10 Sekunden"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "30 seconds"
+msgstr "30 Sekunden"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "1 minute"
+msgstr "1 Minute"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Type names of programs, separated by spaces: Fedora packages (htop) and Flathub apps (org.gimp.GIMP). Start with ? to search (?gimp). Leave it empty for nothing."
+msgstr "Tippe Namen von Programmen, mit Leerzeichen dazwischen: Fedora-Pakete (htop) und Apps von Flathub (org.gimp.GIMP). Mit ? am Anfang suchst du (?gimp). Leer lassen heißt: nichts."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Working on '%s'"
+msgstr "'%s' ist in Arbeit"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "untested"
+msgstr "ungetestet"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The recipe is saved; it is not in the boot menu yet."
+msgstr "Das Rezept ist gespeichert; im Bootmenü ist es noch nicht."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "1 day"
+msgstr "1 Tag"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "New puzzle"
+msgstr "Neues Puzzle"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Get a shared puzzle"
+msgstr "Ein geteiltes Puzzle holen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "These are the puzzles on this computer. Pick one to change it, or make a new one. The first puzzle starts by itself when you turn the computer on."
+msgstr "Das sind die Puzzles auf diesem Computer. Wähle eins, um es zu ändern, oder mach ein neues. Das erste Puzzle startet von allein, wenn du den Computer einschaltest."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "No puzzles are kept yet."
+msgstr "Es gibt noch keine Puzzles."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "It did not work"
+msgstr "Das hat nicht geklappt"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Anything else?"
+msgstr "Noch etwas?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Desktop:  %s"
+msgstr "Desktop:   %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Shell:    %s"
+msgstr "Shell:     %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Extras:   %s"
+msgstr "Extras:    %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Programs: %s"
+msgstr "Programme: %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "It takes 15 to 40 minutes. You can leave this screen: the work goes on. If it fails, nothing is changed."
+msgstr "Das dauert 15 bis 40 Minuten. Du kannst diesen Bildschirm verlassen: Die Arbeit läuft weiter. Wenn es nicht klappt, wird nichts geändert."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Build it now"
+msgstr "Jetzt bauen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Remove it"
+msgstr "Entfernen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Start it by default"
+msgstr "Von allein starten lassen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Change pieces"
+msgstr "Teile ändern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Export its recipe"
+msgstr "Rezept exportieren"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Import a recipe"
+msgstr "Rezept importieren"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Share it"
+msgstr "Teilen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Remove"
+msgstr "Entfernen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Start it by default (it already is)"
+msgstr "Von allein starten lassen (ist schon so)"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "1 to 24 characters: letters, digits, spaces and . _ ( ) + -"
+msgstr "1 bis 24 Zeichen: Buchstaben, Ziffern, Leerzeichen und . _ ( ) + -"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' has no recipe on this computer, so its pieces cannot be changed. Make a New puzzle instead."
+msgstr "Für '%s' gibt es auf diesem Computer kein Rezept, deshalb lassen sich seine Teile nicht ändern. Mach stattdessen ein neues Puzzle."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Nothing to change"
+msgstr "Nichts zu ändern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Not saved"
+msgstr "Nicht gespeichert"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Give a full path (starting with /) of a file that does not exist yet. Nothing was written."
+msgstr "Gib einen vollen Pfad an (mit / am Anfang) zu einer Datei, die es noch nicht gibt. Es wurde nichts geschrieben."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The recipe is saved as %s"
+msgstr "Das Rezept ist gespeichert als %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The name written into the file. Others will see it."
+msgstr "Der Name, der in der Datei steht. Andere werden ihn sehen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Read the file before you save it"
+msgstr "Lies die Datei, bevor du sie speicherst"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Saved as %s. Nothing was uploaded."
+msgstr "Gespeichert als %s. Es wurde nichts hochgeladen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Read this before you save it"
+msgstr "Lies das, bevor du es speicherst"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' is in your puzzles as 'not built yet'. Nothing was built. Press Enter on it there to build it."
+msgstr "'%s' steht jetzt als 'noch nicht gebaut' bei deinen Puzzles. Gebaut wurde nichts. Drück dort Enter darauf, um es zu bauen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Boot menu"
+msgstr "Bootmenü"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "How long should the boot menu wait before the first puzzle starts?"
+msgstr "Wie lange soll das Bootmenü warten, bevor das erste Puzzle startet?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "That did not work"
+msgstr "Das ging nicht"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "%d days"
+msgstr "%d Tage"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Boot menu: starts the first puzzle at once"
+msgstr "Bootmenü: startet das erste Puzzle sofort"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Your puzzles"
+msgstr "Deine Puzzles"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "It is in the boot menu now. The puzzle that started before still starts first; change that under Your puzzles > the puzzle > Start it by default."
+msgstr "Es ist jetzt im Bootmenü. Das Puzzle, das bisher zuerst startet, tut das weiter. Ändern kannst du das unter Deine Puzzles > das Puzzle > Von allein starten lassen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Something went wrong. Nothing was changed."
+msgstr "Etwas ist schiefgegangen. Es wurde nichts geändert."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Not a name: %s"
+msgstr "Kein Name: %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Not found: %s. Fix or delete them."
+msgstr "Nicht gefunden: %s. Ändern oder löschen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "none"
+msgstr "keine"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Download: about %s GiB    Disk space: about %s GiB"
+msgstr "Download: etwa %s GiB    Platz auf dem Laufwerk: etwa %s GiB"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "No room for another puzzle"
+msgstr "Kein Platz für noch ein Puzzle"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "This cannot be made"
+msgstr "Das lässt sich nicht bauen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "This throws the saved recipe away."
+msgstr "Damit wird das gespeicherte Rezept weggeworfen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Ready to make '%s'"
+msgstr "'%s' kann gebaut werden"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Cannot change it"
+msgstr "Das lässt sich nicht ändern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "This cannot be used"
+msgstr "Das lässt sich nicht benutzen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "That is the same as the pieces '%s' has now."
+msgstr "Das sind dieselben Teile, die '%s' jetzt schon hat."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "It starts after the next restart of the computer."
+msgstr "Es startet nach dem nächsten Neustart des Computers."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Rebuild '%s'?"
+msgstr "'%s' neu bauen?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Rebuild it now"
+msgstr "Jetzt neu bauen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Cannot export it"
+msgstr "Das lässt sich nicht exportieren"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Share '%s'"
+msgstr "'%s' teilen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Give a full path (starting with /). Nothing was written."
+msgstr "Gib einen vollen Pfad an (mit / am Anfang). Es wurde nichts geschrieben."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Not shared"
+msgstr "Nicht geteilt"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "being built"
+msgstr "wird gebaut"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Boot menu: waits %d seconds"
+msgstr "Bootmenü: wartet %d Sekunden"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Enter: open   n: new puzzle   Esc: leave"
+msgstr "Enter: öffnen   n: neues Puzzle   Esc: verlassen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The update is ready. It starts the next time you restart the computer."
+msgstr "Das Update ist fertig. Es startet, wenn du den Computer das nächste Mal neu startest."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "It is ready and starts after the next restart of the computer."
+msgstr "Es ist fertig und startet nach dem nächsten Neustart des Computers."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Which desktop?"
+msgstr "Welcher Desktop?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The desktop is what you see after you log in. MB is what it uses 2 minutes after login (measured)."
+msgstr "Der Desktop ist das, was du nach dem Anmelden siehst. MB ist der Speicher, den er 2 Minuten nach dem Anmelden braucht (gemessen)."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "a name twice or too many names"
+msgstr "ein Name doppelt oder zu viele Namen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Name of the new puzzle"
+msgstr "Name des neuen Puzzles"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Pick a short name: small letters, digits and - (for example: games). You can give it a nicer title later."
+msgstr "Wähle einen kurzen Namen: Kleinbuchstaben, Ziffern und - (zum Beispiel: spiele). Einen schöneren Titel kannst du ihm später geben."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Small letters, digits and - only, starting with a letter, up to 24 characters."
+msgstr "Nur Kleinbuchstaben, Ziffern und -, am Anfang ein Buchstabe, höchstens 24."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "There is already a puzzle with that name."
+msgstr "Ein Puzzle mit diesem Namen gibt es schon."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Remove '%s'?"
+msgstr "'%s' entfernen?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "No, keep it"
+msgstr "Nein, behalten"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Yes, remove it"
+msgstr "Ja, entfernen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "%s%s. Everything here changes only this puzzle; your files in the home folder are shared by all puzzles."
+msgstr "%s%s. Alles hier ändert nur dieses Puzzle; die Dateien in deinem persönlichen Ordner haben alle Puzzles gemeinsam."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' has no recipe: it is the plain PuzzleOS Base. To get a custom system, make a New puzzle."
+msgstr "'%s' hat kein Rezept: Es ist das normale PuzzleOS Base. Für ein eigenes System mach ein neues Puzzle."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Where is the recipe file? It replaces the pieces of '%s'; the system is rebuilt."
+msgstr "Wo ist die Rezeptdatei? Sie ersetzt die Teile von '%s'; das System wird neu gebaut."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Export the recipe"
+msgstr "Rezept exportieren"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Save the file"
+msgstr "Datei speichern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Where? Nothing is uploaded: you put the file where you like."
+msgstr "Wohin? Es wird nichts hochgeladen: Du legst die Datei hin, wo du willst."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The https:// link of the file, or its full path. It is shown to you first; nothing is built."
+msgstr "Der https://-Link der Datei oder ihr voller Pfad. Du siehst sie zuerst; gebaut wird nichts."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Save it as '%s'?"
+msgstr "Als '%s' speichern?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "No, do not save it"
+msgstr "Nein, nicht speichern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Yes, save the recipe"
+msgstr "Ja, das Rezept speichern"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The PuzzleOS look also brings the Welcome app and the Help Center. It needs about 250 MB more, and you can switch it off later."
+msgstr "Zum PuzzleOS-Look gehören auch die App Willkommen und die Hilfe. Er braucht etwa 250 MB mehr, und du kannst ihn später ausschalten."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Search: %s"
+msgstr "Suche: %s"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Nothing found (or not online). Names are checked again when you build."
+msgstr "Nichts gefunden (oder kein Internet). Beim Bauen werden die Namen noch einmal geprüft."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Where should the recipe of '%s' be saved? You can take the file to another computer and use 'Import a recipe' or 'New puzzle' there."
+msgstr "Wo soll das Rezept von '%s' gespeichert werden? Du kannst die Datei auf einen anderen Computer mitnehmen und dort 'Rezept importieren' oder 'Neues Puzzle' benutzen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "One line about it, or nothing."
+msgstr "Eine Zeile dazu, oder nichts."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Your own piece"
+msgstr "Dein eigenes Teil"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "running"
+msgstr "läuft"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "starts first"
+msgstr "startet zuerst"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "starts next"
+msgstr "startet als Nächstes"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "update ready"
+msgstr "Update bereit"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "built, not in the boot menu"
+msgstr "gebaut, nicht im Bootmenü"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "not built yet"
+msgstr "noch nicht gebaut"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Work is going on"
+msgstr "Es wird noch gearbeitet"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "A puzzle is still being built. Restarting now stops it and nothing is kept."
+msgstr "Ein Puzzle wird noch gebaut. Ein Neustart bricht das ab, und nichts davon bleibt."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "How should %s look?"
+msgstr "Wie soll %s aussehen?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Which shell?"
+msgstr "Welche Shell?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "The shell is the command line in the terminal."
+msgstr "Die Shell ist die Befehlszeile im Terminal."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid ", running now"
+msgstr ", läuft gerade"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "A new title for the boot menu (the name %s stays inside). Letters, digits, spaces and . _ ( ) + - are fine, up to 24 characters."
+msgstr "Ein neuer Titel für das Bootmenü (intern bleibt der Name %s). Erlaubt sind Buchstaben, Ziffern, Leerzeichen und . _ ( ) + -, höchstens 24 Zeichen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Carry its names?"
+msgstr "Seine Namen mitnehmen?"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Keep waiting"
+msgstr "Weiter warten"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Restart anyway (this stops the work)"
+msgstr "Trotzdem neu starten (das bricht die Arbeit ab)"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Extras"
+msgstr "Extras"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Update this puzzle while it runs"
+msgstr "Aktualisier dieses Puzzle, während es läuft"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "No"
+msgstr "Nein"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Yes, as plain package and app names"
+msgstr "Ja, als einfache Paket- und App-Namen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "did not work: press Enter"
+msgstr "nicht geklappt: Enter drücken"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "done: press Enter"
+msgstr "fertig: Enter drücken"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "A puzzle is updated while it is running: start '%s' from the boot menu, then open Puzzles there. (Updating it from here would give it the settings of the puzzle that is running.)"
+msgstr "Ein Puzzle wird aktualisiert, während es läuft: Starte '%s' über das Bootmenü und öffne dort Puzzles. (Von hier aus bekäme es die Einstellungen des Puzzles, das gerade läuft.)"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Cannot remove it"
+msgstr "Das lässt sich nicht entfernen"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Removed"
+msgstr "Entfernt"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' is running. Start another puzzle first, then remove this one."
+msgstr "'%s' läuft gerade. Starte erst ein anderes Puzzle und entferne dann dieses."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' is the only puzzle on this computer, so it cannot be removed."
+msgstr "'%s' ist das einzige Puzzle auf diesem Computer und lässt sich deshalb nicht entfernen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "This takes the system of '%s' off this computer. Your files in the home folder stay."
+msgstr "Damit verschwindet das System von '%s' von diesem Computer. Die Dateien in deinem persönlichen Ordner bleiben."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "'%s' is removed."
+msgstr "'%s' ist entfernt."
+
+#: lib/puzzle/pz/pzlib/tui.py
+msgid "PuzzleOS puzzles"
+msgstr "PuzzleOS-Puzzles"
+
+#: lib/puzzle/pz/pzlib/tui.py
+msgid "Up/Down: move   Space: tick   Enter: continue   Esc: back"
+msgstr "Pfeiltasten: bewegen   Leertaste: ankreuzen   Enter: weiter   Esc: zurück"
+
+#: lib/puzzle/pz/pzlib/tui.py
+msgid "Up/Down, PgUp/PgDn: read   Enter: more, at the end continue   Esc: back"
+msgstr "Pfeiltasten, Bild auf/ab: lesen   Enter: mehr, am Ende weiter   Esc: zurück"
+
+#: lib/puzzle/pz/pzlib/tui.py
+msgid "Esc: stop watching (it goes on by itself)"
+msgstr "Esc: nicht mehr zusehen (es läuft von allein weiter)"
+
+#: lib/puzzle/pz/pzlib/tui.py
+msgid "(%d-%d of %d)"
+msgstr "(%d-%d von %d)"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "unpacking"
+msgstr "wird entpackt"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "Downloading the base system"
+msgstr "Grundsystem wird heruntergeladen"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "%s of about %s GB"
+msgstr "%s von etwa %s GB"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "part %d: %s"
+msgstr "Teil %d: %s"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "Building the system"
+msgstr "System wird gebaut"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "Checking the new system"
+msgstr "Neues System wird geprüft"
+
+#: lib/puzzle/pz/pzlib/jobs.py
+msgid "Adding it to the boot menu"
+msgstr "Kommt ins Bootmenü"
+
+#: lib/puzzle/pz/pzlib/cmds.py
+msgid "as it comes"
+msgstr "wie geliefert"
+
+#: lib/puzzle/pz/pzlib/cmds.py
+msgid "purple and dark, like Base"
+msgstr "dunkel und violett, wie Base"
+
+#: lib/puzzle/pz/pzlib/cmds.py
+msgid "as its makers ship it, nothing extra"
+msgstr "so, wie ihn seine Macher liefern, ohne Extras"
+
+#: lib/puzzle/pz/pzlib/share.py
+msgid "A package from Fedora or an app from Flathub can still do damage, and nobody has checked this puzzle. Only build puzzles from people you trust."
+msgstr "Auch ein Paket von Fedora oder eine App von Flathub kann Schaden anrichten, und dieses Puzzle hat niemand geprüft. Bau nur Puzzles von Leuten, denen du vertraust."
+
+#: share/puzzle/pieces/bash
+msgid "bash, the usual one"
+msgstr "bash, die übliche"
+
+#: share/puzzle/pieces/bluetooth
+msgid "Bluetooth for headphones, mice and keyboards"
+msgstr "Bluetooth für Kopfhörer, Mäuse und Tastaturen"
+
+#: share/puzzle/pieces/cinnamon
+msgid "Cinnamon: familiar, with a bottom panel"
+msgstr "Cinnamon: vertraut, mit einer Leiste unten"
+
+#: share/puzzle/pieces/cosmic
+msgid "COSMIC: System76's new desktop, still young"
+msgstr "COSMIC: neu, von System76, noch jung"
+
+#: share/puzzle/pieces/dev
+msgid "Compilers, debuggers and build tools"
+msgstr "Compiler, Debugger und Werkzeuge zum Bauen"
+
+#: share/puzzle/pieces/fish
+msgid "fish, friendly and colourful"
+msgstr "fish, freundlich und bunt"
+
+#: share/puzzle/pieces/flpkg
+msgid "flpkg: apps from Flathub, Ubuntu, Arch, Fedora"
+msgstr "flpkg: Apps von Flathub, Ubuntu, Arch, Fedora"
+
+#: share/puzzle/pieces/gaming
+msgid "Steam and tools for games"
+msgstr "Steam und Werkzeuge für Spiele"
+
+#: share/puzzle/pieces/gnome
+msgid "GNOME: calm and complete, the Fedora classic"
+msgstr "GNOME: ruhig, komplett, der Fedora-Klassiker"
+
+#: share/puzzle/pieces/lean
+msgid "Bar, menu, login and files for tiny (internal)"
+msgstr "Leiste, Menü, Anmeldung und Dateien für tiny (intern)"
+
+#: share/puzzle/pieces/look
+msgid "The PuzzleOS look, the Welcome app and the Help Center (about 250 MB)"
+msgstr "Der PuzzleOS-Look, die App Willkommen und die Hilfe (etwa 250 MB)"
+
+#: share/puzzle/pieces/niri
+msgid "Niri: windows in a scrolling row"
+msgstr "Niri: Fenster in einer rollenden Reihe"
+
+#: share/puzzle/pieces/none
+msgid "No desktop: text login only, for servers"
+msgstr "Kein Desktop: nur Textanmeldung, für Server"
+
+#: share/puzzle/pieces/office
+msgid "LibreOffice and a PDF viewer"
+msgstr "LibreOffice und ein PDF-Betrachter"
+
+#: share/puzzle/pieces/plasma
+msgid "KDE Plasma, the normal PuzzleOS"
+msgstr "KDE Plasma, das normale PuzzleOS"
+
+#: share/puzzle/pieces/printing
+msgid "Printers and scanners, by cable or network"
+msgstr "Drucker und Scanner, per Kabel oder Netzwerk"
+
+#: share/puzzle/pieces/put
+msgid "Put: get old versions of your files back"
+msgstr "Put: alte Versionen deiner Dateien zurückholen"
+
+#: share/puzzle/pieces/sway
+msgid "Sway: tiling windows, keyboard first, light"
+msgstr "Sway: Fenster als Kacheln, für die Tastatur"
+
+#: share/puzzle/pieces/tiny
+msgid "Small and fast, for weak computers"
+msgstr "Klein und schnell, für schwache Computer"
+
+#: share/puzzle/pieces/windows
+msgid "Windows programs (Wine, Bottles). Not all work."
+msgstr "Windows-Programme (Wine, Bottles). Nicht alle."
+
+#: share/puzzle/pieces/xfce
+msgid "Xfce: light, traditional, panel and menu"
+msgstr "Xfce: leicht, klassisch, Leiste und Menü"
+
+#: share/puzzle/pieces/xlogin
+msgid "Login screen and X server for xfce and cinnamon (internal)"
+msgstr "Anmeldung und X-Server für xfce und cinnamon (intern)"
+
+#: share/puzzle/pieces/zsh
+msgid "zsh, popular with developers"
+msgstr "zsh, bei Entwicklern beliebt"
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "Tick what you want in this puzzle. You can skip all of them."
+msgstr "Kreuz an, was in dieses Puzzle soll. Du kannst auch alles weglassen."
+
+#: lib/puzzle/pz/pzlib/ui.py
+msgid "There are no extras."
+msgstr "Es gibt keine Extras."

@@ -1,5 +1,5 @@
 name = "cinnamon"
-summary = "Cinnamon: a familiar desktop with a bottom panel"
+summary = "Cinnamon: familiar, with a bottom panel"
 kind = "desktop"
 memory = { mb = 846, date = "2026-12-20" }
 session = "cinnamon"

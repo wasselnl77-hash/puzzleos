@@ -95,6 +95,12 @@ def trd(text):
         return text
 
 
+def num(x):
+    """A number with one digit after the comma, or the point."""
+    text = "%.1f" % x
+    return text.replace(".", ",") if _code == "de" else text
+
+
 def trn(one, many, n):
     english = one if n == 1 else many
     try:

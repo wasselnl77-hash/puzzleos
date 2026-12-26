@@ -3,13 +3,15 @@ This is a copy of the generic part of console_files/usr/lib/puzzle/puzzlelib/tui
 import curses
 import time
 
+from .l10n import N_, tr
+
 
 class Back(Exception):
     pass
 
 
 class UI:
-    def __init__(self, scr, head="PuzzleOS puzzles"):
+    def __init__(self, scr, head=N_("PuzzleOS puzzles")):
         self.scr = scr
         self.head = head
         curses.curs_set(0)
@@ -45,10 +47,10 @@ class UI:
         y0, x0 = max((rows - h) // 2 - 1, 0), (cols - w) // 2
         win = self.scr.derwin(h, w, y0, x0)
         win.border()
-        head = " %s%s " % (self.head, ("   " + self.step_text) if self.step_text else "")
+        head = " %s%s " % (tr(self.head), ("   " + self.step_text) if self.step_text else "")
         self.scr.addstr(y0, x0 + 2, head[:w - 4], self.attr("title"))
         win.addstr(2, 3, title[:w - 6], self.attr("title"))
-        self.scr.addstr(min(y0 + h, rows - 1), max(x0, 0), footer[:cols - x0 - 1])
+        self.scr.addstr(min(y0 + h, rows - 1), max(x0, 0), tr(footer)[:cols - x0 - 1])
         return win, h, w
 
     def key(self):
@@ -71,7 +73,7 @@ class UI:
             out.append(line)
         return out
 
-    def menu(self, title, items, text="", selected=0, footer="Up/Down: choose   Enter: select   Esc: back", back=True, hotkeys=""):
+    def menu(self, title, items, text="", selected=0, footer=N_("Up/Down: choose   Enter: select   Esc: back"), back=True, hotkeys=""):
         top = 0
         while True:
             win, h, w = self.frame(title, footer)
@@ -112,7 +114,7 @@ class UI:
             elif 32 < k < 127 and chr(k) in hotkeys:
                 return -ord(chr(k))
 
-    def checks(self, title, items, chosen, text="", footer="Up/Down: move   Space: tick   Enter: continue   Esc: back"):
+    def checks(self, title, items, chosen, text="", footer=N_("Up/Down: move   Space: tick   Enter: continue   Esc: back")):
         """items: list of labels; chosen: set of indexes. Returns the set."""
         chosen, cur, top = set(chosen), 0, 0
         while True:
@@ -145,7 +147,7 @@ class UI:
             elif k == 27:
                 raise Back()
 
-    def text(self, title, prompt, default="", error="", footer="Enter: continue   Esc: back"):
+    def text(self, title, prompt, default="", error="", footer=N_("Enter: continue   Esc: back")):
         buf = default
         while True:
             win, h, w = self.frame(title, footer)
@@ -178,8 +180,8 @@ class UI:
             except ValueError as e:
                 err = str(e)
 
-    def message(self, title, text, footer="Enter: continue", back=False, warn=False):
-        win, h, w = self.frame(title, footer + ("   Esc: back" if back else ""))
+    def message(self, title, text, footer=N_("Enter: continue"), back=False, warn=False):
+        win, h, w = self.frame(title, tr(footer) + ("   " + tr("Esc: back") if back else ""))
         for i, line in enumerate(self.wrap(text, w - 8)[:h - 7]):
             win.addstr(4 + i, 3, line, self.attr("warn") if warn else curses.A_NORMAL)
         self.scr.refresh()
@@ -190,7 +192,7 @@ class UI:
             if k == 27 and back:
                 raise Back()
 
-    def pager(self, title, lines, footer="Up/Down, PgUp/PgDn: read   Enter: more, at the end continue   Esc: back"):
+    def pager(self, title, lines, footer=N_("Up/Down, PgUp/PgDn: read   Enter: more, at the end continue   Esc: back")):
         """lines: already wrapped to 70 columns. Returns None only after the last line was on the screen."""
         top = 0
         while True:
@@ -202,7 +204,7 @@ class UI:
             for i, line in enumerate(shown[top:top + room]):
                 win.addstr(4 + i, 3, line)
             if end:
-                win.addstr(h - 2, w - 22, "(%d-%d of %d)" % (top + 1, min(top + room, len(shown)), len(shown)))
+                win.addstr(h - 2, w - 22, tr("(%d-%d of %d)") % (top + 1, min(top + room, len(shown)), len(shown)))
             self.scr.refresh()
             k = self.key()
             if k in (curses.KEY_UP, ord("k")):
@@ -220,7 +222,7 @@ class UI:
             elif k == 27:
                 raise Back()
 
-    def progress(self, title, poll, footer="Esc: stop watching (it goes on by itself)"):
+    def progress(self, title, poll, footer=N_("Esc: stop watching (it goes on by itself)")):
         """poll() -> (stage, fraction, line, finished). Returns True when finished, False if the person left."""
         self.scr.timeout(200)
         spin, n = "|/-\\", 0

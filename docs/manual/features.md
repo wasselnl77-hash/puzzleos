@@ -30,7 +30,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Help Center with the basics, in English | Works on Plasma; its pages for the other desktops are untested |
 | [Welcome](welcome.md): first steps after the first login; on Plasma bar, wallpaper, what is missing | Untested |
 | [The PuzzleOS look](welcome.md) for Cinnamon, Xfce and GNOME, and taking it back | Untested on a real computer |
-| German, as the first second language: Help Center, Put, Quick Settings, Keep awake, `flpkg`, Unstick and the guided installer. In work, not released | Tested on screenshots and in tests only, never on a computer |
+| German, as the first second language: Help Center, Put, Quick Settings, Keep awake, `flpkg`, Unstick, Welcome, the question before a Windows program, the puzzle screens (`pzui`) and the guided installer. The `pz` commands, their error messages, the report on a shared puzzle, `puzzle changes`, the installs by hand and by an AI, and this handbook stay English. In work, not released | Tested on screenshots and in tests only, never on a computer |
 | kitty terminal with its own theme, `fastfetch` with the PuzzleOS logo | Works |
 | Dolphin (files), Discover (apps), Kate and KWrite (text), Ark (archives), Spectacle (screenshots) | Works |
 | Firefox, Okular (PDF), Gwenview (pictures) and Mission Center (system monitor), installed from Flathub at the first start with internet | Mission Center works, the others VM |

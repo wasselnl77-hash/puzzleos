@@ -21,12 +21,15 @@ import time
 
 try:
     sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../puzzle"))
-    from pzl10n import N_, lang, tr, trd
+    from pzl10n import N_, lang, num, tr, trd
 except ImportError:  # the spare piece carries no translations: English
     N_ = tr = trd = lambda text: text
 
     def lang():
         return "en"
+
+    def num(x):
+        return "%.1f" % x
 
 # ---- compiled-in constants (the helper never takes a path from its caller) --------------------------------------
 SUBVOL = "/var/home"                      # the home subvolume (Fedora atomic keeps homes in /var/home)

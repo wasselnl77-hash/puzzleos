@@ -20,7 +20,7 @@ ARGPARSE = (P.N_("usage: "), P.N_("positional arguments"), P.N_("options"), P.N_
 def size(n):
     for u in ("B", "KB", "MB", "GB"):
         if n < 1000 or u == "GB":
-            return "%d %s" % (n, u) if u == "B" else "%.1f %s" % (n, u)
+            return "%d %s" % (n, u) if u == "B" else "%s %s" % (P.num(n), u)
         n /= 1000.0
 
 

@@ -3,6 +3,7 @@
 catalog is missing or broken, and a negative control. SPDX-License-Identifier: Apache-2.0"""
 import ast
 import gettext
+import glob
 import importlib.machinery
 import importlib.util
 import os
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import types
 
 sys.dont_write_bytecode = True
@@ -366,6 +368,14 @@ def main():
             if language.startswith("de"):
                 ok("dual boot is German", "unber\u00fchrt" in said and "NACHHER" in said and "not touched" not in said
                    and "Go back" not in said and "partition " not in said, said[:900])
+
+        for language in ("de_DE.UTF-8", "en_US.UTF-8"):    # one line each in the puzzle screens
+            load(locales, language)
+            for path in glob.glob(os.path.join(ROOT, "system_files/usr/share/puzzle/pieces/*/piece.toml")):
+                piece = tomllib.load(open(path, "rb"))
+                line, room = pzl10n.tr(piece["summary"]), 44 if piece["kind"] == "desktop" else 51
+                if piece["kind"] != "extra" or "internal" not in piece["summary"] and not path.endswith("look/piece.toml"):
+                    ok("%s piece line fits" % language, len(line) <= room, "%d %s" % (len(line), line))
 
         load(locales, "de_DE.UTF-8")
         # the longest line under the progress bar: 76 - 6 columns, two of them the spinner

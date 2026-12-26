@@ -32,6 +32,7 @@ from . import recipe as R
 from . import resolve
 from . import store
 from .errors import PzError, RecipeError
+from .l10n import N_
 
 MAGIC = "puzzleos-share 1"
 FIELDS = ("name", "description", "puzzleos")
@@ -40,7 +41,7 @@ RE_VERSION = re.compile(r"[0-9]{1,8}(\.[0-9]{1,8}){0,3}")
 RE_HOST = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,250}[A-Za-z0-9.])?")
 RE_REPO_PACKAGE = re.compile(r"(^fedora-repos.*)|(.*-repositor(y|ies)$)|(.*-release(-.*)?$)|(.*-repos$)")
 GENERIC = {"localhost", "localhost-live", "fedora", "puzzleos", "puzzle", "linux", "user", "root"}
-TRUST = ("A package from Fedora or an app from Flathub can still do damage, and nobody has checked this puzzle. "
+TRUST = N_("A package from Fedora or an app from Flathub can still do damage, and nobody has checked this puzzle. "
          "Only build puzzles from people you trust.")
 RISKY = (
     (r"openssh|.*-server|.*vnc.*|xrdp|samba|telnet.*|nfs-utils|cockpit.*", "can let other computers connect to this one"),

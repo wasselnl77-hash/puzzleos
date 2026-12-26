@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SF = "system_files/"
@@ -15,12 +16,14 @@ PY = [SF + p for p in ("usr/bin/put", "usr/bin/keep-awake", "usr/lib/put/putlib.
                        "usr/lib/unstick/core.py", "usr/lib/unstick/kinds.py", "usr/lib/unstick/boot.py", "usr/lib/put/skiplib.py",
                        "usr/bin/puzzle-winopen", "usr/lib/puzzle/look/look.py", "usr/share/puzzle-welcome/missing.py",
                        "usr/share/puzzle-welcome/welcome.py")]
+PZ = SF + "usr/lib/puzzle/pz/pzlib/"
+PY += [PZ + p for p in ("ui.py", "tui.py", "jobs.py", "cmds.py", "share.py")]
 PY += [CON + p for p in ("tui.py", "cli.py", "engine.py", "validate.py", "wifi.py", "disks.py", "data.py", "beside.py")]
 QS = SF + "usr/share/plasma/plasmoids/org.puzzleos.quicksettings/contents/"
 QML = [SF + "usr/share/put/main.qml", SF + "usr/share/puzzle-welcome/main.qml",
        SF + "usr/share/plasma/wallpapers/org.puzzleos.facets.animated/contents/ui/config.qml"]
 # shown on the text console, whose font has only the letters of code page 437
-CONSOLE = [p for p in PY if p.startswith(CON) or "unstick" in p or p.endswith("menu-login")]
+CONSOLE = [p for p in PY if p.startswith((CON, PZ)) or "unstick" in p or p.endswith("menu-login")]
 
 
 def read(name, root=ROOT):
@@ -93,6 +96,10 @@ def all_texts(root=ROOT):
         add(name, qml_texts(read(name, root)))
     add(SF + "usr/bin/flpkg", shell_texts(read(SF + "usr/bin/flpkg", root)))
     add(SF + "etc/profile.d/puzzleos-pkg-hint.sh", hint_texts(read(SF + "etc/profile.d/puzzleos-pkg-hint.sh", root)))
+    pieces = SF + "usr/share/puzzle/pieces/"
+    for piece in sorted(os.listdir(os.path.join(root, pieces))):
+        with open(os.path.join(root, pieces, piece, "piece.toml"), "rb") as f:
+            add(pieces + piece, [(tomllib.load(f)["summary"], None)])
     for name in pzl10n.DESKTOP_FILES + pzl10n.POLICY_FILES + pzl10n.JSON_FILES:
         add(SF + name, file_texts(SF + name, root))
     return found

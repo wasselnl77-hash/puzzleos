@@ -142,7 +142,7 @@ def block(s, st, deps):
                    "plymouth.enable=0 systemd.unit=unstick.target") if screen and not installed else []
     a = st["armed"]
     if in_trial(a, d) and not auto_off(s):
-        back = _entry(pz, host, a["fallback"], "Unstick: previous system", "unstick-previous",
+        back = _entry(pz, host, a["fallback"], tr("Unstick: previous system"), "unstick-previous",
                       "unstick.fell=%s" % a["target"][:16])
         if back:
             lines += back + steps(installed)

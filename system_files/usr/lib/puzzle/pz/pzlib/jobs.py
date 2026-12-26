@@ -12,6 +12,7 @@ from . import consts as C
 from . import puzzles as Z
 from . import store
 from .errors import PzError
+from .l10n import N_, num, tr
 
 JOBS = C.STATE_DIR + "/jobs"
 STEPS = {"new": lambda n: [["pzmk", "--puzzle", n, "--yes"], ["pzsw", "--puzzle", n, "--keep-default"]],
@@ -124,20 +125,20 @@ def work(host, name, kind, out=None):
 
 def progress_of(text):
     """(stage, fraction, last line) from what the commands printed so far."""
-    stage, frac = "Starting", 0.02
+    stage, frac = N_("Starting"), 0.02
     lines = [l.strip() for l in text.splitlines() if l.strip()]
     for l in lines:
         m = re.search(r"STEP (\d+)/(\d+)", l)
         if l.startswith("pulling"):
-            stage, frac = "Downloading the base system", 0.10
+            stage, frac = N_("Downloading the base system"), 0.10
         elif l.startswith("building"):
-            stage, frac = "Building the system", 0.30
+            stage, frac = N_("Building the system"), 0.30
         elif m and int(m.group(2)):
-            stage, frac = "Building the system", 0.30 + 0.5 * int(m.group(1)) / int(m.group(2))
+            stage, frac = N_("Building the system"), 0.30 + 0.5 * int(m.group(1)) / int(m.group(2))
         elif l.startswith("checking"):
-            stage, frac = "Checking the new system", 0.85
+            stage, frac = N_("Checking the new system"), 0.85
         elif l.startswith("staging"):
-            stage, frac = "Adding it to the boot menu", 0.92
+            stage, frac = N_("Adding it to the boot menu"), 0.92
     last = re.sub(r"[^ -~]", "?", lines[-1]) if lines else ""
     return stage, min(frac, 0.99), last
 
@@ -169,5 +170,5 @@ class Meter:
         got, size = max(0, now - self.start), 3.6e9
         share = min(got / size, 0.97)
         frac = 0.03 + 0.13 * (min(max(part, 1), 2) - 1 + share)
-        what = "unpacking" if got >= size else "%.1f of about %.1f GB" % (got / 1e9, size / 1e9)
-        return frac, "part %d: %s" % (max(part, 1), what)
+        what = tr("unpacking") if got >= size else tr("%s of about %s GB") % (num(got / 1e9), num(size / 1e9))
+        return frac, tr("part %d: %s") % (max(part, 1), what)

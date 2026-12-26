@@ -31,6 +31,13 @@ Alte Schnappschüsse werden mit der Zeit aufgeräumt: Die letzten 24 bleiben, da
 einer pro Woche für vier Wochen. Soll einer für immer bleiben, **klick mit der rechten Maustaste auf seine Stelle am
 Regler** und wähle **Anheften**. Mit **Umbenennen …** im selben Menü gibst du ihm einen Namen, etwa „vor dem Umzug“.
 
+## Einen großen Ordner ausnehmen
+
+Spiele und virtuelle Festplatten können das Laufwerk füllen, weil die Schnappschüsse ihre alten Daten behalten.
+`put skip ~/Spiele` im Terminal nimmt den Ordner aus. Danach gibt es für die Dateien darin **keinen Weg zurück** über Put.
+Ältere Schnappschüsse enthalten die alten Dateien noch, bis sie gelöscht werden. `put skip --list` zeigt, was ausgenommen
+ist, und `put unskip ~/Spiele` nimmt den Ordner wieder auf.
+
 ## Gut zu wissen
 
 - Put schützt vor Fehlern. Es ist **keine Sicherung**: Es liegt auf demselben Laufwerk, und wenn das kaputtgeht, ist

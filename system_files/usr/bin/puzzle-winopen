@@ -10,7 +10,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../lib/puzzle"))
-from pzl10n import N_, tr  # noqa: E402
+from pzl10n import N_, num, tr  # noqa: E402
 
 WINE = "/usr/bin/wine"
 FLATPAK = "/usr/bin/flatpak"
@@ -63,7 +63,7 @@ def human(n):
     for unit in ("kB", "MB", "GB", "TB"):
         n /= 1000.0
         if n < 999.95 or unit == "TB":
-            return "%.1f %s" % (n, unit)
+            return "%s %s" % (num(n), unit)
 
 
 def host_of(path, attribute):
