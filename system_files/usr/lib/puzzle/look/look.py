@@ -413,6 +413,10 @@ def variant_array(values):
     return "[%s]" % ", ".join("<%s>" % v for v in values)
 
 
+DOCKLIKE = ("forceIconSize=true\niconSize=28\nindicatorColorFromTheme=false\n"
+            "indicatorColor=rgb(154,79,207)\ninactiveColor=rgb(154,79,207)\n")
+
+
 def xfce(colours, bar, groups):
     name = THEME[colours]
     panel = "xfce4-panel /panels/panel-1/"
@@ -435,7 +439,8 @@ def xfce(colours, bar, groups):
           Setting("look", "xfconf", "xfce4-panel /plugins/plugin-108/digital-time-format", q("%H:%M")),
           Setting("look", "xfconf", "xfce4-panel /plugins/plugin-108/digital-date-format", q("%-d %b")),
           Setting("look", "xfconf", panel + "size", "uint32 48"),
-          Setting("look", "xfconf", panel + "icon-size", "uint32 0"),
+          Setting("look", "xfconf", panel + "icon-size", "uint32 22"),
+          Setting("look", "xfconf", "xfce4-panel /plugins/plugin-104/square-icons", "true"),
           Setting("look", "xfconf", panel + "length", "100.0"),
           Setting("look", "xfconf", panel + "position-locked", "true"),
           Setting("look", "xfconf", panel + "background-style", "uint32 1"),
@@ -447,7 +452,7 @@ def xfce(colours, bar, groups):
     if "look" in groups:
         apps = pinned(("thunar.desktop", "org.xfce.thunar.desktop"))
         s.append(Setting("look", "file", "xfce4/panel/docklike-102.rc",
-                         "[user]\npinned=%s\n" % "".join(a[:-8] + ";" for a in apps), True))
+                         "[user]\npinned=%s\n" % "".join(a[:-8] + ";" for a in apps) + DOCKLIKE, True))
     return s
 
 

@@ -3,8 +3,8 @@
 This page is for you if you come from Windows: how to try a `.exe` or `.msi` on PuzzleOS, how to remove it again, and
 what usually does not work. It is for PuzzleOS 0.6, which is **not released yet**.
 
-> **Careful:** nobody has tested any Windows program on PuzzleOS yet, and the parts on this page have not been run on a
-> built system. Expect to find things out yourself.
+> **Careful:** only a few small programs were tried, in a virtual machine: see
+> [Does my program work?](#does-my-program-work). Bottles was not tried. Expect to find things out yourself.
 
 Windows programs run through **Wine**, a free program that stands in for Windows. It is not Windows and not a virtual
 machine. Some programs work well, some partly, some not at all.
@@ -71,10 +71,15 @@ against a Plasma PuzzleOS. A smaller desktop may need somewhat more. Bottles com
 above. `pzsw` and `pzback` work as for every piece.
 
 Wine from the piece brings what .NET programs and web pages inside programs usually ask for (called Mono and Gecko), so
-it should not need the internet to start a program. Nobody has tried that yet.
+it should not need the internet to start a program. In our test Wine did not ask to download them. A test without
+internet, and one with a .NET program, are still missing.
 
-The piece adds no service. When no Windows program is running, Wine is not running either (not measured on a built
-system).
+The piece adds no service. When no Windows program is running, Wine is not running either.
+
+**The piece loosens one security rule.** SELinux, the guard that limits what programs may do, stops 32-bit Windows
+programs on systems built like PuzzleOS. The piece adds one rule, called `puzzleos-wine`, that lets the kernel (the core
+of the system) accept program libraries that are changed while they load. Everything else SELinux forbids stays
+forbidden. Without the piece the rule is not there, and removing the piece removes it.
 
 ## The question before anything runs
 
@@ -91,6 +96,9 @@ says how to get them.
 A file is only offered if it begins the way such a file does. Wine runs anything else it is given as a Linux program,
 so a script that is merely named `setup.exe` is not started. A shortcut (`.lnk`) can still point to something else than
 its name says, so the window says so.
+
+On Plasma, the file manager Dolphin may ask its own question first ("Would you like to launch this file?"). Our window
+comes after it, so you answer twice. On Xfce only our window comes.
 
 The question never runs anything as root (the administrator). Do not use `sudo wine` either: the program could then
 change the whole computer.
@@ -138,12 +146,11 @@ not start when you log in to PuzzleOS.
   and try again. Programs installed in it and what they saved there go with it: copy your work out first.
 - **After a system update a program that worked stops working.** Type `wineboot -u` in a terminal. It brings `.wine` up
   to date with the new Wine. Wine may not notice by itself on PuzzleOS (not tested).
-- **32-bit programs** need nothing extra: Fedora's Wine has the 32-bit Windows parts built in (not tested here). Very
-  old 16-bit programs may not run.
+- **32-bit programs** need nothing extra with the piece. Very old 16-bit programs may not run.
 - **Bottles opens its main window and forgets the file.** That can happen at its very first start, while it sets itself
   up. Finish that, then open the file again.
 - To see the error text, type `wine "/path/to/the/file.exe"` in a terminal. This starts it at once, without the
-  question.
+  question. On Plasma, `xdg-open file.exe` in a terminal is refused; that is KDE's own rule.
 
 ## Remove a program
 
@@ -221,7 +228,16 @@ access to is open to the programs in it. It is not a promise of safety either.
    the Wine version they used.
 2. Try it, in its own bottle if you can.
 
-PuzzleOS names no program as working, because nobody here has tested one.
+What we tried ourselves, with the piece, in a virtual machine on 26 December 2026:
+
+| Program | What happened |
+|---|---|
+| 7-Zip 23.01, 32-bit installer (`.exe`) | installs, adds its menu entries, starts |
+| 7-Zip 23.01, 64-bit installer (`.msi`) | its first window opens; not installed to the end |
+| PuTTY 0.85, 32-bit | its window opens; no connection was made |
+| Wine's own Notepad, 32-bit and 64-bit | starts |
+
+That says nothing about larger programs.
 
 ## Related
 

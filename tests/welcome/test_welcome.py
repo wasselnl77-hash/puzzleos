@@ -426,7 +426,10 @@ check("xfce: one panel with the menu, the old dock only taken out of the list", 
       and x["/panels/panel-1/plugin-ids"].startswith("[<101>, <102>"), x)
 check("xfce: the panel is stopped before and started after", w.panel_log()[:1] == ["--quit"], w.panel_log())
 rc = get(os.path.join(w.home, ".config/xfce4/panel/docklike-102.rc"))
-check("xfce: pinned programs for the new taskbar", rc == "[user]\npinned=org.mozilla.firefox;xfce4-terminal;thunar;\n", rc)
+check("xfce: pinned programs for the new taskbar", rc.startswith("[user]\npinned=org.mozilla.firefox;xfce4-terminal;thunar;\n"), rc)
+check("xfce: icons of a sane size and a purple line, not the blue one", "\nforceIconSize=true\niconSize=28\n" in rc
+      and "\nindicatorColorFromTheme=false\nindicatorColor=rgb(154,79,207)\n" in rc and x["/panels/panel-1/icon-size"] == "uint32 22"
+      and x["/plugins/plugin-104/square-icons"] == "true", rc)
 w.run("set", "bar", "right")
 x = w.data()["xfconf"]["xfce4-panel"]
 check("xfce: bar right is a vertical panel at the right edge", x["/panels/panel-1/position"] == "'p=2;x=0;y=0'"
