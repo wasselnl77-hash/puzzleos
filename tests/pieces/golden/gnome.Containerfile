@@ -14,7 +14,7 @@ RUN --mount=type=bind,from=puzzleos-tools,source=/,target=/pz-tools,ro --mount=t
 RUN --mount=type=bind,source=pz-image.sh,target=/pz-image.sh,ro ["/bin/bash", "/pz-image.sh"]
 
 # packages the pieces install
-RUN --mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro ["/bin/bash", "/pz-dnf.sh", "install", "adw-gtk3-theme", "avahi", "blueman", "bluez", "bluez-tools", "breeze-icon-theme", "cups", "cups-browsed", "cups-filters", "gnome-shell-extension-dash-to-panel", "google-noto-sans-fonts", "htop", "nss-mdns", "python3-pyqt6", "qt6-qtwayland", "sane-backends-drivers-scanners", "simple-scan", "system-config-printer"]
+RUN --mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro ["/bin/bash", "/pz-dnf.sh", "install", "avahi", "blueman", "bluez", "bluez-tools", "cups", "cups-browsed", "cups-filters", "htop", "nss-mdns", "sane-backends-drivers-scanners", "simple-scan", "system-config-printer"]
 
 # piece gnome (from the image)
 COPY ["pieces/gnome/files/", "/"]

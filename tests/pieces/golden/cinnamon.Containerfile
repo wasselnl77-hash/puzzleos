@@ -14,7 +14,7 @@ RUN --mount=type=bind,from=puzzleos-tools,source=/,target=/pz-tools,ro --mount=t
 RUN --mount=type=bind,source=pz-image.sh,target=/pz-image.sh,ro ["/bin/bash", "/pz-image.sh"]
 
 # packages the pieces install
-RUN --mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro ["/bin/bash", "/pz-dnf.sh", "install", "NetworkManager-tui", "adw-gtk3-theme", "adwaita-icon-theme", "breeze-icon-theme", "cinnamon", "cinnamon-control-center", "cinnamon-screensaver", "cinnamon-session", "cinnamon-settings-daemon", "dbus-x11", "fastfetch", "gcr3", "gnome-terminal", "google-noto-sans-fonts", "gvfs", "lightdm", "lightdm-gtk", "mint-y-theme", "nautilus-python", "nemo", "network-manager-applet", "oo7-daemon", "pam_oo7", "pavucontrol", "pipewire-pulseaudio", "polkit", "python3-pyqt6", "xdg-user-dirs-gtk", "xorg-x11-drv-libinput", "xorg-x11-server-Xorg", "xorg-x11-xinit"]
+RUN --mount=type=cache,dst=/var/cache --mount=type=bind,source=pz-dnf.sh,target=/pz-dnf.sh,ro ["/bin/bash", "/pz-dnf.sh", "install", "NetworkManager-tui", "adwaita-icon-theme", "cinnamon", "cinnamon-control-center", "cinnamon-screensaver", "cinnamon-session", "cinnamon-settings-daemon", "dbus-x11", "fastfetch", "gcr3", "gnome-terminal", "google-noto-sans-fonts", "gvfs", "lightdm", "lightdm-gtk", "mint-y-theme", "nautilus-python", "nemo", "network-manager-applet", "oo7-daemon", "pam_oo7", "pavucontrol", "pipewire-pulseaudio", "polkit", "xdg-user-dirs-gtk", "xorg-x11-drv-libinput", "xorg-x11-server-Xorg", "xorg-x11-xinit"]
 
 # piece xlogin (from the image)
 COPY ["pieces/xlogin/files/", "/"]

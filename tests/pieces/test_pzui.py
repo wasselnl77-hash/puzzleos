@@ -324,10 +324,29 @@ check("new: desktop choice, plasma first", "Which desktop?" in t.text() and "> p
 t.key("D"); t.key("ESC")
 check("new: Esc goes back one step", "Name of the new puzzle" in t.text(), t.text())
 t.key("E")
+for _ in range(20):
+    if "> xfce" in t.text():
+        break
+    t.key("D")
 t.key("E")
-check("new: shell choice", "Which shell?" in t.text(), t.text())
+check("new: xfce asks for the look, still step 2", "How should xfce look?" in t.text() and "as it comes" in t.text() and "step 2 of 6" in t.text(), t.text())
+t.shot("new-look")
 t.key("E")
-check("new: extras are checkboxes", "Extras" in t.text() and "[ ]" in t.text(), t.text())
+check("new: the shell comes after the look", "Which shell?" in t.text() and "step 3 of 6" in t.text(), t.text())
+t.key("ESC")
+check("new: Esc on the shell goes back to the look", "How should xfce look?" in t.text(), t.text())
+t.key("ESC")
+for _ in range(20):
+    if "> plasma" in t.text():
+        break
+    t.key("U")
+t.key("E")
+check("new: shell choice, plasma has no look question", "Which shell?" in t.text() and "step 3 of 6" in t.text(), t.text())
+t.key("ESC")
+check("new: Esc skips the look question of plasma", "Which desktop?" in t.text(), t.text())
+t.key("E")
+t.key("E")
+check("new: extras are checkboxes", "Extras" in t.text() and "[ ]" in t.text() and "look " not in t.text(), t.text())
 t.shot("new-extras")
 t.key(" "); t.key("E")
 check("new: 'Anything else?' asks for names", "Anything else?" in t.text() and "step 5 of 6" in t.text(), t.text())

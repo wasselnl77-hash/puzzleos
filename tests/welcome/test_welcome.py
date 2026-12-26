@@ -639,13 +639,13 @@ need = ["/usr/bin/puzzle-welcome", "/usr/bin/puzzle-look", "/usr/share/puzzle-we
         "/usr/share/puzzle-help", "/usr/share/icons/hicolor/scalable/apps/puzzle-welcome.svg", "/usr/lib/puzzle"]
 check("tools list: other bases get Welcome, the look and the Help Center", all(x in C.TOOLS for x in need))
 check("tools list: no menu entry for desktops without them", not any(x.endswith((".desktop",)) and ("welcome" in x or "help" in x) for x in C.TOOLS))
-for name, pk in (("cinnamon", ()), ("xfce", ("xfce4-whiskermenu-plugin", "xfce4-docklike-plugin")),
-                 ("gnome", ("gnome-shell-extension-dash-to-panel",))):
-    toml = get(os.path.join(pieces, name, "piece.toml"))
-    check("piece %s: packages and setup" % name, all('"%s"' % x in toml for x in ("python3-pyqt6", "adw-gtk3-theme", "breeze-icon-theme") + pk)
-          and "setup-piece" in (get(os.path.join(pieces, name, "build.sh")) or ""), toml)
-others = [n for n in os.listdir(pieces) if n not in ("cinnamon", "xfce", "gnome")]
-check("no other piece gets them", not any("pyqt6" in get(os.path.join(pieces, n, "piece.toml")) or "adw-gtk3" in get(os.path.join(pieces, n, "piece.toml")) for n in others))
+toml = get(os.path.join(pieces, "look", "piece.toml"))
+check("piece look: packages, desktops and setup", all('"%s"' % x in toml for x in ("python3-pyqt6", "adw-gtk3-theme", "breeze-icon-theme",
+      "xfce4-whiskermenu-plugin", "xfce4-docklike-plugin", "gnome-shell-extension-dash-to-panel"))
+      and "setup-piece" in (get(os.path.join(pieces, "look", "build.sh")) or ""), toml)
+others = [n for n in os.listdir(pieces) if n != "look"]
+check("no other piece gets them: the person decides", not any(w in (get(os.path.join(pieces, n, f)) or "") for n in others
+      for f in ("piece.toml", "build.sh") for w in ("pyqt6", "adw-gtk3", "setup-piece")))
 setup = get(os.path.join(SF, "usr/lib/puzzle/look/setup-piece"))
 for src in re.findall(r"(?:\$entries|/usr/share/puzzle-help)/[\w.-]+\.desktop", setup):
     path = src.replace("$entries", "/usr/share/puzzle-welcome/entries")

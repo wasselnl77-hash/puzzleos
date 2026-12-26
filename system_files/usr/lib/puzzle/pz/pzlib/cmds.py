@@ -122,6 +122,8 @@ def pzcat(host, argv):
     for label, v in (("needs", p.needs), ("conflicts", p.conflicts), ("packages", p.packages), ("removes", p.remove),
                      ("Flatpak apps", p.flatpaks), ("services", p.services)):
         host.say("%s: %s" % (label, ", ".join(v) if v else "-"))
+    for k, pk in sorted((p.desktops or {}).items()):
+        host.say("with %s: %s" % (k, ", ".join(pk) or "nothing more"))
     for k, ov in sorted(p.options.items()):
         host.say("option %s: %s (default %s)" % (k, ", ".join(sorted(ov["packages"])), ov["default"]))
     host.say("files:" + (" (here: %s/files, copied to / of the image)" % p.path if files else " -"))
@@ -185,25 +187,49 @@ def pzdump(host, argv):
 
 
 # ---------------------------------------------------------------- recipe editing (root)
-def _menu(host, title, names, multi=False):
+def _menu(host, title, names, multi=False, neutral=False):
     host.say(title)
     for i, n in enumerate(names, 1):
-        host.say("  %d. %s%s" % (i, n[0], "  (recommended)" if i == 1 and not multi else ""))
+        host.say("  %d. %s%s" % (i, n[0], "  (recommended)" if i == 1 and not multi and not neutral else ""))
         host.say("       " + n[1])
     while True:
-        ans = host.ask("choice%s: " % (" (numbers separated by spaces, Enter for none)" if multi else " [1]")).strip()
+        ans = host.ask("choice%s: " % (" (numbers separated by spaces, Enter for none)" if multi else "" if neutral else " [1]")).strip()
         try:
             if multi:
                 sel = [int(x) for x in ans.split()]
                 if all(1 <= x <= len(names) for x in sel) and len(set(sel)) == len(sel):
                     return [names[x - 1][0] for x in sel]
             else:
-                x = int(ans) if ans else 1
+                x = int(ans) if ans or neutral else 1
                 if 1 <= x <= len(names):
                     return names[x - 1][0]
         except ValueError:
             pass
         host.say("please type a number from the list")
+
+
+LOOKS = [("PuzzleOS look", "Purple and dark, with the Welcome app and the Help Center. About 250 MB more. You can switch it off later."),
+         ("as it comes", "The desktop as its makers ship it, nothing extra. 'pzadd look' adds the look later.")]
+
+LOOKS_SHORT = [(LOOKS[0][0], "purple and dark, like Base"), (LOOKS[1][0], "as its makers ship it, nothing extra")]
+
+
+def _choose(host, pieces):
+    """Desktop, the look if there is one for it, shell, extras. Returns a Recipe."""
+    by = lambda kind: [(n, p.summary) for n, p in pieces.items() if p.kind == kind]
+    host.say("Answer with a number. Where one choice is recommended, it is the first.\n")
+    desktop = _menu(host, "desktop:", _first(by("desktop"), "plasma"))
+    look = []
+    if has_look(pieces, desktop) and _menu(host, "\nhow should %s look?" % desktop, LOOKS, neutral=True) == LOOKS[0][0]:
+        look = ["look"]
+    shell = _menu(host, "\nshell:", _first(by("shell"), "bash"))
+    extras = _menu(host, "\nextra pieces:", sorted((n, s) for n, s in by("extra") if n != "look" and n not in P.internal(pieces)
+                                                   and P.fits(pieces[n], desktop)), multi=True)
+    return R.Recipe(desktop, shell, look + extras)
+
+
+def has_look(pieces, desktop):
+    return "look" in pieces and P.fits(pieces["look"], desktop)
 
 
 def _first(names, want):
@@ -222,17 +248,12 @@ def pzinit(host, argv):
         raise PzError("there is already a recipe (%s). 'pzdump' shows it, 'pzadd' and 'pzrm' change it, 'pzinit --force' starts over."
                       % C.RECIPE_PATH)
     pieces, errors = P.load_all(host)
-    by = lambda kind: [(n, p.summary) for n, p in pieces.items() if p.kind == kind]
     if o.desktop or o.shell or o.piece:
-        desktop, shell, extras = o.desktop or "plasma", o.shell or "bash", sorted(set(o.piece))
+        rec = R.Recipe(o.desktop or "plasma", o.shell or "bash", sorted(set(o.piece)))
     elif host.interactive():
-        host.say("Answer with a number. The first choice is the recommended one.\n")
-        desktop = _menu(host, "desktop:", _first(by("desktop"), "plasma"))
-        shell = _menu(host, "\nshell:", _first(by("shell"), "bash"))
-        extras = _menu(host, "\nextra pieces:", sorted(x for x in by("extra") if x[0] not in P.internal(pieces)), multi=True)
+        rec = _choose(host, pieces)
     else:
         raise PzError("pzinit asks questions and there is no terminal; give --desktop NAME, --shell NAME and --piece NAME instead", 2)
-    rec = R.Recipe(desktop, shell, extras)
     resolve.resolve(rec, pieces, errors)           # refuse a recipe that cannot work before writing it
     store.save_recipe(host, rec)
     host.say("wrote %s:" % C.RECIPE_PATH)
@@ -295,6 +316,8 @@ def _edit(host, name, argv, add):
             old = getattr(new, p.kind)
             setattr(new, p.kind, o.name)
             msgs.append("%s %s%s" % (p.kind, o.name, "" if old == o.name else " (replaces %s)" % old))
+            if p.kind == "desktop" and has_look(pieces, o.name) and "look" not in new.pieces:
+                msgs.append("the PuzzleOS look for it is a piece of its own, if you want it: sudo pzadd look")
         else:
             if o.name in new.pieces:
                 raise PzError("'%s' is already in the recipe" % o.name)
@@ -960,10 +983,7 @@ def pznew(host, argv):
     elif o.desktop or o.shell or o.piece:
         rec = R.Recipe(o.desktop or "plasma", o.shell or "bash", sorted(set(o.piece)))
     elif host.interactive() and not o.json:
-        by = lambda kind: [(n, p.summary) for n, p in pieces.items() if p.kind == kind]
-        host.say("Answer with a number. The first choice is the recommended one.\n")
-        rec = R.Recipe(_menu(host, "desktop:", _first(by("desktop"), "plasma")), _menu(host, "\nshell:", _first(by("shell"), "bash")),
-                       _menu(host, "\nextra pieces:", sorted(set(by("extra")) - P.internal(pieces)), multi=True))
+        rec = _choose(host, pieces)
     else:
         raise PzError("pznew needs a recipe: give --recipe FILE, or --desktop NAME, --shell NAME and --piece NAME", 2)
     resolve.resolve(rec, pieces, errors)

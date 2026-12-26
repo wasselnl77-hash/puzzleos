@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run by build.sh of the pieces cinnamon, xfce and gnome: the themes, and Welcome and the Help Center in the menu.
+# Run by build.sh of the piece look: the themes, and Welcome and the Help Center in the menu.
 set -eu
 python3 -B /usr/lib/puzzle/look/themes.py
 entries=/usr/share/puzzle-welcome/entries

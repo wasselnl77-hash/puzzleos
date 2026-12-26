@@ -1,7 +1,8 @@
 # Welcome and the PuzzleOS look
 
 Welcome is a small window with the first steps. It opens once after your first login and gives Cinnamon, Xfce and
-GNOME the look of PuzzleOS Base, if you want it.
+GNOME the look of PuzzleOS Base, if you want it. PuzzleOS Base has it. On Cinnamon, Xfce and GNOME it comes with the
+piece [`look`](pieces.md#cinnamon-xfce-and-gnome-the-piece-look), which you choose when you make the system.
 
 > **Not tried yet:** Welcome and the look are new. Their pages were drawn without a screen in the tests. They were not
 > used on a real computer or in a virtual machine yet.

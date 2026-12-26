@@ -7,6 +7,4 @@ needs = ["xlogin"]
 packages = [
     "cinnamon", "cinnamon-session", "cinnamon-control-center", "cinnamon-screensaver", "nemo", "gnome-terminal", "nautilus-python",
     "cinnamon-settings-daemon", "xdg-user-dirs-gtk", "mint-y-theme", "gcr3",
-    # Welcome and the PuzzleOS look
-    "python3-pyqt6", "adw-gtk3-theme", "breeze-icon-theme",
 ]

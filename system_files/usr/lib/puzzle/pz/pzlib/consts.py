@@ -51,7 +51,7 @@ TOOLS = [
     "/usr/lib/systemd/system/puzzle-sync-save.service",
     "/usr/lib/systemd/system/puzzle-menu.target", "/usr/lib/systemd/system/puzzle-menu.service",
     "/usr/share/applications/puzzles.desktop",
-    # Welcome, puzzle-look and the Help Center; the pieces cinnamon, xfce and gnome put them in the menu
+    # Welcome, puzzle-look and the Help Center; the piece look puts them in the menu
     "/usr/bin/puzzle-welcome", "/usr/bin/puzzle-look", "/usr/share/puzzle-welcome", "/usr/bin/puzzle-help",
     "/usr/share/puzzle-help", "/usr/share/icons/hicolor/scalable/apps/puzzle-welcome.svg",
     "/usr/share/icons/hicolor/scalable/apps/puzzle-help.svg",

@@ -7,6 +7,4 @@ needs = ["xlogin"]
 packages = [
     "xfce4-session", "xfce4-panel", "xfwm4", "xfdesktop", "xfce4-settings", "xfce4-terminal", "Thunar", "xfce4-appfinder",
     "xfce4-power-manager", "xfce4-pulseaudio-plugin", "xfce4-notifyd", "tumbler", "xfconf", "thunar-volman", "mousepad",
-    # Welcome and the PuzzleOS look
-    "python3-pyqt6", "adw-gtk3-theme", "breeze-icon-theme", "xfce4-whiskermenu-plugin", "xfce4-docklike-plugin",
 ]

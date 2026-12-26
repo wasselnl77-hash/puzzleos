@@ -8,7 +8,7 @@ from . import consts as C
 from .errors import PzError
 
 FIELDS = {"name": str, "summary": str, "kind": str, "needs": list, "conflicts": list, "packages": list, "remove": list,
-          "flatpaks": list, "services": list, "memory": dict, "options": dict, "base": str, "session": str}
+          "flatpaks": list, "services": list, "memory": dict, "options": dict, "base": str, "session": str, "desktops": dict}
 REQUIRED = ("name", "summary", "kind")
 
 
@@ -27,6 +27,7 @@ class Piece:
         self.options = d.get("options", {})           # key -> {"default": v, "packages": {v: [pkg]}}
         self.base = d.get("base")                     # a signed Universal Blue image other than base-main, or None
         self.session = d.get("session")               # login session this desktop must have ("tty" = text login)
+        self.desktops = d.get("desktops")             # an extra for these desktops only: name -> its packages there
         self.path = path
         self.origin = origin                          # "image" or "yours"
         self.has_files = False
@@ -41,6 +42,7 @@ class Piece:
         return {"name": self.name, "summary": self.summary, "kind": self.kind, "origin": self.origin,
                 "needs": self.needs, "conflicts": self.conflicts, "packages": self.packages, "remove": self.remove,
                 "flatpaks": self.flatpaks, "services": self.services, "memory": self.memory, "base": self.base, "session": self.session,
+                "desktops": self.desktops,
                 "options": {k: {"default": v["default"], "values": sorted(v["packages"])} for k, v in self.options.items()},
                 "has_files": self.has_files, "has_build_sh": self.has_build, "sha256": self.sha256}
 
@@ -97,6 +99,13 @@ def validate(d, dirname):
         _fail(dirname, "'base' is only for desktops and must be one of: %s" % ", ".join(C.UBLUE_BASES))
     if "session" in d and (d["kind"] != "desktop" or not C.RE_NAME.fullmatch(d["session"])):
         _fail(dirname, "'session' is only for desktops and must be a short name")
+    if "desktops" in d:
+        if d["kind"] != "extra" or not d["desktops"] or len(d["desktops"]) > C.MAX_LIST:
+            _fail(dirname, "'desktops' is only for extras and must be a table of desktop = [packages]")
+        for k, pk in d["desktops"].items():
+            if not C.RE_NAME.fullmatch(k):
+                _fail(dirname, "'desktops': invalid desktop name")
+            _strlist(dirname, {"desktops": pk}, "desktops", C.RE_PACKAGE, "package name")
     m = d.get("memory")
     if m is not None:
         if set(m) != {"mb", "date"} or not isinstance(m["mb"], int) or isinstance(m["mb"], bool) or not 1 <= m["mb"] <= 65536 \
@@ -255,6 +264,10 @@ def load_all(host):
         except PzError as e:
             errors[name] = str(e)
     return pieces, errors
+
+
+def fits(piece, desktop):
+    return piece.desktops is None or desktop in piece.desktops
 
 
 def internal(pieces):
