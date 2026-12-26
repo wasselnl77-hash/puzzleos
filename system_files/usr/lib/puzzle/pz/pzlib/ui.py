@@ -20,7 +20,7 @@ from .errors import PzError
 from .l10n import N_, num, start, tr
 from .tui import UI, Back
 
-WAITS = [(N_("Hidden: the first puzzle starts at once (hold Esc at startup to see the menu)"), None), (N_("5 seconds"), 5), (N_("10 seconds"), 10),
+WAITS = [(N_("Hidden: the first puzzle starts at once (hold F4 at startup to see the menu)"), None), (N_("5 seconds"), 5), (N_("10 seconds"), 10),
          (N_("30 seconds"), 30), (N_("1 minute"), 60)]
 GiB = 1 << 30
 

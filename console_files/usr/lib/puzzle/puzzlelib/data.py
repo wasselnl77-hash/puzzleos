@@ -33,15 +33,15 @@ LANGUAGES = [
     ("Deutsch (Deutschland)", "de_DE.UTF-8", 0, "Europe/Berlin"),
     ("Deutsch (Schweiz)", "de_CH.UTF-8", 4, "Europe/Zurich"),
     ("Deutsch (Österreich)", "de_AT.UTF-8", 0, "Europe/Vienna"),
-    ("Francais", "fr_FR.UTF-8", 5, "Europe/Paris"),
-    ("Espanol", "es_ES.UTF-8", 6, "Europe/Madrid"),
+    ("Français", "fr_FR.UTF-8", 5, "Europe/Paris"),
+    ("Español", "es_ES.UTF-8", 6, "Europe/Madrid"),
     ("Italiano", "it_IT.UTF-8", 7, "Europe/Rome"),
     ("Nederlands", "nl_NL.UTF-8", 8, "Europe/Amsterdam"),
     ("Polski", "pl_PL.UTF-8", 9, "Europe/Warsaw"),
-    ("Portugues (Portugal)", "pt_PT.UTF-8", 10, "Europe/Lisbon"),
-    ("Portugues (Brasil)", "pt_BR.UTF-8", 11, "America/Sao_Paulo"),
+    ("Português (Portugal)", "pt_PT.UTF-8", 10, "Europe/Lisbon"),
+    ("Português (Brasil)", "pt_BR.UTF-8", 11, "America/Sao_Paulo"),
     ("Svenska", "sv_SE.UTF-8", 12, "Europe/Stockholm"),
-    ("Turkce", "tr_TR.UTF-8", 17, "Europe/Istanbul"),
+    ("Türkçe", "tr_TR.UTF-8", 17, "Europe/Istanbul"),
 ]
 
 

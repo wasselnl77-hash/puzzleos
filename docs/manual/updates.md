@@ -80,8 +80,9 @@ started, `rollback` discards it. To undo a rollback, run the same command again.
 **From the boot menu**
 
 1. Restart.
-2. The boot menu is normally hidden. If it does not appear, press Esc a few times right after switching on (this advice
-   is from the Help Center and was not tested separately).
+2. The boot menu is normally hidden. To see it, hold F4 (on many laptops Fn+F4) from the moment you switch on. Esc
+   works too, but tap it only once: a second Esc closes the menu again and leaves you at a line that says `grub>`. If
+   that happens, type `normal` and press Enter: PuzzleOS starts, and you can restart and try again.
 3. Choose the older entry.
 
 This works even when the new version does not reach the desktop. It lasts for that start only; run

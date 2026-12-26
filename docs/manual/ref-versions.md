@@ -170,7 +170,7 @@ Automatic updates do this by themselves each day (see [Services and timers](ref-
 Three ways, from the lightest.
 
 1. **At the boot menu.** The previous system is an entry in the boot menu. Choose it. The menu is hidden when the last
-   start went well: press Esc a few times right after switching on. This changes nothing for good; the next normal
+   start went well: hold F4 (or Fn+F4) right after switching on. This changes nothing for good; the next normal
    start boots the newest system again.
 2. **For good: roll back.**
 

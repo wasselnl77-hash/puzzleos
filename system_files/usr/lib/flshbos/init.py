@@ -23,7 +23,7 @@ FIXED = ("usbhid", "hid_generic", "xhci_pci", "ehci_pci", "ohci_pci", "uhci_hcd"
          "btrfs", "ext4", "vfat", "nls_cp437", "nls_iso8859_1", "i2c_hid_acpi", "intel_lpss_pci")
 WHY = ("it started by itself: the new version did not start twice, and the previous one did not either.\n"
        "nothing was changed. restart from here to try puzzleos again,\n"
-       "or press Esc at startup and pick it in the menu.")
+       "or hold F4 at startup and pick it in the menu.")
 PRESS = "press a key to go on. switched off without one, the computer tries puzzleos again first."
 
 

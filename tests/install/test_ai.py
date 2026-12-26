@@ -1150,6 +1150,14 @@ class Review(unittest.TestCase):
         self.assertEqual(aiui.CAD, "/run/systemd/system.control/ctrl-alt-del.target")   # /etc's link beats .../system/
         self.assertIn("\nStopWhenUnneeded=yes\n", aiui.CAD_TEXT)
 
+    def test_podman_is_not_called_before_the_disk_is_there(self):
+        for ready in (False, True):
+            b = Host(self)
+            ai = aiui.Ai(b, relay=None, tty_name=lambda: "/dev/tty1")
+            ai.storage_ready = lambda: ready
+            ai.stop()
+            self.assertEqual(any(c[0] == "podman" for c in b.calls), ready)
+
     def test_two_stops_at_once(self):
         b = Host(self)
         ai = aiui.Ai(b)

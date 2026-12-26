@@ -2002,6 +2002,29 @@ check("progress: a download shows how much has arrived", r1[1] == "part 1: 1.8 o
 r2 = m.show("pulling a/b:c (x)\npulling d/e:f (x)\n", 4000000000)
 check("progress: the second part starts at zero and the bar never goes back", r2[1].startswith("part 2: 0.0") and r2[0] > r1[0], r2)
 
+
+def storage(mounted, layers=()):
+    d = tempfile.mkdtemp(prefix="pz-test-")
+    run, st = d + "/run", d + "/containers/storage"
+    for p in (run + "/overlay", st + "/overlay/l", *(st + "/overlay/" + x for x in layers)):
+        os.makedirs(p)
+    marks = (run + "/overlay/overlay-false", st + "/overlay/.has-mount-program")
+    for p in marks:
+        open(p, "w").close()
+    old, H.os.path.ismount = H.os.path.ismount, lambda p: mounted and p == d + "/containers"
+    try:
+        H.forget_slow_storage(run, st)
+    finally:
+        H.os.path.ismount = old
+    left = [os.path.exists(p) for p in marks]
+    shutil.rmtree(d)
+    return left
+
+
+check("storage: what podman remembered before the disk was there is forgotten", storage(True) == [False, False])
+check("storage: with layers on the disk nothing is touched", storage(True, ("0abc",)) == [True, True])
+check("storage: without a disk nothing is touched", storage(False) == [True, True])
+
 print("\n%d passed, %d failed" % (passes, len(fails)))
 if fails:
     print("FAILED: " + "; ".join(fails))

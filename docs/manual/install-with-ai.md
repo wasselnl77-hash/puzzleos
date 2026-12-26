@@ -28,7 +28,7 @@ Prices change, so look at [claude.com/pricing](https://claude.com/pricing) or
 [opencode.ai/docs/zen](https://opencode.ai/docs/zen). An installation is one long conversation and uses a fair part of
 a plan's limits. How much was never measured.
 
-The one test took about 85 minutes, 43 of them for saving the built system as an image.
+The one test took about 85 minutes. 43 of them were a bug that is fixed now: saving the built system takes about 3.
 
 Also: a computer started in UEFI mode, a network, a disk of at least 40 GB that you may erase, and patience (the build
 downloads several gigabytes). The stick runs from memory, so everything you fetch uses it and is gone after a restart.

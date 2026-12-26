@@ -114,6 +114,8 @@ def policy_at(path):
 
 
 def pulled(env):
+    if not inst.mount_of(env, inst.STORAGE):          # podman would remember the wrong thing (pzlib/host.py)
+        return []
     rc, out = env.run(["podman", "images", "--format", "{{.Repository}}:{{.Tag}}"])
     return [x for x in out.split() if rc == 0 and "." in x.split("/")[0] and not x.startswith("localhost/")
             and not x.endswith(":<none>")]

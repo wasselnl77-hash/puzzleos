@@ -65,8 +65,8 @@ the order in the firmware setup.
 - **0.5 and older list two programs called "Help Center"** when you search the menu: ours (the purple lifebuoy) and the
   one of KDE.
 - **`mcelog` shows as failed in virtual machines.** It watches real hardware and has nothing to do there.
-- **No boot menu appears?** It is hidden when the last start went well. Press Esc a few times right after switching
-  on.
+- **No boot menu appears?** It is hidden when the last start went well. Hold F4 (on many laptops Fn+F4) right after
+  switching on. Tapping Esc works too, but only once: see [Updates](updates.md).
 
 ## Your own pieces and puzzles
 

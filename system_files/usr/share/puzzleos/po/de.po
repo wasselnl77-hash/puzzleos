@@ -3252,8 +3252,8 @@ msgid "Unstick: previous system"
 msgstr "Unstick: vorheriges System"
 
 #: lib/puzzle/pz/pzlib/ui.py
-msgid "Hidden: the first puzzle starts at once (hold Esc at startup to see the menu)"
-msgstr "Versteckt: Das erste Puzzle startet sofort (Esc beim Start zeigt das Menü)"
+msgid "Hidden: the first puzzle starts at once (hold F4 at startup to see the menu)"
+msgstr "Versteckt: Das erste Puzzle startet sofort (F4 beim Start gedrückt halten zeigt das Menü)"
 
 #: lib/puzzle/pz/pzlib/ui.py
 msgid "5 seconds"

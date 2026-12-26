@@ -104,9 +104,9 @@ X11/Plasma layout and variant.
 ### Languages
 
 English (United States) `en_US.UTF-8`, English (United Kingdom) `en_GB.UTF-8`, Deutsch (Deutschland) `de_DE.UTF-8`,
-Deutsch (Schweiz) `de_CH.UTF-8`, Deutsch (Oesterreich) `de_AT.UTF-8`, Francais `fr_FR.UTF-8`, Espanol `es_ES.UTF-8`,
-Italiano `it_IT.UTF-8`, Nederlands `nl_NL.UTF-8`, Polski `pl_PL.UTF-8`, Portugues (Portugal) `pt_PT.UTF-8`,
-Portugues (Brasil) `pt_BR.UTF-8`, Svenska `sv_SE.UTF-8`, Turkce `tr_TR.UTF-8`. The value goes to `LANG=` in
+Deutsch (Schweiz) `de_CH.UTF-8`, Deutsch (Österreich) `de_AT.UTF-8`, Français `fr_FR.UTF-8`, Español `es_ES.UTF-8`,
+Italiano `it_IT.UTF-8`, Nederlands `nl_NL.UTF-8`, Polski `pl_PL.UTF-8`, Português (Portugal) `pt_PT.UTF-8`,
+Português (Brasil) `pt_BR.UTF-8`, Svenska `sv_SE.UTF-8`, Türkçe `tr_TR.UTF-8`. The value goes to `LANG=` in
 `/etc/locale.conf`.
 
 ### The disk screen
