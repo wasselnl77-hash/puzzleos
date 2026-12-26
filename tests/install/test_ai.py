@@ -930,6 +930,10 @@ class Launcher(unittest.TestCase):
             for cut in range(1, len(evil)):
                 self.assertNotRegex(f(evil[:cut], evil[cut:]).decode(), r"\x1b\[[0-9;?]*\]|\x1b\]|[\x80-\x9f]", (evil, cut))
         self.assertEqual(f("ü €".encode()[:2], "ü €".encode()[2:]), "ü €".encode())
+        for title in (b"\x1b]0;OpenCode\x07", b"\x1b]12;#ffffff\x1b\\", b"\x1bP+q\x1b\\", b"\x1b_Gi=1;AA\x1b\\"):
+            for cut in range(len(title)):
+                self.assertEqual(f(b"a" + title[:cut], title[cut:] + b"b"), b"ab", (title, cut))
+        self.assertEqual(f(b"\x1b]0;never ends\nb"), b"b")
 
     def test_relay_gives_a_terminal_of_its_own_and_filters(self):
         code = ("import sys; sys.path.insert(0, %r); sys.dont_write_bytecode = True; from puzzlelib import aiui; "

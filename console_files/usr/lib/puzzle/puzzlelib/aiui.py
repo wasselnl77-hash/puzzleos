@@ -138,6 +138,9 @@ class Screen:
                 continue
             if c == "\x1b":
                 self.state, self.seq = "esc", ""
+            elif self.state == "string":        # a title, a colour question: nothing of it reaches the console
+                if c in "\x07\x18\x1a\n":
+                    self.state = ""
             elif not self.state:
                 out.append(c)
             elif c in "\x18\x1a":
@@ -149,9 +152,11 @@ class Screen:
             elif self.state == "esc":
                 if c == "[":
                     self.state, self.seq = "csi", "\x1b["
+                elif c in "]P_^X":
+                    self.state = "string"
                 else:
                     self.state = ""
-                    if c not in "]%":
+                    if c not in "%\\":
                         out.append("\x1b" + c)
             elif "@" <= c <= "~":
                 self.state = ""

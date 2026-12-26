@@ -370,8 +370,9 @@ class Guard:
             return "already open"
         if os.path.lexists(self.box.p("/dev/mapper/root")):
             raise Refused("/dev/mapper/root exists and is not on the chosen disk")
-        self.box.say("\nDisk encryption. At every start the passphrase is typed on a US keyboard: if yours is another layout, use\n"
-                     "only letters that are in the same place (not y or z on a German one).")
+        self.box.say("\nDisk encryption. At every start the passphrase is typed on a US keyboard. If\n"
+                     "yours is another layout, use only letters that are in the same place (not y\n"
+                     "or z on a German one).")
         if not any(n.get("fstype") == "crypto_LUKS" for n in self.tree(d)):
             self.again()
             self.unused(self.verify())
