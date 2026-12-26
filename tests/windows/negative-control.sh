@@ -19,6 +19,8 @@ mutations=(
 "another default handler|etc/xdg/mimeapps.list|s.replace('x-msi=org.puzzleos.winopen', 'x-msi=com.usebottles.bottles')|-"
 "the wine meta package|$piece/piece.toml|s.replace('\"wine-core\",', '\"wine-core\", \"wine\",')|-"
 "binfmt not masked|etc/binfmt.d/wine.conf|s + ':DOSWin:M::MZ::/usr/bin/wine:\n'|-"
+"no rule for 32-bit programs|$piece/build.sh|s.replace('allow kernel_t lib_t', 'allow kernel_t etc_t')|-"
+"a missing rule is not noticed|$piece/build.sh|s.replace('grep -qx puzzleos-wine', 'cat')|-"
 "build.sh silent on a changed wine.inf|$piece/build.sh|'exit 0\n'|-"
 "anything named .exe runs|$prog|s.replace('return head.startswith(', 'return True or head.startswith(')|-"
 "installers are not checked|$prog|s.replace('STARTS.get(os.path.splitext(path)[1].lower(), STARTS[None])', 'STARTS.get(os.path.splitext(path)[1].lower(), b\"\")')|-"

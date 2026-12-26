@@ -331,11 +331,22 @@ check("every system masks Wine's binfmt rule, with or without the piece", mask.s
 inf = os.path.join(tmp, "wine.inf")
 open(inf, "w").write("[BaseInstall]\nAddReg=Misc\n\n[Misc]\nHKCU,Software\\Classes,,16\n\n[Other]\n")
 sh = os.path.join(ROOT, "usr/share/puzzle/pieces/windows/build.sh")
-r = subprocess.run(["bash", sh, inf], capture_output=True, text=True)
+fake = os.path.join(tmp, "fakebin")
+os.mkdir(fake)
+with open(os.path.join(fake, "semodule"), "w") as f:
+    f.write('#!/bin/bash\n[ "$1" = -l ] && { cat "%s/mods" 2>/dev/null; exit 0; }\n[ "$1 $2" = "-n -i" ] && cat "$3" > "%s/rule" '
+            '&& [ -z "$SEFAIL" ] && basename "$3" .cil >> "%s/mods"\nexit 0\n' % (fake, fake, fake))
+os.chmod(os.path.join(fake, "semodule"), 0o755)
+senv = dict(os.environ, PATH=fake + ":" + os.environ["PATH"])
+r = subprocess.run(["bash", sh, inf], capture_output=True, text=True, env=senv)
+check("build.sh: the SELinux rule for 32-bit programs, this one and no other",
+      open(os.path.join(fake, "rule")).read() == "(allow kernel_t lib_t (file (execmod)))\n")
 check("build.sh: file types off, right under [Misc]", r.returncode == 0 and
       '[Misc]\nHKCU,Software\\Wine\\FileOpenAssociations,"Enable",,"N"\n' in open(inf).read(), r.stderr)
+os.remove(os.path.join(fake, "mods"))
+check("build.sh fails the build if the rule did not get in", subprocess.run(["bash", sh, inf], capture_output=True, env=dict(senv, SEFAIL="1")).returncode != 0)
 open(inf, "w").write("[Changed]\n")
-check("build.sh fails the build if Wine's file changed its shape", subprocess.run(["bash", sh, inf], capture_output=True).returncode != 0)
+check("build.sh fails the build if Wine's file changed its shape", subprocess.run(["bash", sh, inf], capture_output=True, env=senv).returncode != 0)
 check("build.sh leaves the menu entries on", "winemenubuilder.exe=" not in read("usr/share/puzzle/pieces/windows/build.sh"))
 
 # as the desktop starts it: a new process, where nobody has made the QApplication yet
