@@ -59,6 +59,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Wi-Fi in the installer | Untested on real hardware |
 | Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
 | Install with nothing done for you, from your own Containerfile: [Install manual](install-manual.md) | VM, see the page |
+| 0.6, not released: an AI agent you fetch yourself does the install; you choose the disk and type the passwords: [Install with an AI agent](install-with-ai.md) | **Not tested yet** |
 | Build, sign and use your own kernel, by hand: [A kernel of your own](kernel-by-hand.md) | **Not tested yet** |
 
 ## What it does not have
@@ -68,7 +69,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | Does not have | Planned? |
 |---|---|
 | Password storage in tiny, sway, niri, cosmic and none. [You add it yourself](pieces.md#the-puzzle-menu) | No, on purpose |
-| An AI agent on the ISO that installs the system for you (you fetch a browser and the agent yourself) | Yes, after the pieces |
+| An AI agent on the ISO itself. For 0.6 you fetch one, see [Install with an AI agent](install-with-ai.md) | No, on purpose |
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora | Yes |
 | Nix packages in flpkg | Yes |
 | `pry fork`, the deepest level of pry | Yes |

@@ -29,6 +29,8 @@ puzzle install base [--dry-run] [--image REF]
 | `puzzle install manual` | Enters the mode where nothing is done for you: the console rejects every image, stops NetworkManager, and the helpers refuse. Needs root, only on the stick. [Install manual](install-manual.md). |
 | `puzzle wifi` | Connect to a Wi-Fi network without the installer. |
 
+`puzzle help` also names `pzget --list`, see [Install with an AI agent](ref-install-with-ai.md).
+
 `puzzle install` and `puzzle install base` leave the manual mode: the console's own policy and NetworkManager come back.
 `base` always puts the console's policy back before it looks at it, so it never runs with one somebody wrote.
 

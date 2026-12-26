@@ -1,0 +1,6 @@
+[Unit]
+Description=Stop the AI
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pzai stop

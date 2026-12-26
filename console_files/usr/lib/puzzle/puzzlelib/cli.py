@@ -18,6 +18,8 @@ HELP = """puzzle - the PuzzleOS console tools
   puzzle wifi             connect to a Wi-Fi network
   puzzle help             this text
 
+  pzai --help             let an AI program do the install (never tried yet)
+
 Start with `puzzle install base`. It asks everything it needs and erases nothing
 before you typed the name of the disk.
 """

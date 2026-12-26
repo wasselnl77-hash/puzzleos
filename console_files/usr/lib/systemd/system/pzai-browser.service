@@ -1,0 +1,19 @@
+[Unit]
+Description=Browser for signing in, on screen 3
+Conflicts=getty@tty3.service autovt@tty3.service
+After=getty@tty3.service
+
+[Service]
+User=pzweb
+PAMName=login
+WorkingDirectory=/var/lib/pzweb
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty3
+TTYReset=yes
+TTYVHangup=yes
+Environment=XDG_SESSION_TYPE=wayland HOME=/var/lib/pzweb
+ExecStartPre=+/usr/bin/chvt 3
+ExecStart=/usr/lib/puzzle/ai/browser
+ExecStopPost=+/bin/sh -c 'if [ "$$(fgconsole)" = 3 ]; then chvt 1; fi'

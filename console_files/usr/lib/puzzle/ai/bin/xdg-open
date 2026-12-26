@@ -1,0 +1,3 @@
+#!/bin/sh
+# the AI program "opens a page": the person is asked on screen 2 (guard.py)
+exec /usr/bin/pzdo url "$1"
