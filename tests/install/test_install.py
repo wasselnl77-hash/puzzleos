@@ -86,8 +86,7 @@ class PlanTest(unittest.TestCase):
             pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
                   "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", T + ":/target",
                   "ghcr.io/wasselnl77-hash/puzzleos:latest", "bootupctl", "backend", "install", "--write-uuid", "/target"],
-            ["test", "-f", T + "/boot/efi/EFI/fedora/shimx64.efi", "-a", "-f", T + "/boot/efi/EFI/fedora/grub.cfg",
-             "-a", "-f", T + "/boot/grub2/grub.cfg"],
+            ["/usr/lib/puzzle/beside", "loader"],
             ["mkdir", "-p", T + "/ostree/deploy/default/var/home"],
             ["mount", "-o", "subvol=home,compress=zstd:1", "/dev/vda3", T + "/ostree/deploy/default/var/home"],
             ["openssl", "passwd", "-6", "-stdin"],
@@ -101,8 +100,7 @@ class PlanTest(unittest.TestCase):
             ["btrfs", "subvolume", "delete", "--commit-after", P + "/_installtmp"],
             ["umount", "--recursive", T],
             ["umount", P],
-            ["efibootmgr", "--create", "--disk", "/dev/vda", "--part", "1", "--loader", "\\EFI\\fedora\\shimx64.efi",
-             "--label", "PuzzleOS"],
+            ["/usr/lib/puzzle/beside", "entry"],
         ]
         self.assertEqual(argvs, exp)
 
@@ -181,7 +179,8 @@ class SecretsTest(unittest.TestCase):
 
     def test_password_only_on_stdin_of_secret_steps(self):
         calls = run(cfg(luks=True, luks_passphrase=LPW))
-        with_stdin = [s for s in calls if s.stdin is not None]
+        with_stdin = [s for s in calls if s.stdin is not None and s.argv[0] != "/usr/lib/puzzle/beside"]
+        self.assertEqual({s.stdin for s in calls if s.argv[0] == "/usr/lib/puzzle/beside"}, {'{"disk": "/dev/vda"}'})
         self.assertEqual(sorted(s.argv[0] for s in with_stdin), ["cryptsetup", "cryptsetup", "openssl", "podman"])
         for s in with_stdin:
             self.assertTrue(s.secret, s.argv)
@@ -343,7 +342,7 @@ class FailureTest(unittest.TestCase):
                 return (1, "") if step.argv[0] == "partprobe" else (0, "u")
         f = FailPartprobe()
         engine.run_plan(engine.build_plan(cfg()), f)
-        self.assertEqual(f.calls[-1].argv[0], "efibootmgr")
+        self.assertEqual(f.calls[-1].argv, ["/usr/lib/puzzle/beside", "entry"])
 
 
 def disk(name, size_gb=100, **kw):
@@ -385,7 +384,7 @@ class InstallScreenTest(unittest.TestCase):
     def test_the_same_disk_is_installed(self):
         ran, seen, _ = self.install()
         self.assertEqual(seen[0], "PuzzleOS is installed")
-        self.assertEqual(ran[-1][0], "efibootmgr")
+        self.assertEqual(ran[-1], ["/usr/lib/puzzle/beside", "entry"])
 
     def test_nothing_is_written_to_a_disk_that_changed(self):
         for now in (disk("vda", 200, serial="A"), disk("vda", 100, serial="B"), disk("vdb", 100, serial="A"),
@@ -403,15 +402,15 @@ class InstallScreenTest(unittest.TestCase):
         self.assertNotIn("wipefs", [a[0] for a in ran])
 
     def test_a_refused_start_entry_is_told_as_what_it_is(self):
-        ran, seen, code = self.install(fail=["efibootmgr"])
+        ran, seen, code = self.install(fail=["/usr/lib/puzzle/beside", "entry"])
         self.assertEqual((seen[0], code), ("Installed, without a start entry", 0))
         self.assertIn("no room", seen[1])
         self.assertIn("Type: reboot\nTake the USB stick out", seen[1])  # pulled first, reboot cannot be read
 
     def test_a_missing_boot_file_is_a_broken_install(self):
-        ran, seen, code = self.install(fail=["test", "-f"])
+        ran, seen, code = self.install(fail=["/usr/lib/puzzle/beside", "loader"])
         self.assertEqual((seen[0], code), ("The installation stopped", 1))
-        self.assertNotIn("efibootmgr", [a[0] for a in ran])
+        self.assertNotIn(["/usr/lib/puzzle/beside", "entry"], ran)
 
 
 class DiskTest(unittest.TestCase):

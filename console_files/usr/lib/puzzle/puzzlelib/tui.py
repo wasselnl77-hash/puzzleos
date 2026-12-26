@@ -1,11 +1,12 @@
 """The guided installer screen by screen (curses). Arrow keys + Enter, Esc = one step back.
 Made for an 80x25 text console: ASCII text only, borders are drawn with curses' own line characters."""
 import curses
+import json
 import os
 import threading
 import time
 
-from . import data, disks, engine, validate, wifi
+from . import beside, data, disks, engine, validate, wifi
 
 
 class Back(Exception):
@@ -176,6 +177,34 @@ class UI:
             if k == 27 and back:
                 raise Back()
 
+    def pager(self, title, lines):
+        """A long text; Enter pages down and continues only from the end, so that all of it was on the screen."""
+        top = 0
+        while True:
+            win, h, w = self.frame(title, "Up/Down: scroll   Enter: next page, then continue   Esc: back")
+            room = h - 6
+            end = max(0, len(lines) - room)
+            for i, line in enumerate(lines[top:top + room]):
+                win.addstr(4 + i, 3, line[:w - 6])
+            if top < end:
+                win.addstr(h - 2, w - 12, "(more)")
+            self.scr.refresh()
+            k = self.key()
+            if k in (10, 13, curses.KEY_ENTER):
+                if top >= end:
+                    return
+                top = min(end, top + room)
+            elif k in (curses.KEY_UP, ord("k")):
+                top = max(0, top - 1)
+            elif k in (curses.KEY_DOWN, ord("j")):
+                top = min(end, top + 1)
+            elif k == curses.KEY_PPAGE:
+                top = max(0, top - room)
+            elif k == curses.KEY_NPAGE:
+                top = min(end, top + room)
+            elif k == 27:
+                raise Back()
+
     def progress(self, shared, worker):
         self.scr.timeout(200)
         spin = "|/-\\"
@@ -212,11 +241,12 @@ def cmd_loadkeys(keymap):
 
 
 class Wizard:
-    def __init__(self, ui, image_info, runner_factory, lsblk=None, reboot=None):
+    def __init__(self, ui, image_info, runner_factory, lsblk=None, reboot=None, analyze=None):
         self.ui = ui
         self.image = image_info          # (ref, custom)
         self.runner_factory = runner_factory
         self.lsblk = lsblk or disks.lsblk_json
+        self.analyze = analyze or beside.analyze
         self.reboot = reboot
         self.a = {"luks": False, "kb": 0, "lang": 0, "tz": "Europe/Berlin", "host": "puzzleos"}
         self.zones = data.time_zones()
@@ -273,32 +303,91 @@ class Wizard:
 
     def s_disk(self):
         ui = self.ui
-        ds = disks.installable_disks(self.lsblk())
-        if not ds:
-            ui.message("Disk", "I found no disk I may install to (needs at least %d GB, not the stick you booted from). "
-                       "Nothing was changed." % disks.MIN_DISK_GIB, back=True, footer="Esc: back")
-            raise Back()
         while True:
+            lsblk = self.lsblk()
+            ds = disks.installable_disks(lsblk)
+            if not ds:
+                ui.message("Disk", "I found no disk I may install to (needs at least %d GB, not the stick you booted from). "
+                           "Nothing was changed." % disks.MIN_DISK_GIB, back=True, footer="Esc: back")
+                raise Back()
             i = ui.menu("Where should PuzzleOS go?", [disks.disk_label(d) for d in ds],
-                        "The stick you started from is not in this list. The disk you choose will be ERASED.",
+                        "The stick you started from is not in this list. Next you see what happens to the disk you choose.",
                         selected=min(self.a.get("disk_i", 0), len(ds) - 1))
-            d = ds[i]
             self.a["disk_i"] = i
-            some = [("  " + c)[:68] for c in d["content"][:4]]
-            if len(d["content"]) > 4:
-                some[3] = "  ... and %d more" % (len(d["content"]) - 3)
-            info = "%s  (%s, %s)\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n" % (
-                d["path"], disks.human(d["size"]), d["model"][:30], "\n".join(some))
+            d = ds[i]
+            node = next(x for x in lsblk["blockdevices"] if x.get("path") == d["path"])
             try:
-                while True:
-                    typed = ui.text("Erase this disk?", info + "To confirm, type its name: %s" % d["name"],
-                                    footer="Enter: confirm   Esc: pick another disk")
-                    if typed.strip() == d["name"]:
-                        self.a["disk"] = d
-                        return
-                    ui.message("Not erased", "That was not the name. Nothing was changed.", warn=True)
+                self.use_disk(d, node, lsblk)
+                return
             except Back:
                 continue
+
+    def use_disk(self, d, node, lsblk):
+        """Free space or the whole disk. Raises Back to show the disk list again."""
+        ui = self.ui
+        a = self.analyze(d["path"], node)
+        self.a["beside"] = None
+        if a.unfinished or a.repair:
+            self.unfinished(d, a)
+        if a.can:
+            i = ui.menu("How should PuzzleOS go on this disk?",
+                        ["Use only the free space: everything else stays", "Erase the whole disk"],
+                        "%s has unallocated space. PuzzleOS can use only that, or the whole disk." % d["name"])
+            if i == 0:
+                self.free_space(d, node, lsblk, a)
+                self.a["disk"] = d
+                return
+        elif a.reason and node.get("children"):
+            ui.message("Only the whole disk", "PuzzleOS cannot be put next to what is on this disk:\n%s.\n\n"
+                       "To keep what is there, press Esc. Enter goes on to erasing the whole disk." % a.reason,
+                       back=True, warn=True)
+        some = [("  " + c)[:68] for c in d["content"][:4]]
+        if len(d["content"]) > 4:
+            some[3] = "  ... and %d more" % (len(d["content"]) - 3)
+        info = "%s  (%s, %s)\nOn this disk now:\n%s\n\nEVERYTHING on it will be erased and cannot be brought back.\n" % (
+            d["path"], disks.human(d["size"]), d["model"][:30], "\n".join(some))
+        while True:
+            typed = ui.text("Erase this disk?", info + "To confirm, type its name: %s" % d["name"],
+                            footer="Enter: confirm   Esc: pick another disk")
+            if typed.strip() == d["name"]:
+                self.a["disk"] = d
+                return
+            ui.message("Not erased", "That was not the name. Nothing was changed.", warn=True)
+
+    def unfinished(self, d, a):
+        ui = self.ui
+        found = ["  partition %d  %s" % (e.slot + 1, disks.human((e.last - e.first + 1) * a.table.sector)) for e in a.unfinished]
+        text = ("An installation of PuzzleOS on %s did not finish. " % d["name"] +
+                ("Its partitions:\n%s\nThey can be removed; only these entries are taken out of the table."
+                 % "\n".join(found) if found else "The two copies of the partition table differ; they can be made equal."))
+        options = ["Go back", "Remove them" if found else "Repair the table"] + (["Leave them and go on"] if found else [])
+        i = ui.menu("Unfinished installation", options, text)
+        if i == 2:
+            return
+        if i == 1:
+            job = {"disk": d["path"], "sector": a.table.sector, "digest": beside.digest(a.table),
+                   "guids": [e.guid for e in a.unfinished]}
+            rc, out = self.runner_factory().run(engine.Step("Removing", [beside.HELPER, "remove"], stdin=json.dumps(job)))
+            ui.message("Unfinished installation", "Done. Choose the disk again." if rc == 0 else out[-600:], warn=rc != 0)
+        raise Back()
+
+    def free_space(self, d, node, lsblk, a):
+        ui = self.ui
+        t = a.table
+        sizes = [disks.human((last - first + 1) * t.sector) for first, last in a.regions]
+        if len(a.regions) > 1:
+            if ui.menu("Several pieces of free space", ["Go back", "Use the largest one (%s)" % sizes[0]],
+                       "Large enough are pieces of %s. PuzzleOS uses one of them." % ", ".join(sizes)) != 1:
+                raise Back()
+        plan = {"path": d["path"], "table": t, "region": a.regions[0], "size": sizes[0], "esps": beside.esps(lsblk),
+                "guids": [beside.new_guid() for _ in beside.ROLES]}
+        job = beside.make_job(plan["path"], t, plan["region"], plan["guids"], False, plan["esps"])
+        ui.pager("Before and after", beside.preview(d["path"], t, node, job))
+        if ui.menu("Add PuzzleOS in the free space?", ["No, go back", "Yes: add PuzzleOS, keep everything else"],
+                   "Is the BitLocker recovery key at hand, and was Windows shut down fully? "
+                   "Nothing is written before the last step.") != 1:
+            raise Back()
+        self.a["beside"] = plan
 
     def s_encrypt(self):
         ui = self.ui
@@ -367,14 +456,19 @@ class Wizard:
     def config(self):
         a = self.a
         kb = data.KEYBOARDS[a["kb"]]
-        return engine.Config(disk=a["disk"]["path"], user=a["user"], password=a["pw"], hostname=a["host"], keymap=kb[1],
+        b = a.get("beside")
+        job = beside.make_job(b["path"], b["table"], b["region"], b["guids"], a["luks"], b["esps"]) if b else None
+        return engine.Config(beside=job, disk=a["disk"]["path"], user=a["user"], password=a["pw"], hostname=a["host"], keymap=kb[1],
                              x11_layout=kb[2], x11_variant=kb[3], timezone=a["tz"], locale=data.LANGUAGES[a["lang"]][1],
                              luks=a["luks"], luks_passphrase=a.get("luks_pw", ""), image=self.image[0], custom_image=self.image[1])
 
     def s_summary(self):
         a = self.a
         cfg = self.config()
-        lines = ["Disk:        %s  (%s) will be erased" % (a["disk"]["name"], disks.human(a["disk"]["size"])),
+        b = a.get("beside")
+        disk = "%s, only %s of free space; the rest is kept" % (a["disk"]["name"], b["size"]) if b else \
+            "%s  (%s) will be erased" % (a["disk"]["name"], disks.human(a["disk"]["size"]))
+        lines = ["Disk:        " + disk,
                  "Encryption:  %s" % ("yes" if cfg.luks else "no"),
                  "Keyboard:    %s" % data.KEYBOARDS[a["kb"]][0],
                  "Time zone:   %s" % cfg.timezone,
@@ -425,22 +519,36 @@ class Wizard:
                 ui.message("Nothing was installed", why + " Nothing was written.\n\nYou can try again with: puzzle install base",
                            warn=True, footer="Enter: leave the installer")
                 raise SystemExit(1)
-            if step and step.argv[0] == "efibootmgr":
+            if step and step.argv == [beside.HELPER, "entry"]:
                 ui.message("Installed, without a start entry",
-                           "PuzzleOS is installed, but the firmware did not take its start entry.\n\n"
+                           "PuzzleOS is installed, but there is a problem with its start entry in the firmware.\n\n"
                            "Type: reboot\nTake the USB stick out when the screen goes black.\nIf PuzzleOS does not start, choose the disk in the "
-                           "firmware's boot menu, or 'boot from file': EFI/fedora/shimx64.efi\n\n%s" % tail[-200:],
+                           "firmware's boot menu, or 'boot from file': EFI/fedora/shimx64.efi\n\n%s" % tail[-260:],
                            warn=True, footer="Enter: leave the installer")
                 raise SystemExit(0)
             if isinstance(e, engine.StepFailed) and e.step.argv[0] == engine.CHECK_IMAGE:  # plain words, disk untouched
                 ui.message("Nothing was installed", "%s\n\nYou can try again with: puzzle install base" % tail.strip(),
                            warn=True, footer="Enter: leave the installer")
                 raise SystemExit(1)
+            if cfg.beside:
+                try:
+                    ui.pager("The installation stopped", ui.wrap(
+                        "%s\n\n%s\n\nYour other partitions were not moved or formatted. If PuzzleOS partitions were "
+                        "already added, run puzzle install base again: it offers to remove them. The log is %s, the old "
+                        "partition table is in %s. Both are in memory and gone after a restart." %
+                        (e, tail, engine.LOGFILE, beside.BACKUPS), 68))
+                except Back:
+                    pass
+                raise SystemExit(1)
             ui.message("The installation stopped", "%s\n\n%s\n\nThe full log is in %s. Nothing is lost on other disks. "
                        "You can try again with: puzzle install base" % (e, tail, engine.LOGFILE), warn=True,
                        footer="Enter: leave the installer")
             raise SystemExit(1)
-        ui.message("PuzzleOS is installed", "All done!\n\nRemove the USB stick now, then press Enter. The computer restarts into PuzzleOS.")
+        text = "All done!\n\nRemove the USB stick now, then press Enter. The computer restarts into PuzzleOS."
+        if cfg.beside:
+            text += ("\n\nWindows: choose it in the menu at start, or in the firmware's boot menu. If it asks for the "
+                     "BitLocker recovery key when started from our menu, use the firmware's boot menu.")
+        ui.message("PuzzleOS is installed", text)
         if self.reboot:
             self.reboot()
 
@@ -461,9 +569,9 @@ class Wizard:
         self.s_install()
 
 
-def run(image_info, runner_factory, lsblk=None, reboot=None):
+def run(image_info, runner_factory, lsblk=None, reboot=None, analyze=None):
     os.environ.setdefault("ESCDELAY", "25")
 
     def main(scr):
-        Wizard(UI(scr), image_info, runner_factory, lsblk, reboot).run()
+        Wizard(UI(scr), image_info, runner_factory, lsblk, reboot, analyze).run()
     curses.wrapper(main)

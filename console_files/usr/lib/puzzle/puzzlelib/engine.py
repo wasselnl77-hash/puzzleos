@@ -4,6 +4,7 @@ No UI in here. The plan is plain data (Step objects), so tests can check every c
 Secrets (passwords) are only ever given to a command on its standard input, never in argv, never in the
 environment, never in the log.
 """
+import json
 import os
 import re
 import subprocess
@@ -12,7 +13,8 @@ import time
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from . import validate
+from . import beside, validate
+from .beside import BOOT_GIB, ESP_MIB
 
 OFFICIAL_IMAGE = "ghcr.io/wasselnl77-hash/puzzleos:latest"
 POST_INSTALL = "/usr/lib/puzzle/post-install.sh"
@@ -20,14 +22,13 @@ CHECK_IMAGE = "/usr/lib/puzzle/check-image.sh"
 CHECK_UEFI = ["test", "-d", "/sys/firmware/efi"]
 LOADER = "\\EFI\\fedora\\shimx64.efi"
 TOP = "/mnt/puzzle-top"          # the whole btrfs file system (subvolid 5): the subvolumes live here
-TARGET = "/mnt/puzzle-target"    # subvolume "root" with /boot and /boot/efi
+TARGET = beside.TARGET           # "/mnt/puzzle-target": subvolume "root" with /boot and /boot/efi
 TMPVOL = TOP + "/_installtmp"    # scratch subvolume, deleted at the end: holds the image while it is installed
 CSTORE = TMPVOL + "/containers"  # becomes /var/lib/containers inside the install container
 PULLTMP = TMPVOL + "/tmp"        # podman unpacks blobs here (TMPDIR); the default /var/tmp is RAM on the live system
 LIBCONT = "/var/lib/containers"  # podman's normal place; CSTORE is bind-mounted here (the path is stored in podman's database,
                                  # so it must be the same on the live system and inside the install container)
 MAPPER = "puzzleroot"
-ESP_MIB, BOOT_GIB = 600, 2
 LOGFILE = "/var/log/puzzle-install.log"
 
 
@@ -46,6 +47,7 @@ class Config:
     luks_passphrase: str = ""
     image: str = OFFICIAL_IMAGE
     custom_image: bool = False     # --image was used: signature rule for :latest does not apply
+    beside: Optional[dict] = None  # install into unallocated space only: the job made by beside.make_job
 
 
 @dataclass
@@ -89,7 +91,13 @@ def build_plan(cfg):
     """The list of commands. Names of things that only exist after earlier steps are written @LIKE_THIS@."""
     validate_config(cfg)
     d = cfg.disk
-    esp, boot, root = part(d, 1), part(d, 2), part(d, 3)
+    job = cfg.beside
+    if job and job["disk"] != d:
+        raise validate.InputError("the plan for the free space is for another disk")
+    if job:
+        esp, boot, root = (beside.path_of(job, r) for r in beside.ROLES)
+    else:
+        esp, boot, root = part(d, 1), part(d, 2), part(d, 3)
     fs_dev = "/dev/mapper/" + MAPPER if cfg.luks else root
     pm = ["podman"]
     S = []
@@ -97,26 +105,48 @@ def build_plan(cfg):
     add(Step("Checking the computer", list(CHECK_UEFI)))
     # Before anything is erased: is there an image to install, and is it signed?
     add(Step("Checking that PuzzleOS can be downloaded", [CHECK_IMAGE, cfg.image, "any" if cfg.custom_image else "signed"]))
-    add(Step("Preparing the disk", ["wipefs", "--all", "--force", d]))
-    add(Step("Partitioning the disk", [
-        "sgdisk", "--zap-all", "--clear",
-        "--new=1:0:+%dM" % ESP_MIB, "--typecode=1:ef00", "--change-name=1:EFI",
-        "--new=2:0:+%dG" % BOOT_GIB, "--typecode=2:8300", "--change-name=2:boot",
-        "--new=3:0:0", "--typecode=3:%s" % ("8309" if cfg.luks else "8300"), "--change-name=3:%s" % ("luks" if cfg.luks else "root"),
-        d]))
-    add(Step("Waiting for the partitions", ["partprobe", d], fatal=False))
-    add(Step("Waiting for the partitions", ["udevadm", "settle", "--timeout=30"], fatal=False))
-    # the new partitions start where old ones did: an old LUKS header outlives mkfs.btrfs and then wins at mount
-    add(Step("Preparing the disk", ["wipefs", "--all", "--force", esp, boot, root]))
-    add(Step("Formatting the boot partitions", ["mkfs.fat", "-F", "32", "-n", "EFI", esp]))
-    add(Step("Formatting the boot partitions", ["mkfs.ext4", "-F", "-q", "-L", "boot", boot]))
-    if cfg.luks:
+
+    def ours(name, *args):
+        add(Step(name, [beside.HELPER] + list(args), stdin=json.dumps(job or {"disk": d}, sort_keys=True)))
+
+    def encrypt():
         add(Step("Encrypting the disk", ["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode",
                                          "--key-file", "-", root], stdin=cfg.luks_passphrase, secret=True))
         add(Step("Unlocking the disk", ["cryptsetup", "open", "--key-file", "-", root, MAPPER],
                  stdin=cfg.luks_passphrase, secret=True))
         add(Step("Reading the encryption id", ["blkid", "-s", "UUID", "-o", "value", root], capture="LUKS_UUID"))
-    add(Step("Creating the file system", ["mkfs.btrfs", "--force", "--label", "puzzleos", fs_dev]))
+
+    if job:
+        ours("Checking the disk", "preflight")
+        ours("Adding the partitions in the free space", "add")
+        add(Step("Waiting for the partitions", ["partprobe", d], fatal=False))
+        add(Step("Waiting for the partitions", ["udevadm", "settle", "--timeout=30"], fatal=False))
+        ours("Checking the new partitions", "check")
+        ours("Formatting the boot partitions", "format", "efi")
+        ours("Formatting the boot partitions", "format", "boot")
+        if cfg.luks:
+            ours("Checking the new partitions", "check", "root")
+            encrypt()
+            add(Step("Creating the file system", ["mkfs.btrfs", "--force", "--label", "puzzleos", fs_dev]))
+        else:
+            ours("Creating the file system", "format", "root")
+    else:
+        add(Step("Preparing the disk", ["wipefs", "--all", "--force", d]))
+        add(Step("Partitioning the disk", [
+            "sgdisk", "--zap-all", "--clear",
+            "--new=1:0:+%dM" % ESP_MIB, "--typecode=1:ef00", "--change-name=1:EFI",
+            "--new=2:0:+%dG" % BOOT_GIB, "--typecode=2:8300", "--change-name=2:boot",
+            "--new=3:0:0", "--typecode=3:%s" % ("8309" if cfg.luks else "8300"), "--change-name=3:%s" % ("luks" if cfg.luks else "root"),
+            d]))
+        add(Step("Waiting for the partitions", ["partprobe", d], fatal=False))
+        add(Step("Waiting for the partitions", ["udevadm", "settle", "--timeout=30"], fatal=False))
+        # the new partitions start where old ones did: an old LUKS header outlives mkfs.btrfs and then wins at mount
+        add(Step("Preparing the disk", ["wipefs", "--all", "--force", esp, boot, root]))
+        add(Step("Formatting the boot partitions", ["mkfs.fat", "-F", "32", "-n", "EFI", esp]))
+        add(Step("Formatting the boot partitions", ["mkfs.ext4", "-F", "-q", "-L", "boot", boot]))
+        if cfg.luks:
+            encrypt()
+        add(Step("Creating the file system", ["mkfs.btrfs", "--force", "--label", "puzzleos", fs_dev]))
     add(Step("Reading the file system id", ["blkid", "-s", "UUID", "-o", "value", fs_dev], capture="FS_UUID"))
     add(Step("Creating the file system", ["mkdir", "-p", TOP, TARGET]))
     add(Step("Creating the file system", ["mount", "-o", "compress=zstd:1", fs_dev, TOP]))
@@ -149,22 +179,28 @@ def build_plan(cfg):
         install += ["--karg", "rd.luks.uuid=@LUKS_UUID@"]
     # Left to itself bootc runs bootupd with --update-firmware, which deletes every firmware entry named "Fedora", also the
     # one of a Fedora on another disk.
-    install += ["--bootloader", "none", "/target"]
+    install += ["--bootloader", "none"]
+    if job:
+        # another Linux on this disk: systemd would enable its swap and mount its /home, known by partition type alone
+        install += ["--karg", "systemd.gpt_auto=0"]
+    install.append("/target")
     inside = pm + ["run", "--rm", "--privileged", "--pid=host", "--net=host", "--security-opt", "label=disable",
                    "-v", "/dev:/dev", "-v", LIBCONT + ":/var/lib/containers", "-v", TARGET + ":/target", cfg.image]
     # bootc unpacks every layer in the console's own /var/tmp, also from inside its container: RAM unless it is the disk
     add(Step("Installing PuzzleOS", ["mount", "--bind", PULLTMP, "/var/tmp"]))
     add(Step("Installing PuzzleOS", inside + install, weight=40))
     add(Step("Installing PuzzleOS", ["umount", "/var/tmp"]))
+    if job:
+        ours("Installing the boot loader", "mounted")
     # without --device bootupd only writes to the EFI partition mounted at /target/boot/efi, and leaves the firmware alone
     add(Step("Installing the boot loader", inside + ["bootupctl", "backend", "install", "--write-uuid", "/target"]))
-    add(Step("Installing the boot loader", ["test", "-f", TARGET + "/boot/efi/EFI/fedora/shimx64.efi",
-                                            "-a", "-f", TARGET + "/boot/efi/EFI/fedora/grub.cfg",
-                                            "-a", "-f", TARGET + "/boot/grub2/grub.cfg"]))
+    ours("Installing the boot loader", "loader")
     # Our own subvolume for /var/home, then user, name, language, keyboard, time zone inside the new system.
     add(Step("Setting up your account", ["mkdir", "-p", TARGET + "/ostree/deploy/default/var/home"]))
     add(Step("Setting up your account", ["mount", "-o", "subvol=home,compress=zstd:1", fs_dev,
                                          TARGET + "/ostree/deploy/default/var/home"]))
+    if job:
+        ours("Setting up your account", "system")
     add(Step("Setting up your account", ["openssl", "passwd", "-6", "-stdin"], stdin=cfg.password, secret=True,
              capture="PWHASH"))
     post = pm + ["run", "--rm", "-i", "--privileged", "--net=none", "--security-opt", "label=disable",
@@ -180,8 +216,10 @@ def build_plan(cfg):
     add(Step("Finishing", ["umount", TOP]))
     if cfg.luks:
         add(Step("Finishing", ["cryptsetup", "close", MAPPER], fatal=False))
-    # last: a refused entry leaves a complete system
-    add(Step("Adding the start entry", start_entry(d, 1)))
+    if job:
+        # before the entry: whatever can be started is never offered for removal as unfinished
+        ours("Finishing", "finish")
+    ours("Adding the start entry", "entry")
     return S
 
 

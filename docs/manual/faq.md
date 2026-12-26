@@ -34,7 +34,8 @@ Yes, Firefox. It is downloaded at the first start with a network. See [Your firs
 ## Installing
 
 **Can I install next to Windows or Linux?**
-No. The installer erases the whole disk you choose. See [Install PuzzleOS, screen by screen](install.md).
+Not with the released 0.4: it erases the whole disk you choose. Version 0.6, not released yet, can use only
+unallocated space. It was never tried with a real Windows. See [Install next to Windows](next-to-windows.md).
 
 **Can I try it without installing?**
 Not with the download from the releases page: that ISO only installs. The source code can also build a "live" ISO

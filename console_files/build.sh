@@ -28,7 +28,7 @@ rpm -qa | grep -i firmware | sort
 ### The installer, the first screen, auto login, scratch space for podman
 cp -av "$SRC"/usr/. /usr/
 cp -av "$SRC"/system_files/. /
-chmod 755 /usr/bin/puzzle /usr/lib/puzzle/post-install.sh /usr/lib/puzzle/check-image.sh
+chmod 755 /usr/bin/puzzle /usr/lib/puzzle/beside /usr/lib/puzzle/post-install.sh /usr/lib/puzzle/check-image.sh
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl; do chmod 755 /usr/bin/$c; done
 # the pieces tools of the manual installation (the same files as in the PuzzleOS image, copied once)
 install -d /usr/lib/puzzle/pz /usr/share/puzzle
@@ -107,6 +107,8 @@ rpm -q NetworkManager-wifi wpa_supplicant
 test -s /usr/share/puzzleos/fastfetch-logo.txt
 test -x /usr/lib/puzzle/post-install.sh
 test -x /usr/lib/puzzle/check-image.sh
+test -x /usr/lib/puzzle/beside
+for c in partprobe wipefs udevadm mkfs.ext4; do command -v "$c"; done
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzinit pzls pzcat pzadd pzrm pzdump pzmk efibootmgr findmnt blkid ostree; do command -v "$c"; done
 test -f /etc/puzzle/live
 python3 -m py_compile /usr/lib/puzzle/pz/pzlib/*.py

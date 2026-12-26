@@ -731,6 +731,15 @@ class EfiPartition(unittest.TestCase):
         self.assertEqual(w.run("pzdd", w.T)[0], 0)
         self.assertNotIn("/boot/efi vfat", open(inst.deployment(w.T)["dir"] + "/etc/fstab").read())
 
+    def test_pzck_accepts_the_entries_of_other_systems(self):
+        w = World(self)
+        w.pzkey_ok()
+        others = ("Boot0000* Windows Boot Manager\tHD(1,GPT,ffff)/File(\\EFI\\Microsoft\\Boot\\bootmgfw.efi)\n"
+                  "Boot0009* Fedora\tHD(1,GPT,eeee)/File(\\EFI\\fedora\\shimx64.efi)\n")
+        w.m.table[("efibootmgr", "-v")] = (0, others + EFI)
+        rc, out, err = w.run("pzck", w.T)
+        self.assertEqual((rc, out.strip().splitlines()[-1]), (0, "pzck: 0 diagnostics"), err)
+
     def test_boot_loader_failure(self):
         w = self.world()
         inner = w.env.runner

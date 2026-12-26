@@ -30,7 +30,7 @@ Recipe: \fBpzinit\fR, \fBpzls\fR, \fBpzcat NAME\fR, \fBpzadd NAME\fR, \fBpzrm NA
 .IP \(bu 3
 Build: \fBpzmk\fR. It builds into /var/lib/containers, which is the disk, because the console runs from memory.
 .IP \(bu 3
-Write: \fBpzdd /mnt\fR.
+Write: \fBpzdd /mnt\fR. If there is a second EFI partition (another system), it installs the boot loader only to yours, adds a firmware entry named PuzzleOS and removes none.
 .IP \(bu 3
 Inside: \fBpzroot /mnt\fR.
 .IP \(bu 3

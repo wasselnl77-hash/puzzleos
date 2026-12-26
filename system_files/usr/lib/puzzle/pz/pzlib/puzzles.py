@@ -227,10 +227,13 @@ def screen_entries(host):
     return L
 
 
-def grub_block(ask, entries=()):
+OTHERS = "# >>> puzzle other systems >>>"  # installed next to another system: the menu must stay visible
+
+
+def grub_block(ask, entries=(), others=False):
     L = [MARK_A, "set menu_color_normal=light-gray/black", "set menu_color_highlight=white/magenta"]
-    if ask:
-        L += ["set timeout_style=menu", "set timeout=%d" % ask]
+    if ask or others:
+        L += ["set timeout_style=menu", "set timeout=%d" % (ask or 10)]
     else:
         L += ["set timeout_style=hidden", "set timeout=2"]
     return "\n".join(L + list(entries) + [MARK_B, ""])
@@ -251,7 +254,7 @@ def write_grub(host, ask):
         old = ""
     keep = re.sub(re.escape(MARK_A) + r".*?" + re.escape(MARK_B) + r"\n?", "", old, flags=re.S)
     with boot_writable(host):
-        store.write_atomic(p, keep + grub_block(ask, screen_entries(host)))
+        store.write_atomic(p, keep + grub_block(ask, screen_entries(host), OTHERS in keep))
 
 
 def sync_grub(host):
@@ -264,7 +267,7 @@ def sync_grub(host):
         return False
     ask = read_menu(host)["ask"]
     entries = screen_entries(host)
-    want = grub_block(ask, entries)
+    want = grub_block(ask, entries, OTHERS in old)
     m = re.search(re.escape(MARK_A) + r".*?" + re.escape(MARK_B) + r"\n?", old, flags=re.S)
     if m and m.group() == want or not m and not ask and not entries:
         return False

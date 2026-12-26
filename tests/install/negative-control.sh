@@ -51,11 +51,11 @@ mutations=(
 "luks not passed to bootloader|puzzlelib/engine.py|s.replace('install += [\"--karg\", \"rd.luks.uuid=@LUKS_UUID@\"]','pass')"
 )
 mutations+=(
-"bootc removes the Fedora entries of other disks|puzzlelib/engine.py|s.replace('install += [\"--bootloader\", \"none\", \"/target\"]','install += [\"/target\"]')"
+"bootc removes the Fedora entries of other disks|puzzlelib/engine.py|s.replace('install += [\"--bootloader\", \"none\"]','pass')"
 "bootupd updates the firmware|puzzlelib/engine.py|s.replace('\"--write-uuid\", \"/target\"]','\"--write-uuid\", \"--update-firmware\", \"/target\"]')"
 "boot loader not installed|puzzlelib/engine.py|s.replace('add(Step(\"Installing the boot loader\", inside','(lambda x: None)(Step(\"Installing the boot loader\", inside')"
-"missing boot files not noticed|puzzlelib/engine.py|s.replace('add(Step(\"Installing the boot loader\", [\"test\"','(lambda x: None)(Step(\"Installing the boot loader\", [\"test\"')"
-"no start entry|puzzlelib/engine.py|s.replace('add(Step(\"Adding the start entry\"','(lambda x: None)(Step(\"Adding the start entry\"')"
+"missing boot files not noticed|puzzlelib/engine.py|s.replace('    ours(\"Installing the boot loader\", \"loader\")\n','')"
+"no start entry|puzzlelib/engine.py|s.replace('    ours(\"Adding the start entry\", \"entry\")\n','')"
 "computer without UEFI erased|puzzlelib/engine.py|s.replace('    add(Step(\"Checking the computer\", list(CHECK_UEFI)))\n','')"
 "no UEFI told as a broken install|puzzlelib/tui.py|s.replace('or step and step.argv == engine.CHECK_UEFI','')"
 "disk not compared again|puzzlelib/engine.py|s.replace('if not unchanged():','if False:')"
@@ -63,7 +63,7 @@ mutations+=(
 "equal disks not told apart|puzzlelib/disks.py|s.replace('for k in (\"serial\", \"wwn\", \"ptuuid\")','for k in ()')"
 "serial not asked for|puzzlelib/disks.py|s.replace(',SERIAL,WWN,PTUUID','')"
 "whole disk file system shown as empty|puzzlelib/disks.py|s.replace('if not lines and d.get(\"fstype\"):','if False:')"
-"refused start entry told as a broken install|puzzlelib/tui.py|s.replace('if step and step.argv[0] == \"efibootmgr\":','if False:')"
+"refused start entry told as a broken install|puzzlelib/tui.py|s.replace('if step and step.argv == [beside.HELPER, \"entry\"]:','if False:')"
 )
 for m in "${mutations[@]}"; do
   IFS='|' read -r name file code <<<"$m"

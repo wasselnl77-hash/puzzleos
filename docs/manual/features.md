@@ -56,6 +56,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Keyboard, time zone and language choices; 19 keyboard layouts | VM |
 | Checks that the release can be downloaded and is signed before anything is erased | VM |
 | Continues by itself after a lost connection | VM |
+| Keep Windows or Linux: [use only unallocated space](next-to-windows.md) (0.6, not released) | **Image files only** |
 | Wi-Fi in the installer | Untested on real hardware |
 | Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
 | Install with nothing done for you, from your own Containerfile: [Install manual](install-manual.md) | VM, see the page |
@@ -72,7 +73,7 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | NVIDIA version. NVIDIA cards run on the open driver that comes with Fedora | Yes |
 | Nix packages in flpkg | Yes |
 | `pry fork`, the deepest level of pry | Yes |
-| Installing next to Windows or another Linux. The installer always uses a whole disk | Not decided |
+| Installing next to Windows or another Linux in the released ISO: it always uses a whole disk | 0.6, built, not released |
 | Choosing partitions yourself in the installer | With `puzzle install` |
 | An offline installer. The system is downloaded during the installation | Not decided |
 | Old computers without UEFI, 32-bit computers, ARM computers | No |

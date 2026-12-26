@@ -74,8 +74,9 @@ up first.
 
 ## Where PuzzleOS is the wrong choice
 
-- You need NVIDIA's own graphics driver, your computer has only BIOS (no UEFI), or you want to keep Windows next to
-  Linux.
+- You need NVIDIA's own graphics driver, or your computer has only BIOS (no UEFI).
+- You want a well-tried way to keep Windows next to Linux. PuzzleOS 0.4 erases the whole disk; 0.6 (not released)
+  can use unallocated space, tested only on image files.
 - You need a system many other people have tested.
 - You rely on software that must be installed into the system (some VPN clients, drivers, system services).
 - You want a project with a support team. PuzzleOS has one maintainer.
