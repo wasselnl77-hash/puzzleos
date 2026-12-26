@@ -8,7 +8,7 @@ ApplicationWindow {
     width: 860
     height: 560
     visible: true
-    title: "Help Center"
+    title: uiTitle
     property int current: 0
 
     RowLayout {
@@ -31,7 +31,7 @@ ApplicationWindow {
                         sourceSize.width: 32
                         sourceSize.height: 32
                     }
-                    Label { text: "Help Center"; font.bold: true; font.pixelSize: 18 }
+                    Label { text: win.title; font.bold: true; font.pixelSize: 18 }
                 }
                 ListView {
                     Layout.fillWidth: true

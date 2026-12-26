@@ -6,6 +6,8 @@ import socket
 import subprocess
 import uuid
 
+from .l10n import tr
+
 
 def is_online():
     if os.environ.get("PUZZLE_FORCE_ONLINE"):
@@ -95,5 +97,5 @@ def connect(dev, ssid, password, security, directory="/etc/NetworkManager/system
     if r.returncode != 0:
         os.unlink(path)
         _nmcli("connection", "reload")
-        return False, "Could not connect. Is the password right?"
-    return True, "Connected."
+        return False, tr("Could not connect. Is the password right?")
+    return True, tr("Connected.")

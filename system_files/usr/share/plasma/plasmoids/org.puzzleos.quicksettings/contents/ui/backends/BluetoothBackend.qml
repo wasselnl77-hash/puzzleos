@@ -13,7 +13,7 @@ Item {
         const d = BluezQt.Manager.connectedDevices
         if (!on) return ""
         if (d.length === 0) return ""
-        return d.length === 1 ? d[0].name : d.length + " devices"
+        return d.length === 1 ? d[0].name : i18n("%1 devices", d.length)
     }
     function setOn(enable) {
         BluezQt.Manager.bluetoothBlocked = !enable

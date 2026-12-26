@@ -90,6 +90,35 @@ These are what the existing code does. New code does the same.
   running system. A new command or option needs an entry on its reference page; `tests/docs/check-docs.py` fails if it
   is missing.
 
+## Adding a language
+
+In work: this is for 0.6. German is the first one. Here `fr` stands for your language code.
+
+1. Make the catalog. Copy `system_files/usr/share/puzzleos/po/de.po` to `fr.po` next to it, change the `Language`
+   line, set `Plural-Forms` for your language and translate every `msgstr`. Keep the `%s` and `%1` marks (the `%s` and
+   `%d` ones in the same order) and the line breaks at the start and end. Never translate command names, options,
+   file names or error codes.
+2. Translate the Help Center. Copy `system_files/usr/share/puzzle-help/content/en/` to `content/fr/` and translate
+   the pages and the titles in `pages.txt`.
+3. Check it: `python3 tests/l10n/test_l10n.py`. This lists missing texts, lost marks and texts that do not fit. To
+   see the missing entries as text you can paste into the catalog:
+
+```sh
+python3 tests/l10n/texts.py system_files/usr/share/puzzleos/po/fr.po
+```
+
+The image build does the rest: it compiles the catalog and adds the names to menu entries and password questions.
+A language or a single text that is missing shows in English.
+The installer asks for the language first, and switches to it if there is a catalog for it.
+
+The guided installer runs on the text console, which only has the letters of code page 437 (Western European ones,
+without typographic quotes and dashes). The test refuses anything else in the installer's texts, so a language with
+other letters needs more work first.
+
+A new text in a program must be translatable: `tr()` in Python, `t '...'` in `flpkg`, `win.tx()` in the Put window,
+`Style.t()` or `i18n()` in the Plasma parts. Then add it to every `.po` file, or the test fails. `pry`, the
+installation by hand and the pz commands stay English on purpose.
+
 ## AI-written code
 
 Most of the code of PuzzleOS was written by AI assistants that the maintainer directs. That is normal here

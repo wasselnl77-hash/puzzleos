@@ -28,9 +28,12 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
 
+sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "../lib/puzzle"))
+from pzl10n import N_, tr  # noqa: E402
+
 BUS_NAME = "org.puzzleos.KeepAwake"
 UNIT = "puzzleos-keep-awake.service"
-APP = "Keep awake"
+APP = N_("Keep awake")  # logind gets it as it is; people see tr(APP)
 LID_STATE = os.path.expanduser("~/.local/state/puzzleos-keep-awake-lid.json")
 LID_PROFILES = ("AC", "Battery", "LowBattery")
 ICON_ON = "system-suspend-inhibited"
@@ -48,13 +51,13 @@ def call(conn, name, path, iface, method, args=None, sig=None, timeout=3000):
 
 
 def notify(conn, active, text=None):
-    title = "Keep awake is on" if active else "Keep awake is off"
-    body = text or ("No sleep, screen-off or lock until you turn it off." if active
-                    else "Sleep and screen-off work as usual again.")
+    title = tr("Keep awake is on") if active else tr("Keep awake is off")
+    body = text or (tr("No sleep, screen-off or lock until you turn it off.") if active
+                    else tr("Sleep and screen-off work as usual again."))
     try:
         call(conn, "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
              "org.freedesktop.Notifications", "Notify",
-             (APP, 0, ICON_ON if active else ICON_OFF, title, body, [],
+             (tr(APP), 0, ICON_ON if active else ICON_OFF, title, body, [],
               {"transient": GLib.Variant("b", True)}, 3000),
              "(susssasa{sv}i)")
     except GLib.Error:
@@ -127,7 +130,7 @@ def run_daemon():
     keep = []  # logind fd list must stay referenced
 
     def inhibit(name, path, iface):
-        r = call(conn, name, path, iface, "Inhibit", (APP, "Keep awake is on"), "(ss)")
+        r = call(conn, name, path, iface, "Inhibit", (tr(APP), tr("Keep awake is on")), "(ss)")
         cookies.append((name, path, iface, r[0]))
 
     ok = 0
@@ -149,7 +152,7 @@ def run_daemon():
             "org.freedesktop.login1", "/org/freedesktop/login1",
             "org.freedesktop.login1.Manager", "Inhibit",
             GLib.Variant("(ssss)", ("sleep:idle:handle-lid-switch", APP,
-                                    "Keep awake is on", "block")),
+                                    tr("Keep awake is on"), "block")),
             GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, 3000, None, None)
         keep.append(fds)
     except GLib.Error as e:
@@ -162,14 +165,13 @@ def run_daemon():
         return {
             "Category": GLib.Variant("s", "SystemServices"),
             "Id": GLib.Variant("s", "puzzleos-keep-awake"),
-            "Title": GLib.Variant("s", "Keep awake"),
+            "Title": GLib.Variant("s", tr(APP)),
             "Status": GLib.Variant("s", "Active"),
             "WindowId": GLib.Variant("i", 0),
             "IconName": GLib.Variant("s", ICON_ON),
             "ItemIsMenu": GLib.Variant("b", False),
             "Menu": GLib.Variant("o", "/NO_DBUSMENU"),
-            "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], "Keep awake",
-                                                     "Click to turn it off")),
+            "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], tr(APP), tr("Click to turn it off"))),
         }.get(name)
 
     def sni_call(_c, _s, _p, _i, method, _params, inv):
@@ -218,7 +220,7 @@ def set_mode(want):
     if want != on:
         r = subprocess.run(["/usr/bin/systemctl", "--user", "start" if want else "stop", UNIT])
         if r.returncode:
-            notify(bus(), on, "It could not be switched: see journalctl --user -u " + UNIT)
+            notify(bus(), on, tr("It could not be switched: see journalctl --user -u %s") % UNIT)
             return 1
     notify(bus(), want)
     return 0

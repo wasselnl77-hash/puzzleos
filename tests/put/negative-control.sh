@@ -13,7 +13,7 @@ mutations=(
 "put back may overwrite|lib/put/putlib.py|s.replace('os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW','os.O_WRONLY | os.O_CREAT | os.O_TRUNC')"
 "numbers are reused|lib/put/putlib.py|s.replace('    n = last + 1\n','    n = len(load_snaps()) + 1\n')"
 "snapshot numbers not validated|lib/put/putlib.py|s.replace('if not isinstance(s, str) or not re.fullmatch(r\"[0-9]{1,9}\", s):','if not isinstance(s, str):')"
-"newlines allowed in text|lib/put/putlib.py|s.replace('    if not s.isprintable():\n        raise PutError(\"%s must be one printable line.\" % what)\n','')"
+"newlines allowed in text|lib/put/putlib.py|s.replace('    if not s.isprintable():\n        raise PutError(tr(\"%s must be one printable line.\") % what)\n','')"
 "update snapshots kept 1 day not 14|lib/put/putlib.py|s.replace('UPDATE_KEEP_DAYS = 14','UPDATE_KEEP_DAYS = 1')"
 "low-space rule off|lib/put/putlib.py|s.replace('while free_percent() < LOW_FREE_PERCENT:','while False:')"
 "PUT_MOCK honoured under pkexec|lib/put/putlib.py|s.replace(' and \"PKEXEC_UID\" not in os.environ:\n        return d',':\n        return d')"

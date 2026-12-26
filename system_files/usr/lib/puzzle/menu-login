@@ -12,6 +12,9 @@ import subprocess
 import sys
 import time
 
+sys.path.append(os.path.dirname(os.path.realpath(__file__)))
+import pzl10n  # noqa: E402
+
 SCREEN = "manage"
 for w in open("/proc/cmdline").read().split():
     if w.startswith("puzzle.screen=") and w[14:] in ("new", "manage"):
@@ -84,8 +87,13 @@ def account(user):
         return False
 
 
+def text(english):
+    """German and so on for the Unstick screen only: the puzzle screens are English."""
+    return pzl10n.tr(english) if SCREEN == "unstick" else english
+
+
 def restart():
-    print("\nRestarting into the normal boot menu...")
+    print(text(pzl10n.N_("\nRestarting into the normal boot menu...")))
     subprocess.run(["/usr/bin/systemctl", "--no-block", "reboot"])
     time.sleep(60)
 
@@ -96,36 +104,38 @@ def main():
     unstick = SCREEN == "unstick"
     allowed = account if unstick else admin
     if unstick:
-        print("\n  Unstick\n  Log in with your name and password, as usual.\n")
+        print(text(pzl10n.N_("\n  Unstick\n  Log in with your name and password, as usual.\n")))
     else:
         print("\n  PuzzleOS puzzle screens\n  Log in with the name and password of an administrator account.\n")
     tries = 0
     while tries < 5:
         try:
-            user = input("  Name (just press Enter to restart): ").strip()
+            user = input(text(pzl10n.N_("  Name (just press Enter to restart): "))).strip()
         except (EOFError, KeyboardInterrupt):
             user = ""
         if not user:
             return restart()
         if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", user):
-            print("  That is not a valid account name.")
+            print(text(pzl10n.N_("  That is not a valid account name.")))
             tries += 1
             continue
         try:
-            pw = getpass.getpass("  Password: ")
+            pw = getpass.getpass(text(pzl10n.N_("  Password: ")))
         except (EOFError, KeyboardInterrupt):
             return restart()
         if allowed(user) and check(user, pw):
             env = {"PATH": "/usr/sbin:/usr/bin", "TERM": "linux", "SUDO_USER": user}
+            if unstick:
+                env.update({k: os.environ[k] for k in ("LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES") if k in os.environ})
             command = ["/usr/bin/unstick", "--screen"] if unstick else ["/usr/bin/pzui", "--boot", "--screen", SCREEN]
             if subprocess.run(command, env=env).returncode != 0:
                 try:
-                    input("\n  Press Enter to restart. ")
+                    input(text(pzl10n.N_("\n  Press Enter to restart. ")))
                 except (EOFError, KeyboardInterrupt):
                     pass
             return restart()
         time.sleep(2)
-        print("  Wrong name or password.\n" if unstick else "  Wrong name or password, or this account is not an administrator.\n")
+        print(text(pzl10n.N_("  Wrong name or password.\n")) if unstick else "  Wrong name or password, or this account is not an administrator.\n")
         tries += 1
     restart()
 

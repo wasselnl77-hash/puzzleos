@@ -28,7 +28,7 @@ mutations=(
 "no administrator needed|lib/unstick/cli.py|s.replace('if not who.admin:','if False:')"
 "asks nothing|lib/unstick/cli.py|s.replace('if not a.isdigit() or','if False and').replace('elif not a.isdigit() or not 1 <= int(a) <= len(shown):','elif False:').replace('        if not a:\\n            if not screen:','        a = a or \"1\"\\n        if not a:\\n            if not screen:')"
 "a notice counts as told although it was not shown|lib/unstick/cli.py|s.replace('notice(s, who, mark=False)','notice(s, who)')"
-"an empty list from outside claims changes|lib/unstick/cli.py|s.replace('replace(\"changed \", \"nothing changed \", 1)', 'replace(\"changed since\", \"nothing changed since\")')"
+"an empty list from outside claims changes|lib/unstick/cli.py|s.replace('say(res[\"header\"] if res[\"items\"] else res[\"none\"])', 'say(res[\"header\"])')"
 "falls back after one start|lib/unstick/boot.py|s.replace('(\"0\", \"1\", [])','(\"0\", \"2\", [])')"
 "older versions counted too|lib/unstick/boot.py|s.replace('and d[\"time\"] > b[\"time\"]','')"
 "versions that started once counted|lib/unstick/boot.py|s.replace('and d[\"checksum\"] not in st[\"ok\"]','')"

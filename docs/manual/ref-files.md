@@ -161,7 +161,12 @@ warning, not meant to be removed.
   and their Markdown copies. 23 pages: the overview, the gates, the list of diagnostics and one page for each of the
   20 codes.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
-  app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`.
+  app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`; `content/de/` has the German pages
+  (in work, not released).
+- Translations (in work, not released): `/usr/lib/puzzle/pzl10n.py` reads them, `/usr/share/puzzleos/po/de.po` is the
+  German source, and the image build compiles it to `/usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo`, with
+  copies for the two Plasma parts under `/usr/share/locale/de/LC_MESSAGES/`. The language is the one of the system
+  (`LANG`). Where a translation is missing, the English text shows.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.

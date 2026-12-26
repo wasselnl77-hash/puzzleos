@@ -32,6 +32,10 @@ chmod 755 /usr/bin/puzzle /usr/lib/puzzle/post-install.sh /usr/lib/puzzle/check-
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl; do chmod 755 /usr/bin/$c; done
 # the pieces tools of the manual installation (the same files as in the PuzzleOS image, copied once)
 install -d /usr/lib/puzzle/pz /usr/share/puzzle
+# the installer's translations, the same catalog as the desktop's
+install -D -m 644 /src/repo/pzl10n.py /usr/lib/puzzle/pzl10n.py
+install -D -m 644 -t /usr/share/puzzleos/po /src/repo/po/*.po
+python3 /usr/lib/puzzle/pzl10n.py build /
 cp -a /src/repo/pz/lib/. /usr/lib/puzzle/pz/
 cp -a /src/repo/pz/pieces /usr/share/puzzle/pieces
 install -m 755 /src/repo/pz/bin/* /usr/bin/
@@ -105,6 +109,7 @@ python3 -m py_compile /usr/lib/puzzle/puzzlelib/*.py
 for c in rfkill ip iw wpa_passphrase wpa_supplicant dhcpcd chronyd ping openssl sha256sum unshare setfiles chroot less vi fdisk blkid jq nmcli btrfs mkfs.btrfs cryptsetup mkfs.fat sgdisk sfdisk skopeo bootc podman nano openssl efibootmgr setfiles; do command -v "$c"; done
 rpm -q NetworkManager-wifi wpa_supplicant
 test -s /usr/share/puzzleos/fastfetch-logo.txt
+test -s /usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo
 test -x /usr/lib/puzzle/post-install.sh
 test -x /usr/lib/puzzle/check-image.sh
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzinit pzls pzcat pzadd pzrm pzdump pzmk efibootmgr findmnt blkid ostree; do command -v "$c"; done

@@ -72,8 +72,8 @@ screen, but it is still counted.
 
 | Step | Screen | What it asks | Default |
 |---|---|---|---|
-| 1 | Hello | Nothing. Says what is coming. | |
-| 2 | Language | The language of the system. | English (United States) |
+| 1 | Language | The language of the system and of the installer: German for the German entries, else English (German is in work, not released). | English (United States) |
+| 2 | Hello | Nothing. Says what is coming. | |
 | 3 | Keyboard | Your keyboard, applied at once with `loadkeys`. | the one that fits the language |
 | 4 | Network | Only if the computer cannot reach `ghcr.io:443`. Connect to Wi-Fi, check the cable again, or skip. | |
 | 5 | Where should PuzzleOS go? | The disk. Then you type its name to confirm erasing it. | first disk |

@@ -3,6 +3,8 @@
 # Host-side, no root, no network, no containers. Every check can fail.
 # SPDX-License-Identifier: Apache-2.0
 here=$(cd "$(dirname "$0")/../.." && pwd)
+export LC_ALL=C # the checks read English; the German ones at the end set their own language
+unset LANGUAGE
 S=${FLPKG_UNDER_TEST:-$here/system_files/usr/bin/flpkg}
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 mkdir -p "$d/bin" "$d/state" "$d/home"
@@ -150,6 +152,30 @@ check "live session: --yes skips the question" 'grep -q "^flatpak update" "$LOG"
 reset; run '' search firefox
 check "search still works in the live session" '[ "$(cat "$d/rc")" = 0 ] && grep -q "^flatpak search" "$LOG"'
 printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"
+
+echo "German"
+mkdir -p "$d/l10n/usr/share/puzzleos"
+cp -r "$here/system_files/usr/share/puzzleos/po" "$d/l10n/usr/share/puzzleos/"
+python3 -B "$here/system_files/usr/lib/puzzle/pzl10n.py" build "$d/l10n" > /dev/null
+export PUZZLEOS_LOCALE_DIR=$d/l10n/usr/share/puzzleos/locale
+if [ "$(LC_ALL=de_DE.UTF-8 TEXTDOMAINDIR=$PUZZLEOS_LOCALE_DIR gettext -d puzzleos cancelled 2> /dev/null)" = abgebrochen ]; then
+	export LC_ALL=de_DE.UTF-8
+	reset; run '' help
+	check "help in German, command and option names as they are" 'grep -q "ein Befehl" "$d/out" && grep -q "flpkg install \[--from=SOURCE\]" "$d/out"'
+	reset; run $'n\n' install --from=dnf htop
+	check "German question, n creates nothing" '[ "$(cat "$d/rc")" != 0 ] && grep -q "Container für Fedora" "$d/out" && grep -q "abgebrochen" "$d/out" && ! grep -q "^distrobox create" "$LOG"'
+	reset; run $'j\n' install --from=dnf htop
+	check "German question, j creates the box" 'grep -q "^distrobox create" "$LOG"'
+	reset; run '' install --from=nix x
+	check "German error message" 'grep -q "gibt es auf PuzzleOS noch nicht" "$d/out"'
+	export LC_ALL=C
+else
+	echo "  skipped: no gettext with de_DE.UTF-8 here (run it on the host)"
+fi
+rm -f "$PUZZLEOS_LOCALE_DIR"/de/LC_MESSAGES/puzzleos.mo
+LC_ALL=de_DE.UTF-8 bash "$S" help > "$d/out" 2>&1
+check "English when the catalog is missing" 'grep -q "one command for all software" "$d/out"'
+unset PUZZLEOS_LOCALE_DIR
 
 echo
 if [ "$fails" = 0 ]; then echo "flpkg tests: PASS"; else echo "flpkg tests: $fails FAILED"; exit 1; fi

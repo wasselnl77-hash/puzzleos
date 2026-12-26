@@ -28,7 +28,8 @@ Press **What changed?** to see which files are new, changed or deleted between t
 ## Keeping a moment for good
 
 Snapshots are cleaned up over time: the latest 24 are kept, then one a day for a week and one a week for four weeks. To keep one
-for good, **right-click its place on the slider** and choose **Pin**. You can give it a name, like "before the move".
+for good, **right-click its place on the slider** and choose **Pin**. With **Rename…** in the same menu you can give it
+a name, like "before the move".
 
 ## Good to know
 

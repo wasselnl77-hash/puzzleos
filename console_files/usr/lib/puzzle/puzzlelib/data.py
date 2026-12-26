@@ -1,27 +1,29 @@
 """Choices shown to the user."""
 import os
 
+from .l10n import N_
+
 # (label, console keymap for /etc/vconsole.conf, X11 layout, X11 variant)
 KEYBOARDS = [
-    ("German (QWERTZ)", "de", "de", ""),
-    ("US English", "us", "us", ""),
-    ("UK English", "uk", "gb", ""),
-    ("German, no dead keys", "de-latin1-nodeadkeys", "de", "nodeadkeys"),
-    ("Swiss German", "sg", "ch", ""),
-    ("French (AZERTY)", "fr", "fr", ""),
-    ("Spanish", "es", "es", ""),
-    ("Italian", "it", "it", ""),
-    ("Dutch", "nl", "nl", ""),
-    ("Polish", "pl2", "pl", ""),
-    ("Portuguese", "pt-latin1", "pt", ""),
-    ("Portuguese (Brazil)", "br-abnt2", "br", ""),
-    ("Swedish", "sv-latin1", "se", ""),
-    ("Norwegian", "no", "no", ""),
-    ("Danish", "dk-latin1", "dk", ""),
-    ("Finnish", "fi", "fi", ""),
-    ("Czech", "cz", "cz", ""),
-    ("Turkish", "trq", "tr", ""),
-    ("Russian", "ru", "ru", ""),
+    (N_("German (QWERTZ)"), "de", "de", ""),
+    (N_("US English"), "us", "us", ""),
+    (N_("UK English"), "uk", "gb", ""),
+    (N_("German, no dead keys"), "de-latin1-nodeadkeys", "de", "nodeadkeys"),
+    (N_("Swiss German"), "sg", "ch", ""),
+    (N_("French (AZERTY)"), "fr", "fr", ""),
+    (N_("Spanish"), "es", "es", ""),
+    (N_("Italian"), "it", "it", ""),
+    (N_("Dutch"), "nl", "nl", ""),
+    (N_("Polish"), "pl2", "pl", ""),
+    (N_("Portuguese"), "pt-latin1", "pt", ""),
+    (N_("Portuguese (Brazil)"), "br-abnt2", "br", ""),
+    (N_("Swedish"), "sv-latin1", "se", ""),
+    (N_("Norwegian"), "no", "no", ""),
+    (N_("Danish"), "dk-latin1", "dk", ""),
+    (N_("Finnish"), "fi", "fi", ""),
+    (N_("Czech"), "cz", "cz", ""),
+    (N_("Turkish"), "trq", "tr", ""),
+    (N_("Russian"), "ru", "ru", ""),
 ]
 
 # (label, locale, suggested keyboard index, suggested time zone)
@@ -30,7 +32,7 @@ LANGUAGES = [
     ("English (United Kingdom)", "en_GB.UTF-8", 2, "Europe/London"),
     ("Deutsch (Deutschland)", "de_DE.UTF-8", 0, "Europe/Berlin"),
     ("Deutsch (Schweiz)", "de_CH.UTF-8", 4, "Europe/Zurich"),
-    ("Deutsch (Oesterreich)", "de_AT.UTF-8", 0, "Europe/Vienna"),
+    ("Deutsch (Österreich)", "de_AT.UTF-8", 0, "Europe/Vienna"),
     ("Francais", "fr_FR.UTF-8", 5, "Europe/Paris"),
     ("Espanol", "es_ES.UTF-8", 6, "Europe/Madrid"),
     ("Italiano", "it_IT.UTF-8", 7, "Europe/Rome"),
@@ -41,6 +43,11 @@ LANGUAGES = [
     ("Svenska", "sv_SE.UTF-8", 12, "Europe/Stockholm"),
     ("Turkce", "tr_TR.UTF-8", 17, "Europe/Istanbul"),
 ]
+
+
+# the regions of the time zone menu; tui.py shows them through tr(), the zone keeps its English name
+REGIONS = (N_("Africa"), N_("America"), N_("Antarctica"), N_("Arctic"), N_("Asia"), N_("Atlantic"), N_("Australia"),
+           N_("Europe"), N_("Indian"), N_("Pacific"))
 
 
 def time_zones(root="/usr/share/zoneinfo"):

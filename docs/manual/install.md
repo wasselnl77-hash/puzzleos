@@ -65,23 +65,25 @@ Notes on that screen:
 - Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it
   prints `Refusing to install: this console image has no signature rule ...` and changes nothing.
 
-## 2. Hello (step 1)
+## 2. Language (step 1)
+
+Fourteen entries, from English (United States) to Turkish, for example English (United Kingdom), Deutsch (Deutschland),
+Francais, Espanol, Italiano, Nederlands, Polski. The highlight starts on **English (United States)**. This sets the
+system language (`LANG`). This is the first question, asked in English and German at once. With one of the three
+German entries every screen after it is in German; with any other entry the installer stays in English. The texts on
+this page are the English ones. German is in work and not released yet.
+
+Your choice also moves the highlight in the next lists: it suggests a keyboard and a time zone that fit the language.
+They
+are only suggestions, and once you have chosen a keyboard, changing the language no longer moves them.
+
+## 3. Hello (step 2)
 
 The text says it installs PuzzleOS Base, that it takes 15 to 40 minutes, most of it for the download, that you
 need an internet connection, and that Esc goes one step back. Press Enter.
 
 (If the installer was started with the hidden test option `--image`, a red warning says the image is installed without
 the signature check. Do not use that option for a normal install.)
-
-## 3. Language (step 2)
-
-Fourteen entries, from English (United States) to Turkish, for example English (United Kingdom), Deutsch (Deutschland),
-Francais, Espanol, Italiano, Nederlands, Polski. The highlight starts on **English (United States)**. This sets the
-system language (`LANG`). The installer itself stays in English.
-
-Your choice also moves the highlight in the next lists: it suggests a keyboard and a time zone that fit the language.
-They
-are only suggestions, and once you have chosen a keyboard, changing the language no longer moves them.
 
 ## 4. Keyboard (step 3)
 
