@@ -8,8 +8,12 @@ screen](install.md).
 This `puzzle` exists only on the console ISO; the code is in `console_files/`. An installed system has another
 program of the same name with `share` and `get`, see [Share: the file format and the commands](ref-share.md).
 
-> **Careful:** `puzzle install base` erases the whole disk you pick. It asks you to type the disk's name first. Nothing
-> on that disk can be brought back. Everything on other disks stays as it is.
+**0.6, not released:** it can also use only the unallocated space of a GPT disk, next to another system. See
+[Next to another system](#next-to-another-system).
+
+> **Careful:** `puzzle install base` erases the whole disk you pick, unless you choose the free space. Before it
+> erases, it asks you to type the disk's name. Nothing on an erased disk can be brought back. Everything on other disks
+> stays as it is.
 
 ## Synopsis
 
@@ -117,6 +121,32 @@ Only disks that pass all of these are offered:
 Each disk is shown with its size and model, and the first five things on it (partitions and file systems), so you
 can tell it apart. To confirm, you type its short name (for example `nvme0n1`). A wrong name shows
 `That was not the name. Nothing was changed.` Esc goes back to the list.
+
+### Next to another system
+
+Version 0.6, not released. Offered if the disk has a sound GPT (both copies), the computer started in UEFI mode,
+nothing on the disk is in use and one unallocated piece of at least 24 GiB and three free table entries exist.
+
+The steps run `/usr/lib/puzzle/beside STEP`, with the confirmed plan as JSON on standard input:
+
+| Step | What it does |
+|---|---|
+| `preflight` | checks UEFI, `efibootmgr` and that the table is the confirmed one; saves it in `/var/log/puzzle-gpt` |
+| `add` | adds three entries (backup copy first, then the first copy), reads back, compares every other entry |
+| `check [efi\|boot\|root]` | the kernel shows our partitions, by PARTUUID, at the planned place |
+| `format efi\|boot\|root` | the same check, then `wipefs` and `mkfs` on that partition |
+| `mounted` | what is mounted at `/boot/efi` of the target is our EFI partition |
+| `loader` | the boot loader files are there |
+| `system` | `/boot/efi` in the new fstab, the guard for `bootloader-update.service`, the Windows entry in `custom.cfg` |
+| `entry` | `efibootmgr --create` with the label `PuzzleOS`; every old entry must still be there |
+| `finish` | renames the partitions from `PuzzleOS-new ...` to `PuzzleOS ...` |
+| `remove` | takes out unfinished entries, makes both copies of the table equal |
+
+`bootc install` runs with `--bootloader none`; then `bootupctl backend install --write-uuid /target` installs the
+boot loader without `--device`, so only to the mounted EFI partition. Our partition GUIDs end in `50555a5a4c45`.
+
+Before anything is written, the old table is saved with `sfdisk --dump`. If the table on the disk is ever not what was
+written, the step stops and names the file and the command that puts it back. The file is in memory only.
 
 ### Input rules
 

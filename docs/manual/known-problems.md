@@ -12,7 +12,8 @@ that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos
   firmware's start list that is named `Fedora`, also on disks you did not choose. This concerns you if Fedora (or
   Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
   only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
-- **The installer erases the whole disk you choose.** There is no way to keep Windows or another system on it.
+- **Up to 0.5 the installer erases the whole disk you choose.** Keeping Windows or another system is
+  [version 0.6](next-to-windows.md), not released and never tried with a real Windows.
 - **0.4 cannot install without encryption over an encrypted system.** It stops with "unknown filesystem type
   'crypto_LUKS'". Use the 0.5 ISO.
 - **0.4 can fail with "no space left on device"** on a computer with little memory (seen with 2 GB), because it unpacks

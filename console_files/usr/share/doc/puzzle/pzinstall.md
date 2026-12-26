@@ -24,7 +24,7 @@ mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/contai
 
 - Recipe: `pzinit`, `pzls`, `pzcat NAME`, `pzadd NAME`, `pzrm NAME`, `pzdump`.
 - Build: `pzmk`. It builds into /var/lib/containers, which is the disk, because the console runs from memory.
-- Write: `pzdd /mnt`.
+- Write: `pzdd /mnt`. If there is a second EFI partition (another system), it installs the boot loader only to yours, adds a firmware entry named PuzzleOS and removes none.
 - Inside: `pzroot /mnt`.
 - Last steps, each with its own diagnostic when it is wrong: `pzkey -f`, `pzarg "ARGUMENTS"`, `efibootmgr`, `useradd`, `passwd`, `usermod -aG wheel`, `visudo`, `systemctl enable`, `systemd-firstboot`, `pzck`, `pzseal`.
 

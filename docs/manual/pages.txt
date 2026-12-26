@@ -4,8 +4,10 @@ what-is-puzzleos.md|What PuzzleOS is
 features.md|What it has, and what it does not have
 before-you-install.md|Before you install
 install.md|Install PuzzleOS, screen by screen
+next-to-windows.md|Install next to Windows (0.6, not released)
 install-by-hand.md|Install by hand
 install-manual.md|Install manual: nothing is done for you
+by-hand-next-to.md|By hand, next to another system (0.6, not released)
 kernel-by-hand.md|A kernel of your own (not tested yet)
 first-hour.md|Your first hour
 ## Everyday use

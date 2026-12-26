@@ -1,7 +1,9 @@
 # Install PuzzleOS, screen by screen
 
 This page walks through the console installer in the order of its screens, with the texts you will see and what each
-choice does. Read [Before you install](before-you-install.md) first: the installer erases a whole disk.
+choice does. Read [Before you install](before-you-install.md) first: the installer can erase a whole disk.
+Using only free space, next to another system, is **version 0.6 and not released**: the 0.4 ISO always erases the
+disk. It has its own page: [Install next to Windows](next-to-windows.md).
 
 The installer is a text program (`puzzle install base`). It is used with the keyboard only.
 
@@ -131,7 +133,27 @@ says `I found no disk I may install to` and goes back; nothing was changed.
 To find the right one, unplug every other USB drive first. The computer's own disk is usually called `nvme0n1` or `sda`,
 and its size matches what the computer was sold with. If you are not sure, press Esc and stop here.
 
-After you choose a disk, a second screen shows:
+If the disk has a sound GPT partition table and at least 24 GiB of unallocated space in one piece, you are asked
+**How should PuzzleOS go on this disk?** (0.6, not released):
+
+| Choice | Result |
+|---|---|
+| **Use only the free space: everything else stays** (default) | PuzzleOS adds three partitions there, see below |
+| **Erase the whole disk** | the screen described further down |
+
+With free space, two screens follow. **Before and after** lists the partitions as they are and as they will be, each
+old one marked `not touched`; it explains the BitLocker recovery key and the firmware's start list. Page through it
+with Enter, and take a photo of it. **Add PuzzleOS in the free space?** then asks; the highlight starts on
+**No, go back**. If there are several pieces of free space large enough, you are asked before the largest is used.
+
+If the free space cannot be used, **Only the whole disk** says why: an MBR or hybrid table, a damaged table or a
+backup that does not match, overlapping partitions, a Windows dynamic disk or Storage Spaces, a part of the disk in
+use, too little unallocated space, no free entry in the table, or a start without UEFI. Press Esc to keep the disk.
+
+If the disk holds partitions of an install that did not finish, **Unfinished installation** offers to remove exactly
+those. After a power cut it may offer to **Repair the table**: it makes the two copies of the partition table equal.
+
+The screen for erasing shows:
 
 - the disk, its size and model,
 - up to four lines of what is on it now (partitions, file systems and labels),
@@ -141,8 +163,7 @@ To go on you must **type the name of the disk**, for example `nvme0n1` or `sda`,
 A different text gives `Not erased: That was not the name. Nothing was changed.` Esc returns to the list.
 
 Nothing is written to the disk during these screens. The first change happens when you start the install at the end.
-If the chosen disk is no longer as it was at that moment (a disk plugged in or out changes the names), nothing is
-written.
+If the disk to be erased is then not as it was (a disk plugged in or out changes the names), nothing is written.
 
 ## 7. Encrypt the disk? (step 6)
 
@@ -197,6 +218,7 @@ The screen shows a stage name, a bar with a percentage, and a line of detail. Do
 |---|---|
 | **Checking that PuzzleOS can be downloaded** | asks the server for the image and for its signature. **This runs before the disk is touched.** |
 | **Preparing the disk, Partitioning the disk** | wipes old signatures, writes the new partition table |
+| **Checking the disk, Adding the partitions in the free space** | instead of the line above, next to another system (0.6): saves the old table in memory, adds three entries, checks that the others are unchanged |
 | **Formatting the boot partitions** | FAT32 and ext4 |
 | **Encrypting the disk, Unlocking the disk** | only with encryption |
 | **Creating the file system** | btrfs with subvolumes `root` and `home`, compression zstd level 1 |

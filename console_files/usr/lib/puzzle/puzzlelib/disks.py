@@ -8,7 +8,7 @@ DISK_NAME = re.compile(r"vd[a-z]+|sd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-
 MIN_DISK_GIB = 24
 LIVE_MOUNTS = ("/run/initramfs/live", "/run/initramfs/squashfs", "/run/initramfs/isoscan", "/run/rootfsbase")
 ISO_LABEL = "PuzzleOS-Console"
-LSBLK_COLS = "NAME,PATH,SIZE,MODEL,VENDOR,TYPE,RM,RO,TRAN,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS,SERIAL,WWN,PTUUID"
+LSBLK_COLS = "NAME,PATH,SIZE,MODEL,VENDOR,TYPE,RM,RO,TRAN,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS,SERIAL,WWN,PTUUID,UUID,PARTUUID,PARTTYPE"
 
 
 def lsblk_json():

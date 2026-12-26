@@ -3,9 +3,12 @@
 This page lists what you need, what the installer will do to your disk, and what has and has not been tested, so that
 you can decide before anything is erased.
 
-> **Careful:** The installer erases the whole disk you choose. It cannot keep another system next to PuzzleOS and it
-> cannot keep your files on that disk. If Windows is on it, Windows is erased too, with all its programs and the
-> passwords saved in its browsers.
+> **Careful:** The released installer (0.4) erases the whole disk you choose. It cannot keep another system next to
+> PuzzleOS and it cannot keep your files on that disk. If Windows is on it, Windows is erased too, with all its
+> programs and the passwords saved in its browsers.
+
+Version 0.6, not released yet, can also use only unallocated space and keep Windows:
+[Install next to Windows](next-to-windows.md). It was tested only on image files, never with a real Windows.
 
 Do this first:
 
@@ -47,7 +50,8 @@ How the numbers were found:
 
 ## What the installer does to the disk
 
-It always uses the whole disk and always makes the same layout. A disk is divided into parts called partitions:
+It uses the whole disk (0.6: or only its unallocated space) and makes the same three parts. A disk is divided into
+parts called partitions:
 
 | Partition | Size | File system | Purpose |
 |---|---|---|---|
@@ -63,7 +67,8 @@ readable, because the computer must read the kernel before it can ask for the pa
 
 ## What is not offered
 
-- Choosing partitions yourself, keeping a second system, or keeping the old home folder.
+- Choosing partitions yourself, shrinking another system to make room, or keeping the old home folder. Keeping a
+  second system needs version 0.6 (not released) and room that you made before.
 - A recovery key for the disk passphrase (the password of an encrypted disk). If you forget it, the files are gone.
 - Choosing a different desktop or set of programs during the install. The installer installs PuzzleOS Base. You can
   make other systems afterwards, see [the puzzle menu](pieces.md#the-puzzle-menu).

@@ -5,6 +5,8 @@ with the Linux tools, decide what to trust, write a `Containerfile`, build it wi
 and finish the new system file by file. If you want the pieces menu and helpers, use
 [Install by hand](install-by-hand.md). If you want a finished desktop, use [the guided installer](install.md).
 
+To keep another system on the disk, read [By hand, next to another system](by-hand-next-to.md) first (0.6).
+
 > **Careful:** These steps erase the disk you choose. `fdisk` and `mkfs` do not ask twice. Check the name with `lsdk`
 > and think before you press Enter.
 
@@ -343,6 +345,8 @@ podman run --rm --privileged --pid=host --net=host --security-opt label=disable 
   -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target \
   localhost/puzzleos-custom:current bootupctl backend install --write-uuid /target
 ```
+
+If another system shares this disk, first read [By hand, next to another system](by-hand-next-to.md).
 
 A wrong argument gives a system that stops at start in an emergency shell. `cat /mnt/boot/loader/entries/*.conf` shows
 what was written; the `options` line is the kernel command line. If the install fails, format partition 3 and 2 again

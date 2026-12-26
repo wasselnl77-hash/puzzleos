@@ -8,6 +8,8 @@ desktop in a few questions, use [the guided installer](install.md) instead.
 > this page used an older console image with the new programs copied into it, see
 > [Testing](testing.md#the-virtual-machine-run). It has not been tried on a real computer.
 
+To keep another system on the disk, read [By hand, next to another system](by-hand-next-to.md) first (0.6).
+
 > **Careful:** These steps erase the disk you choose. `fdisk` and `mkfs` do not ask twice. Check the name with `lsdk`
 > and think before you press Enter.
 

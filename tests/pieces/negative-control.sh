@@ -134,7 +134,7 @@ mutations=(
 "pzmenu --default while an update is staged|pzlib/cmds.py|s.replace('            if any(d[\"role\"] == \"staged\" for d in deps):\n                raise PzError(\"an update is staged','            if False:\n                raise PzError(\"an update is staged')"
 "pzmenu --ask without bounds|pzlib/cmds.py|s.replace('not 1 <= o.ask <= C.ASK_MAX','False')"
 "/boot stays writable|pzlib/puzzles.py|s.replace('        host.run([C.MOUNT, \"-o\", \"remount,ro\", C.BOOT])','        pass')"
-"custom.cfg own lines dropped|pzlib/puzzles.py|s.replace('store.write_atomic(p, keep + grub_block(ask, screen_entries(host)))','store.write_atomic(p, grub_block(ask, screen_entries(host)))')"
+"custom.cfg own lines dropped|pzlib/puzzles.py|s.replace('store.write_atomic(p, keep + grub_block(','store.write_atomic(p, grub_block(')"
 "custom.cfg block repeated|pzlib/puzzles.py|s.replace('    keep = re.sub(','    keep = old; re.sub(')"
 "boot entry titles not set|pzlib/puzzles.py|s.replace('        if want and re.search(','        if False and re.search(')"
 "an old version releases the newer one|pzlib/cmds.py|s.replace('(d[\"time\"] or \"\") <= (b[\"time\"] or \"\")','True')"

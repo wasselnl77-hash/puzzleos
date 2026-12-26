@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from . import engine, inst, mode, validate, wifi
+from . import beside, engine, inst, mode, validate, wifi
 from .icodes import Diag, render
 
 HELP = """puzzle - the PuzzleOS console tools
@@ -18,8 +18,9 @@ HELP = """puzzle - the PuzzleOS console tools
   puzzle wifi             connect to a Wi-Fi network
   puzzle help             this text
 
-Start with `puzzle install base`. It asks everything it needs and erases nothing
-before you typed the name of the disk.
+Start with `puzzle install base`. It asks everything it needs and changes nothing
+before the last question. It can erase a disk (you type its name) or use only the
+unallocated space of one, next to another system.
 """
 MANUAL = """\
 puzzle install: nothing is done for you. The steps, in order (man pzinstall has them with their reasons):
@@ -127,7 +128,8 @@ def cmd_install(args):
         lsblk = lambda: data
     runner = (lambda: FakeRunner()) if dry else (lambda: engine.RealRunner(engine.LOGFILE))
     reboot = (lambda: None) if dry else restarter()
-    tui.run((image, custom), runner, lsblk, reboot)
+    analyze = (lambda path, node: beside.Analysis()) if dry else None  # a dry run reads no disk
+    tui.run((image, custom), runner, lsblk, reboot, analyze)
     return 0
 
 
