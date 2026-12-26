@@ -402,6 +402,15 @@ for name in ("panel-positions", "panel-sizes", "panel-element-positions"):
 w.set_data(d)
 r = w.run("undo")
 check("gnome: Dash to Panel renaming the screen is not a change by hand", not r.get("kept") and w.settings() == before, r)
+w = World("light", "gnome")
+w.run("apply"), w.run("set", "colours", "light")
+now = w.settings()["dconf"]
+check("gnome light: the shell turns light too, and the bar takes the shell's colour",
+      now.get("/org/gnome/desktop/interface/color-scheme") == "'prefer-light'" and now.get(dtp + "trans-use-custom-bg") == "false", now)
+code = get(LOOK)
+code = code[code.index("def gnome("):code.index("# ---- wallpaper")]
+check("gnome: the bar's version is known before the bar is switched on (no 'has been updated' message)",
+      code.index('"extension-version"') < code.index('"org.gnome.shell enabled-extensions", as_list(on'))
 w = World("snap", "xfce")
 before = w.settings()
 w.run("apply")

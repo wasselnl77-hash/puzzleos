@@ -14,14 +14,15 @@ Window {
     title: tx("Welcome")
     color: bg
 
-    readonly property color bg: "#202326"
-    readonly property color bar: "#2a2e32"
-    readonly property color hover: "#363b40"
-    readonly property color view: "#1b1e20"
-    readonly property color card: "#282b30"
-    readonly property color chosen: "#383043"
-    readonly property color fg: "#f2f3f4"
-    readonly property color dim: "#a1a9b1"
+    readonly property bool light: st.look === true && st.colours === "light"
+    readonly property color bg: light ? "#eff0f1" : "#202326"
+    readonly property color bar: light ? "#dee0e2" : "#2a2e32"
+    readonly property color hover: light ? "#cfd2d5" : "#363b40"
+    readonly property color view: light ? "#ffffff" : "#1b1e20"
+    readonly property color card: light ? "#fbfbfc" : "#282b30"
+    readonly property color chosen: light ? "#e6daf0" : "#383043"
+    readonly property color fg: light ? "#232629" : "#f2f3f4"
+    readonly property color dim: light ? "#5c636a" : "#a1a9b1"
     readonly property color accent: "#9a4fcf"
     readonly property color accentSel: "#713e93"
 
@@ -149,10 +150,10 @@ Window {
                 id: files
                 readonly property bool light: !desk.styled && desk.de === "xfce"
                 x: 600; y: 130; width: 620; height: 470; radius: 12
-                color: desk.styled ? win.bg : light ? "#ffffff" : "#242428"
-                Rectangle { width: parent.width; height: 74; radius: 12; color: desk.styled ? win.bar : files.light ? "#dcdcdc" : "#2e2e32" }
-                Rectangle { y: 62; width: 160; height: parent.height - 62; radius: 12; color: desk.styled ? win.bar : files.light ? "#f0efee" : "#2a2a2e" }
-                Rectangle { x: 10; y: 96; width: 140; height: 28; radius: 5; color: desk.styled ? win.hover : "#3584e4" }
+                color: desk.styled ? "#202326" : light ? "#ffffff" : "#242428"
+                Rectangle { width: parent.width; height: 74; radius: 12; color: desk.styled ? "#2a2e32" : files.light ? "#dcdcdc" : "#2e2e32" }
+                Rectangle { y: 62; width: 160; height: parent.height - 62; radius: 12; color: desk.styled ? "#2a2e32" : files.light ? "#f0efee" : "#2a2a2e" }
+                Rectangle { x: 10; y: 96; width: 140; height: 28; radius: 5; color: desk.styled ? "#363b40" : "#3584e4" }
                 Column {
                     x: 26; y: 140; spacing: 30
                     Repeater {
@@ -177,7 +178,7 @@ Window {
                 y: atTop ? 0 : 800 - height
                 width: 1280
                 height: desk.styled ? 48 : desk.de === "cinnamon" ? 40 : 32
-                color: desk.styled ? win.bg : desk.de === "gnome" ? "#000000" : desk.de === "xfce" ? "#2e2e2e" : "#1f1f23"
+                color: desk.styled ? "#202326" : desk.de === "gnome" ? "#000000" : desk.de === "xfce" ? "#2e2e2e" : "#1f1f23"
                 Image { visible: desk.styled; x: 10; y: 6; width: 36; height: 36; source: logoUrl; sourceSize.width: 72; sourceSize.height: 72 }
                 Row {
                     visible: desk.styled
@@ -225,7 +226,7 @@ Window {
         width: 230
         height: parent.height
         color: win.bar
-        Image { x: 12; y: 14; width: 32; height: 32; source: logoUrl; sourceSize.width: 64; sourceSize.height: 64 }
+        Image { x: 12; y: 14; width: 32; height: 32; source: win.light ? darkLogoUrl : logoUrl; sourceSize.width: 64; sourceSize.height: 64 }
         Txt { x: 54; y: 30 - height / 2; text: win.title; font.pixelSize: 18; font.bold: true }
         Column {
             x: 6; y: 64
@@ -240,7 +241,7 @@ Window {
                     Accessible.name: modelData.title
                     Keys.onReturnPressed: win.page = index
                     Keys.onSpacePressed: win.page = index
-                    Txt { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.title; font.pixelSize: 13 }
+                    Txt { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.title; font.pixelSize: 13; color: index === win.page ? "#ffffff" : win.fg }
                     MouseArea { id: navArea; anchors.fill: parent; hoverEnabled: true; onClicked: win.page = index }
                 }
             }
@@ -313,7 +314,7 @@ Window {
                                     color: on ? win.accentSel : (activeFocus ? win.hover : "transparent")
                                     label: modelData.title
                                     onPicked: win.take(backend.set("colours", modelData.id))
-                                    Txt { anchors.centerIn: parent; text: modelData.title; color: parent.on ? win.fg : win.dim }
+                                    Txt { anchors.centerIn: parent; text: modelData.title; color: parent.on ? "#ffffff" : win.dim }
                                 }
                             }
                         }
@@ -547,7 +548,7 @@ Window {
             maximumLineCount: 2
             elide: Text.ElideRight
             font.pixelSize: 12
-            color: win.failed ? "#f0a0a0" : win.dim
+            color: win.failed ? (win.light ? "#a01c1c" : "#f0a0a0") : win.dim
             text: win.failed || win.note
         }
     }

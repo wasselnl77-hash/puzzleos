@@ -171,6 +171,8 @@ def run_app(desktop, argv):
     data = start(desktop)
     ctx.setContextProperty("startData", j(data))
     ctx.setContextProperty("wallpaperUrl", QUrl.fromLocalFile(look.p(look.FACETS)).toString())
+    ctx.setContextProperty("darkLogoUrl", QUrl.fromLocalFile(
+        look.p("/usr/share/puzzle-welcome/logo-dark.svg")).toString())
     ctx.setContextProperty("logoUrl", QUrl.fromLocalFile(
         look.p("/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg")).toString())
     ctx.setContextProperty("helpIconUrl", QUrl.fromLocalFile(

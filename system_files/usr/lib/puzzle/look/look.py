@@ -472,15 +472,25 @@ def as_list(items):
     return "[%s]" % ", ".join(q(i) for i in items) if items else "@as []"
 
 
+def dtp_version():
+    """Dash to Panel announces an update when this number is not the one it has seen last."""
+    try:
+        with open(p("/usr/share/gnome-shell/extensions/%s/metadata.json" % DTP), encoding="utf-8") as f:
+            return int(json.load(f)["version"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def gnome(colours, bar, groups):
     name = THEME[colours]
     iface = "org.gnome.desktop.interface "
-    s = [Setting("colours", "gsettings", iface + "color-scheme", q("prefer-dark" if colours == "dark" else "default")),
+    s = [Setting("colours", "gsettings", iface + "color-scheme", q("prefer-dark" if colours == "dark" else "prefer-light")),
          Setting("colours", "gsettings", iface + "gtk-theme", q(name)),
          Setting("colours", "gsettings", iface + "icon-theme", q(name)),
          Setting("look", "gsettings", iface + "accent-color", q("purple")),
          Setting("look", "gsettings", iface + "font-name", q("Noto Sans 11")),
          Setting("colours", "dconf", DTP_PATH + "trans-bg-color", q("#202326" if colours == "dark" else "#dee0e2")),
+         Setting("colours", "dconf", DTP_PATH + "trans-use-custom-bg", "true" if colours == "dark" else "false"),
          Setting("colours", "dconf", DTP_PATH + "show-apps-icon-file", q(LOGO[colours]))]
     if groups & {"look", "colours"}:
         s.append(Setting("colours", "file", "gtk-4.0/gtk.css", with_import(colours)))
@@ -488,10 +498,11 @@ def gnome(colours, bar, groups):
         gs = BACKENDS["gsettings"]
         on = [x for x in string_list(gs.effective("org.gnome.shell enabled-extensions")) if x != DTP]
         off = [x for x in string_list(gs.effective("org.gnome.shell disabled-extensions")) if x != DTP]
-        s += [Setting("look", "gsettings", "org.gnome.shell enabled-extensions", as_list(on + [DTP])),
-              Setting("look", "gsettings", "org.gnome.shell disabled-extensions", as_list(off)),
+        version = dtp_version()
+        if version:
+            s.append(Setting("look", "dconf", DTP_PATH + "extension-version", str(version)))
+        s += [Setting("look", "gsettings", "org.gnome.shell disabled-extensions", as_list(off)),
               Setting("look", "gsettings", "org.gnome.shell disable-user-extensions", "false"),
-              Setting("look", "dconf", DTP_PATH + "trans-use-custom-bg", "true"),
               Setting("look", "dconf", DTP_PATH + "trans-use-custom-opacity", "true"),
               Setting("look", "dconf", DTP_PATH + "trans-panel-opacity", "1.0"),
               Setting("look", "dconf", DTP_PATH + "trans-use-custom-gradient", "false"),
@@ -503,7 +514,8 @@ def gnome(colours, bar, groups):
                       ("leftBox", False, "stackedTL"), ("taskbar", True, "stackedTL"),
                       ("centerBox", False, "stackedBR"), ("dateMenu", True, "centerMonitor"),
                       ("rightBox", True, "stackedBR"), ("systemMenu", True, "stackedBR"),
-                      ("desktopButton", False, "stackedBR"))]}, separators=(",", ":"))))]
+                      ("desktopButton", False, "stackedBR"))]}, separators=(",", ":")))),
+              Setting("look", "gsettings", "org.gnome.shell enabled-extensions", as_list(on + [DTP]))]
         apps = pinned(("org.gnome.Nautilus.desktop",))
         if apps:
             s.append(Setting("look", "gsettings", "org.gnome.shell favorite-apps", as_list(apps), True))
