@@ -261,7 +261,7 @@ def current_options(path, dep):
 
 
 # ---------------------------------------------------------------- the key
-def fingerprint(pem):
+def fingerprint(pem, full=False):
     m = re.search(r"-----BEGIN PUBLIC KEY-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END PUBLIC KEY-----", pem or "")
     if not m:
         return None
@@ -269,7 +269,7 @@ def fingerprint(pem):
         der = base64.b64decode("".join(m.group(1).split()), validate=True)
     except ValueError:
         return None
-    return hashlib.sha256(der).hexdigest()[:40]
+    return hashlib.sha256(der).hexdigest() if full else hashlib.sha256(der).hexdigest()[:40]
 
 
 def target_key(path, dep):
@@ -296,6 +296,8 @@ def pzkey(env, argv):
     dep = need_deploy(path)
     kfile, ktext = target_key(path, dep)
     fp = fingerprint(ktext)
+    if fp and len(typed) == 64 and typed == fingerprint(ktext, True):
+        typed = fp   # the whole SHA-256, as openssl prints it
     if not fp or not re.fullmatch(r"[0-9a-f]{40}", typed) or typed != fp:
         raise Diag("I0104", loc=kfile or os.path.join(dep["dir"], "etc/containers/policy.json"),
                    notes=["the typed value is not the fingerprint of the key the new system trusts"

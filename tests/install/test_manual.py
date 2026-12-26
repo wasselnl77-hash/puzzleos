@@ -206,6 +206,16 @@ class Key(unittest.TestCase):
         w.env.inp = io.StringIO(" : ".join([FP[i:i + 4] for i in range(0, 40, 4)]) + "\n")
         self.assertEqual(w.run("pzkey", "-f")[0], 0)
 
+    def test_the_whole_sha256_passes_too(self):
+        full = inst.fingerprint(KEY, True)
+        self.assertEqual((len(full), full[:40]), (64, FP))
+        w = World(self)
+        self.assertEqual(w.run("pzkey", "-f", full)[0], 0)
+        self.assertEqual(json.load(open(os.path.join(w.R, "run/puzzle/key.json")))["fp"], FP)
+        for bad in (full[:-1] + ("0" if full[-1] != "0" else "1"), full[:63], full + "0", FP + "0" * 24):
+            w = World(self)
+            self.assertEqual((w.run("pzkey", "-f", bad)[0], w.codes()), (1, ["I0104"]), bad)
+
     def test_wrong_fingerprint(self):
         for bad in ("0" * 40, FP[:-1] + ("0" if FP[-1] != "0" else "1"), FP[:20], "zz" + FP[2:], ""):
             w = World(self)

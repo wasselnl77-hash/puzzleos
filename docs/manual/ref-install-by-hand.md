@@ -67,13 +67,11 @@ error, and sets the labels of `/etc` and `/var/home`. The network of the stick i
 
 ### pzkey
 
-The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key. Spaces and
-colons in
-what you type are ignored. The key is the file that `transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"]` of
-the
-new system's `/etc/containers/policy.json` names. It must also be the key that the console itself carries (`I0106`).
-The pass is recorded in `/run/puzzle/key.json` and is part of what
-`pzseal` checks.
+The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key; all 64 digits, as
+`sha256sum` prints them, are accepted too. Spaces and colons in what you type are ignored. The key is the file that
+`transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"]` of the new system's `/etc/containers/policy.json`
+names. It must also be the key that the console itself carries (`I0106`). The pass is recorded in
+`/run/puzzle/key.json` and is part of what `pzseal` checks.
 
 ### pzck and pzseal
 

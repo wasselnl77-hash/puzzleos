@@ -286,8 +286,11 @@ What your system needs, in this order:
 5. The files of the pieces, each folder to `/`, and their build scripts if `pzcat` shows any.
 6. `systemctl enable` for the services of the pieces and for `puzzle-up.timer`. A service that is not enabled here does
    not start; without the timer the system gets no updates.
-7. Optional: `python3 /usr/lib/puzzle/pz/brand/brand-logos.py` puts the PuzzleOS logo where Fedora's is.
-8. `bootc container lint` as the last line: it fails the build if the image cannot work as a bootable system.
+7. The name. Without it your system calls itself `Fedora Linux` in the boot menu and in `fastfetch`. In a `RUN` line:
+   `sed -i -e 's|^NAME=.*|NAME="PuzzleOS"|' -e 's|^PRETTY_NAME=.*|PRETTY_NAME="PuzzleOS by hand"|' /usr/lib/os-release`.
+   The text after `PRETTY_NAME=` is yours. Leave `ID=fedora` alone: `dnf5` and other programs need it.
+8. Optional: `python3 /usr/lib/puzzle/pz/brand/brand-logos.py` puts the PuzzleOS logo where Fedora's is.
+9. `bootc container lint` as the last line: it fails the build if the image cannot work as a bootable system.
 
 Mistakes look like this: `dnf5` stops with `No match for argument` (a package name), `COPY` fails with `no such file or
 directory` (the source is not in the folder), `lint` names what is wrong with the image.

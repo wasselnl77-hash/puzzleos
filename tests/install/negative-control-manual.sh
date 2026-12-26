@@ -8,6 +8,7 @@ bad=0
 # name | file | python expression on s (the file text) giving the broken text
 mutations=(
 "any fingerprint accepted|puzzlelib/inst.py|s.replace('typed != fp:','False:')"
+"whole hash compared only at the start|puzzlelib/inst.py|s.replace('typed == fingerprint(ktext, True)','typed[:40] == fp')"
 "fingerprint is shorter|puzzlelib/inst.py|s.replace('hexdigest()[:40]','hexdigest()[:30]')"
 "fingerprint of the wrong data|puzzlelib/inst.py|s.replace('hashlib.sha256(der).hexdigest()','hashlib.sha1(der).hexdigest()')"
 "console key not compared|puzzlelib/inst.py|s.replace('if fingerprint(ours) != fp:','if False:')"

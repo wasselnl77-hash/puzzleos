@@ -16,7 +16,7 @@ The signature check protects updates only if the key is the right one. The key f
 
 The program reads: the key file named by the sigstoreSigned rule of the new system's policy.json, and /run/puzzle/key.json.
 
-The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key. The key file is found through `transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"][0].keyPath` in /etc/containers/policy.json of the new system. A pass is recorded in /run/puzzle/key.json together with the SHA-256 of the file.
+The fingerprint is the first 40 hexadecimal digits of the SHA-256 of the DER form of the public key; all 64 digits are accepted too. The key file is found through `transports.docker["ghcr.io/wasselnl77-hash/puzzleos:latest"][0].keyPath` in /etc/containers/policy.json of the new system. A pass is recorded in /run/puzzle/key.json together with the SHA-256 of the file.
 
 ## RESOLUTION
 
