@@ -912,6 +912,14 @@ msgid "Enter: continue   Esc: back"
 msgstr "Enter: weiter   Esc: zurück"
 
 #: lib/puzzle/puzzlelib/tui.py
+msgid "Up/Down: scroll   Enter: next page, then continue   Esc: back"
+msgstr "Pfeile: blättern   Enter: nächste Seite, dann weiter   Esc: zurück"
+
+#: lib/puzzle/puzzlelib/tui.py
+msgid "(more)"
+msgstr "(mehr)"
+
+#: lib/puzzle/puzzlelib/tui.py
 msgid "Enter: continue"
 msgstr "Enter: weiter"
 
@@ -925,7 +933,7 @@ msgstr "Die aktuelle PuzzleOS-Version ist nicht signiert, deshalb wird sie nicht
 
 #: lib/puzzle/puzzlelib/tui.py
 msgid "Welcome! This installs PuzzleOS Base: the ready-made desktop with the PuzzleOS look.\n\nI will ask a few questions. It takes 15 to 40 minutes, most of it for the download (3.5 GB). You need an internet connection (cable or Wi-Fi).\n\nUse the arrow keys and Enter. Esc goes one step back."
-msgstr "Willkommen! Jetzt installierst du PuzzleOS Base: die fertige Version, schon komplett eingerichtet.\n\nIch stelle dir ein paar Fragen. Das Ganze dauert 15 bis 40 Minuten, das meiste davon ist der Download (3.5 GB). Du brauchst Internet (Kabel oder WLAN).\n\nBedient wird mit den Pfeiltasten und Enter. Esc geht einen Schritt zurück."
+msgstr "Willkommen! Jetzt installierst du PuzzleOS Base: die fertige Version, schon komplett eingerichtet.\n\nIch stelle dir ein paar Fragen. Das Ganze dauert 15 bis 40 Minuten, das meiste davon ist der Download (3,5 GB). Du brauchst Internet (Kabel oder WLAN).\n\nBedient wird mit den Pfeiltasten und Enter. Esc geht einen Schritt zurück."
 
 #: lib/puzzle/puzzlelib/tui.py
 msgid "last step"

@@ -195,13 +195,13 @@ class UI:
         """A long text; Enter pages down and continues only from the end, so that all of it was on the screen."""
         top = 0
         while True:
-            win, h, w = self.frame(title, "Up/Down: scroll   Enter: next page, then continue   Esc: back")
+            win, h, w = self.frame(title, tr("Up/Down: scroll   Enter: next page, then continue   Esc: back"))
             room = h - 6
             end = max(0, len(lines) - room)
             for i, line in enumerate(lines[top:top + room]):
                 win.addstr(4 + i, 3, line[:w - 6])
             if top < end:
-                win.addstr(h - 2, w - 12, "(more)")
+                win.addstr(h - 2, w - 12, tr("(more)"))
             self.scr.refresh()
             k = self.key()
             if k in (10, 13, curses.KEY_ENTER):
