@@ -14,7 +14,7 @@ import termios
 import tty
 
 from . import guard, wifi
-from .aibox import AGENT_USER, KEEP, LOG, RUN, WEB_USER, Box
+from .aibox import AGENT_USER, KEEP, LOG, RUN, WAITING, WEB_USER, Box
 from .get import AI_DIR, MODE_FILE, RUNNING, Get, human
 
 HOME = "/var/lib/pzai"
@@ -127,7 +127,8 @@ class Screen:
     (Linux console sequences ESC [ ... ] and ESC ]), and so make screen 1 look like screen 2. Nor may it leave the
     console's UTF-8 reading (SO, SGR 11/12, mode 3, ESC %): there a byte of an ordinary letter starts a sequence."""
 
-    def __init__(self):
+    def __init__(self, rows=0):
+        self.rows = rows                # the lines it may scroll, if not all
         self.decode = codecs.getincrementaldecoder("utf-8")("replace").decode
         self.state, self.seq = "", ""
 
@@ -158,9 +159,13 @@ class Screen:
                     self.state = ""
                     if c not in "%\\":
                         out.append("\x1b" + c)
+                        if c == "c" and self.rows:
+                            out.append("\x1b[1;%dr" % self.rows)
             elif "@" <= c <= "~":
                 self.state = ""
-                if c != "]":
+                if c == "r" and self.rows and self.seq in ("\x1b[", "\x1b[;", "\x1b[1;", "\x1b[0;", "\x1b[1"):
+                    out.append("\x1b[1;%dr" % self.rows)
+                elif c != "]":
                     out.append(self.seq + c + UNDO.get(c, ""))
             elif len(self.seq) < 80:
                 self.seq += c
@@ -169,12 +174,27 @@ class Screen:
         return "".join(out).encode()
 
 
-def relay(argv):
-    """argv on a terminal of its own: it never has the console itself (no screen switching, no key tables)."""
-    size = None
+QUESTION = "A question waits for you: press Ctrl+Alt+F2"
+
+
+def last_line(rows, cols, on):
+    """The last line of screen 1 is PuzzleOS's. The cursor and its colours go back to where the program had them."""
+    text = "\x1b[1;30;47m" + (" " + QUESTION).ljust(cols - 1)[:cols - 1] if on else ""
+    return ("\x1b7\x1b[%d;1H\x1b[0m\x1b[2K%s\x1b[0m\x1b8" % (rows, text)).encode()
+
+
+def relay(argv, waiting=None):
+    """argv on a terminal of its own: it never has the console itself (no screen switching, no key tables). It gets one
+    line less than there is; with `waiting` (a path) that line says when a question waits on screen 2."""
+    size, rows, cols = None, 0, 0
     try:
         import fcntl
         size = fcntl.ioctl(0, termios.TIOCGWINSZ, struct.pack("4H", 0, 0, 0, 0))
+        rows, cols = struct.unpack("4H", size)[:2]
+        if waiting and rows > 10 and cols > 20:
+            size = struct.pack("4H", rows - 1, cols, 0, 0)
+        else:
+            rows = 0
     except OSError:
         pass
     pid, fd = pty.fork()
@@ -182,12 +202,20 @@ def relay(argv):
         if size:
             fcntl.ioctl(0, termios.TIOCSWINSZ, size)
         os.execvp(argv[0], argv)
-    old, screen = termios.tcgetattr(0), Screen()
+    old, screen = termios.tcgetattr(0), Screen(rows - 1 if rows else 0)
+    shown, stale = False, False
     try:
         tty.setraw(0)
         watch = [0, fd]
+        if rows:                                    # what scrolls stays above the last line
+            os.write(1, b"\n\x1b[A\x1b7\x1b[1;%dr\x1b8" % (rows - 1))
         while True:
-            ready = select.select(watch, [], [])[0]
+            ready = select.select(watch, [], [], 0.4 if rows else None)[0]
+            if rows and not screen.state:
+                on = os.path.exists(waiting)
+                if on != shown or on and stale and not ready:
+                    os.write(1, last_line(rows, cols, on))
+                    shown, stale = on, False
             if 0 in ready:
                 data = os.read(0, 4096)
                 if data:
@@ -202,7 +230,10 @@ def relay(argv):
                 if not data:
                     break
                 os.write(1, screen.feed(data))
+                stale = True
     finally:
+        if rows:
+            os.write(1, b"\x1b7\x1b[r\x1b8" + last_line(rows, cols, False))
         termios.tcsetattr(0, termios.TCSAFLUSH, old)
         os.write(1, b"\x1b[0m\x1b[?25h\r\n")          # no reset: what the AI said stays readable
     return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
@@ -420,7 +451,8 @@ class Ai:
                 self.sign_in(program, local)
             b.ask("Enter to start " + name + " ")
             ran = True
-            rc = self.relay(agent_command(name, local))
+            self.remove(WAITING)
+            rc = self.relay(agent_command(name, local), b.p(WAITING))
         finally:
             self.stop()
             line = ""

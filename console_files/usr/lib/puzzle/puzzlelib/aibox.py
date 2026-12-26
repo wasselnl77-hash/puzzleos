@@ -6,6 +6,7 @@ import sys
 RUN = "/run/puzzle/ai"                  # the only part of /run the agent sees: the helper's socket
 KEEP = "/run/puzzle/aiguard"            # root only: the chosen disk, what was sealed
 SOCKET = RUN + "/helper.sock"
+WAITING = KEEP + "/waiting"             # there while a question waits on screen 2
 LOG = "/var/log/puzzle/ai.log"
 AGENT_USER, WEB_USER, FETCH_USER = "pzai", "pzweb", "pzfetch"
 CLEAN = {"PATH": "/usr/sbin:/usr/bin", "LANG": "C", "TERM": "linux", "HOME": "/root"}
@@ -39,6 +40,17 @@ class Box:
         except OSError:
             pass
 
+    def waiting(self, on):
+        """Only the helper's questions, which carry the word: screen 1 then says where to look."""
+        if self.word:
+            try:
+                if on:
+                    open(self.p(WAITING), "w").close()
+                else:
+                    os.unlink(self.p(WAITING))
+            except OSError:
+                pass
+
     def ask(self, prompt):
         try:
             import termios
@@ -50,7 +62,11 @@ class Box:
             prompt = prompt[:len(prompt) - len(text)] + "[%s] %s" % (self.word, text)
         self.out.write("\a" + printable(prompt))
         self.out.flush()
-        return self.inp.readline().rstrip("\n")
+        self.waiting(True)
+        try:
+            return self.inp.readline().rstrip("\n")
+        finally:
+            self.waiting(False)
 
     def yes(self, prompt):
         return self.ask(prompt + " [y/N] ").strip().lower() in ("y", "yes")
@@ -67,7 +83,11 @@ class Box:
         """interactive: the program talks to the person on this terminal and nothing of it is kept."""
         e = dict(CLEAN, **(env or {}))
         if interactive:
-            return subprocess.call(argv, env=e), ""
+            self.waiting(True)
+            try:
+                return subprocess.call(argv, env=e), ""
+            finally:
+                self.waiting(False)
         try:
             p = subprocess.Popen(argv, env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, universal_newlines=True, errors="replace")

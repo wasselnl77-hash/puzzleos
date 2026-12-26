@@ -223,7 +223,7 @@ Put on top of 0.5 (2026-12-26, tests `Disk`, `Labels`, `Secrets`, `SignInStays`,
 | `pzai` checks UEFI, browser, network and free memory before it starts; `pzget` checks network and both programs' memory | a clear text instead of a failure half-way |
 | `pzai` says how to go on when the program ends without a seal | crash, usage limit, leaving it |
 
-## VM checks of the AI install (none done yet)
+## VM checks of the AI install (first full run on 2026-12-26 in a VM with OpenCode; the other checks are open)
 
 Needs a console ISO built from this code (commit, push, `build-console.yml`) and an image published from the same
 commit. This laptop has 7 GB: a 4 GB VM only, the 8 GB case needs another computer. **Only the user can sign in**

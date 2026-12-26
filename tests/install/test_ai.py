@@ -2,6 +2,9 @@
 """Tests of the AI install: the helper (guard.py), pzget, pzai. No disk, no network, no AI program, no root: a fake
 machine plays lsblk, mount, mkfs and the rest; gpg and openssl are the real ones with throwaway keys. TEST_LIB=<dir
 with puzzlelib> lets negative-control-ai.sh test mutated copies. SPDX-License-Identifier: Apache-2.0"""
+import termios
+import struct
+import fcntl
 import base64
 import hashlib
 import io
@@ -840,7 +843,7 @@ class Launcher(unittest.TestCase):
     def start(self, box, name="claude", tty="/dev/tty1", more=(), login=0, opens=True):
         self.ran, self.logins = [], []
 
-        def relay(argv):
+        def relay(argv, waiting=None):
             window = box.read(aibox.KEEP + "/signin.json")
             if is_login(argv):
                 self.logins.append((argv, len(box.calls), window))
@@ -912,7 +915,7 @@ class Launcher(unittest.TestCase):
     def test_the_sealed_line_is_the_last(self):
         b = Host(self)
 
-        def relay(argv):
+        def relay(argv, waiting=None):
             put(b.root, aibox.KEEP + "/sealed.json", '{"line": "gg. (the AI did it)"}')
         put(b.root, aibox.KEEP + "/signedin", "claude")
         aiui.main(["claude"], aiui.Ai(b, relay=relay, tty_name=lambda: "/dev/tty1"))
@@ -934,6 +937,47 @@ class Launcher(unittest.TestCase):
             for cut in range(len(title)):
                 self.assertEqual(f(b"a" + title[:cut], title[cut:] + b"b"), b"ab", (title, cut))
         self.assertEqual(f(b"\x1b]0;never ends\nb"), b"b")
+
+    def test_the_last_line_says_that_a_question_waits(self):
+        flag = os.path.join(tempfile.mkdtemp(), "waiting")
+        code = ("import sys; sys.path.insert(0, %r); sys.dont_write_bytecode = True; from puzzlelib import aiui; "
+                "aiui.relay(['sh', '-c', 'stty size; printf \"\\033[r\\033c\"; sleep 1; touch %s; sleep 1.2; rm %s; sleep 1.2'], %r)"
+                ) % (LIB, flag, flag, flag)
+        pid, fd = pty.fork()
+        if pid == 0:
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("4H", 25, 80, 0, 0))
+            os.execv(sys.executable, [sys.executable, "-c", code])
+        out = b""
+        while True:
+            try:
+                data = os.read(fd, 4096)
+            except OSError:
+                break
+            if not data:
+                break
+            out += data
+        os.waitpid(pid, 0)
+        text = out.decode()
+        self.assertIn("24 80", text, "the program gets one line less")
+        self.assertEqual(text.count(aiui.QUESTION), 1)
+        self.assertGreaterEqual(text.count("\x1b[1;24r"), 3, "a reset by the program keeps the line")
+        self.assertIn("\x1b[25;1H\x1b[0m\x1b[2K\x1b[0m\x1b8", text.split(aiui.QUESTION)[1], "gone after the answer")
+
+    def test_only_the_helper_says_that_it_waits(self):
+        root = tempfile.mkdtemp()
+        os.makedirs(root + aibox.KEEP)
+        seen = []
+
+        class In:
+            def readline(self):
+                seen.append(os.path.exists(root + aibox.WAITING))
+                return "y\n"
+        b = aibox.Box(root, out=io.StringIO(), inp=In())
+        b.ask("? ")
+        b.word = "tulip"
+        b.ask("? ")
+        self.assertEqual(seen, [False, True])
+        self.assertFalse(os.path.exists(root + aibox.WAITING))
 
     def test_relay_gives_a_terminal_of_its_own_and_filters(self):
         code = ("import sys; sys.path.insert(0, %r); sys.dont_write_bytecode = True; from puzzlelib import aiui; "
@@ -1122,7 +1166,7 @@ class Review(unittest.TestCase):
     def test_an_unsealed_end_says_so_after_the_agents_last_words(self):
         b = Host(self)
         put(b.root, aibox.KEEP + "/signedin", "claude")
-        aiui.main(["claude"], aiui.Ai(b, relay=lambda a: b.out.write("gg. (the AI did it)\n") and 0,
+        aiui.main(["claude"], aiui.Ai(b, relay=lambda *a: b.out.write("gg. (the AI did it)\n") and 0,
                                       tty_name=lambda: "/dev/tty1"))
         self.assertIn("NOT sealed", b.out.getvalue().strip().splitlines()[-1])
 
@@ -1938,7 +1982,7 @@ class Breaks(unittest.TestCase):
             put(b.root, aibox.KEEP + "/signedin", "claude")
             if disk:
                 put(b.root, aibox.KEEP + "/chosen.json", '{"name": "nvme0n1"}')
-            aiui.main(["claude"], aiui.Ai(b, relay=lambda a: 137, tty_name=lambda: "/dev/tty1"))
+            aiui.main(["claude"], aiui.Ai(b, relay=lambda *a: 137, tty_name=lambda: "/dev/tty1"))
             said = b.out.getvalue()
             self.assertIn("claude ended with an error (137)", said)
             self.assertIn("Go on with the AI: pzai claude" if disk else "nothing was written", said)

@@ -53,6 +53,8 @@ sed -i -e 's|^ID=.*|ID=fedora|' -e 's|^NAME=.*|NAME="PuzzleOS"|' -e "s|^PRETTY_N
 grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE="fedora"' >> /usr/lib/os-release
 grep -q '^VARIANT=' /usr/lib/os-release || echo 'VARIANT="Custom"' >> /usr/lib/os-release
 grep -q '^VARIANT_ID=' /usr/lib/os-release || echo 'VARIANT_ID=puzzleos-custom' >> /usr/lib/os-release
+sed -i '/^DEFAULT_HOSTNAME=/d' /usr/lib/os-release
+echo 'DEFAULT_HOSTNAME="puzzleos"' >> /usr/lib/os-release
 """
 
 

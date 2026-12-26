@@ -138,7 +138,7 @@ install PuzzleOS for me. old laptop, small and fast, I mostly game
    none. **This is the last question before the disk is erased.** The choice is tied to that disk's serial number and
    size. No other disk can be written after it. To choose again, stop the AI and run `pzai forget`. Disks smaller than
    40 GB and the stick itself are not offered.
-   The AI may forget to tell you that a question waits. If nothing moves for a minute, look at screen 2.
+   While a question waits there, the last line of screen 1 says so: "A question waits for you: press Ctrl+Alt+F2".
 9. **Passwords.** The disk passphrase (if you encrypt) and your user password are asked on screen 2 by the ordinary
    programs `cryptsetup` and `passwd`. At every start the disk passphrase is typed on a US keyboard.
 10. **The recipe.** Before the build, screen 2 shows it. Look at every `package` and `flatpak` line: those are programs
