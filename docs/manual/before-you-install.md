@@ -8,7 +8,8 @@ you can decide before anything is erased.
 > programs and the passwords saved in its browsers.
 
 Version 0.6, not released yet, can also use only unallocated space and keep Windows:
-[Install next to Windows](next-to-windows.md). It was tested only on image files, never with a real Windows.
+[Install next to Windows](next-to-windows.md). It was tested with Windows 11 in a virtual
+machine, never on a real computer.
 
 Do this first:
 

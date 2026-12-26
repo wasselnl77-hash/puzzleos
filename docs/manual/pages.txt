@@ -4,6 +4,7 @@ what-is-puzzleos.md|What PuzzleOS is
 features.md|What it has, and what it does not have
 before-you-install.md|Before you install
 install.md|Install PuzzleOS, screen by screen
+virtual-machine.md|Try it in a virtual machine
 next-to-windows.md|Install next to Windows (0.6, not released)
 install-by-hand.md|Install by hand
 install-manual.md|Install manual: nothing is done for you

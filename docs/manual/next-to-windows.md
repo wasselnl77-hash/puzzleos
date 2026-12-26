@@ -3,8 +3,9 @@
 This page is for a computer that runs Windows and should keep it. PuzzleOS takes only free space that you make for it
 with Windows' own disk tool. **This is version 0.6 and not released yet: the 0.5 ISO erases the whole disk.**
 
-> **Careful:** This was tested only on image files of disks, never with a real Windows and never on a real computer.
-> Until somebody has done it, expect problems, and do it only if you could live with losing what is on the disk.
+> **Careful:** This was tested once with Windows 11 in a virtual machine (Secure Boot on, no BitLocker): nothing was
+> written to the partitions of Windows, and both systems started. Nobody has done it on a real computer yet. Until
+> somebody has, expect problems, and do it only if you could live with losing what is on the disk.
 
 ## Decide whether to do it at all
 
@@ -103,9 +104,9 @@ At every start a menu shows for 10 seconds:
 You can always use the firmware's own boot menu too (a key right after switching on, often F9, F11, F12 or Esc) and
 choose **Windows Boot Manager** or **PuzzleOS**.
 
-Secure Boot: our menu starts only signed programs, and Windows' loader is signed by Microsoft. Whether starting it from
-our menu works on real computers with Secure Boot on has **not been tested**. The firmware's boot menu does not depend
-on our menu.
+Secure Boot: our menu starts only signed programs, and Windows' loader is signed by Microsoft. Starting it from our
+menu with Secure Boot on worked in a virtual machine and has **not been tested** on real computers. The firmware's
+boot menu does not depend on our menu.
 
 The clock: Windows keeps the hardware clock in local time, PuzzleOS in UTC, so one of them may be a few hours off
 after you switch. On PuzzleOS, `sudo timedatectl set-local-rtc 1` makes it use local time as well.

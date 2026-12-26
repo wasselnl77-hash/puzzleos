@@ -61,7 +61,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | Keyboard, time zone and language choices; 19 keyboard layouts | VM |
 | Checks that the release can be downloaded and is signed before anything is erased | VM |
 | Continues by itself after a lost connection | VM |
-| Keep Windows or Linux: [use only unallocated space](next-to-windows.md) (0.6, not released) | **Image files only** |
+| Keep Windows or Linux: [use only unallocated space](next-to-windows.md) (0.6, not released) | VM, with Windows 11 |
 | Wi-Fi in the installer | Untested on real hardware |
 | Install by hand, with disk tools and the pz commands, ending in `gg.`: [Install by hand](install-by-hand.md) | VM, see the page |
 | Install with nothing done for you, from your own Containerfile: [Install manual](install-manual.md) | VM, see the page |

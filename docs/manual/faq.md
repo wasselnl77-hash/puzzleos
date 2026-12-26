@@ -35,12 +35,14 @@ Yes, Firefox. It is downloaded at the first start with a network. See [Your firs
 ## Installing
 
 **Can I install next to Windows or Linux?**
-Not with the released 0.4: it erases the whole disk you choose. Version 0.6, not released yet, can use only
-unallocated space. It was never tried with a real Windows. See [Install next to Windows](next-to-windows.md).
+Not with the released 0.5: it erases the whole disk you choose. Version 0.6, not released yet, can use only
+unallocated space. It was tested with Windows 11 in a virtual machine, never on a real computer.
+See [Install next to Windows](next-to-windows.md).
 
 **Can I try it without installing?**
 Not with the download from the releases page: that ISO only installs. The source code can also build a "live" ISO
 that runs from the stick (the README describes it), but it is a test tool and this handbook does not cover it.
+You can install it in a [virtual machine](virtual-machine.md) instead: nothing on your real disk changes.
 
 **How long does the install take?**
 About 15 minutes in a virtual machine. The installer says 15 to 40 minutes, most of it for the download of about

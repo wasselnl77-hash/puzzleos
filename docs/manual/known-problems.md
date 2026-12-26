@@ -13,7 +13,8 @@ that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos
   Silverblue, Kinoite or another system whose entry has that name) is on a second disk. Its files are not touched;
   only the entry is gone. See [Get a Fedora entry back](#get-a-fedora-entry-back).
 - **Up to 0.5 the installer erases the whole disk you choose.** Keeping Windows or another system is
-  [version 0.6](next-to-windows.md), not released and never tried with a real Windows.
+  [version 0.6](next-to-windows.md), not released. Tested with Windows 11 in a virtual machine, never
+  on a real computer.
 - **0.5 and older leave dead start entries in the firmware** when you install again on the same disk. They do no harm.
   You can remove one in the firmware setup, or with `sudo efibootmgr -b NUMBER -B`; be sure of the number.
 - **A disk you copied and then unplugged.** If you install over the original while the copy is not connected, the
