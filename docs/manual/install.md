@@ -73,7 +73,7 @@ Notes on that screen:
 ## 2. Language (step 1)
 
 Fourteen entries, from English (United States) to Turkish, for example English (United Kingdom), Deutsch (Deutschland),
-Francais, Espanol, Italiano, Nederlands, Polski. The highlight starts on **English (United States)**. This sets the
+Français, Español, Italiano, Nederlands, Polski. The highlight starts on **English (United States)**. This sets the
 system language (`LANG`). This is the first question, asked in English and German at once. With one of the three
 German entries every screen after it is in German; with any other entry the installer stays in English. The texts on
 this page are the English ones. German is in work and not released yet.
