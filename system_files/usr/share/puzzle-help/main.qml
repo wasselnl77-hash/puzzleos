@@ -27,7 +27,8 @@ ApplicationWindow {
                     Layout.margins: 12
                     spacing: 10
                     Image {
-                        source: "file:///usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg"
+                        source: win.palette.window.hslLightness > 0.5 ? "../puzzle-welcome/logo-dark.svg"
+                                                                    : "file:///usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg"
                         sourceSize.width: 32
                         sourceSize.height: 32
                     }
