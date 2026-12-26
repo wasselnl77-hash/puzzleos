@@ -26,6 +26,8 @@ FLATPAK = "/usr/bin/flatpak"
 MOUNT = "/usr/bin/mount"
 FINDMNT = "/usr/bin/findmnt"
 RESTORECON = "/usr/sbin/restorecon"
+RPM = "/usr/bin/rpm"
+NOTIFY = "/usr/bin/notify-send"
 SAFE_PATH = "/usr/sbin:/usr/bin"
 
 OFFICIAL = "ghcr.io/wasselnl77-hash/puzzleos:latest"
