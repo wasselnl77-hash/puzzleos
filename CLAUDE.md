@@ -131,6 +131,11 @@ Keep the "State" and "Next" sections current after every round.
    "gg.") + dev mode `pzdev`. Spec: docs/INSTALL-SPEC.md. The graphical live ISO (build-live.yml) is now only a test tool.
    AI INSTALL (user idea, clarified 2026-12-19): on the ISO `pzget browser`, `pzget opencode|claude`, then the agent does the whole
    install incl. the last steps ("gg. (the AI did it)"). Only the disk name and passwords stay with the person.
+   BUILT 2026-12-25 for 0.6, NEVER RUN on a system (2026-12-26: put on 0.5, branch 06-ai): `pzget`, `pzai`, `pzdo`, helper puzzlelib/guard.py;
+   tests/install/test_ai.py + negative-control-ai.sh; handbook install-with-ai.md; decisions in INSTALL-SPEC. Needs a
+   console ISO build and a VM run (sandbox, Ctrl+Alt+F1-F3, cage, sign-in callback, memory with 4 and 8 GB).
+   REVIEWED 2026-12-25: fixes and tests in (INSTALL-SPEC, AI section). Open: real sign-ins; the VM checks are the
+   numbered list in INSTALL-SPEC.
 1. KDE Connect: find what D-Bus-activates it at login (RAM itself is settled, see State).
 2. Put: still open are Dolphin menus, polkit prompts, the snapshot before an update, tests/put/vm-btrfs.sh.
 3. pry (docs/PRY-SPEC.md).

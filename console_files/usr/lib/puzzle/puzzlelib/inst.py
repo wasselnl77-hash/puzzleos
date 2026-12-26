@@ -43,8 +43,9 @@ SAFE_ARG = re.compile(r"[A-Za-z0-9=_.,:/@+\[\]-]{1,200}")
 class Env:
     """The machine. root = a directory that plays the console's file system (tests only)."""
 
-    def __init__(self, root="", runner=None, boottime=None, out=None, err=None, inp=None, is_root=None):
+    def __init__(self, root="", runner=None, boottime=None, out=None, err=None, inp=None, is_root=None, by_ai=False):
         self.root = root
+        self.by_ai = by_ai
         self.runner = runner or engine.RealRunner(engine.LOGFILE if not root and os.geteuid() == 0 else None)
         self._boottime = boottime
         self.out, self.err, self.inp = out or sys.stdout, err or sys.stderr, inp or sys.stdin
@@ -54,7 +55,8 @@ class Env:
     @classmethod
     def from_env(cls):
         root = os.environ.get("PUZZLE_TEST_ROOT", "") if os.geteuid() != 0 else ""
-        return cls(root=root)
+        # set by the helper (guard.py) from who asked it; only root can start pzseal, so the agent cannot set it
+        return cls(root=root, by_ai=os.environ.get("PUZZLE_BY_AI") == "1")
 
     def p(self, path):
         return self.root + path
@@ -825,7 +827,7 @@ def pzseal(env, argv):
         pass
     if problems:
         raise Diag("I0495", loc=path, notes=problems)
-    env.say("gg.")
+    env.say("gg. (the AI did it)" if env.by_ai else "gg.")
     return 0
 
 

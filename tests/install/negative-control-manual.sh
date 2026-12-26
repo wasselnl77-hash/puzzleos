@@ -38,7 +38,7 @@ mutations=(
 "state hash ignores accounts|puzzlelib/inst.py|s.replace('\"etc/passwd\", \"etc/group\", \"etc/shadow\", ','')"
 "disk not released|puzzlelib/inst.py|s.replace('for argv2 in release:','for argv2 in ():')"
 "gg printed although release failed|puzzlelib/inst.py|s.replace('    if problems:\\n        raise Diag(\"I0495\"','    if False:\\n        raise Diag(\"I0495\"')"
-"gg missing|puzzlelib/inst.py|s.replace('env.say(\"gg.\")','env.say(\"done\")')"
+"gg missing|puzzlelib/inst.py|s.replace('env.say(\"gg. (the AI did it)\" if env.by_ai else \"gg.\")','env.say(\"done\")')"
 "luks mapping stays open|puzzlelib/inst.py|s.replace('    if t.luks:\\n        rc, out = env.run([\"cryptsetup\", \"close\"','    if False:\\n        rc, out = env.run([\"cryptsetup\", \"close\"')"
 "pzck passes with failures|puzzlelib/inst.py|s.replace('    if diags:\\n        codes','    if False:\\n        codes')"
 "failed pzck keeps an old pass|puzzlelib/inst.py|s.replace('            os.unlink(env.p(RUN_DIR + \"/ck.json\"))\\n        except OSError:\\n            pass\\n        return 1','            pass\\n        except OSError:\\n            pass\\n        return 1')"

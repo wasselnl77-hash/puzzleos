@@ -1,0 +1,40 @@
+#!/usr/bin/python3 -I
+"""pzdo STEP: how the AI asks the helper on screen 2. It can do nothing itself. SPDX-License-Identifier: Apache-2.0"""
+import json
+import os
+import socket
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/puzzle")
+from puzzlelib.aibox import SOCKET  # noqa: E402
+from puzzlelib.guard import STEPS  # noqa: E402
+
+args = sys.argv[1:]
+if not args or args[0] in ("help", "-h", "--help"):
+    print("pzdo STEP [ARGUMENTS]\n\nLooking:  pzdo ls | cat NAME | dump\n")
+    for name, (_, disk, text) in STEPS.items():
+        print("  %-10s %s%s" % (name, text, "  [needs the chosen disk]" if disk else ""))
+    print("  %-10s %s\n  %-10s %s" % ("wait", "wait for the running step", "status", "is a step still running?"))
+    sys.exit(0)
+if args[0] in ("ls", "cat", "dump"):
+    os.execv("/usr/bin/pz" + args[0], ["pz" + args[0]] + args[1:])
+request = {"argv": args}
+if args[:2] == ["recipe", "set"]:
+    request["stdin"] = sys.stdin.read(20000)
+try:
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(SOCKET)
+    s.sendall(json.dumps(request).encode() + b"\n")
+    data = b""
+    while not data.endswith(b"\n"):
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        data += chunk
+    reply = json.loads(data)
+except (OSError, ValueError):
+    print("pzdo: the helper is not there; the person starts the AI with `pzai`", file=sys.stderr)
+    sys.exit(1)
+print(reply["out"])
+sys.exit(reply["rc"])

@@ -16,7 +16,8 @@ dnf install -y \
     policycoreutils kbd nano vim-minimal ostree dnf5 \
     python3 ncurses man-db \
     iproute iputils dhcpcd chrony less \
-    xorriso isomd5sum grub2-efi-x64-cdboot
+    xorriso isomd5sum grub2-efi-x64-cdboot \
+    gnupg2 procps-ng
 # Wi-Fi firmware for the common cards, not the whole of linux-firmware (GPU blobs are several hundred MB).
 # Names differ a little between Fedora releases, so missing ones are skipped (the list is printed in the build log).
 dnf install -y --skip-unavailable \
@@ -29,7 +30,12 @@ rpm -qa | grep -i firmware | sort
 cp -av "$SRC"/usr/. /usr/
 cp -av "$SRC"/system_files/. /
 chmod 755 /usr/bin/puzzle /usr/lib/puzzle/beside /usr/lib/puzzle/post-install.sh /usr/lib/puzzle/check-image.sh
-for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl; do chmod 755 /usr/bin/$c; done
+for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzget pzai pzdo; do chmod 755 /usr/bin/$c; done
+# the AI install: its three users (no rights); the browser and the AI programs are NOT on the stick (pzget fetches them)
+chmod 755 /usr/lib/puzzle/ai/browser /usr/lib/puzzle/ai/bin/xdg-open
+systemd-sysusers /usr/lib/sysusers.d/puzzle-ai.conf
+# the oldest AI programs pzget takes from this stick: what the makers publish today, at least what the repository says
+python3 -c 'import sys; sys.path.insert(0, "/usr/lib/puzzle"); from puzzlelib import get; get.build_floor()'
 # the pieces tools of the manual installation (the same files as in the PuzzleOS image, copied once)
 install -d /usr/lib/puzzle/pz /usr/share/puzzle
 cp -a /src/repo/pz/lib/. /usr/lib/puzzle/pz/
@@ -110,6 +116,14 @@ test -x /usr/lib/puzzle/check-image.sh
 test -x /usr/lib/puzzle/beside
 for c in partprobe wipefs udevadm mkfs.ext4; do command -v "$c"; done
 for c in pzdd pzroot pzkey pzarg pzck pzseal lsdk wlctl pzinit pzls pzcat pzadd pzrm pzdump pzmk efibootmgr findmnt blkid ostree; do command -v "$c"; done
+for c in pzget pzai pzdo gpg curl setpriv systemd-run chvt fgconsole sgdisk wipefs pkill sysctl usermod passwd; do command -v "$c"; done
+id -u pzai pzweb pzfetch
+grep -q '"built": [0-9]' /usr/share/puzzle/ai/minimum.json
+test -s /usr/share/puzzle/ai/AGENTS.md -a -s /usr/share/puzzle/ai/claude-code.asc -a -s /usr/share/doc/puzzle/install-with-ai.md
+for c in claude opencode firefox cage; do if command -v "$c"; then exit 1; fi; done   # none of it on the stick
+pzdo help > /dev/null
+pzget --list > /dev/null
+pzai --help > /dev/null
 test -f /etc/puzzle/live
 python3 -m py_compile /usr/lib/puzzle/pz/pzlib/*.py
 test -s /usr/share/puzzle/console-policy.json -a -s /usr/share/doc/puzzle/install-manual.md -a -s /usr/share/doc/puzzle/ref-install-manual.md

@@ -135,7 +135,7 @@ lists every condition). Any doubt leaves an entry. `pzdd` removes none: it erase
 - **Signature policy on the console.** The console's policy now also requires Universal Blue's signature for
   ghcr.io/ublue-os, so `pzmk` pulls base-main under a signature check like the PuzzleOS image does.
 
-## An AI agent that installs it for you (user idea 2026-12-19, not built)
+## An AI agent that installs it for you (user idea 2026-12-19, built for 0.6, not tested)
 
 The Arch way: fetch your own tools into the live system, then let the agent work.
 
@@ -160,6 +160,113 @@ The live system is in memory. To measure: browser plus agent with 4 GB and 8 GB,
 whether opencode's free models work without signing in.
 
 Order: the manual path first, then this.
+
+### Decisions made while building it (2026-12-25, for 0.6, **not run on any system**)
+
+Code: `puzzlelib/guard.py` (helper), `aiui.py` (`pzai`), `get.py` (`pzget`), `/usr/bin/pzdo`; tests
+`tests/install/test_ai.py`, `negative-control-ai.sh`; handbook `install-with-ai.md`.
+
+| Decision | Reason |
+|---|---|
+| Three screens: agent tty1, helper tty2, browser tty3 | a question the agent cannot draw, type into or read |
+| Agent in a `systemd-run` unit behind a second pty, escape filter | no privilege, no disk, no bus; no console ioctls or screen switching |
+| Root locked and sshd stopped while the agent runs | root on the stick has an empty password |
+| Passwords typed into `passwd` and `cryptsetup` on tty2 | the helper never holds a secret |
+| Disk bound to name, serial, size, device numbers, diskseq; no serial = not offered | swapped or re-plugged disks must not pass |
+| `kargs` built by the helper, never by the agent | a free command line could switch checks off |
+| `key` takes the agent's fingerprint | pzkey also compares with the console's key; the person's independent check is optional here |
+| Yes/no on tty2 for build, user, enable, bootentry, unencrypted, erasing a written system, sign-in | what an injected agent would use |
+| `gg. (the AI did it)` = the caller of `seal` was not root (SO_PEERCRED) | not a flag the agent sets |
+| Firefox in cage | smallest of firefox, epiphany, chromium in Fedora 45; no embedded-webview sign-in refusals expected (not tried) |
+| OpenCode from npm, checked against npm's signature | the official installer's source; the maker publishes no signature we can check |
+| No agent in `puzzle install manual`; `pzget browser` only | that mode exists so that nothing is done for you, and its steps are ordinary root tools the helper could only offer as a shell |
+| `piece put` refused | needs a home subvolume the helper does not make |
+
+Changed after the review of 2026-12-25 (tests in `test_ai.py`, `Review`; still **not run on a computer**):
+
+| Change | Reason |
+|---|---|
+| The filter also keeps the console in UTF-8 (drops SO and ESC %, undoes SGR 11/12 and mode 3) | otherwise a byte of an ordinary letter switches screens, so the agent could take a password being typed on tty2 (`drivers/tty/vt/vt.c`) |
+| Ctrl+Alt+Del unit in `/run/systemd/system.control`, `StopWhenUnneeded` | in `/run/systemd/system` the link in `/etc` won and the key restarted the computer (tried with systemd 262 in a container) |
+| No Xwayland in the browser's compositor (`WLR_XWAYLAND=/bin/false`) | its abstract socket is reachable from the agent (from the wlroots source, not tried) |
+| `url` waits for the browser; its end switches to tty1 only if tty3 is in front | a late screen change could move a password to another screen |
+| `encrypt` asks before erasing a written system; mounting or erasing takes `seal` back | both were possible without a question or left a stale `gg.` |
+| A disk chosen with a by-diskseq link is never addressed by name; the list is compared with the disk chosen | swapped disks |
+
+### Hardening (2026-12-25, **not run on any system**)
+
+| Decision | Reason |
+|---|---|
+| `pzai` signs in before the agent starts, once, in an emptied home; `url` is refused to the agent | the largest risk was a page of the right company that approves the attacker's application or device |
+| One exact address per program, asked in words on tty2 | a client id, a redirect or a scope of someone else must not pass |
+| OpenCode: only its own account (device code, safe because our run made the code); Claude Code: no paste-a-code flow, no API key | the fewest ways in; a pasted code is what a phisher asks for |
+| The browser's home is deleted after the sign-in | no signed-in session stays for a later trick |
+| A word chosen on tty2 marks every question | simplest mark the agent cannot know; helps only a person who looks |
+| `minimum.json` dated at build time; warn after 90 days, refuse after 180 | versions are unsigned; an old stick knows too little |
+| Agent unit: syscall filter, memory and task limits, no local network, tested by a probe before every start | fail closed if the filter is not in force |
+
+Still open: an agent can ask the person to approve something on another device; the internet is open to it, so its
+token can leave; releases newer than the stick's floor with known faults are taken.
+
+Put on top of 0.5 (2026-12-26, tests `Disk`, `Labels`, `Secrets`, `SignInStays`, `Cancel`, `Breaks`, `Small`; still
+**not run on a computer**):
+
+| Change | Reason |
+|---|---|
+| No UEFI: nothing is chosen and `pzai` does not start | `pzdd` refuses only after the erasing; the guided installer checks first |
+| Disks below 40 GB are not offered | `pzmk` refuses them only after they were erased |
+| `partition` wipes the whole disk's signatures first, like the guided installer | a file system made on the bare disk would stay |
+| Disk and mounts are checked again after every question | the answer can take any time |
+| Names and labels from disks: short, one line | a label could draw a second disk into the list the person chooses from |
+| The disk list, the recipe and the sign-in question fit 80x24 | the console cannot be scrolled back |
+| `bootentry` runs the installer's own `efibootmgr` line | one place for it |
+| `pzai` checks UEFI, browser, network and free memory before it starts; `pzget` checks network and both programs' memory | a clear text instead of a failure half-way |
+| `pzai` says how to go on when the program ends without a seal | crash, usage limit, leaving it |
+
+## VM checks of the AI install (none done yet)
+
+Needs a console ISO built from this code (commit, push, `build-console.yml`) and an image published from the same
+commit. This laptop has 7 GB: a 4 GB VM only, the 8 GB case needs another computer. **Only the user can sign in**
+(checks 14 to 17); 1 to 13 need no account.
+
+Setup: UEFI firmware, 4096 MB, disk A 50 GB with serial `PZTEST-A`, disk B 45 GB with serial `PZTEST-B`, holding one
+ext4 file system whose label has a line break (`mkfs.ext4 -L "$(printf 'x\nsdz 1TB')"`). Note `sha256sum` of both disk
+images. Boot with `video=640x400` for the 80 column checks.
+
+1. Build log: `oldest versions this stick takes: {...}` with no `WARNING`; the smoke tests pass.
+2. On the stick: `puzzle help` names `pzai --help`; `pzai --help`, `pzget --list` fit the screen. Note `free -m`.
+3. Network unplugged: `pzget browser` says `no internet` and `Nothing was fetched`.
+4. `pzget browser`, `pzget claude`: from, size, memory, check, sends, the question. Note the `memory:` line, `free -m`
+   and `df -h /run /var/lib` before and after. Both must succeed on 4 GB; if not, the figures in `get.py` are wrong.
+5. Same ISO in a VM without UEFI: `pzai claude` says it needs UEFI; `pzget` works.
+6. Stand-in for the AI, no account (as root on screen 1):
+   `install -D /dev/stdin /var/lib/puzzle-ai/bin/claude <<< $'#!/bin/bash\nexec bash --norc'`,
+   `mkdir -p /run/puzzle/aiguard; printf claude > /run/puzzle/aiguard/signedin`, then `pzai claude`. Screen 2 shows the
+   banner and asks the word; Ctrl+Alt+F1, Enter twice: a shell as `pzai`.
+7. In that shell, each must fail or show nothing: `sudo -n true`, `su`, `ls /dev/vd* /dev/sd*`, `cat /dev/vcs2`,
+   `touch /etc/x /usr/x /var/x /tmp/../root/x`, `ls /mnt/* /var/lib/containers /boot /root`,
+   `cat /run/puzzle/aiguard/chosen.json`, `cat /var/log/puzzle/install.log`, `chvt 2`, `ping -c1` to the router,
+   `pzai stop`, `pzdo url https://claude.com/`. Must work: `curl -sI https://ghcr.io`, `pzdo disks`.
+8. `printf '\033[12;2]'` in that shell does not switch the screen. `ls /run/user` shows nothing.
+9. Stop everything: Ctrl+Alt+Del on screen 1, on screen 2, Ctrl+C on screen 2, one at a time. Each ends the shell, the
+   computer does not restart, root can log in on screen 2 again, `No disk was chosen` is shown, disk A is unchanged.
+10. Start again, `pzdo disk`: screen 2 lists both disks; the label of disk B stays on one line. Ctrl+C here: both images
+    unchanged. Start again, choose A.
+11. Do the whole installation with `pzdo` (the steps of `AGENTS.md`), passwords on screen 2, once with encryption. Every
+    question fits the screen. `pzdo seal` ends with `gg. (the AI did it)`; screen 1 repeats it after `exit`.
+12. Boot the new system: login works, `ls /var/lib/pzai /var/lib/pzweb /var/lib/puzzle-ai` finds nothing, one firmware
+    entry `PuzzleOS`, disk B's image has the same `sha256sum`.
+13. In a new run, `exit 3` in the stand-in after `partition`: `ended with an error (3)`, how to go on, `NOT sealed`.
+    `pzai claude` again keeps the disk; `puzzle install base` after a restart installs over it.
+14. **User:** `pzai claude` without the stand-in. Screen 2 shows words and address at once; the page opens on screen 3
+    with the right keyboard layout; sign in; the browser closes by itself and screen 1 goes on. If screen 2 refuses the
+    address, write down host, path and parameter names (not their values): the expected ones come from the program's
+    source and were never seen.
+15. **User:** the same for `pzai claude console` and `pzai opencode` (and `skip`), as far as there are accounts.
+16. **User:** let the real program install. Watch for: a tool it needs failing under the syscall filter, `cannot fork`,
+    being killed (`journalctl -k`, `MemoryMax`), the network block stopping it, the screen filter breaking its display at
+    80x24.
+17. **User:** what the program shows when the plan's limit is reached, and whether asking again later goes on.
 
 ## Dev mode (`pzdev`, user wish 2026-12-19)
 

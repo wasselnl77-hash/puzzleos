@@ -1,0 +1,12 @@
+#!/bin/sh
+# the browser of pzai-browser.service: the user pzweb, alone on screen 3; the AI's user cannot read what it keeps
+url=$(head -c 2100 /run/puzzle/ai-web/url 2>/dev/null)
+case $url in https://*) ;; *) url=about:blank ;; esac
+layout=$(sed -n 's/^XKBLAYOUT="\{0,1\}\([a-z,]*\)"\{0,1\}$/\1/p' /etc/vconsole.conf 2>/dev/null)
+if [ -z "$layout" ]; then
+	layout=$(sed -n 's/^KEYMAP="\{0,1\}\([a-z]*\).*$/\1/p' /etc/vconsole.conf 2>/dev/null)
+	[ "$layout" = uk ] && layout=gb
+fi
+# no Xwayland: its socket is also reachable without a path, from the AI's user, whose window would lie over the browser
+export XKB_DEFAULT_LAYOUT="${layout:-us}" MOZ_ENABLE_WAYLAND=1 WLR_XWAYLAND=/bin/false
+exec /usr/bin/cage -s -- /usr/bin/firefox --new-instance "$url"

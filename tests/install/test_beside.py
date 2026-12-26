@@ -782,8 +782,7 @@ class WholePlan(Base):
         for luks in (False, True):
             job = job_for(img, luks=luks)
             plan = engine.build_plan(engine_config(job, luks))
-            self.assertFalse([p for p in plan if p.each or p.argv[0] in ("efibootmgr", "wipefs", "sgdisk")],
-                             "nothing here may clean up start entries or erase: the other system stays")
+            self.assertFalse([p.argv for p in plan if p.each], "the start entries of the other system stay")
             argvs = [p.argv for p in plan]
             flat = [x for a in argvs for x in a]
             for tool in ("sgdisk", "sfdisk", "wipefs", "parted", "efibootmgr"):
@@ -1125,7 +1124,7 @@ class Screens(Base):
     def test_erase_only_the_disk_that_was_confirmed(self):
         with mock.patch.object(disks, "MIN_DISK_GIB", 0):
             ui, ran = self.install(Image(self.tmp), changed=True)
-        self.assertEqual([a[0] for a in ran if a[0] != "umount"], ["test", engine.CHECK_IMAGE])
+        self.assertEqual([a[0] for a in ran if a[0] != "umount"], ["test", engine.CHECK_IMAGE, "lsblk", "efibootmgr"])   # the last two only read
         self.assertEqual(ui.seen[0][1], "Nothing was installed")
 
     def test_a_refused_start_entry_is_told_as_what_it_is(self):

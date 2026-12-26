@@ -61,8 +61,10 @@ Notes on that screen:
   page [Install by hand](install-by-hand.md).
 - `puzzle install manual` is the installation where nothing is done for you: [Install manual](install-manual.md).
   `puzzle install` leaves that mode again.
-- `puzzle help` prints a short list of the commands. Of this handbook, only the two pages of
-  `puzzle install manual` are on the stick.
+- `puzzle help` prints a short list of the commands. Of this handbook, the pages of `puzzle install manual`, of
+  [Install by hand](install-by-hand.md) and of [Install with an AI agent](install-with-ai.md) are on the stick.
+- From 0.6 (not released, not tested) you can let an AI agent install for you: [Install with an AI
+  agent](install-with-ai.md).
 - Ctrl+Alt+F2 to F6 open more consoles: log in as `root`, there is no password on the stick.
 - Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it
   prints `Refusing to install: this console image has no signature rule ...` and changes nothing.
