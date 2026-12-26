@@ -17,6 +17,24 @@ class Result:
         self.rc, self.out, self.err = rc, out, err
 
 
+def forget_slow_storage(run="/run/containers/storage", storage="/var/lib/containers/storage"):
+    """On the stick podman may have been called before the disk was mounted at /var/lib/containers. It then remembers
+    that the kernel's overlay does not work there and builds with fuse-overlayfs: 45 minutes instead of a few. Once the
+    disk has layers it is too late, so only an empty storage is put right."""
+    if not os.path.ismount(os.path.dirname(storage)):
+        return
+    try:
+        if any(not n.startswith(".") and n != "l" for n in os.listdir(storage + "/overlay")):
+            return
+    except OSError:
+        pass
+    for path in (run + "/overlay/overlay-false", storage + "/overlay/.has-mount-program"):
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
 class RealRunner:
     """The only place where programs are started. argv[0] must be one of the compiled-in absolute paths; no shell."""
 
@@ -82,6 +100,8 @@ class Host:
             rootless = os.environ.get("PZ_ROOTLESS") == "1"
             return cls(root=root, rootless=rootless or bool(root))
         live = os.path.exists("/etc/puzzle/live")
+        if live:
+            forget_slow_storage()
         return cls(runner=RealRunner(tmpdir="/var/lib/containers/pz-tmp") if live else None)
 
     def path(self, p):

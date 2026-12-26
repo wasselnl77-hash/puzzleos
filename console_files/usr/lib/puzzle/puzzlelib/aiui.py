@@ -491,12 +491,16 @@ class Ai:
               "Go on with the AI: pzai %s (same disk, still signed in).\n"
               "Without the AI: restart the stick, then puzzle install base." % (disk, name))
 
+    def storage_ready(self):
+        return os.path.ismount(self.box.p("/var/lib/containers"))
+
     def stop(self):
         for unit in ("pzai-agent.service", "pzai-browser.service", "pzai-guard.service"):
             self.run(["systemctl", "stop", unit])
         for user in (AGENT_USER, WEB_USER):
             self.run(["pkill", "-KILL", "-u", user])
-        self.run(["podman", "stop", "--all", "--time", "5"])
+        if self.storage_ready():        # before that, podman would remember the wrong thing (pzlib/host.py)
+            self.run(["podman", "stop", "--all", "--time", "5"])
         self.unlock_root()
         try:
             os.unlink(self.box.p(CAD))

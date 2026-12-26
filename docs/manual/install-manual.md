@@ -161,7 +161,9 @@ mount --mkdir -o subvol=scratch,compress=zstd:1 /dev/mapper/root /var/lib/contai
 `-o subvol=` picks the subvolume, `compress=zstd:1` compresses what is written, `--mkdir` creates the mount point.
 
 The console runs from memory. `/var/lib/containers` is where `podman` keeps images, so the last line puts them on the
-disk. `podman` and `bootc` also unpack downloads in `/var/tmp`, which is memory too. Put that on the disk as well, or
+disk. Do not call `podman` before that line: it would remember that the fast way to store images does not work here, and
+the build later takes 45 minutes longer. If you did, `rm /run/containers/storage/overlay/overlay-false` before you go
+on. `podman` and `bootc` also unpack downloads in `/var/tmp`, which is memory too. Put that on the disk as well, or
 the machine fills up in the middle of a download:
 
 ```
