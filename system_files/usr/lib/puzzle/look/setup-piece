@@ -8,3 +8,9 @@ install -Dm644 $entries/org.puzzleos.welcome-autostart.desktop /etc/xdg/autostar
 install -Dm644 /usr/share/puzzle-help/puzzle-help.desktop /usr/share/applications/puzzle-help.desktop
 chmod +x /usr/bin/puzzle-welcome /usr/bin/puzzle-look /usr/bin/puzzle-help
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+# GNOME's own greeting would open on top of Welcome. The tour stays in the menu.
+schemas=/usr/share/glib-2.0/schemas
+if [ -f $schemas/org.gnome.shell.gschema.xml ]; then
+    printf "[org.gnome.shell]\nwelcome-dialog-last-shown-version='999'\n" > $schemas/zz-puzzleos-look.gschema.override
+    glib-compile-schemas $schemas
+fi

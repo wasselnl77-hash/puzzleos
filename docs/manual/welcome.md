@@ -17,6 +17,9 @@ piece [`look`](pieces.md#cinnamon-xfce-and-gnome-the-piece-look), which you choo
 
 Closing the window ends the program. Nothing of it keeps running.
 
+On GNOME the piece `look` turns off the "Take Tour" window that GNOME opens at the first login, so there is one greeting
+and not two. The tour itself is still in the menu, as **Tour**.
+
 ## The four pages
 
 1. **Look** (Cinnamon, Xfce and GNOME only). `PuzzleOS look` or `Leave it as it is`. The look is applied when you press
