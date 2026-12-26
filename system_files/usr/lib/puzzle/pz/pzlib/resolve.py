@@ -85,6 +85,9 @@ def resolve(recipe, pieces, errors=None):
         if len(have) != 1:
             raise PzError("a system has exactly one %s, this recipe leads to %d: %s" % (kind, len(have), ", ".join(have)))
     for p in sel.values():
+        if p.desktops is not None and d.name not in p.desktops:
+            raise PzError("%s works only with %s, and the desktop of this system is %s (take it out: sudo pzrm %s)"
+                          % (p.name, ", ".join(sorted(p.desktops)), d.name, p.name))
         for c in p.conflicts:
             if c in sel:
                 raise PzError("%s and %s cannot be in the same system (%s fights with %s)" % (p.name, c, p.name, c))
@@ -127,6 +130,7 @@ def resolve(recipe, pieces, errors=None):
     pk, rm = set(), set()
     for p in out:
         pk.update(p.packages)
+        pk.update((p.desktops or {}).get(d.name, []))
         rm.update(p.remove)
         for key, o in p.options.items():
             pk.update(o["packages"][opts[(p.name, key)]])

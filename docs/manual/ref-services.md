@@ -170,6 +170,8 @@ The update path, rollback and signatures are explained in [Updates and going bac
 These are not units, but they change what runs after login:
 
 - KDE Connect's daemon and Discover's update notifier are not started at login (`Hidden=true` autostart entries).
+- `/etc/xdg/autostart/org.puzzleos.welcome.desktop` runs `puzzle-welcome --first-login`, which ends at once unless it
+  is the first login on this desktop ([Welcome](welcome.md)). It is not a service and does not stay running.
 - The on-screen keyboard is off.
 - File search keeps names only.
 - `grub-boot-success.timer` does not start (`/usr/lib/systemd/user/grub-boot-success.timer.d/50-puzzleos.conf`). It

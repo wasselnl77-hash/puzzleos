@@ -145,6 +145,7 @@ Unknown fields are errors.
 | `services` | list of text | no | systemd units to enable (`name.service`, `.socket`, `.timer`, `.path` or `.target`). |
 | `base` | text | no | Desktops only: start from this Universal Blue image instead of `base-main`. Only `ghcr.io/ublue-os/silverblue-main:latest` is allowed. |
 | `session` | text | no | Desktops only: the login session the built image must have (the name of a `.desktop` file, a command in `/etc/greetd/environments`, or `tty` for a text login). `pzmk` checks it. |
+| `desktops` | table | no | Extras only: the desktops this piece works with, each with the packages it adds there (`[]` for none). With another desktop the recipe is refused. |
 | `memory` | table | no | `{ mb = NUMBER, date = "YYYY-MM-DD" }`: memory in use after login, measured, with the date. Left out when not measured. |
 | `options` | tables | no | See below. |
 

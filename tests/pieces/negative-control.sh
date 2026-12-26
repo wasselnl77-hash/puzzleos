@@ -7,6 +7,11 @@ work=$(mktemp -d); trap 'rm -rf "${work:?}"' EXIT
 bad=0
 # name | file | python expression on s (the file text) giving the broken text
 mutations=(
+"look allowed on every desktop|pzlib/resolve.py|s.replace('if p.desktops is not None and d.name not in p.desktops:','if False:')"
+"look installs nothing for the desktop|pzlib/resolve.py|s.replace('pk.update((p.desktops or {}).get(d.name, []))','pass')"
+"Enter picks a look by itself|pzlib/cmds.py|s.replace('x = int(ans) if ans or neutral else 1','x = int(ans) if ans else 1')"
+"the look question is not asked|pzlib/cmds.py|s.replace('    if has_look(pieces, desktop) and _menu','    if False and _menu')"
+"the look is listed as an extra too|pzlib/cmds.py|s.replace('if n != \"look\" and n not in','if n not in')"
 "recipe accepts tabs|pzlib/recipe.py|s.replace('if ch == \"\\\\t\":','if False:')"
 "recipe accepts non-ASCII|pzlib/recipe.py|s.replace('if o > 0x7E:','if False:')"
 "recipe accepts carriage returns|pzlib/recipe.py|s.replace('if ch == \"\\\\r\":','if False:')"
@@ -193,7 +198,7 @@ mutations=(
 "any missing tool is skipped|pzlib/gen.py|s.replace('/usr/bin/puzzle | *unstick* | *grub-boot-success*) continue', '*) continue')"
 "an image from before Unstick breaks the build|pzlib/gen.py|s.replace(' | *unstick* |', ' | */unstick | */unstick.1 |')"
 "an image from before the boot timer switch breaks the build|pzlib/gen.py|s.replace(' | *grub-boot-success*)', ')')"
-"an image from before the Windows question breaks the build|pzlib/gen.py|s.replace('case \$p in *winopen* | */mimeapps.list | */wine.conf) continue ;; esac', ':')"
+"an image from before the Windows question breaks the build|pzlib/gen.py|s.replace('case \$p in *winopen* | *puzzle-welcome* | *puzzle-look* | */mimeapps.list | */wine.conf) continue ;; esac', ':')"
 "none takes windows|pieces/windows/piece.toml|s.replace('conflicts = [\"none\"]', 'conflicts = []')"
 "saved recipes are not listed|pzlib/cmds.py|s.replace('return [(n, bool(', 'return [] and [(n, bool(')"
 "a built puzzle looks not built|pzlib/cmds.py|s.replace('bool(Z.state_of(host, n, i).get(\"built\"))', 'False')"

@@ -435,7 +435,7 @@ def draft(host, rec, name, description, ask):
         if p.kind != "extra":
             raise PzError("the %s '%s' is your own piece. A shared puzzle carries no code and no files, and a system needs a %s, "
                           "so this puzzle cannot be shared." % (p.kind, p.name, p.kind))
-        pk = set(p.packages)
+        pk = set(p.packages) | set((p.desktops or {}).get(rec.desktop, []))
         for key, o in p.options.items():
             pk.update(o["packages"][plan.options[(p.name, key)]])
         files = P.scan_tree(os.path.join(p.path, "files"), 0 if host.is_root else None) if p.has_files else []

@@ -163,29 +163,40 @@ class App:
         ui = self.ui
         desk = cmds._first([(n, p) for n, p in pieces.items() if p.kind == "desktop"], (rec.desktop if rec else "plasma"))
         shell = cmds._first([(n, p.summary) for n, p in pieces.items() if p.kind == "shell"], (rec.shell if rec else "bash"))
-        extra = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra" and n not in P.internal(pieces))
+        extras = sorted((n, p.summary) for n, p in pieces.items() if p.kind == "extra" and n != "look" and n not in P.internal(pieces))
         if not desk or not shell:
             raise PzError("this system has no desktop or shell pieces (%s is empty or damaged), so nothing can be chosen" % C.SYSTEM_PIECES)
         if rec:
             st = {"d": next((i for i, x in enumerate(desk) if x[0] == rec.desktop), 0), "s": 0,
-                  "e": {i for i, x in enumerate(extra) if x[0] in rec.pieces}, "x": " ".join(rec.packages + rec.flatpaks)}
+                  "l": 0 if "look" in rec.pieces else 1, "e": {n for n, _ in extras if n in rec.pieces}, "x": " ".join(rec.packages + rec.flatpaks)}
         else:
-            st = {"d": 0, "s": 0, "e": set(), "x": ""}
+            st = {"d": 0, "l": 0, "s": 0, "e": set(), "x": ""}
         total = 6 if name is not None else 5
         i = 0
-        while i < 4:
-            ui.step_text = "step %d of %d" % (i + (2 if name is not None else 1), total)
+        back = False
+        while i < 5:
+            desktop = desk[st["d"]][0]
+            if i == 1 and not cmds.has_look(pieces, desktop):
+                i = 0 if back else 2
+            ui.step_text = "step %d of %d" % (max(i - 1, 0) + (2 if name is not None else 1), total)   # the look belongs to the desktop
+            back = False
+            extra = [x for x in extras if P.fits(pieces[x[0]], desktop)]
             try:
                 if i == 0:
                     st["d"] = ui.menu("Which desktop?", [self.desktop_line(n, p) for n, p in desk],
                                       "The desktop is what you see after you log in. MB is what it uses 2 minutes after login (measured).",
                                       selected=st["d"])
                 elif i == 1:
+                    st["l"] = ui.menu("How should %s look?" % desktop, ["%-14s %s" % x for x in cmds.LOOKS_SHORT],
+                                      "The PuzzleOS look also brings the Welcome app and the Help Center. It needs about 250 MB more, "
+                                      "and you can switch it off later.", selected=st["l"])
+                elif i == 2:
                     st["s"] = ui.menu("Which shell?", ["%-10s %s" % (n, s) for n, s in shell],
                                       "The shell is the command line in the terminal.", selected=st["s"])
-                elif i == 2:
-                    st["e"] = ui.checks("Extras", ["%-10s %s" % (n, s) for n, s in extra], st["e"],
-                                        "Tick what you want in this puzzle. You can skip all of them." if extra else "There are no extras.")
+                elif i == 3:
+                    ticked = ui.checks("Extras", ["%-10s %s" % (n, s) for n, s in extra], {k for k, x in enumerate(extra) if x[0] in st["e"]},
+                                       "Tick what you want in this puzzle. You can skip all of them." if extra else "There are no extras.")
+                    st["e"] = {extra[k][0] for k in ticked}
                 else:
                     st["x"] = self.anything_else(st["x"])
                 i += 1
@@ -193,8 +204,10 @@ class App:
                 if i == 0:
                     raise
                 i -= 1
+                back = True
         pk, fp = self.split_names(st["x"])
-        return R.Recipe(desk[st["d"]][0], shell[st["s"]][0], [extra[k][0] for k in sorted(st["e"])], packages=pk, flatpaks=fp)
+        look = {"look"} if st["l"] == 0 and cmds.has_look(pieces, desktop) else set()
+        return R.Recipe(desk[st["d"]][0], shell[st["s"]][0], sorted(st["e"] | look), packages=pk, flatpaks=fp)
 
     @staticmethod
     def desktop_line(n, p):

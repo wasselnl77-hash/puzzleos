@@ -20,6 +20,16 @@ def content_dir():
     return os.path.join(CONTENT, "en")
 
 
+def page_path(folder, filename):
+    """Pages that speak of the Plasma desktop have a second version, NAME-other.md, for the other desktops."""
+    if "KDE" not in os.environ.get("XDG_CURRENT_DESKTOP", "KDE").split(":"):
+        for where in (folder, os.path.join(CONTENT, "en")):    # better in English than about the wrong desktop
+            other = os.path.join(where, filename[:-3] + "-other.md")
+            if os.path.isfile(other):
+                return other
+    return os.path.join(folder, filename)
+
+
 def load_pages():
     folder = content_dir()
     pages = []
@@ -29,7 +39,7 @@ def load_pages():
             if not line or line.startswith("#") or "|" not in line:
                 continue
             filename, title = line.split("|", 1)
-            with open(os.path.join(folder, filename), encoding="utf-8") as page:
+            with open(page_path(folder, filename), encoding="utf-8") as page:
                 pages.append({"title": title, "text": page.read()})
     return pages
 

@@ -42,7 +42,8 @@ services and every file it puts on the system.
 sudo pzinit
 ```
 
-It asks for a desktop, a shell and extra pieces. The first answer of each question is the recommended one. For scripts:
+It asks for a desktop, a shell and extra pieces, and for `cinnamon`, `xfce` and `gnome` whether you want the PuzzleOS
+look. Where one answer is recommended, it is the first. For scripts:
 
 ```
 sudo pzinit --desktop tiny --shell bash
@@ -64,7 +65,8 @@ piece needs and refuses pieces that cannot live together.
 
 `pzls` lists `plasma`, `gnome`, `cinnamon`, `xfce`, `cosmic`, `sway`, `niri`, `tiny` and `none` (no desktop, a text
 login). The `MEMORY` column is what each uses two minutes after login, measured in a virtual machine with 2 GB.
-Each desktop keeps its own look; only `plasma`, `tiny`, `sway` and `niri` use the PuzzleOS bar and colours. The
+Each desktop keeps its own look; only `plasma`, `tiny`, `sway` and `niri` use the PuzzleOS bar and colours, and
+`cinnamon`, `xfce` and `gnome` if you add the [piece `look`](#cinnamon-xfce-and-gnome-the-piece-look). The
 PuzzleOS wallpaper is set in all of them except `cosmic`. The keyboard layout of the installed system is used in all.
 
 Programs that are not pieces go into the recipe by name:
@@ -87,7 +89,8 @@ The piece `windows` (0.6, not released, not tried yet) adds Wine, winetricks and
 ### Moving the panel to the left
 
 A puzzle starts with that desktop's own panel, where that desktop puts it. `tiny`, `sway` and `niri` use the PuzzleOS
-bar, which is on the left already. For the others, run the commands as your own user, without `sudo`.
+bar, which is on the left already. With the piece `look` on Cinnamon, Xfce or GNOME, open
+[Welcome](welcome.md) and choose `Left` under `Bar position`. By hand, as your own user, without `sudo`:
 
 **Cinnamon.** Right-click an empty part of the panel, choose `Move`, then pick the left edge. Or:
 
@@ -111,8 +114,8 @@ mkdir -p ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1
 echo Left > ~/.config/cosmic/com.system76.CosmicPanel.Panel/v1/anchor
 ```
 
-**GNOME** cannot move its top bar. Only an extension can do that, for example Dash to Panel. PuzzleOS does not install
-one.
+**GNOME** cannot move its top bar by itself. The extension Dash to Panel can, and the piece `look` installs it: it is
+used by the [PuzzleOS look](welcome.md).
 
 None of these steps has been tried on a puzzle yet. The names were checked against the Cinnamon 6.8.4 package and, for
 Xfce and COSMIC, only partly against their source code.
@@ -305,6 +308,31 @@ looks or on Secure Boot. In text mode you need a cable or a Wi-Fi network that w
   local and is not signed.
 - **Why only three programs.** The `pz` commands start `podman`, `bootc` and `systemctl` by full path, without a
   shell, and a recipe value is always a quoted string in the Containerfile.
+
+### Cinnamon, Xfce and GNOME: the piece `look`
+
+These three desktops come as their makers ship them. You decide whether they also get the PuzzleOS look: `pzinit`,
+`pznew` and the puzzle screens ask, and neither answer is preselected on the command line. Later:
+
+```
+sudo pzadd look
+sudo pzmk
+sudo pzsw
+```
+
+The piece brings the themes, [Welcome](welcome.md) and the Help Center. `sudo pzrm look` takes it out again. Press
+**Undo the PuzzleOS look** in Welcome *before* you do that, or your settings keep naming themes that are gone.
+
+It makes the system bigger (worked out with `dnf5` from the packages of 2026-12-26, rounded; `gnome` without its base
+image, so roughly):
+
+| Desktop | Added by `look` | Most of it |
+|---|---|---|
+| `cinnamon` | about 250 MB | Qt for Welcome and the Help Center, Breeze icons |
+| `xfce` | about 250 MB | the same, and two panel plugins |
+| `gnome` | about 310 MB | the same, and Dash to Panel |
+
+On another desktop the piece is refused. If you change from one of the three to another desktop, take `look` out first.
 
 ## What was and was not tested
 

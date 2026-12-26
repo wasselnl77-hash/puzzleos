@@ -407,7 +407,7 @@ for d in sorted(DESKTOPS):
         except PzError as e:
             okr = str(e)
         check("shipped pieces: %s + %s resolve" % (d, s), okr is True, okr)
-every = R.Recipe("tiny", "fish", [n for n, p in allp.items() if p.kind == "extra" and n not in P.internal(allp)])
+every = R.Recipe("tiny", "fish", [n for n, p in allp.items() if p.kind == "extra" and P.fits(p, "tiny") and n not in P.internal(allp)])
 check("shipped pieces: tiny with every extra resolves", bool(resolve.resolve(every, allp)))
 check("shipped pieces: plasma cannot take lean", raises(lambda: resolve.resolve(R.Recipe("plasma", "bash", ["lean"]), allp), PzError, "cannot be in the same system"))
 a = allp["tiny"]
@@ -454,6 +454,13 @@ def synth(**pc):
 
 
 check("resolver: conflicts (declared on one side) stop", raises(lambda: resolve.resolve(R.parse(PLASMA + "piece a\npiece b\n"), synth(a={"conflicts": ["b"]}, b={})), PzError, "cannot be in the same system"))
+XF = "recipe 1\ndesktop %s\nshell bash\n"
+bare, look = [set(resolve.resolve(R.parse(XF % "xfce" + x), allp).packages) for x in ("", "piece look\n")]
+check("look: only who asks for it gets it", not any("pyqt6" in x or "adw-gtk3" in x for x in bare) and "xfce4-docklike-plugin" in look - bare)
+check("look: each desktop gets its own packages only", "gnome-shell-extension-dash-to-panel" not in look
+      and "gnome-shell-extension-dash-to-panel" in resolve.resolve(R.parse(XF % "gnome" + "piece look\n"), allp).packages)
+check("look: refused where it cannot work, with the way out", raises(lambda: resolve.resolve(R.parse(XF % "plasma" + "piece look\n"), allp),
+      PzError, "works only with cinnamon, gnome, xfce, and the desktop of this system is plasma"))
 check("resolver: conflict through a need", raises(lambda: resolve.resolve(R.parse(PLASMA + "piece a\npiece b\n"), synth(a={"needs": ["c"]}, b={}, c={"conflicts": ["b"]})), PzError, "cannot be in the same"))
 tp = resolve.resolve(R.parse(PLASMA + "piece a\n"), synth(a={"needs": ["b"]}, b={"needs": ["c"]}, c={}))
 check("resolver: a need's need comes first", tp.names.index("c") < tp.names.index("b") < tp.names.index("a"))
@@ -488,6 +495,7 @@ def golden(name, text):
 for gname, rtext in (("tiny", "recipe 1\ndesktop tiny\nshell zsh\npiece gaming\npiece put\n"), ("dev", "recipe 1\ndesktop tiny\nshell fish\npiece dev\noption dev editor helix\npiece flpkg\n"),
                      ("plasma", "recipe 1\ndesktop plasma\nshell bash\npiece office\npiece flpkg\n"),
                      ("gnome", "recipe 1\ndesktop gnome\nshell bash\npackage htop\nflatpak org.gimp.GIMP\npiece bluetooth\npiece printing\n"),
+                     ("cinnamon", "recipe 1\ndesktop cinnamon\nshell bash\n"), ("xfce", "recipe 1\ndesktop xfce\nshell bash\npiece look\n"),
                      ("none", "recipe 1\ndesktop none\nshell fish\npiece dev\n"),
                      ("windows", "recipe 1\ndesktop tiny\nshell bash\npiece windows\n")):
     rc = R.parse(rtext)
@@ -709,6 +717,14 @@ check("pzinit --force replaces", si.run("pzinit", "--force", "--desktop", "tiny"
 check("pzinit refuses an impossible recipe and writes nothing", (lambda x: x[0] == 1 and not os.path.exists(x[1]))((Sys().run("pzinit", "--desktop", "plasma", "--piece", "lean"))[0:1] + (Sys().root + "/etc/puzzle/recipe",)))
 sq = Sys(answers="8\n3\n1 2\n", interactive=True)
 rc, out = sq.run("pzinit")
+n = next(l.split(".")[0].strip() for l in out.splitlines() if ". xfce" in l)
+for ans, want in (("1", True), ("2", False), ("\n2", False)):
+    sl = Sys(answers="%s\n%s\n1\n\n" % (n, ans), interactive=True)
+    rl, ol = sl.run("pzinit")
+    text = open(sl.root + "/etc/puzzle/recipe").read()
+    check("pzinit: xfce asks for the look, no answer is taken for one (%r)" % ans, rl == 0 and "how should xfce look?" in ol and "desktop xfce" in text
+          and ("piece look" in text) == want and ". look" not in ol, ol)
+check("pzinit: no look question for tiny", "look?" not in out, out)
 check("pzinit asks, recommended first", rc == 0 and out.index("1. plasma") < out.index("tiny") and "(recommended)" in out, out)
 check("pzinit: answers become the recipe", "desktop tiny" in open(sq.root + "/etc/puzzle/recipe").read() and "shell zsh" in open(sq.root + "/etc/puzzle/recipe").read(), open(sq.root + "/etc/puzzle/recipe").read())
 check("pzinit without a terminal and without options says why", Sys().run("pzinit")[0] == 2)

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Welcome: the first steps (Python + PyQt6 + QML, see /usr/share/puzzle-welcome).
+exec python3 /usr/share/puzzle-welcome/welcome.py "$@"

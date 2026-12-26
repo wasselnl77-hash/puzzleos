@@ -1,0 +1,9 @@
+name = "look"
+summary = "The PuzzleOS look, the Welcome app and the Help Center (about 250 MB)"
+kind = "extra"
+packages = ["python3-pyqt6", "adw-gtk3-theme", "breeze-icon-theme", "google-noto-sans-fonts"]
+
+[desktops]
+cinnamon = []
+gnome = ["qt6-qtwayland", "gnome-shell-extension-dash-to-panel"]
+xfce = ["xfce4-whiskermenu-plugin", "xfce4-docklike-plugin"]

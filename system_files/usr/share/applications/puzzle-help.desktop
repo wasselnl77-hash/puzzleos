@@ -1,9 +1,1 @@
-[Desktop Entry]
-Type=Application
-Name=Help Center
-Comment=Learn how to use PuzzleOS
-Exec=puzzle-help
-Icon=puzzle-help
-Terminal=false
-Categories=System;Documentation;
-Keywords=help;manual;guide;puzzleos;
+../puzzle-help/puzzle-help.desktop
