@@ -51,9 +51,10 @@ Which tags exist: `skopeo list-tags docker://ghcr.io/wasselnl77-hash/puzzleos`.
   build is copied to `latest` without being built again, so its version still says `testing`.
 - **"PuzzleOS 0.7"** is the name of this pre-release in the handbook and on the download page. It is not the version
   of the system: `rpm-ostree status` and `/etc/os-release` do not say "0.7". Find out what you run from the build
-  version and the digest: `rpm-ostree status`. The image released as 0.6 (2026-12-27) has the version
-  `testing.20261227-76bd7d4`, the one of 0.5 (2026-12-25) `testing.20261225-cf49133`, the one of 0.4 (2026-12-24)
-  `testing.20261220-f8d0d5c`. `latest` moves with later releases.
+  version and the digest: `rpm-ostree status`. The image released as 0.7 (2026-12-27) has the version
+  `testing.20261227-fa996e6`, the one of 0.6 (2026-12-27) `testing.20261227-76bd7d4`, the one of 0.5
+  (2026-12-25) `testing.20261225-cf49133`, the one of 0.4 (2026-12-24) `testing.20261220-f8d0d5c`.
+  `latest` moves with later releases.
 
 ## Seeing what you run
 
