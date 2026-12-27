@@ -23,6 +23,7 @@ from . import resolve
 from . import puzzles as Z
 from . import store
 from .errors import PzError, RecipeError
+from .wrap import fit
 from .l10n import N_
 
 
@@ -542,7 +543,7 @@ def _grub_tidy(host):
     try:
         Z.sync_grub(host)
     except PzError as e:
-        sys.stderr.write("note: the boot menu entries were not updated: %s\n" % e)
+        sys.stderr.write(fit("note: the boot menu entries were not updated: %s\n" % e, sys.stderr))
 
 
 def _settle(host, name, before):
@@ -627,11 +628,11 @@ def pzup(host, argv):
         raise PzError("a puzzle is updated while it is running: start %s from the boot menu, then run 'sudo pzup' there. "
                       "(Updating a puzzle that is not running would give it the settings of the running one.)" % o.puzzle)
     if H.active(host):
+        before = (store.load_json(host, C.STATE_FILE) or {}).get("built")
         rc = H.update(host, o.check, say, _switch, not o.json)
         if o.json:
-            state = store.load_json(host, C.STATE_FILE) or {}
-            emit(host, {"ok": True, "by_hand": True, "needed": bool((state.get("update_check") or {}).get("needed")),
-                        "updated": not o.check and bool((state.get("update_check") or {}).get("needed"))})
+            updated = (store.load_json(host, C.STATE_FILE) or {}).get("built") != before
+            emit(host, {"ok": True, "by_hand": True, "needed": rc == 10 or updated, "updated": updated})
         return rc
     _pick(host, None)
     state = store.load_json(host, Z.state_file(host)) or {}

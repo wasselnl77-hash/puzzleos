@@ -1,10 +1,12 @@
 """Updates: what is new, installing it when somebody asks, and the creator news. No window here; needs no root.
 Nothing in this file installs anything unless install_*() is called. SPDX-License-Identifier: Apache-2.0"""
 import datetime
+import http.client
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -127,6 +129,14 @@ def remote(name):
             "layers": {x["Digest"]: int(x.get("Size") or 0) for x in info.get("LayersData") or [] if x.get("Digest")}}
 
 
+def same(name, r, digest):
+    """An image for several processors has one digest for all of them and one for each: either may be the one we know."""
+    if r["digest"] == digest:
+        return True
+    raw = json.loads(run(["skopeo", "inspect", "--raw", "docker://" + name]))
+    return any(m.get("digest") == digest for m in raw.get("manifests") or [])
+
+
 def own_layers(d):
     try:
         manifest = json.loads((d.get("base-commit-meta") or {}).get("ostree.manifest") or "{}")
@@ -150,29 +160,42 @@ def own_state():
 def own_update():
     """(needed, known): does a self-built system have a newer base or newer PuzzleOS tools?"""
     state = own_state()
+    if state.get("unstaged"):
+        return True, True         # built, but it could not be put into the boot menu
     lock = (state.get("built") or {}).get("lock") or {}
     parts = [x for x in (lock.get("base"), lock.get("tools")) if isinstance(x, dict)]
+    if not parts:                 # built by hand: the images its Containerfile starts from
+        images = ((state.get("hand") or {}).get("lock") or {}).get("images") or {}
+        parts = [{"ref": r, "digest": d} for r, d in images.items()]
     parts = [x for x in parts if IMAGE.fullmatch(x.get("ref") or "") and DIGEST.fullmatch(x.get("digest") or "")]
     if parts:
-        return any(remote(x["ref"])["digest"] != x["digest"] for x in parts), True
+        return any(not same(x["ref"], remote(x["ref"]), x["digest"]) for x in parts), True
     return bool((state.get("update_check") or {}).get("needed")), False
 
 
 def system():
-    """kind: registry, own or other; state: current, new, ready (starts at the next restart), unknown."""
+    """kind: registry, own or other; state: current, new, ready (starts at the next restart), unknown (error: why)."""
     deps = deployments()
     booted = next((d for d in deps if d.get("booted")), None)
     if not booted:
         raise Problem(tr("this system has no image to update"))
     staged = next((d for d in deps if d.get("staged")), None)
     kind, name = split_ref(booted.get("container-image-reference") or "")
-    out = {"kind": kind, "name": name, "state": "unknown", "size": 0, "date": "", "digest": "",
+    out = {"kind": kind, "name": name, "state": "unknown", "size": 0, "date": "", "digest": "", "error": "",
            "running": day(booted.get("timestamp") or 0)}
     if staged:
         return dict(out, state="ready", date=day(staged.get("timestamp") or 0), digest=digest_of(staged))
+    try:
+        return newer(out, booted)
+    except (Problem, ValueError, KeyError, TypeError) as e:
+        return dict(out, error=str(e))
+
+
+def newer(out, booted):
+    kind, name = out["kind"], out["name"]
     if kind == "registry":
         r = remote(name)
-        if r["digest"] == digest_of(booted):
+        if same(name, r, digest_of(booted)):
             return dict(out, state="current")
         have = own_layers(booted)
         return dict(out, state="new", date=r["date"], digest=r["digest"],
@@ -203,13 +226,15 @@ def icon(app):
 def apps():
     """Apps with a newer version, and how many parts they need (runtimes) are newer too."""
     if not shutil.which("flatpak"):
-        return {"apps": [], "parts": []}
-    found, parts = [], []
+        return {"apps": [], "parts": [], "error": ""}
+    found, parts, error = [], [], ""
     for where in ("--system", "--user"):
-        new = list(table(run(["flatpak", "remote-ls", "--updates", where, "--columns=ref,name,version,download-size"]), 4))
-        if not new:
+        try:
+            new = list(table(run(["flatpak", "remote-ls", "--updates", where, "--columns=ref,name,version,download-size"]), 4))
+            old = {r: v for r, v in table(run(["flatpak", "list", where, "--columns=ref,version"]), 2)} if new else {}
+        except Problem as e:
+            error = error or str(e)
             continue
-        old = {r: v for r, v in table(run(["flatpak", "list", where, "--columns=ref,version"]), 2)}
         for ref, name, version, size in new:
             full = ref if ref.startswith(("app/", "runtime/")) else "app/" + ref
             short = full.split("/", 1)[1] if REF.fullmatch(full) else ""
@@ -220,14 +245,14 @@ def apps():
             row = {"ref": short, "where": where, "id": app, "name": name or app, "size": size.replace("\xa0", " "),
                    "new": version, "old": old.get(short, old.get(ref, "")), "icon": icon(app)}
             (found if is_app else parts).append(row)
-    return {"apps": sorted(found, key=lambda x: x["name"].lower()), "parts": parts}
+    return {"apps": sorted(found, key=lambda x: x["name"].lower()), "parts": parts, "error": error}
 
 
 # ---- installing (only ever after a click or 'puzzle updates install')
-def follow(argv, line, holder=None):
-    """Runs a program, gives every output line to line(); raises Problem with its last words."""
+def follow(argv, line, holder=None, ask=False):
+    """Runs a program, gives every output line to line(); raises Problem with its last words. ask: it may use the terminal."""
     try:
-        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
+        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=None if ask else subprocess.DEVNULL, text=True,
                                 errors="replace", env=env())
     except OSError as e:
         raise Problem(str(e)) from None
@@ -243,7 +268,14 @@ def follow(argv, line, holder=None):
         raise Problem(plain(last) or tr("%s failed") % argv[0])
 
 
-def install_system(kind, progress, holder=None):
+NO_PASSWORD = re.compile(r"access denied|authentication|not authorized|permission denied", re.I)
+
+
+def no_password():
+    return Problem(tr("The password was not given, so nothing was changed."))
+
+
+def install_system(kind, progress, holder=None, ask=False):
     """progress(done 0..1 or -1, text). The running system is not touched: the new one starts at the next restart."""
     if kind == "own":
         progress(-1, tr("Building your system again"))
@@ -257,8 +289,10 @@ def install_system(kind, progress, holder=None):
                     progress(int(m.group(1)) / int(m.group(2)), tr("Building your system again"))
         threading.Thread(target=read, daemon=True).start()
         try:
-            follow(["systemctl", "start", OWN_SERVICE], lambda s: None, holder)
-        except Problem:
+            follow(["systemctl", "start", OWN_SERVICE], lambda s: None, holder, ask)
+        except Problem as e:
+            if NO_PASSWORD.search(str(e)):
+                raise no_password() from None
             raise Problem(tr("The rebuild failed. Your running system was not changed. "
                              "'journalctl -u puzzle-up' shows why.")) from None
         finally:
@@ -277,6 +311,18 @@ def install_system(kind, progress, holder=None):
         follow(["rpm-ostree", "upgrade"], lambda text: meter.line(text, received()), holder)
     finally:
         stop.set()
+
+
+def stop_system(kind, proc):
+    """True if it stopped. A rebuild runs in a service of the system, so ending our own program would not end it."""
+    if kind == "own":
+        try:
+            run(["systemctl", "stop", OWN_SERVICE], 300)
+        except Problem:
+            return False
+    elif proc.poll() is None:
+        proc.send_signal(signal.SIGINT)       # rpm-ostree cancels its work after this one, not after SIGTERM
+    return True
 
 
 def received():
@@ -312,8 +358,10 @@ class Meter:
         return .95 * got / self.all, tr("Downloading the new system") + ", %d / %d MB" % (got / 1e6, self.all / 1e6)
 
 
-def install_apps(rows, progress, holder=None):
+def install_apps(rows, progress, holder=None, stopped=lambda: False):
     for i, row in enumerate(rows):
+        if stopped():
+            return
         if not REF.fullmatch("app/" + row["ref"]) or row["where"] not in ("--system", "--user"):
             raise Problem(tr("the server gave a strange answer"))
         progress(i / len(rows), row["name"])
@@ -339,7 +387,9 @@ def set_notice(on):
 
 
 def set_auto(kind, on):
-    """Updates by themselves, as before 0.8. The system part asks for the password."""
+    """Updates by themselves, as before 0.8. The system part asks for the password. False: the question was closed."""
+    if not kind:
+        raise Problem(tr("this system has no image to update"))
     units = ([OWN_TIMER] if kind == "own" else [SYSTEM_TIMERS[0]]) + [SYSTEM_TIMERS[1]]
     word = "enable" if on else "disable"
     # one question for all of it: systemctl alone asks again for every step
@@ -348,8 +398,10 @@ def set_auto(kind, on):
             rc = subprocess.run(["pkexec", "/usr/bin/systemctl", word, "--now", *units], capture_output=True, text=True, env=env())
         except OSError as e:
             raise Problem(str(e)) from None
-        if rc.returncode in (126, 127):
-            return                # the password question was closed: nothing changes
+        if rc.returncode == 126:
+            return False
+        if rc.returncode == 127:
+            raise no_password()
         if rc.returncode:
             raise Problem((rc.stderr.strip().splitlines() or ["systemctl"])[-1][:300])
     else:
@@ -358,6 +410,7 @@ def set_auto(kind, on):
         run(["systemctl", "--user", word, "--now", USER_TIMER])
     except Problem:
         pass                      # a base without it
+    return True
 
 
 # ---- the daily look
@@ -401,9 +454,9 @@ def clean_news(data, base=None):
     out = []
     items = data.get("items") if isinstance(data, dict) else None
     for x in items[:MAX_ITEMS] if isinstance(items, list) else []:
-        if not isinstance(x, dict) or not re.fullmatch(r"[a-z0-9.-]{1,60}", str(x.get("id"))):
+        if not isinstance(x, dict) or not isinstance(x.get("id"), str) or not re.fullmatch(r"[a-z0-9.-]{1,60}", x["id"]):
             continue
-        if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("date"))) or not text_of(x, "title", 90):
+        if not isinstance(x.get("date"), str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", x["date"]) or not text_of(x, "title", 90):
             continue
         link, banner = str(x.get("link") or ""), str(x.get("banner") or "")
         url = urllib.parse.urlsplit(link)
@@ -421,7 +474,7 @@ def fetch(url, limit):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "puzzle-updates"}), timeout=15) as r:
             data = r.read(limit + 1)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         raise Problem(plain(str(getattr(e, "reason", e)))) from None
     if len(data) > limit:
         raise Problem(tr("the server gave a strange answer"))
@@ -436,9 +489,13 @@ def news():
     try:
         raw = fetch(NEWS, MAX_NEWS)
         data = json.loads(raw)
-        save(f, data)
     except (Problem, ValueError) as e:
         data, problem = load(f), str(e)
+    else:
+        try:
+            save(f, data)
+        except OSError:
+            pass                  # a full disk is no reason to show nothing
     items = clean_news(data)
     keep = {"news.json"}
     for x in items:

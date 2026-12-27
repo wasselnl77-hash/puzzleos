@@ -168,7 +168,8 @@ Window {
                     text: win.busy ? win.tx("Installing") : win.looking ? win.tx("Looking for updates")
                         : win.any ? (win.count === 1 ? win.tx("One update") : win.count ? win.tx("%1 updates").arg(win.count) : win.tx("Small updates"))
                         : win.sys.state === "ready" ? win.tx("Ready for a restart")
-                        : win.sys.error || win.apps.error ? win.tx("Could not look") : win.tx("Everything is up to date")
+                        : win.sys.error || win.apps.error ? win.tx("Could not look")
+                        : win.sys.state === "unknown" ? win.tx("Your apps are up to date") : win.tx("Everything is up to date")
                 }
                 Txt {
                     width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 14; color: win.dim

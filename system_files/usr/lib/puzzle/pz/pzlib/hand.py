@@ -299,6 +299,7 @@ def update(host, check_only, say, switch, stream):
     switch(host, state, say, stream=stream)
     state["switched"] = {"image": state["built"]["image"], "recipe_sha256": ""}
     state["hand"] = {"lock": lock}
+    state["update_check"]["needed"] = False
     store.save_json(host, C.STATE_FILE, state)
     say("the updated system is staged and starts after the next reboot")
     return 0

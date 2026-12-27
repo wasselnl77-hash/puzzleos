@@ -4258,3 +4258,11 @@ msgstr "update;aktualisieren;aktualisierung;neuigkeiten;version;puzzleos;"
 #: share/puzzle-updates/core.py
 msgid "No internet connection."
 msgstr "Keine Internetverbindung."
+
+#: share/puzzle-updates/core.py
+msgid "The password was not given, so nothing was changed."
+msgstr "Es wurde kein Passwort eingegeben, also hat sich nichts geändert."
+
+#: share/puzzle-updates/main.qml
+msgid "Your apps are up to date"
+msgstr "Deine Apps sind aktuell"

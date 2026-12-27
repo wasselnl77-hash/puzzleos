@@ -55,7 +55,10 @@ def terminal(argv):
     s, bad = look(core.system)
     if argv[:1] in (["notice"], ["auto"]) and argv[1:] in (["on"], ["off"]):
         on = argv[1] == "on"
-        core.set_notice(on) if argv[0] == "notice" else core.set_auto((s or {}).get("kind"), on)
+        if argv[0] == "notice":
+            core.set_notice(on)
+        elif not core.set_auto((s or {}).get("kind"), on):
+            raise core.no_password()
         return 0
     if argv not in ([], ["install"]):
         sys.stderr.write(USAGE)
@@ -63,7 +66,8 @@ def terminal(argv):
     print(tr("Looking for updates"), flush=True)
     a, bad2 = look(core.apps)
     a = a or {"apps": [], "parts": []}
-    s = s or {"kind": "other", "state": "unknown"}
+    s = s or {"kind": "", "state": "unknown"}
+    bad, bad2 = bad or s.get("error", ""), bad2 or a.get("error", "")
     state = {"current": tr("up to date"), "ready": tr("a new version is ready, it starts at the next restart"),
              "new": tr("a new version is there") + (" (%s, %s)" % (s.get("date"), size(s["size"])) if s.get("size") else ""),
              "unknown": bad or tr("not known")}[s["state"]]
@@ -84,9 +88,9 @@ def terminal(argv):
             last[0] = text
     core.install_apps(a["parts"] + a["apps"], progress)
     if s["state"] == "new":
-        core.install_system(s["kind"], progress)
+        core.install_system(s["kind"], progress, ask=True)
         print(tr("The new system starts at the next restart."))
-    return 0
+    return 1 if bad or bad2 else 0
 
 
 def daily():
@@ -99,12 +103,15 @@ def daily():
     text, memory = core.notice_text(s or {}, a or {"apps": []}, core.load(f), int(time.time()))
     if not text or not shutil.which("notify-send"):
         return 0
-    core.save(f, memory)
+    old = core.load(f)
     window = has_window()
     try:
+        core.save(f, memory)
         r = subprocess.run(["notify-send", "-a", "PuzzleOS", "-i", "puzzle-updates",
                             *(["-A", "default=" + tr("Show")] if window else []), tr("Updates"),
                             text if window else text + " (puzzle updates)"], capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            core.save(f, old)     # nobody saw it: tell again tomorrow
         if window and r.stdout.strip() == "default":
             subprocess.Popen(["systemd-run", "--user", "--quiet", "puzzle-updates"])
     except (OSError, subprocess.TimeoutExpired):
@@ -113,7 +120,7 @@ def daily():
 
 
 def load_quiet():
-    auto = core.enabled(core.SYSTEM_TIMERS[0])
+    auto = core.enabled(core.SYSTEM_TIMERS[0]) or core.enabled(core.OWN_TIMER)
     return auto or core.load(core.config("config", "updates.json")).get("quiet", False)
 
 
@@ -151,7 +158,7 @@ def run_app(argv):
 
         def __init__(self):
             super().__init__()
-            self.busy, self.procs, self.stopped = False, [], False
+            self.busy, self.procs, self.stopped, self.part = False, [], False, "apps"
 
         def tell(self, what, obj):
             self.told.emit(what, json.dumps(obj, ensure_ascii=False))
@@ -167,11 +174,11 @@ def run_app(argv):
         def check(self):
             def go():
                 s, bad = look(core.system)
-                s = s or {"kind": "other", "state": "unknown", "size": 0, "date": "", "running": ""}
-                s["error"], s["sizeText"] = bad, size(s["size"]) if s["size"] else ""
+                s = s or {"kind": "", "state": "unknown", "size": 0, "date": "", "running": "", "error": bad}
+                s["sizeText"] = size(s["size"]) if s["size"] else ""
                 self.tell("system", s)
                 a, bad = look(core.apps)
-                self.tell("apps", dict(a or {"apps": [], "parts": []}, error=bad))
+                self.tell("apps", a or {"apps": [], "parts": [], "error": bad})
                 self.tell("switches", core.switches(s["kind"]))
             self.thread(go)
 
@@ -187,21 +194,22 @@ def run_app(argv):
         def install(self, rows, with_system):
             if self.busy:
                 return
-            self.busy, self.stopped, self.procs = True, False, []
+            self.busy, self.stopped, self.procs, self.part = True, False, [], "apps"
             rows = json.loads(rows)
 
             def progress(done, text):
                 self.tell("progress", {"done": done, "text": text})
 
             def go():
-                _, bad = look(lambda: core.install_apps(rows, progress, self.procs))
+                _, bad = look(lambda: core.install_apps(rows, progress, self.procs, lambda: self.stopped))
                 if with_system and not bad and not self.stopped:
+                    self.part = "system"
                     _, bad = look(lambda: core.install_system(self.kind, progress, self.procs))
                 self.busy = False
                 self.tell("done", {"error": "" if self.stopped else bad, "stopped": self.stopped})
             self.thread(go)
 
-        kind = "other"
+        kind = ""
 
         @pyqtSlot(str)
         def setKind(self, kind):
@@ -210,8 +218,12 @@ def run_app(argv):
         @pyqtSlot()
         def stop(self):
             self.stopped = True
-            if self.procs and self.procs[-1].poll() is None:
-                self.procs[-1].terminate()     # rpm-ostree and flatpak both clean up after this
+            if self.part == "system" and self.procs:
+                def go():
+                    self.stopped = core.stop_system(self.kind, self.procs[-1])
+                self.thread(go)
+            elif self.procs and self.procs[-1].poll() is None:
+                self.procs[-1].terminate()     # flatpak cleans up after this
 
         @pyqtSlot(str, bool)
         def switch(self, which, on):
