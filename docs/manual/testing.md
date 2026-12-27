@@ -213,8 +213,27 @@ The released PuzzleOS image has no tools for this yet, so the build folder carri
 - The run found mistakes in the handbook, now corrected: the names `D` and `V` were not handed to the shell of step 10,
   a shell left in the build folder made `pzseal` fail with `I0495`, and without `--layers=false` the build took more
   than half an hour for its first lines.
-- Not tested: a console image that already contains the mode, Wi-Fi, real
-  hardware, a desktop other than `tiny`, an unencrypted disk.
+- Not tested: Wi-Fi, real hardware, a desktop other than `tiny`.
+
+Run again on 2026-12-27 with the released 0.7 stick, this time by a person (the maker of PuzzleOS) with this handbook,
+without encryption, in a virtual machine. It took 2 hours and 27 minutes from `puzzle install manual` to `gg.`. An AI
+typed `policy.json`, the `Containerfile`, the names of step 8, step 9 and step 12. The system started, the user logged
+in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why this page of the handbook changed in
+0.8. The changed commands of steps 8 and 9 are the ones used there; the changed `pzseal` and the keyboard layout of
+`tiny` have only run in tests, not in a whole installation.
+
+### Updates: `tests/updates/test_updates.py`
+
+- **How:** `python3 tests/updates/test_updates.py`. Fake programs, no network, no root.
+- **Covers:** what counts as new; the size; that looking and the daily look install nothing; one notice, not two; no
+  look on a metered connection; the order when installing; the two switches; and that the news take only plain text,
+  `https` links and real pictures.
+- **In a virtual machine (2026-12-27):** the app, copied into an installed 0.6, found 0.7, downloaded 407 MB, went on
+  without its window, and the restart led into 0.7 with the old version still in the menu and a Put snapshot before
+  it. An app from Flathub went from 1.1.0 to 1.2.0. "Stop", both switches, the notice, no internet, and German were
+  tried too.
+- **Not tested:** "Build again" for a system built from pieces, the window on Cinnamon, Xfce and GNOME, and the step
+  from 0.7 to 0.8 that turns the old timers off.
 
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 

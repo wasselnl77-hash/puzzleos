@@ -1,11 +1,11 @@
 # Updates and going back
 
-PuzzleOS updates the whole system at once. A system built from pieces is rebuilt from your recipe by a weekly timer
-once you have switched to it; the new version starts the next time you restart the computer.
+PuzzleOS updates the whole system at once. A system built from pieces is built again from your recipe, when you say
+so. Open "Updates" from the menu: it shows what is new for the system and your apps. The new version starts the next
+time you restart the computer.
 
-To get a new version right away, open a terminal, type this and then restart:
-
-`sudo pzup`
+You get a notice when there is something new. Security fixes wait for you too, so do not leave it for months. In a
+terminal it is `puzzle updates`, and `puzzle updates install`.
 
 ## If an update does not work well
 

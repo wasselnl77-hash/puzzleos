@@ -36,7 +36,7 @@ for p in "$@"; do
     if [ ! -e ".$p" ] && [ ! -L ".$p" ]; then
         # newer than some PuzzleOS images; its code is in /usr/lib/puzzle there, so an image without one has neither
         case $p in /usr/bin/puzzle | *unstick* | *grub-boot-success*) continue ;; esac
-        case $p in *winopen* | *puzzle-welcome* | *puzzle-look* | */mimeapps.list | */wine.conf) continue ;; esac
+        case $p in *winopen* | *puzzle-welcome* | *puzzle-look* | *puzzle-updates* | */mimeapps.list | */wine.conf) continue ;; esac
         echo "the PuzzleOS image is too old: it has no $p" >&2; exit 1
     fi
     take+=(".$p")
@@ -55,6 +55,11 @@ grep -q '^VARIANT=' /usr/lib/os-release || echo 'VARIANT="Custom"' >> /usr/lib/o
 grep -q '^VARIANT_ID=' /usr/lib/os-release || echo 'VARIANT_ID=puzzleos-custom' >> /usr/lib/os-release
 sed -i '/^DEFAULT_HOSTNAME=/d' /usr/lib/os-release
 echo 'DEFAULT_HOSTNAME="puzzleos"' >> /usr/lib/os-release
+# Nothing updates by itself: the app Updates (or 'puzzle updates') tells, and installs when asked. It can turn these on.
+if [ -e /usr/bin/puzzle-updates ]; then
+    for u in rpm-ostreed-automatic.timer flatpak-system-update.timer; do systemctl disable "$u" || true; done
+    systemctl --global disable flatpak-user-update.timer || true
+fi
 """
 
 

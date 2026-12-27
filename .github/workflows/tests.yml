@@ -3,7 +3,7 @@
 name: Tests
 on:
   push:
-    branches: [main, '0.7']
+    branches: [main, '0.8']
   pull_request:
     branches: [main]
 
@@ -47,6 +47,8 @@ jobs:
         run: bash tests/desktop/test-desktop.sh
       - name: DAV (music bars), needs cargo
         run: python3 tests/dav/test_dav.py
+      - name: Updates
+        run: python3 tests/updates/test_updates.py
       - name: pry
         run: python3 tests/pry/test-pry.py
       - name: pry documentation is complete and up to date

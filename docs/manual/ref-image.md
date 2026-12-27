@@ -95,7 +95,8 @@ The name of `ID`: the disk image builder only knows Fedora's package sources und
 ## Services turned on
 
 `puzzleos-flatpak-preinstall.service`, `podman.socket`, `put-auto.timer`, `put-update.path` and
-`power-profiles-daemon.service`. See [Services and timers](ref-services.md).
+`power-profiles-daemon.service`. Turned off since 0.8: the base's three update timers. See [Services and
+timers](ref-services.md).
 
 ## From Flathub
 

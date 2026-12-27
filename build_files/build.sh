@@ -51,7 +51,7 @@ for try in 1 2 3; do
 done
 
 # Files copied above can lose the executable bit; make sure the scripts have it.
-chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back,keep,menu,drop,sync,new,ui} /usr/lib/puzzle/menu-login /usr/bin/puzzle /usr/bin/puzzle-help /usr/bin/puzzle-welcome /usr/bin/puzzle-look /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall /usr/bin/unstick /usr/libexec/unstick/unstick-helper /usr/bin/puzzle-winopen
+chmod +x /usr/bin/pz{init,ls,cat,add,rm,dump,mk,sw,up,back,keep,menu,drop,sync,new,ui} /usr/lib/puzzle/menu-login /usr/bin/puzzle /usr/bin/puzzle-help /usr/bin/puzzle-welcome /usr/bin/puzzle-look /usr/bin/puzzle-updates /usr/bin/flpkg /usr/bin/pry /usr/bin/keep-awake /usr/libexec/puzzleos-flatpak-preinstall /usr/bin/unstick /usr/libexec/unstick/unstick-helper /usr/bin/puzzle-winopen
 # Put: the commands, the root helper, and the Dolphin service menus (Plasma 6 only shows service menus that are executable).
 chmod +x /usr/bin/put /usr/bin/put-gui /usr/libexec/put/put-helper /usr/share/kio/servicemenus/put.desktop /usr/share/kio/servicemenus/put-folder.desktop
 
@@ -77,8 +77,8 @@ done
 bash /ctx/kde-help.sh
 
 ### Lean defaults
-# Not started at login; both still work when opened (KDE Connect is D-Bus activated). Updates do not need the
-# notifier: flatpak-{system,user}-update.timer and rpm-ostreed-automatic.timer do them.
+# Not started at login; both still work when opened (KDE Connect is D-Bus activated). Our own app Updates tells
+# about updates (puzzle-updates.timer), so Discover's notifier is not needed.
 for f in org.kde.kdeconnect.daemon org.kde.discover.notifier; do
     desktop-file-edit --set-key=Hidden --set-value=true "/etc/xdg/autostart/$f.desktop"
 done
@@ -108,6 +108,9 @@ systemctl enable podman.socket
 # Put: an hourly snapshot of the home folders, and one before each staged system update.
 systemctl enable put-auto.timer put-update.path
 systemctl enable power-profiles-daemon.service
+# Nothing updates by itself: the app Updates tells, and installs when asked. Its switch turns these timers on again.
+systemctl disable rpm-ostreed-automatic.timer flatpak-system-update.timer
+systemctl --global disable flatpak-user-update.timer
 
 ### Our logo where Fedora's is (after the packages, which bring it); also sets LOGO= in os-release
 python3 /usr/lib/puzzle/pz/brand/brand-logos.py
@@ -116,9 +119,15 @@ grep -qx 'LOGO=puzzleos-logo' /usr/lib/os-release
 ### Translations (usr/share/puzzleos/po): compiled, and added to menu entries, permission questions and widget names
 python3 /usr/lib/puzzle/pzl10n.py build /
 command -v gettext
+install -Dm644 /usr/share/puzzle-updates/org.puzzleos.updates.desktop /usr/share/applications/org.puzzleos.updates.desktop
 test -s /usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo
 
 ### Check the lean set, so a base image change cannot bring the heavy programs back unnoticed
+for u in rpm-ostreed-automatic flatpak-system-update flatpak-user-update; do
+    if [ -e "/etc/systemd/system/timers.target.wants/$u.timer" ] || [ -e "/etc/systemd/user/timers.target.wants/$u.timer" ]; then
+        echo "ERROR: $u.timer is on" >&2; exit 1
+    fi
+done
 for p in tuned tuned-ppd xwaylandvideobridge; do
     if rpm -q "$p"; then echo "ERROR: $p is back" >&2; exit 1; fi
 done

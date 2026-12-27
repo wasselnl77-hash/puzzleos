@@ -15,12 +15,14 @@ PY = [SF + p for p in ("usr/bin/put", "usr/bin/keep-awake", "usr/lib/put/putlib.
                        "usr/share/puzzle-help/puzzle-help.py", "usr/lib/puzzle/menu-login", "usr/lib/unstick/cli.py",
                        "usr/lib/unstick/core.py", "usr/lib/unstick/kinds.py", "usr/lib/unstick/boot.py", "usr/lib/put/skiplib.py",
                        "usr/bin/puzzle-winopen", "usr/lib/puzzle/look/look.py", "usr/share/puzzle-welcome/missing.py",
-                       "usr/share/puzzle-welcome/welcome.py")]
+                       "usr/share/puzzle-welcome/welcome.py", "usr/share/puzzle-updates/core.py",
+                       "usr/share/puzzle-updates/updates.py")]
 PZ = SF + "usr/lib/puzzle/pz/pzlib/"
 PY += [PZ + p for p in ("ui.py", "tui.py", "jobs.py", "cmds.py", "share.py")]
 PY += [CON + p for p in ("tui.py", "cli.py", "engine.py", "validate.py", "wifi.py", "disks.py", "data.py", "beside.py")]
 QS = SF + "usr/share/plasma/plasmoids/org.puzzleos.quicksettings/contents/"
 QML = [SF + "usr/share/put/main.qml", SF + "usr/share/puzzle-welcome/main.qml",
+       SF + "usr/share/puzzle-updates/main.qml",
        SF + "usr/share/plasma/wallpapers/org.puzzleos.facets.animated/contents/ui/config.qml",
        SF + "usr/share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml"]
 # shown on the text console, whose font has only the letters of code page 437

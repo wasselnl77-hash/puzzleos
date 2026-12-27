@@ -606,13 +606,17 @@ puzzle get LINK-or-FILE [--dry-run] [--as NAME]
 puzzle changes [--next | FROM [TO]] [--all] [--json]
 puzzle changes list
 puzzle changes notice [on|off]
+puzzle updates [install | news]
 
 share writes a puzzle to one file (names only, nothing is uploaded). get reads such a file, shows what it would
 build and asks before it saves the recipe. Nothing is built by either. changes shows what is different
-since the last update; it changes nothing and needs no root. See: man puzzle"""
+since the last update; it changes nothing and needs no root. updates shows what is new and installs it only
+when you say install. See: man puzzle"""
 
 
 def main(host, argv):
+    if argv and argv[0] == "updates":
+        os.execv("/usr/bin/puzzle-updates", ["puzzle-updates", "--terminal", *argv[1:]])
     if argv and argv[0] == "changes":
         from . import changes
         return changes.main(host, argv[1:])
@@ -625,4 +629,4 @@ def main(host, argv):
         return 0
     if argv and argv[0] == "install":
         raise PzError("'puzzle install' is on the PuzzleOS console ISO, not on an installed system", 2)
-    raise PzError("use 'puzzle share', 'puzzle get' or 'puzzle changes' (see puzzle help)", 2)
+    raise PzError("use 'puzzle share', 'puzzle get', 'puzzle changes' or 'puzzle updates' (see puzzle help)", 2)

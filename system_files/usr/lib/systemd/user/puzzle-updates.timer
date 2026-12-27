@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for updates once a day (installs nothing)
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=1d
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

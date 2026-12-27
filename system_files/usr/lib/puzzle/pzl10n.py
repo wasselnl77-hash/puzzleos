@@ -19,7 +19,8 @@ DESKTOP_FILES = ("usr/share/applications/put.desktop", "usr/share/applications/p
                  "usr/share/kio/servicemenus/put.desktop", "usr/share/kio/servicemenus/put-folder.desktop",
                  "usr/share/puzzle-welcome/entries/org.puzzleos.welcome.desktop",
                  "usr/share/puzzle-welcome/entries/org.puzzleos.welcome-autostart.desktop",
-                 "usr/share/applications/org.puzzleos.winopen.desktop")
+                 "usr/share/applications/org.puzzleos.winopen.desktop",
+                 "usr/share/puzzle-updates/org.puzzleos.updates.desktop")
 POLICY_FILES = ("usr/share/polkit-1/actions/org.puzzleos.put.policy",
                 "usr/share/polkit-1/actions/org.puzzleos.unstick.policy")
 JSON_FILES = ("usr/share/plasma/plasmoids/org.puzzleos.quicksettings/metadata.json",

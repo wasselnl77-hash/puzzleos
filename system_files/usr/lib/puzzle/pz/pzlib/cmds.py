@@ -588,8 +588,6 @@ def pzsw(host, argv):
     state["switched"] = {"image": state["built"]["image"], "recipe_sha256": state["built"]["recipe_sha256"]}
     store.save_json(host, Z.state_file(host), state)
     inmenu = False
-    # before _settle: finalize-staged is what copies /etc into the new system
-    t = host.run([C.SYSTEMCTL, "enable", "--now", C.TIMER])
     if o.keep_default:
         info = Z.load_info(host, host.puzzle)
         if info and not info.get("kept"):
@@ -604,11 +602,8 @@ def pzsw(host, argv):
     else:
         kept = _after_switch(host) if not o.json else True
         say("\nThe new system starts after the next reboot." + (" The old one stays in the boot menu." if kept else ""))
-    if t.rc == 0:
-        say("A weekly update timer (%s) is on: it rebuilds from your recipe so you keep getting security fixes." % C.TIMER)
-        say("Without it a system built from a recipe gets no updates. 'systemctl disable --now %s' turns it off." % C.TIMER)
-    else:
-        say("WARNING: the update timer could not be turned on (%s). Run 'sudo pzup' now and then." % t.err.strip()[:120])
+    say("It does not update by itself: 'puzzle updates' (or the app Updates) shows when there is something newer, security "
+        "fixes too, and 'sudo pzup' builds it. To let it happen every week: puzzle updates auto on")
     if state["built"]["plan"]["flatpaks"]:
         say("After the reboot, run 'flatpak preinstall -y --system' once to get the Flatpak apps of your pieces.")
     say("Going back: 'sudo pzback'.")

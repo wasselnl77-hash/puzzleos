@@ -3982,3 +3982,279 @@ msgstr "Alles"
 #: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
 msgid "An app shows up here once it plays something."
 msgstr "Eine App erscheint hier, sobald sie etwas abspielt."
+
+#: share/puzzle-updates/core.py
+msgid "Downloading the new system"
+msgstr "Das neue System wird heruntergeladen"
+
+#: share/puzzle-updates/core.py
+msgid "There is a new version of the system."
+msgstr "Es gibt eine neue Version des Systems."
+
+#: share/puzzle-updates/core.py
+msgid "the server gave a strange answer"
+msgstr "der Server hat komisch geantwortet"
+
+#: share/puzzle-updates/core.py
+msgid "this system has no image to update"
+msgstr "dieses System hat kein Abbild, das sich aktualisieren lässt"
+
+#: share/puzzle-updates/core.py
+msgid "Building your system again"
+msgstr "Dein System wird neu gebaut"
+
+#: share/puzzle-updates/core.py
+msgid "One app has an update."
+msgstr "Für eine App gibt es ein Update."
+
+#: share/puzzle-updates/core.py
+msgid "Nothing is installed until you say so."
+msgstr "Installiert wird erst, wenn du es sagst."
+
+#: share/puzzle-updates/core.py
+msgid "%d apps have updates."
+msgstr "Für %d Apps gibt es Updates."
+
+#: share/puzzle-updates/core.py
+msgid "%s is missing"
+msgstr "%s fehlt"
+
+#: share/puzzle-updates/core.py
+msgid "%s did not answer in time"
+msgstr "%s hat nicht rechtzeitig geantwortet"
+
+#: share/puzzle-updates/core.py
+msgid "%s failed"
+msgstr "%s hat nicht geklappt"
+
+#: share/puzzle-updates/core.py
+msgid "The rebuild failed. Your running system was not changed. 'journalctl -u puzzle-up' shows why."
+msgstr "Das Neubauen hat nicht geklappt. Dein laufendes System wurde nicht verändert. 'journalctl -u puzzle-up' zeigt, warum."
+
+#: share/puzzle-updates/core.py
+msgid "Getting it ready"
+msgstr "Wird vorbereitet"
+
+#: share/puzzle-updates/core.py
+msgid "One app has an update too."
+msgstr "Auch für eine App gibt es ein Update."
+
+#: share/puzzle-updates/core.py
+msgid "%d apps have updates too."
+msgstr "Auch für %d Apps gibt es Updates."
+
+#: share/puzzle-updates/updates.py
+msgid "Looking for updates"
+msgstr "Suche nach Updates"
+
+#: share/puzzle-updates/updates.py
+msgid "up to date"
+msgstr "aktuell"
+
+#: share/puzzle-updates/updates.py
+msgid "a new version is ready, it starts at the next restart"
+msgstr "eine neue Version ist bereit, sie startet beim nächsten Neustart"
+
+#: share/puzzle-updates/updates.py
+msgid "The new system starts at the next restart."
+msgstr "Das neue System startet beim nächsten Neustart."
+
+#: share/puzzle-updates/updates.py
+msgid "The window needs the piece look. In a terminal: puzzle updates"
+msgstr "Das Fenster braucht das Teil look. Im Terminal: puzzle updates"
+
+#: share/puzzle-updates/updates.py
+msgid "a new version is there"
+msgstr "eine neue Version ist da"
+
+#: share/puzzle-updates/updates.py
+msgid "not known"
+msgstr "unbekannt"
+
+#: share/puzzle-updates/updates.py
+msgid "System"
+msgstr "System"
+
+#: share/puzzle-updates/updates.py
+msgid "Parts that apps need: %d"
+msgstr "Teile, die Apps brauchen: %d"
+
+#: share/puzzle-updates/updates.py
+msgid "Updates"
+msgstr "Updates"
+
+#: share/puzzle-updates/updates.py
+msgid "Apps"
+msgstr "Apps"
+
+#: share/puzzle-updates/updates.py
+msgid "new build"
+msgstr "neu gebaut"
+
+#: share/puzzle-updates/updates.py
+msgid "Show"
+msgstr "Anzeigen"
+
+#: share/puzzle-updates/main.qml
+msgid "Something went wrong: "
+msgstr "Etwas ist schiefgegangen: "
+
+#: share/puzzle-updates/main.qml
+msgid "The updates are installed."
+msgstr "Die Updates sind installiert."
+
+#: share/puzzle-updates/main.qml
+msgid "Stopped. What was finished stays installed."
+msgstr "Angehalten. Was schon fertig war, bleibt installiert."
+
+#: share/puzzle-updates/main.qml
+msgid "News"
+msgstr "Neuigkeiten"
+
+#: share/puzzle-updates/main.qml
+msgid "Installing"
+msgstr "Wird installiert"
+
+#: share/puzzle-updates/main.qml
+msgid "One update"
+msgstr "Ein Update"
+
+#: share/puzzle-updates/main.qml
+msgid "%1 updates"
+msgstr "%1 Updates"
+
+#: share/puzzle-updates/main.qml
+msgid "Small updates"
+msgstr "Kleine Updates"
+
+#: share/puzzle-updates/main.qml
+msgid "Ready for a restart"
+msgstr "Bereit für den Neustart"
+
+#: share/puzzle-updates/main.qml
+msgid "Could not look"
+msgstr "Suche nicht möglich"
+
+#: share/puzzle-updates/main.qml
+msgid "Everything is up to date"
+msgstr "Alles ist aktuell"
+
+#: share/puzzle-updates/main.qml
+msgid "You can close this window, it goes on without it."
+msgstr "Du kannst das Fenster schließen, es läuft trotzdem weiter."
+
+#: share/puzzle-updates/main.qml
+msgid "Updates install by themselves."
+msgstr "Updates installieren sich von selbst."
+
+#: share/puzzle-updates/main.qml
+msgid "Nothing is installed until you press a button."
+msgstr "Installiert wird erst, wenn du auf einen Knopf drückst."
+
+#: share/puzzle-updates/main.qml
+msgid "Look again"
+msgstr "Nochmal suchen"
+
+#: share/puzzle-updates/main.qml
+msgid "Stop"
+msgstr "Anhalten"
+
+#: share/puzzle-updates/main.qml
+msgid "Install all"
+msgstr "Alles installieren"
+
+#: share/puzzle-updates/main.qml
+msgid "There is a newer base. Your system is built again from your recipe."
+msgstr "Es gibt eine neuere Basis. Dein System wird aus deinem Rezept neu gebaut."
+
+#: share/puzzle-updates/main.qml
+msgid "New version from %1"
+msgstr "Neue Version vom %1"
+
+#: share/puzzle-updates/main.qml
+msgid "The new version is ready. It starts at the next restart, the old one is kept."
+msgstr "Die neue Version ist bereit. Sie startet beim nächsten Neustart, die alte bleibt erhalten."
+
+#: share/puzzle-updates/main.qml
+msgid "Up to date, from %1"
+msgstr "Aktuell, vom %1"
+
+#: share/puzzle-updates/main.qml
+msgid "This system does not say if there is something newer."
+msgstr "Dieses System verrät nicht, ob es etwas Neueres gibt."
+
+#: share/puzzle-updates/main.qml
+msgid "Restart"
+msgstr "Neu starten"
+
+#: share/puzzle-updates/main.qml
+msgid "Build again"
+msgstr "Neu bauen"
+
+#: share/puzzle-updates/main.qml
+msgid "Install"
+msgstr "Installieren"
+
+#: share/puzzle-updates/main.qml
+msgid "Restart the computer the way you always do."
+msgstr "Starte den Computer so neu, wie du es immer machst."
+
+#: share/puzzle-updates/main.qml
+msgid "New build"
+msgstr "Neu gebaut"
+
+#: share/puzzle-updates/main.qml
+msgid "One part that apps need is newer too. \"Install all\" takes it along."
+msgstr "Auch ein Teil, das Apps brauchen, ist neuer. „Alles installieren“ nimmt es mit."
+
+#: share/puzzle-updates/main.qml
+msgid "%1 parts that apps need are newer too. \"Install all\" takes them along."
+msgstr "Auch %1 Teile, die Apps brauchen, sind neuer. „Alles installieren“ nimmt sie mit."
+
+#: share/puzzle-updates/main.qml
+msgid "Tell me about updates"
+msgstr "Sag mir Bescheid, wenn es Updates gibt"
+
+#: share/puzzle-updates/main.qml
+msgid "One short notice when there is a new version. It installs nothing."
+msgstr "Ein kurzer Hinweis, wenn es eine neue Version gibt. Installiert wird dabei nichts."
+
+#: share/puzzle-updates/main.qml
+msgid "Install updates by themselves"
+msgstr "Updates von selbst installieren"
+
+#: share/puzzle-updates/main.qml
+msgid "In the background, while you work. The system part still waits for your next restart."
+msgstr "Im Hintergrund, während du arbeitest. Das System wartet trotzdem auf deinen nächsten Neustart."
+
+#: share/puzzle-updates/main.qml
+msgid "From the maker of PuzzleOS."
+msgstr "Vom Macher von PuzzleOS."
+
+#: share/puzzle-updates/main.qml
+msgid "Loading"
+msgstr "Wird geladen"
+
+#: share/puzzle-updates/main.qml
+msgid "No connection. These are the news from last time."
+msgstr "Keine Verbindung. Das sind die Neuigkeiten vom letzten Mal."
+
+#: share/puzzle-updates/main.qml
+msgid "Nothing here right now."
+msgstr "Gerade gibt es hier nichts."
+
+#: share/puzzle-updates/main.qml
+msgid "Open %1"
+msgstr "%1 öffnen"
+
+#: share/puzzle-updates/org.puzzleos.updates.desktop
+msgid "See what is new and install it when you want"
+msgstr "Sieh nach, was es Neues gibt, und installiere es, wann du willst"
+
+#: share/puzzle-updates/org.puzzleos.updates.desktop
+msgid "update;upgrade;news;version;puzzleos;"
+msgstr "update;aktualisieren;aktualisierung;neuigkeiten;version;puzzleos;"
+
+#: share/puzzle-updates/core.py
+msgid "No internet connection."
+msgstr "Keine Internetverbindung."

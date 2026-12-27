@@ -1,6 +1,6 @@
 # Updates and going back
 
-This page explains how the system updates, how to update at once, how to go back to the previous version, and how
+This page explains how the system updates, how to install one, how to go back to the previous version, and how
 PuzzleOS decides whether an update is genuine.
 
 ## How updates work
@@ -8,24 +8,57 @@ PuzzleOS decides whether an update is genuine.
 The system is one image. An update does not change files in place. It downloads the new image next to the current one,
 and at the next restart the computer starts from the new one. The old one stays on the disk.
 
-On PuzzleOS this happens in three parts:
+**You decide when.** *New in 0.8.* PuzzleOS looks for updates and tells you, but installs nothing until you say so.
 
-| | What | When |
+> **Careful:** security fixes wait too. Open Updates once a week, or turn on the switch "Install updates by themselves".
+
+## The app Updates
+
+Open "Updates" from the menu. It shows:
+
+- **PuzzleOS:** whether there is a new version, from which day, and how much of it this computer has to download.
+- **Your apps from Flathub:** the version you have and the new one. Each has its own button.
+- **Parts that apps need:** shared pieces such as graphics drivers for Flatpak. "Install all" takes them along.
+
+"Install all" does everything in this order: parts, apps, system. You can close the window, it goes on and tells you
+when it is done. "Stop" ends it; what was finished stays. The new system never replaces the running one while you
+work: it starts at the next restart, and "Restart" asks like the menu does, so open programs can save.
+
+Two switches at the bottom:
+
+| Switch | At first | What it does |
 |---|---|---|
-| **System** | `rpm-ostreed-automatic.timer` downloads and prepares the new image ("stages" it) | daily around 04:00 (up to 10 minutes random delay), and also about 1 hour after a start. A missed run is made up. |
-| **Flatpak apps (system-wide)** | `flatpak-system-update.timer` | 2 minutes after boot, and daily around 04:00 |
-| **Flatpak apps (your account)** | `flatpak-user-update.timer` | the same times |
+| Tell me about updates | on | Once a day PuzzleOS looks. You get one notice for a new system version, and at most one a week if only apps are newer. Not on a metered connection. |
+| Install updates by themselves | off | The way it was before 0.8: every day in the background. The system part still starts at the next restart. Turning it on or off asks for your password. |
 
-- The automatic policy is `stage`: it downloads and prepares the update, and does **not** restart for you. The new
-  version starts the next time you restart or shut down and start again. Nobody forces a restart.
-- Nothing needs to be clicked. Discover's update notifier is turned off on purpose.
+The page **News** shows what the maker of PuzzleOS has to tell: new versions and other projects. It is loaded from the
+PuzzleOS web site when you open the app, as plain text and pictures. A link opens in your browser only when you press
+it.
+
+In a terminal, and on systems without the window:
+
+```
+puzzle updates
+puzzle updates install
+puzzle updates news
+puzzle updates auto on
+puzzle updates notice off
+```
+
+The first only looks. `auto` and `notice` are the two switches.
+
+- **Coming from 0.7 or older:** the update to 0.8 still installs itself, it is the last one that does. If you had
+  turned the timers off yourself, they stay off.
+- **A system built from pieces or by hand** is built again from your recipe instead of downloaded. Updates shows
+  "Build again" and asks for your password. A weekly timer that an older version turned on stays on; the switch shows
+  it.
 - `flpkg` containers (Ubuntu, Arch, Fedora) update only when you run `flpkg upgrade`.
-- As soon as an update is staged, Put takes a snapshot of your home folder called "before update to VERSION" and keeps
+- As soon as a new system is ready, Put takes a snapshot of your home folder called "before update to VERSION" and keeps
   it for 14 days. See [Getting files back with Put](put.md).
 
 The system, apps and your files are separate. An update never touches your home folder or your Flatpak apps.
 
-## Update at once
+## By hand
 
 To check whether a new image exists, without downloading it:
 
@@ -131,9 +164,9 @@ since the update of yesterday 20:22 (testing.20261220-f8d0d5c -> testing.2026122
 
 `puzzle changes --next` compares the running system with the update that waits for the next start.
 
-It changes nothing, needs no `sudo` and no internet. Apps from Flathub, Firefox among them, are not in the list: they
-update on their own, and `flatpak history` shows when. A line in the list says that something changed, not that it
-causes your problem.
+It changes nothing, needs no `sudo` and no internet. Apps from Flathub, Firefox among them, are not in the list:
+`flatpak history` shows when they changed. A line in the list says that something changed, not that it causes your
+problem.
 
 After an update that changed the kernel, the graphics or the desktop, one notification at your next login names what
 changed. `puzzle changes notice off` turns it off. Every option is in [puzzle changes](ref-changes.md).

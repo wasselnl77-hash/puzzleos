@@ -6,6 +6,8 @@ entries=/usr/share/puzzle-welcome/entries
 install -Dm644 $entries/org.puzzleos.welcome.desktop /usr/share/applications/org.puzzleos.welcome.desktop
 install -Dm644 $entries/org.puzzleos.welcome-autostart.desktop /etc/xdg/autostart/org.puzzleos.welcome.desktop
 install -Dm644 /usr/share/puzzle-help/puzzle-help.desktop /usr/share/applications/puzzle-help.desktop
+u=/usr/share/puzzle-updates/org.puzzleos.updates.desktop
+if [ -f $u ]; then install -Dm644 $u /usr/share/applications/org.puzzleos.updates.desktop; chmod +x /usr/bin/puzzle-updates; fi
 chmod +x /usr/bin/puzzle-welcome /usr/bin/puzzle-look /usr/bin/puzzle-help
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 # GNOME's own greeting would open on top of Welcome. The tour stays in the menu.

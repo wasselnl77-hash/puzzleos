@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Comment=See what is new and install it when you want
+Exec=puzzle-updates
+Icon=puzzle-updates
+Terminal=false
+Categories=System;Settings;
+Keywords=update;upgrade;news;version;puzzleos;

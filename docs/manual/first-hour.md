@@ -85,13 +85,12 @@ It answers `Snapshot 1 taken.` (or a higher number).
 
 ## 6. Check for updates and know how to go back
 
-Updates download by themselves around 04:00 and start at the next restart. To see the state now:
+Open "Updates" from the menu. It shows what is new, and installs it when you press the button; the new system starts at
+the next restart. You get a notice when there is something, but nothing happens by itself. In a terminal:
 
 ```
-rpm-ostree status
+puzzle updates
 ```
-
-The entry with the dot is the version you are running.
 
 Learn the two ways back (the boot menu, and the command `sudo bootc rollback`) before you need them:
 [Updates and going back](updates.md).

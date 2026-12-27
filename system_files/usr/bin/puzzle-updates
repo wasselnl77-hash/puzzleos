@@ -1,0 +1,3 @@
+#!/bin/sh
+# Updates: what is new, installed only when you say so, and the creator news (see /usr/share/puzzle-updates).
+exec python3 /usr/share/puzzle-updates/updates.py "$@"

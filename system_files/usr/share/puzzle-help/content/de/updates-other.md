@@ -1,11 +1,11 @@
 # Updates und zurückgehen
 
-PuzzleOS aktualisiert das ganze System auf einmal. Ein System aus Teilen wird einmal pro Woche von allein nach deinem
-Rezept neu gebaut, sobald du einmal darauf umgestiegen bist. Die neue Version startet beim nächsten Neustart.
+PuzzleOS aktualisiert das ganze System auf einmal. Ein System aus Teilen wird nach deinem Rezept neu gebaut, und zwar
+dann, wenn du es sagst. Öffne „Updates“ im Menü: Dort siehst du, was es für das System und deine Apps Neues gibt. Die
+neue Version startet beim nächsten Neustart.
 
-Wenn du eine neue Version sofort willst, öffne ein Terminal, tippe das hier und starte dann neu:
-
-`sudo pzup`
+Gibt es etwas Neues, bekommst du einen Hinweis. Auch Sicherheitsupdates warten auf dich, also lass sie nicht monatelang
+liegen. Im Terminal heißt das `puzzle updates` und `puzzle updates install`.
 
 ## Wenn ein Update nicht gut läuft
 

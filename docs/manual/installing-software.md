@@ -158,8 +158,8 @@ several sources have it, it asks which.
 ## Updating
 
 `flpkg upgrade` runs `flatpak update` (system-wide and user Flatpaks) and `distrobox upgrade` for each existing
-container. It does not touch the system image. The system and the Flatpaks also update by themselves, see
-[Updates and going back](updates.md).
+container. It does not touch the system image. For the system and the Flatpaks
+there is the app Updates, see [Updates and going back](updates.md).
 
 The help text says "update everything flpkg installed". In fact it updates every Flatpak, also the ones you
 did not install with `flpkg`.

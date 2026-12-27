@@ -173,9 +173,9 @@ sudo pzsw
 ```
 
 This stages the new system with `bootc switch`. It does not reboot. Reboot when you are ready. The system you had
-stays in the boot menu. `pzsw` also turns on a weekly timer that runs `pzup`. A system built from a recipe only gets
-security fixes when it is rebuilt, so the timer matters. Turn it off with `sudo systemctl disable --now
-puzzle-up.timer`.
+stays in the boot menu. A system built from a recipe only gets security fixes when it is rebuilt. Since 0.8 nothing
+does that behind your back: the app Updates (or `puzzle updates`) tells you when there is a newer base, and builds
+when you say so. `puzzle updates auto on` turns on a weekly timer (`puzzle-up.timer`) that does it by itself.
 
 ## 5. Go back
 
@@ -194,7 +194,7 @@ two systems when it updates yours. If the official one is gone by then, `pzback`
 ## Update
 
 `sudo pzup` pulls the base again and builds only if the recipe, a piece or the base changed. `sudo pzup --check` only
-tells. The timer runs it for you.
+tells. The app Updates does the same with a button.
 
 ## Your own piece
 

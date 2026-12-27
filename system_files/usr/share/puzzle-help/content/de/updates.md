@@ -1,12 +1,13 @@
 # Updates und zurückgehen
 
-PuzzleOS aktualisiert das ganze System auf einmal, und zwar von allein: Die neue Version wird im Hintergrund
-heruntergeladen und startet, wenn du den Computer das nächste Mal neu startest. Auch die Apps aus Discover werden im
-Hintergrund aktualisiert. Du musst nichts anklicken, und niemand zwingt dich zum Neustart.
+PuzzleOS installiert Updates dann, wenn du es sagst. Öffne „Updates“ im Menü: Dort siehst du, was es für das System und
+deine Apps Neues gibt und wie groß es ist. „Alles installieren“ erledigt alles auf einmal. Das neue System startet, wenn
+du den Computer das nächste Mal neu startest, und niemand zwingt dich dazu.
 
-Wenn du eine neue Version sofort willst, öffne das Terminal, tippe das hier und starte dann neu:
+Gibt es etwas Neues, bekommst du einen Hinweis. Auch Sicherheitsupdates warten auf dich, also lass sie nicht monatelang
+liegen. Wenn du dich nicht darum kümmern willst, schalte in der App „Updates von selbst installieren“ ein.
 
-`sudo bootc upgrade`
+Im Terminal heißt das `puzzle updates` und `puzzle updates install`.
 
 ## Wenn ein Update nicht gut läuft
 
@@ -24,9 +25,9 @@ Benimmt sich nach einem Update etwas komisch, öffne das Terminal und tippe:
 
 `puzzle changes`
 
-Das zeigt, was anders ist als in der Version davor: Kernel, Desktop, Grafik, Ton, Netzwerk und Programme. Es ändert nichts
-und braucht kein Internet. Apps von Flathub wie Firefox stehen nicht in der Liste; sie aktualisieren sich selbst. Willst du
-eine deiner eigenen Einstellungen zurückholen, tippe `unstick`.
+Das zeigt, was anders ist als in der Version davor: Kernel, Desktop, Grafik, Ton, Netzwerk und Programme. Es ändert
+nichts und braucht kein Internet. Apps von Flathub wie Firefox stehen nicht in der Liste. Willst du eine deiner
+eigenen Einstellungen zurückholen, tippe `unstick`.
 
 Nach einem größeren Update bekommst du beim nächsten Anmelden einen kurzen Hinweis. `puzzle changes notice off` schaltet
 ihn ab.

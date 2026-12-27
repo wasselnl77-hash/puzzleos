@@ -106,8 +106,8 @@ have their own entry.
 ## M
 
 - **Man page:** a manual page, read with `man NAME`.
-- **Metered connection:** a network that charges by the amount of data, like some mobile hotspots. Automatic updates
-  skip it.
+- **Metered connection:** a network that charges by the amount of data, like some mobile hotspots. The daily look for
+  updates skips it.
 - **Mission Center:** the system monitor that PuzzleOS installs from Flathub.
 - **Mock:** a pretend version of a part of the system, used in tests so that they run anywhere.
 - **Mount:** to make a disk or file system appear at a place in the folder tree.

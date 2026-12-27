@@ -904,7 +904,7 @@ bc = ss.runner.where(C.BOOTC)
 check("pzsw runs bootc switch with the containers-storage transport and the signature policy",
       rc == 0 and bc and bc[0] == [C.BOOTC, "switch", "--enforce-container-sigpolicy", "--transport", "containers-storage", "localhost/puzzleos-custom:current"], bc)
 check("pzsw does not reboot", not any("--apply" in c for c in bc))
-check("pzsw turns on the weekly timer and says so", [C.SYSTEMCTL, "enable", "--now", C.TIMER] in ss.runner.calls and "weekly update timer" in out)
+check("pzsw turns on no update timer and says how updates work", not any(C.TIMER in c for c in ss.runner.calls) and "puzzle updates" in out)
 check("pzsw says the old system stays in the boot menu", "stays in the boot menu" in out)
 check("pzsw records the switch", ss.state().get("switched", {}).get("image", "").endswith(":current"))
 open(ss.root + "/etc/puzzle/recipe", "w").write(TINY + "piece dev\n")
@@ -1766,7 +1766,7 @@ def timer_calls(box):
 
 
 on, fin = timer_calls(sk)
-check("pzsw --keep-default: the update timer is on before /etc is merged into the new system", len(on) == 1 and len(fin) == 1 and on[0] < fin[0], (on, fin))
+check("pzsw --keep-default: no update timer is turned on", not on and len(fin) == 1, (on, fin))
 sk4 = swsys()
 sk4.runner.switch_rc = 1
 rc, out = sk4.run("pzsw", "--puzzle", "tiny", "--keep-default")

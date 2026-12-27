@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "puzzleos-0.8", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-08.png",
+      "title": "You decide when it updates",
+      "text": "PuzzleOS no longer installs updates behind your back. This app shows what is new, how big it is, and waits. If you liked it the old way, there is a switch for that.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/updates.html",
+      "de": {
+        "title": "Du entscheidest, wann aktualisiert wird",
+        "text": "PuzzleOS installiert keine Updates mehr hinter deinem Rücken. Diese App zeigt dir, was es Neues gibt und wie groß es ist, und wartet dann. Wenn dir das alte Verhalten lieber war, gibt es dafür einen Schalter."
+      }
+    },
+    {
+      "id": "hell-mode", "date": "2026-12-27", "about": "PuzzleOS", "banner": "hell-mode.png",
+      "title": "I installed my own OS the hardest way",
+      "text": "\"puzzle install manual\" does nothing for you. It took me 2 hours and 27 minutes, with help from an AI for the long parts, and then I forgot my own username. The handbook tells you how, if you want to suffer too.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/install-manual.html",
+      "de": {
+        "title": "Ich habe mein eigenes System auf die härteste Art installiert",
+        "text": "\"puzzle install manual\" nimmt dir nichts ab. Ich habe 2 Stunden und 27 Minuten gebraucht, bei den langen Teilen hat mir eine KI geholfen, und danach wusste ich meinen Benutzernamen nicht mehr. Wenn du auch leiden willst: Im Handbuch steht, wie es geht."
+      }
+    },
+    {
+      "id": "dssl-moved", "date": "2026-12-27", "about": "DSSL", "banner": "dssl-moved.png",
+      "title": "DSSL has a new home",
+      "text": "My style language for the web now lives on GitHub: the engine, the editor extension and the docs in one place.",
+      "link": "https://github.com/wasselnl77-hash/dssl",
+      "de": {
+        "title": "DSSL ist umgezogen",
+        "text": "Meine Style-Sprache fürs Web liegt jetzt auf GitHub: die Engine, die Editor-Erweiterung und die Anleitung an einem Ort."
+      }
+    },
+    {
+      "id": "puzzleos-0.7", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-07.png",
+      "title": "0.7 brought the music bars",
+      "text": "Small bars in the panel that move with your music. They are off until you switch them on.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/dav.html",
+      "de": {
+        "title": "Mit 0.7 kamen die Musikbalken",
+        "text": "Kleine Balken in der Leiste, die sich zu deiner Musik bewegen. Sie sind aus, bis du sie einschaltest."
+      }
+    }
+  ]
+}

@@ -116,13 +116,15 @@ The image build runs `systemctl enable` for these two as well:
 
 ## Updates: the timers of the base that matter
 
-PuzzleOS does not change these. They come from the base image. The times below are from a running PuzzleOS system.
+They come from the base image. Since 0.8 PuzzleOS ships them **turned off**: the app Updates looks once a day
+(`puzzle-updates.timer`, a user timer, 10 minutes after login and then daily; it installs nothing) and installs when you
+say so. Its switch "Install updates by themselves", or `puzzle updates auto on`, turns the first three on.
 
 | Unit | Enabled | When | What it does |
 |---|---|---|---|
-| `rpm-ostreed-automatic.timer` | yes | 1 hour after boot, daily at 4:00 | Starts the system update. |
-| `flatpak-system-update.timer` | yes | 2 min after boot, daily at 4:00 | Updates system-wide Flatpaks. |
-| `flatpak-user-update.timer` (user) | yes | 2 min after login, daily at 4:00 | Updates your Flatpaks. |
+| `rpm-ostreed-automatic.timer` | no | 1 hour after boot, daily at 4:00 | Starts the system update. |
+| `flatpak-system-update.timer` | no | 2 min after boot, daily at 4:00 | Updates system-wide Flatpaks. |
+| `flatpak-user-update.timer` (user) | no | 2 min after login, daily at 4:00 | Updates your Flatpaks. |
 | `bootc-fetch-apply-updates.timer` | no | | Not used. |
 
 All have `RandomizedDelaySec=10m` (a random delay of up to 10 minutes) and `Persistent=true` (a missed run happens at
@@ -145,11 +147,11 @@ To check or run an update yourself:
 ```
 rpm-ostree status
 systemctl list-timers rpm-ostreed-automatic.timer
-sudo rpm-ostree upgrade
+puzzle updates
+puzzle updates install
 ```
 
-To stop automatic system updates: `sudo systemctl disable --now rpm-ostreed-automatic.timer`. You then update by hand
-with the command above. Fedora's security fixes reach you only through updates.
+Fedora's security fixes reach you only through updates.
 
 The update path, rollback and signatures are explained in [Updates and going back](updates.md) and
 [Versions and channels](ref-versions.md).

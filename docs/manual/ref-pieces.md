@@ -256,8 +256,8 @@ base is named by digest. People who outgrow the tool can take this file and go o
 ## Switching, updating, going back
 
 - `pzsw` runs `bootc switch --enforce-container-sigpolicy --transport containers-storage
-  localhost/puzzleos-custom:current`. It does not reboot. The system you run stays in the boot menu. It then turns on
-  `puzzle-up.timer` and says so.
+  localhost/puzzleos-custom:current`. It does not reboot. The system you run stays in the boot menu. It turns on
+  no timer (until 0.7 it turned on `puzzle-up.timer`).
 - `pzup` pulls the base again. If the recipe, a piece file or a base digest changed, it builds, checks and stages like
   `pzmk` followed by `pzsw`. It never asks. If nothing changed it prints `nothing to do`.
 - `pzback` runs `bootc switch --enforce-container-sigpolicy ghcr.io/wasselnl77-hash/puzzleos:latest`, turns the timer
@@ -336,8 +336,9 @@ The screens have them as **Share it** (in a puzzle) and **Get a shared puzzle** 
 | during a build, the previous one | `localhost/puzzleos-custom:next`, `:previous` |
 | the update timer and its service | `puzzle-up.timer`, `puzzle-up.service` |
 
-`puzzle-up.timer` runs weekly (with up to 6 hours of random delay, and a catch-up after a missed run).
-`puzzle-up.service` runs `pzup` only if the recipe and `state.json` exist, with low priority and at most 3 GB of memory.
+`puzzle-up.timer` is off until you switch it on (`puzzle updates auto on`). It runs weekly (with up to 6 hours of
+random delay, and a catch-up after a missed run). `puzzle-up.service` runs `pzup` only if the recipe and `state.json`
+exist, with low priority and at most 3 GB of memory.
 
 Pieces that ship with PuzzleOS put their files in these places: `/usr/share/puzzle/lean/` (bar, login style),
 `/etc/xdg/labwc/` and `/usr/share/themes/PuzzleOS/openbox-3/` (tiny), `/etc/greetd/`

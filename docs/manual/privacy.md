@@ -27,6 +27,9 @@ What the base system and the apps do on their own is listed below.
 | **Installer** | `ghcr.io` | during the install | the image |
 | **`puzzle get`** | the server in the link you give it | only when you run it with a link | fetch a shared puzzle |
 
+**News.** When you open the app Updates, it loads the news and their pictures from the PuzzleOS web site (GitHub Pages).
+The daily look for updates does not load them.
+
 Each request tells the server at least your IP address. Update requests to GitHub and Flathub are plain downloads;
 PuzzleOS does not add a user ID to them.
 

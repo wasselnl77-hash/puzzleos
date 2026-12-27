@@ -164,7 +164,7 @@ sudo rpm-ostree upgrade
 
 Either downloads the newest image of the tag you follow and prepares it ("staged"); it starts at the next restart.
 `sudo bootc upgrade --check` only looks. `sudo bootc upgrade --apply` also restarts when there is something new.
-Automatic updates do this by themselves each day (see [Services and timers](ref-services.md)).
+The app Updates does the same with a button (see [Updates and going back](updates.md)).
 
 ## Going back
 

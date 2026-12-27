@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for updates and tell about them (installs nothing)
+ConditionPathExists=/run/ostree-booted
+ConditionPathExists=!/etc/puzzle/live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/puzzle-updates --daily
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=300M

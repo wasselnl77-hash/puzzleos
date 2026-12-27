@@ -145,6 +145,7 @@ OURS = (
     ("puzzle tools", ("bin/puzzle", "lib/puzzle", "share/puzzle") + tuple("bin/pz" + n for n in (
         "init ls cat add rm dump mk sw up back keep menu drop sync new ui").split())),
     ("Help Center", ("bin/puzzle-help", "share/puzzle-help")),
+    ("Updates", ("bin/puzzle-updates", "share/puzzle-updates")),
     ("Quick Settings", ("share/plasma/plasmoids/org.puzzleos.quicksettings",)),
     ("DAV", ("share/plasma/plasmoids/org.puzzleos.dav", "libexec/puzzle-dav")),
     ("spare piece", ("lib/flshbos",)),    # not its payload: that is built anew for every version

@@ -9,7 +9,7 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 |---|---|
 | The whole system is one image, built on Fedora 45 (through Universal Blue) | Works |
 | Read-only system files: nothing can change them by accident | Works |
-| Updates are prepared in the background and start at the next restart | Works |
+| [Updates](updates.md): an app that shows what is new and installs it when you say so; the system part starts at the next restart. With news from the maker. New in 0.8 | VM, on Plasma |
 | Going back: start the previous version from the boot menu | Works |
 | Signed releases: the system refuses a `latest` without the PuzzleOS signature | Works |
 | Secure Boot | Works on one HP laptop |
@@ -85,7 +85,6 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | Old computers without UEFI, 32-bit computers, ARM computers | No |
 | An office suite, a mail program, a media player, games | Install them from Discover |
 | Help Center, own tools and installer in other languages than English and German. KDE itself speaks yours | Yes |
-| A graphical button for system updates. They install themselves | Not decided |
 | Backups. Put keeps old versions on the same disk, that is [not a backup](backups.md) | No, use a backup program |
 | A support team. This is a hobby project | No |
 
