@@ -34,6 +34,19 @@ The mode lasts until you type `puzzle install` or restart. A restart gives a fre
 This page is on the stick: `less /usr/share/doc/puzzle/install-manual.md`. Ctrl+Alt+F2 opens a second login to read it
 while you work in the first.
 
+### Typing here
+
+- **Keyboard:** `loadkeys de` for a German one, `loadkeys fr` for a French one. Do it first.
+- **Quotes:** this page uses the straight quote `'` and the double quote `"`. On a German keyboard `'` is Shift and `#`,
+  next to Enter. The slanted ones (`´`, `` ` ``, `’`) look alike and do not work.
+- **Again:** the arrow key up brings back the last line, so you can fix one letter instead of typing it all again. Tab
+  completes a file name.
+- **`>` at the start of the line** means that a quote is still open. Ctrl+C gives up that line.
+- **`clear`** empties the screen. Your work is not gone.
+- **`nano FILE`** is the easy editor. To save: Ctrl+O, Enter. To leave: Ctrl+X. If it asks `Save modified buffer?`,
+  press `Y` and Enter. `N` throws away everything you typed. Green blocks at the end of a line are spaces and do no
+  harm.
+
 ## 2. Network
 
 Look at what there is:
@@ -55,7 +68,8 @@ dhcpcd enp0s2
 ```
 
 `ip link set ... up` powers the interface. `dhcpcd` asks your router for an address, a route and a name server, and
-stays in the background to renew them. Use your interface name, not `enp0s2`. A line that starts with
+stays in the background to renew them. **Use the name that `ip link` showed you**, for example `enp0s3`, not the one on
+this page. A line that starts with
 `resolvconf: unrecognized option` can be ignored: the name server arrives anyway.
 
 Without a router that hands out addresses you set them yourself:
@@ -125,6 +139,20 @@ asks whether to remove an old signature: `y`. You need three:
 | 2 | 2 GiB (`+2G`) | Linux filesystem | `/boot`: kernels, ext4 |
 | 3 | the rest | Linux filesystem | the system, btrfs, encrypted if you want |
 
+Key by key, with Enter after each (`Enter` alone takes what `fdisk` offers):
+
+| For | Type |
+|---|---|
+| a new table | `g` |
+| partition 1 | `n`, Enter, Enter, `+600M` |
+| its type | `t`, `1` |
+| partition 2 | `n`, Enter, Enter, `+2G` |
+| partition 3 | `n`, Enter, Enter, Enter |
+| look at it | `p` |
+| write it | `w` |
+
+Nothing is written before `w`. If something went wrong, `q` leaves without changes.
+
 Encryption is optional. `luksFormat` asks for `YES` in capitals and the passphrase twice. `open` makes the readable
 device `/dev/mapper/root`.
 
@@ -140,6 +168,10 @@ mkfs.fat -F32 /dev/vda1
 mkfs.ext4 /dev/vda2
 mkfs.btrfs /dev/mapper/root
 ```
+
+Look at the numbers twice: 1 is FAT, 2 is ext4, 3 is btrfs. If you formatted the wrong one, just run the right command
+on it. `mkfs.btrfs` then refuses because it finds the old file system; `mkfs.btrfs -f /dev/vda3` (with a space after
+`-f`) overwrites it.
 
 Two subvolumes on the root: `root` for the system, `scratch` for the images you download and build.
 
@@ -171,14 +203,15 @@ mkdir /var/lib/containers/tmp
 mount --bind /var/lib/containers/tmp /var/tmp
 ```
 
-Now write down the UUIDs. You need them four times.
+Every file system has a UUID, a long number that names it. Look at them:
 
 ```
 blkid /dev/mapper/root /dev/vda3 /dev/vda2
 ```
 
 The UUID of `/dev/mapper/root` is the file system (`UUID` on this page). The UUID of `/dev/vda3` is the encrypted
-container (`LUKS-UUID`). They are not the same, and mixing them up is the classic mistake.
+container (`LUKS-UUID`). They are not the same, and mixing them up is the classic mistake. You do not have to copy them:
+step 8 puts them into short names.
 
 ## 5. Trust
 
@@ -199,7 +232,8 @@ openssl pkey -pubin -in /etc/pki/containers/puzzleos.pub -outform DER | sha256su
 `openssl pkey -pubin` reads a public key, `-outform DER` writes its bytes, `sha256sum` hashes them. The first 40
 characters are the fingerprint. Do the same for `ublue-os.pub` and `ublue-os-backup.pub`. If one differs, stop.
 
-Now write the policy with `vi /etc/containers/policy.json` or `nano`. It is JSON. The parts:
+Now write the policy with `nano /etc/containers/policy.json` (or `vi`). It is JSON. Save it now and then with Ctrl+O,
+Enter, not only at the end. The parts:
 
 - `default`: the rules for every image that nothing else names. Keep `[{"type": "reject"}]`.
 - `transports`, then `docker` (that means a registry), then a *scope*: a repository (`ghcr.io/owner/name`) or
@@ -291,7 +325,8 @@ What your system needs, in this order:
 7. The name. Without it your system calls itself `Fedora Linux` in the boot menu and in `fastfetch`. In a `RUN` line:
    `sed -i -e 's|^NAME=.*|NAME="PuzzleOS"|' -e 's|^PRETTY_NAME=.*|PRETTY_NAME="PuzzleOS by hand"|' /usr/lib/os-release`.
    The text after `PRETTY_NAME=` is yours. Leave `ID=fedora` alone: `dnf5` and other programs need it.
-8. Optional: `python3 /usr/lib/puzzle/pz/brand/brand-logos.py` puts the PuzzleOS logo where Fedora's is.
+8. Optional: `python3 /usr/lib/puzzle/pz/brand/brand-logos.py` puts the PuzzleOS logo where Fedora's is. For the logo in
+   `fastfetch` also copy `/etc/xdg/fastfetch` and `/usr/share/puzzleos` from the first stage, each to the same place.
 9. `bootc container lint` as the last line: it fails the build if the image cannot work as a bootable system.
 
 Mistakes look like this: `dnf5` stops with `No match for argument` (a package name), `COPY` fails with `no such file or
@@ -314,14 +349,26 @@ command; fix the file and build again.
 `bootc` installs the image, from inside a container of that same image:
 
 ```
-podman run --rm --privileged --pid=host --net=host --security-opt label=disable \
-  -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target \
-  localhost/puzzleos-custom:current bootc install to-filesystem \
-  --target-transport containers-storage --target-imgref localhost/puzzleos-custom:current \
-  --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=UUID \
-  --karg=rw --karg=rootflags=subvol=root,compress=zstd:1 --karg=rd.luks.uuid=LUKS-UUID \
+I=localhost/puzzleos-custom:current
+U=$(blkid -s UUID -o value /dev/mapper/root)
+L=$(blkid -s UUID -o value /dev/vda3)
+R="podman run --rm --privileged --pid=host --net=host --security-opt label=disable"
+B="-v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target"
+echo "$U $L"
+```
+
+These are short names, so that you type the long parts once. The last line must print two different UUIDs. Without
+encryption leave out the `L` line, use `/dev/vda3` in the `U` line, and leave out `--karg=rd.luks.uuid=$L` below.
+
+```
+$R $B $I bootc install to-filesystem \
+  --target-transport containers-storage --target-imgref $I \
+  --enforce-container-sigpolicy --skip-finalize --root-mount-spec UUID=$U \
+  --karg=rw --karg=rootflags=subvol=root,compress=zstd:1 --karg=rd.luks.uuid=$L \
   --karg=systemd.gpt_auto=0 --bootloader none /target
 ```
+
+A `\` at the end of a line means that the command goes on. The names are gone after a restart or in another login.
 
 | Part | Why |
 |---|---|
@@ -346,9 +393,7 @@ podman run --rm --privileged --pid=host --net=host --security-opt label=disable 
 Then install the boot loader, to the partition mounted at `/mnt/boot/efi` and nowhere else:
 
 ```
-podman run --rm --privileged --pid=host --net=host --security-opt label=disable \
-  -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v /mnt:/target \
-  localhost/puzzleos-custom:current bootupctl backend install --write-uuid /target
+$R $B $I bootupctl backend install --write-uuid /target
 ```
 
 If another system shares this disk, first read [By hand, next to another system](by-hand-next-to.md).
@@ -372,21 +417,20 @@ hands the two names on to the shells that you start from this one; without it, s
 new system.
 
 `/etc/fstab` of the new system says what to mount. One line has six fields: device, mount point, type, options, and two
-zeros. It needs the store of your images, or the installed system finds no image to update from:
+zeros. It needs the store of your images, or the installed system finds no image to update from. `>>` adds a line to the
+end of a file (a single `>` would replace the file):
 
 ```
-vi $D/etc/fstab
+echo "UUID=$U /var/lib/containers btrfs subvol=scratch,compress=zstd:1 0 0" >> $D/etc/fstab
+cat $D/etc/fstab
 ```
 
-The line: `UUID=UUID` `/var/lib/containers` `btrfs` `subvol=scratch,compress=zstd:1` `0` `0`, separated by spaces.
-
-With encryption, `/etc/crypttab` describes the device for the running system: name, device, key file, options. The line:
-`luks-LUKS-UUID` `UUID=LUKS-UUID` `none` `discard`. `none` means "ask for the passphrase", `discard` lets an SSD know
-which blocks are free. The disk opens at start because of `rd.luks.uuid`; this line is what the system knows about it
-afterwards.
+With encryption, `/etc/crypttab` describes the device for the running system: name, device, key file, options. `none`
+means "ask for the passphrase", `discard` lets an SSD know which blocks are free. The disk opens at start because of
+`rd.luks.uuid`; this line is what the system knows about it afterwards.
 
 ```
-vi $D/etc/crypttab
+echo "luks-$L UUID=$L none discard" >> $D/etc/crypttab
 ```
 
 ## 10. Inside
@@ -408,7 +452,8 @@ chroot $D /bin/bash
 `--bind` shows a folder a second time, `--rbind` with everything mounted inside it, `-t` makes a new file system of
 that kind. Now you are root in the new system.
 
-A new user has no rights. Make one, give it a password, and let it become administrator:
+A new user has no rights. Pick a short name in small letters: you type it again and again, and at every login. Make
+one, give it a password, and let it become administrator:
 
 ```
 mkdir -p /var/home
@@ -496,14 +541,14 @@ cd /
 pzseal
 ```
 
-`cd /` matters: a shell that still stands in a folder of the new disk keeps it busy, and `pzseal` cannot release it
-(`error[I0495]`). The system is written at that point; `cd /`, `umount /var/tmp`, `umount -R /var/lib/containers` and
-`cryptsetup close root` release the disk by hand.
+`cd /` matters: a shell that still stands in a folder of the new disk keeps it busy. `pzseal` then stops with
+`error[I0495]` and names that shell, before it has changed anything. Also look at a second login (Ctrl+Alt+F2).
 
 `pzkey -f` asks for the fingerprint of the PuzzleOS key, from the web site again, and compares it with the key that the
-new system demands. `pzck` checks the whole result and lists every failed diagnostic: `error[I0352]` has the page
-`man pzinstall-I0352`. It says what is wrong. How to mend it is on this page. When it prints `pzck: 0 diagnostics`, you
-have 5 minutes for `pzseal`, which releases the disk and prints:
+new system demands. Spaces do not matter. You can also write it behind the command, `pzkey -f "727d 90..."`: after a
+typing mistake the arrow key up brings the line back. `pzck` checks the whole result and lists every failed
+diagnostic: `error[I0352]` has the page `man pzinstall-I0352`. It says what is wrong. How to mend it is on this page.
+When it prints `pzck: 0 diagnostics`, you have 5 minutes for `pzseal`, which releases the disk and prints:
 
 ```
 gg.
@@ -513,9 +558,10 @@ gg.
 
 ## Updates
 
-A system installed by hand updates from your `Containerfile`. Once a week, `puzzle-up.timer` runs `pzup`: it downloads
-newer versions of the images after `FROM` (checked by your policy), builds, checks the result and stages it for the
-next start. If anything fails, the running system stays as it is.
+A system installed by hand updates from your `Containerfile`. If you enabled the timer in step 6, then
+`puzzle-up.timer` runs `pzup` once a week: it downloads newer versions of the images after `FROM` (checked by your
+policy), builds, checks the result and stages it for the next start. If anything fails, the running system stays as it
+is.
 
 ```
 sudo pzup --check

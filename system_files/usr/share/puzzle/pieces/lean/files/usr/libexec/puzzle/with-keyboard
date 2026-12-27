@@ -3,6 +3,11 @@
 F=/etc/X11/xorg.conf.d/00-keyboard.conf
 opt() { sed -n "s/.*\"$1\" *\"\([a-zA-Z0-9_,()-]*\)\".*/\1/p" "$F" 2>/dev/null | head -1; }
 L=$(opt XkbLayout) V=$(opt XkbVariant)
+if [ -z "$L" ]; then    # installed by hand: only the console layout is set (systemd-firstboot writes just that)
+    K=$(sed -n 's/^KEYMAP="\{0,1\}\([A-Za-z0-9_-]*\)"\{0,1\}$/\1/p' /etc/vconsole.conf 2>/dev/null | head -1)
+    X=$(awk -v k="$K" 'k != "" && $1 == k { print $2, ($4 == "-" ? "" : $4); exit }' /usr/share/systemd/kbd-model-map 2>/dev/null)
+    L=${X%% *} V=${X#* }
+fi
 [ -z "$L" ] || export XKB_DEFAULT_LAYOUT="$L"
 [ -z "$V" ] || export XKB_DEFAULT_VARIANT="$V"
 exec "$@"

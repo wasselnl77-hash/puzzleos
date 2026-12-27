@@ -258,9 +258,9 @@ PROSE = {
         RESOLUTION="Run `pzck` again, then `pzseal`.",
         VERIFICATION="`pzseal` ends with `gg.`"),
     "I0495": dict(
-        MEANING="`umount` or `cryptsetup close` failed after the seal was written. The note names the command.",
+        MEANING="Something still uses the target, or `umount` or `cryptsetup close` failed. The note names the program or the command.",
         RATIONALE="The disk must be released before the computer restarts, or the last writes may not have reached it.",
-        RESOLUTION="Leave `pzroot`, then `umount -R /mnt`, `umount /var/lib/containers`, `cryptsetup close NAME`. `fuser -vm /mnt` shows who holds it.",
+        RESOLUTION="The note names a program that stands in the target or holds a file there: nothing was sealed or released yet. `cd /` in that shell (or end the program), then `pzseal` again. If `umount` itself failed: leave `pzroot`, then `umount -R /mnt`, `umount /var/lib/containers`, `cryptsetup close NAME`. `fuser -vm /mnt` shows who holds it.",
         VERIFICATION="`findmnt /mnt` prints nothing."),
     'I0100': dict(
         MEANING='`pzinit` was run in the manual mode.',

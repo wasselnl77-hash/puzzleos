@@ -791,6 +791,31 @@ def pzck(env, argv):
 
 
 # ---------------------------------------------------------------- pzseal
+def holders(env, places):
+    """Programs that would keep the disk busy: they stand in one of the places, or have a file open there."""
+    out = []
+    proc = env.p("/proc")
+    for pid in sorted((x for x in (os.listdir(proc) if os.path.isdir(proc) else []) if x.isdigit()), key=int):
+        if int(pid) == os.getpid():
+            continue
+        links = ["cwd", "root"]
+        try:
+            links += ["fd/" + x for x in os.listdir("%s/%s/fd" % (proc, pid))]
+            with open("%s/%s/comm" % (proc, pid)) as f:
+                name = f.read().strip()[:20]
+        except OSError:
+            continue
+        for link in links:
+            try:
+                where = os.readlink("%s/%s/%s" % (proc, pid, link))
+            except OSError:
+                continue
+            if any(where == x or where.startswith(x + "/") for x in places):
+                out.append("%s (pid %s) %s %s" % (name, pid, "stands in" if link == "cwd" else "holds", where))
+                break
+    return out
+
+
 def pzseal(env, argv):
     need_root(env)
     if argv:
@@ -806,6 +831,11 @@ def pzseal(env, argv):
     dep = need_deploy(path)
     if state_hash(env, path, dep) != ck["hash"]:
         raise Diag("I0492", loc=path, notes=["the files named in pzseal(8) differ from the state pzck passed"])
+    if env.p("/") == "/":
+        os.chdir("/")
+    busy = holders(env, [path, STORAGE])
+    if busy:
+        raise Diag("I0495", loc=path, notes=busy[:4] + ["nothing was released and nothing is sealed yet"])
     write_atomic(os.path.join(dep["dir"], "etc/puzzle/sealed"), "sealed %s\nstate-sha256 %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S%z"), ck["hash"]))
     env.run(["sync"])
     problems = []

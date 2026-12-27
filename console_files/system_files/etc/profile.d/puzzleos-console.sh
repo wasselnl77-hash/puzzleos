@@ -1,7 +1,7 @@
 # First screen of the PuzzleOS console image (docs/INSTALL-SPEC.md, "The first screen").
 [ -n "${BASH_VERSION:-}" ] || return 0
 [ "$(id -u)" = 0 ] || return 0
-PS1='root@puzzleos ~ # '
+PS1='root@puzzleos \w # '
 case "$(tty 2>/dev/null)" in /dev/tty1|/dev/ttyS0) ;; *) return 0 ;; esac
 [ -z "${PUZZLE_SHOWN:-}" ] || return 0
 export PUZZLE_SHOWN=1

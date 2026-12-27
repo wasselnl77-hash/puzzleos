@@ -3,7 +3,7 @@
 pzinstall\-I0495 \- target could not be released
 .SH MEANING
 .PP
-\fBumount\fR or \fBcryptsetup close\fR failed after the seal was written. The note names the command.
+Something still uses the target, or \fBumount\fR or \fBcryptsetup close\fR failed. The note names the program or the command.
 .SH STEP
 .PP
 \fBpzseal\fR.
@@ -15,7 +15,7 @@ The disk must be released before the computer restarts, or the last writes may n
 The program reads: exit status of umount and cryptsetup close.
 .SH RESOLUTION
 .PP
-Leave \fBpzroot\fR, then \fBumount \-R /mnt\fR, \fBumount /var/lib/containers\fR, \fBcryptsetup close NAME\fR. \fBfuser \-vm /mnt\fR shows who holds it.
+The note names a program that stands in the target or holds a file there: nothing was sealed or released yet. \fBcd /\fR in that shell (or end the program), then \fBpzseal\fR again. If \fBumount\fR itself failed: leave \fBpzroot\fR, then \fBumount \-R /mnt\fR, \fBumount /var/lib/containers\fR, \fBcryptsetup close NAME\fR. \fBfuser \-vm /mnt\fR shows who holds it.
 .SH VERIFICATION
 .PP
 \fBfindmnt /mnt\fR prints nothing.

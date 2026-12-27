@@ -550,6 +550,22 @@ class Seal(unittest.TestCase):
         self.assertEqual((rc, w.codes()), (1, ["I0495"]))
         self.assertNotIn("gg.", out)
 
+    def test_busy_disk_is_found_before_anything_is_released(self):
+        w = self.passed()
+        d = w.env.p("/proc/4242") if hasattr(w, "env") else os.path.join(w.root, "proc/4242")
+        os.makedirs(d + "/fd")
+        with open(d + "/comm", "w") as f:
+            f.write("bash\n")
+        os.symlink("/var/lib/containers/hand", d + "/cwd")
+        rc, out, err = w.run("pzseal")
+        self.assertEqual((rc, w.codes()), (1, ["I0495"]))
+        self.assertIn("bash (pid 4242) stands in /var/lib/containers/hand", out + err)
+        self.assertFalse([c for c in w.m.calls if c[0] == "umount"])
+        self.assertFalse(os.path.exists(os.path.join(w.dep, "etc/puzzle/sealed")))
+        os.unlink(d + "/cwd")
+        os.symlink("/root", d + "/cwd")
+        self.assertEqual(w.run("pzseal")[0], 0)
+
     def test_no_luks_no_close(self):
         w = World(self, luks=False)
         w.entry(GOOD_OPTS.replace(" rd.luks.uuid=%s" % LUKS, ""))
