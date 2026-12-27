@@ -3,7 +3,7 @@
 name: Tests
 on:
   push:
-    branches: [main, '0.6']
+    branches: [main, '0.7']
   pull_request:
     branches: [main]
 
