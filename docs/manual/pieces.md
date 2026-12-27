@@ -187,6 +187,10 @@ It switches to the official image, with the signature check, turns the timer off
 disk space. Your recipe stays, so `pzmk` and `pzsw` can bring your system back. If the new system does not boot, pick
 the old entry in the boot menu.
 
+While the official system is still in the boot menu, going back downloads nothing or only what is new: 0 MB in 53
+seconds in a virtual machine, with the same version on the disk and on the server. `pzup` replaces the older of the
+two systems when it updates yours. If the official one is gone by then, `pzback` downloads it again, about 3.6 GB.
+
 ## Update
 
 `sudo pzup` pulls the base again and builds only if the recipe, a piece or the base changed. `sudo pzup --check` only
