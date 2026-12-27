@@ -292,25 +292,21 @@ class Copying:
     written to the disk: about 0.65 times as much as before (measured with 0.6)."""
     LAYER_SHARE, REST = 0.6, 0.65
 
-    def __init__(self, total, start_time, written=0, folder=LAYERS):
-        self.total, self.t0, self.w0, self.folder, self.full = total, start_time, written, folder, None
+    def __init__(self, total, written=0, folder=LAYERS):
+        self.total, self.w0, self.folder, self.full = total, written, folder, None
 
     def done(self):
         return sum(len(f) for _, _, f in os.walk(self.folder))
 
-    def state(self, now, written=0):
+    def state(self, written=0):
         n = self.total if self.full else min(self.done(), self.total)
         if n == self.total:
             self.full = self.full or written
             rest = max(1, (self.full - self.w0) * self.REST)
             return self.LAYER_SHARE + (0.99 - self.LAYER_SHARE) * min(1.0, (written - self.full) / rest), \
                 tr("all parts are here, putting them together")
-        text = tr("part %d of %d") % (n, self.total)
-        dt = now - self.t0
-        if dt > 20 and n > 5:
-            left = dt / n * (self.total / self.LAYER_SHARE - n) / 60
-            text += tr(", about %d minutes left") % round(left) if left >= 1.5 else tr(", about a minute left")
-        return self.LAYER_SHARE * n / self.total, text
+        # no minutes here: the parts differ too much in size, an estimate stood at 7 minutes for 8 minutes
+        return self.LAYER_SHARE * n / self.total, tr("part %d of %d") % (n, self.total)
 
 
 def fill(text, values):

@@ -250,21 +250,21 @@ class DownloadTest(unittest.TestCase):
 class CopyingTest(unittest.TestCase):
     def test_counts_finished_layers(self):
         with tempfile.TemporaryDirectory() as d:
-            c = engine.Copying(128, 0.0, 1000, os.path.join(d, "blob"))
-            self.assertEqual(c.state(5), (0.0, "part 0 of 128"))     # the folder is not there yet
+            c = engine.Copying(128, 1000, os.path.join(d, "blob"))
+            self.assertEqual(c.state(), (0.0, "part 0 of 128"))     # the folder is not there yet
             os.makedirs(os.path.join(d, "blob", "sha256"))
             for i in range(64):
                 open(os.path.join(d, "blob", "sha256", str(i)), "w").close()
-            f, t = c.state(300, 5000)
+            f, t = c.state(5000)
             self.assertAlmostEqual(f, 0.3)
-            self.assertEqual(t, "part 64 of 128, about 12 minutes left")
+            self.assertEqual(t, "part 64 of 128")
             for i in range(64, 130):
                 open(os.path.join(d, "blob", "sha256", str(i)), "w").close()
-            seen = [c.state(600 + i, 11000 + i * 1000)[0] for i in range(9)]
+            seen = [c.state(11000 + i * 1000)[0] for i in range(9)]
             self.assertEqual(seen, sorted(seen))                     # it goes on moving after the last layer
             self.assertAlmostEqual(seen[0], 0.6)
             self.assertAlmostEqual(seen[-1], 0.99)
-            self.assertAlmostEqual(engine.Copying(1, 0, 0, d + "/blob").state(1, 0)[0], 0.6)   # no numbers from the disk
+            self.assertAlmostEqual(engine.Copying(1, 0, d + "/blob").state()[0], 0.6)   # no numbers from the disk
 
     def test_bar_never_goes_back_and_fits_the_time(self):
         for plan in (engine.build_plan(cfg()), engine.build_plan(cfg(luks_passphrase="Another-Pass-1"))):
