@@ -1,6 +1,6 @@
 # Known problems
 
-What we know is wrong or odd in PuzzleOS 0.6, and in older installers that people may still have. If you find something
+What we know is wrong or odd in PuzzleOS 0.7, and in older installers that people may still have. If you find something
 that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos/issues).
 
 ## Installing
@@ -23,10 +23,12 @@ that is not here, please [report it](https://github.com/wasselnl77-hash/puzzleos
 - **A disk you copied and then unplugged.** If you install over the original while the copy is not connected, the
   installer cannot know the copy exists, and removes the start entry that the copy would have used too. Its files are
   not touched; start it once with "boot from file" in the firmware.
+- **In 0.6 and older the installer looks stuck at 56 percent** for up to about 15 minutes while it copies the system. It
+  is not; wait. On the disk question, Esc does not lead back there if you are online. Both are fixed in 0.7.
 - **0.4 cannot install without encryption over an encrypted system.** It stops with "unknown filesystem type
-  'crypto_LUKS'". Use the 0.6 ISO.
+  'crypto_LUKS'". Use the 0.7 ISO.
 - **0.4 can fail with "no space left on device"** on a computer with little memory (seen with 2 GB), because it unpacks
-  the system in memory. Use the 0.6 ISO.
+  the system in memory. Use the 0.7 ISO.
 - **0.4 may not restart after you pull the stick.** On the last screen it says to remove the stick and press Enter, but
   it can still need the stick: you see "Bus error". The installation is finished; switch the computer off and on.
 - **In 0.4 the entry in your computer's boot menu is called "Fedora"**, because the signed boot files come from

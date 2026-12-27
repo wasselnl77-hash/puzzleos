@@ -6,7 +6,7 @@ for, where PuzzleOS is behind, and where it differs. The facts about other syste
 
 An **atomic** (or image-based) system, a word used below, is updated as one whole and can go back as one whole.
 
-> **Careful:** PuzzleOS 0.6 is a pre-release that runs on two laptops. Older, larger systems are tested by far more
+> **Careful:** PuzzleOS 0.7 is a pre-release that runs on two laptops. Older, larger systems are tested by far more
 > people. If you need a system you can rely on today, that counts more than any feature below.
 
 ## Where PuzzleOS stands
