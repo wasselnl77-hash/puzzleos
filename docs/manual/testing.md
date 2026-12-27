@@ -233,8 +233,8 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
   it. An app from Flathub went from 1.1.0 to 1.2.0. "Stop", both switches, the notice, no internet, and German were
   tried too.
 - **From 0.7 to 0.8 (2026-12-27, test version, virtual machine):** the three old timers were on before and off after it,
-  the daily look was on, and no service failed that did not fail before. `rpm-ostree` went on downloading after the first
-  way of stopping it (`SIGTERM`) and stopped after the one used now (`SIGINT`).
+  the daily look was on, and no service failed that did not fail before. `rpm-ostree` went on downloading after the
+  first way of stopping it (`SIGTERM`) and stopped after the one used now (`SIGINT`).
 - **Not tested:** "Build again" for a system built from pieces, and the window on Cinnamon, Xfce and GNOME.
 
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
