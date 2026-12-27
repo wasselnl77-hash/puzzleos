@@ -278,6 +278,30 @@ class CopyingTest(unittest.TestCase):
                 before += s.weight
 
 
+class ProgressScreenTest(unittest.TestCase):
+    """Really draws the install screen. It once took the bytes on the disk for the width of the window."""
+    def draw(self, shared, written):
+        lines, ui = [], tui.UI.__new__(tui.UI)
+        win, worker = mock.Mock(), mock.Mock()
+        win.addstr.side_effect = lambda y, x, text, *a: lines.append(text)
+        ui.scr, ui.frame = mock.Mock(), lambda title, foot: (win, 22, 76)
+        worker.is_alive.side_effect = [True, False]
+        with mock.patch.object(engine, "written_bytes", return_value=written):
+            ui.progress(shared, worker)
+        for text in lines:
+            self.assertLessEqual(len(text), 76 - 6, text[:90])
+        return lines
+
+    def test_every_part_fits(self):
+        shared = {"stage": "Installing PuzzleOS", "frac": 0.4, "line": "x", "layers": 128, "disk": "/dev/x", "copy_share": 0.58}
+        got = self.draw(shared, 100000)
+        self.assertIn("part 0 of 128", got[2])
+        self.assertTrue(got[1].endswith(" 40%"), got[1])
+        self.assertIn("100%", self.draw(dict(shared, frac=1.7), 0)[1])
+        self.draw({"stage": "Downloading PuzzleOS", "frac": 0.01, "size": 3 << 30, "download_share": 0.4}, 0)
+        self.draw({"stage": "Starting", "line": "y" * 500}, 0)
+
+
 class EscTest(unittest.TestCase):
     def test_esc_passes_a_step_that_asks_nothing(self):
         seen = []

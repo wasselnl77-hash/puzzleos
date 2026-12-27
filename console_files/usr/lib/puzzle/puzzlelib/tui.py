@@ -243,14 +243,15 @@ class UI:
                 line = shared.get("note", "") + line
             elif stage == "Installing PuzzleOS" and shared.get("layers"):
                 now = time.monotonic()
-                w = engine.written_bytes(shared["disk"])
-                cp = cp or engine.Copying(shared["layers"], now, w)
+                written = engine.written_bytes(shared["disk"])
+                cp = cp or engine.Copying(shared["layers"], now, written)
                 if n % 10 == 0 or not copied[1]:   # counting files 5 times a second would be a waste
-                    copied = cp.state(now, w)
+                    copied = cp.state(now, written)
                 frac += copied[0] * shared.get("copy_share", 0.0)
                 line = copied[1] or line
             win.addstr(4, 3, tr(stage)[:w - 6])
             bar = w - 14
+            frac = min(1.0, max(0.0, frac))
             filled = int(bar * frac)
             win.addstr(6, 3, "[" + "#" * filled + "." * (bar - filled) + "] %3d%%" % int(frac * 100))
             win.addstr(8, 3, (spin[n % 4] + " " + line)[:w - 6])
