@@ -17,6 +17,7 @@ import time
 
 from . import disks, engine, wifi
 from .icodes import Diag, render
+from .wrap import fit
 
 RUN_DIR = "/run/puzzle"
 STORAGE = "/var/lib/containers"
@@ -78,12 +79,12 @@ class Env:
     def boottime(self):
         return self._boottime() if self._boottime else time.clock_gettime(time.CLOCK_BOOTTIME)
 
-    def say(self, s=""):
-        self.out.write(s + "\n")
+    def say(self, s="", command=False):
+        self.out.write(fit(s, self.out, command) + "\n")
         self.out.flush()
 
     def ask(self, prompt):
-        self.out.write(prompt)
+        self.out.write(fit(prompt, self.out))
         self.out.flush()
         return self.inp.readline().rstrip("\n")
 
@@ -539,7 +540,7 @@ def pzdd(env, argv):
     if rc != 0:
         env.say("pzdd: the firmware did not take the start entry PuzzleOS: %s" % (out.strip().splitlines() or ["?"])[-1])
         env.say("pzdd: the system is written all the same. To try again (pzck reports I0226 until then):")
-        env.say("pzdd:   %s --loader '%s' --label PuzzleOS" % (" ".join(add[:6]), engine.LOADER))
+        env.say("pzdd:   %s --loader '%s' --label PuzzleOS" % (" ".join(add[:6]), engine.LOADER), command=True)
     else:
         env.say("pzdd: firmware start entry PuzzleOS added")
     env.say("pzdd: done")
@@ -775,10 +776,10 @@ def pzck(env, argv):
     path = os.path.normpath(argv[0]) if argv else DEFAULT_TARGET
     diags, h = run_checks(env, path)
     for d in diags:
-        env.err.write(render("pzck", d, fatal=False) + "\n")
+        env.err.write(fit(render("pzck", d, fatal=False) + "\n", env.err))
     if diags:
         codes = ", ".join(sorted({d.code for d in diags}))
-        env.err.write("error: aborting; %d diagnostics (%s)\n" % (len(diags), codes))
+        env.err.write(fit("error: aborting; %d diagnostics (%s)\n" % (len(diags), codes), env.err))
         try:
             os.unlink(env.p(RUN_DIR + "/ck.json"))
         except OSError:
@@ -929,7 +930,7 @@ def main(name, argv, env=None):
             raise Diag(REFUSED[name], notes=["puzzle install manual"])
         return COMMANDS[name](env, list(argv))
     except Diag as d:
-        env.err.write(render(name, d))
+        env.err.write(fit(render(name, d), env.err))
         return 1
     except KeyboardInterrupt:
         env.err.write("%s: stopped\n" % name)

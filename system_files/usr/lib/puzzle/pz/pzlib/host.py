@@ -8,6 +8,7 @@ import sys
 
 from . import consts as C
 from .errors import PzError
+from .wrap import fit
 
 ALLOWED = (C.PODMAN, C.BOOTC, C.SYSTEMCTL, C.OSTREE, C.MOUNT, C.DNF5, C.FLATPAK, C.FINDMNT, C.RESTORECON)
 
@@ -133,9 +134,9 @@ class Host:
             return False
 
     def say(self, s=""):
-        self.out.write(s + "\n")
+        self.out.write(fit(s, self.out) + "\n")
 
     def ask(self, prompt):
-        self.out.write(prompt)
+        self.out.write(fit(prompt, self.out))
         self.out.flush()
         return self.inp.readline().rstrip("\n")

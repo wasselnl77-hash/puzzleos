@@ -11,6 +11,7 @@ import sys
 
 from . import consts as C
 from . import store
+from .wrap import fit
 
 RE_USER = re.compile(r"[a-z_][a-z0-9_-]{0,31}")
 RE_HASH = re.compile(r"[A-Za-z0-9./$!*=,+-]{0,300}")
@@ -229,7 +230,7 @@ def _relabel(host):
     if there:
         r = host.run([C.RESTORECON] + there)
         if r.rc != 0:
-            sys.stderr.write("note: SELinux labels were not restored: %s\n" % r.err.strip()[:200])
+            sys.stderr.write(fit("note: SELinux labels were not restored: %s\n" % r.err.strip()[:200], sys.stderr))
 
 
 def sync(host, prefer_store=False):

@@ -16,13 +16,13 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 LIB = os.environ.get("TEST_LIB") or os.path.join(ROOT, "console_files", "usr", "lib", "puzzle")
+PZ = os.path.join(ROOT, "system_files", "usr", "lib", "puzzle", "pz")
+sys.path.insert(0, PZ)
 sys.path.insert(0, LIB)
 sys.dont_write_bytecode = True
 from puzzlelib import disks, icodes, inst  # noqa: E402
 
-PZ = os.path.join(ROOT, "system_files", "usr", "lib", "puzzle", "pz")
 inst.PZ_LIB = PZ
-sys.path.insert(0, PZ)
 from pzlib import recipe as R  # noqa: E402
 
 KEY = open(os.path.join(ROOT, "system_files/etc/pki/containers/puzzleos.pub")).read()
@@ -792,6 +792,15 @@ class EfiPartition(unittest.TestCase):
         self.assertNotIn("entry PuzzleOS added", out)
         self.assertTrue(out.strip().endswith("pzdd: done"))
         self.assertTrue([c for c in w.m.calls if c[0] == "setfiles" or c[0] == "sync"])
+
+    def test_on_a_terminal_no_line_is_wider_than_80(self):
+        class Tty(io.StringIO):
+            def isatty(self):
+                return True
+        env = inst.Env(out=Tty(), runner=object(), is_root=True)
+        env.say("pzdd: /etc/fstab: UUID=%s /var/lib/containers btrfs subvol=containers,compress=zstd:1 0 0" % ("1" * 36))
+        self.assertEqual(max(map(len, env.out.getvalue().split("\n"))) <= 80, True)
+        self.assertEqual(env.out.getvalue().count("\n"), 2)
 
 
 class Root(unittest.TestCase):

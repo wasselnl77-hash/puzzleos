@@ -10,6 +10,7 @@ import time
 from . import beside, engine, inst, mode, validate, wifi
 from .icodes import Diag, render
 from .l10n import tr
+from .wrap import fit
 
 HELP = """puzzle - the PuzzleOS console tools
 
@@ -81,16 +82,16 @@ def cmd_install(args):
     try:
         if args[:1] == ["manual"]:
             if len(args) > 1:
-                print("Unknown option: %s" % args[1], file=sys.stderr)
+                print(fit("Unknown option: %s" % args[1], sys.stderr), file=sys.stderr)
                 return 2
             return mode.enter(env)
         if not args:
             if mode.live(env):
                 mode.restore(env)
-            print(MANUAL)
+            print(fit(MANUAL, sys.stdout))
             return 0
     except Diag as d:
-        sys.stderr.write(render("puzzle", d))
+        sys.stderr.write(fit(render("puzzle", d), sys.stderr))
         return 1
     if args[0] != "base":
         print("Unknown: puzzle install %s\nTry `puzzle install base`." % args[0], file=sys.stderr)
@@ -107,21 +108,23 @@ def cmd_install(args):
             print("Unknown option: %s" % a, file=sys.stderr)
             return 2
     if os.geteuid() != 0 and not dry:
-        print(tr("Please run this as root (you are root on the PuzzleOS console)."), file=sys.stderr)
+        print(fit(tr("Please run this as root (you are root on the PuzzleOS console)."), sys.stderr), file=sys.stderr)
         return 1
     if not dry and mode.live(env):
         try:
             mode.restore(env)
         except Diag as d:
-            sys.stderr.write(render("puzzle", d))
+            sys.stderr.write(fit(render("puzzle", d), sys.stderr))
             return 1
     if custom:
-        print(tr("WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature.") % image)
-        print(tr("The installed system will update from this image, not from the official one."))
+        warning = tr("WARNING: --image is for testing. %s is NOT checked against the PuzzleOS signature.") % image
+        print(fit(warning, sys.stdout))
+        print(fit(tr("The installed system will update from this image, not from the official one."), sys.stdout))
         time.sleep(0 if dry else 4)
     elif not dry and not policy_requires_signature(image, env.p("/etc/containers/policy.json")):
-        print(tr("Refusing to install: this console image has no signature rule for %s.\n"
-                 "That means it was built without the PuzzleOS key. Nothing was changed.") % image, file=sys.stderr)
+        refused = tr("Refusing to install: this console image has no signature rule for %s.\n"
+                     "That means it was built without the PuzzleOS key. Nothing was changed.") % image
+        print(fit(refused, sys.stderr), file=sys.stderr)
         return 1
     from . import tui
     lsblk = None
@@ -167,13 +170,13 @@ def cmd_wifi(args):
         return 1
     pw = getpass.getpass("Password (nothing is shown): ") if n["security"] not in ("", "--") else ""
     ok, msg = wifi.connect(dev, n["ssid"], pw, n["security"])
-    print(msg)
+    print(fit(msg, sys.stdout))
     return 0 if ok else 1
 
 
 def main(argv):
     if not argv or argv[0] in ("help", "-h", "--help"):
-        print(HELP)
+        print(fit(HELP, sys.stdout))
         return 0
     if argv[0] == "install":
         return cmd_install(argv[1:])

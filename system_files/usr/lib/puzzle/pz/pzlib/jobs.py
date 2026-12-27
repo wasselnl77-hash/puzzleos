@@ -114,7 +114,7 @@ def work(host, name, kind, out=None):
     except Exception as e:
         d.update(state="failed", error="Something unexpected went wrong (%s). Nothing was changed." % type(e).__name__)
     if d["state"] == "failed":
-        host.out.write("FAILED: %s\n" % d["error"])
+        host.say("FAILED: %s" % d["error"])
         try:
             cleanup(host, name, d)
         except Exception:

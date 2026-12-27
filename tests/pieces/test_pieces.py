@@ -24,6 +24,7 @@ sys.path.insert(0, LIB)
 from pzlib import build as B  # noqa: E402
 from pzlib import cli, cmds, consts as C, gen, host as H, pieces as P, recipe as R, resolve, store  # noqa: E402
 from pzlib.errors import PzError, RecipeError  # noqa: E402
+from pzlib.wrap import fit  # noqa: E402
 
 fails, passes = [], 0
 tmp = tempfile.mkdtemp(prefix="pz-test-")
@@ -2024,6 +2025,28 @@ def storage(mounted, layers=()):
 check("storage: what podman remembered before the disk was there is forgotten", storage(True) == [False, False])
 check("storage: with layers on the disk nothing is touched", storage(True, ("0abc",)) == [True, True])
 check("storage: without a disk nothing is touched", storage(False) == [True, True])
+
+class Tty(io.StringIO):
+    def isatty(self):
+        return True
+
+
+LONG = ("pzdd: /etc/fstab: UUID=11111111-2222-3333-4444-555555555555 /var/lib/containers btrfs "
+        "subvol=containers,compress=zstd:1 0 0")
+QUOTED = "there is no room for another system here and nothing at all was changed: run 'sudo pzdrop NAME' first"
+pipe, tty = io.StringIO(), Tty()
+for out in (pipe, tty):
+    H.Host(out=out, is_root=False).say(LONG + "\n" + QUOTED)
+check("wrap: a pipe gets the text as it is", pipe.getvalue() == LONG + "\n" + QUOTED + "\n")
+check("wrap: a terminal gets at most 80 columns", max(map(len, tty.getvalue().split("\n"))) <= 80, tty.getvalue())
+check("wrap: only spaces become line breaks", tty.getvalue().split() == pipe.getvalue().split())
+check("wrap: a quoted command stays on one line", "'sudo pzdrop NAME'" in tty.getvalue(), tty.getvalue())
+shown = "  | " + "x " * 60
+check("wrap: a file that is shown and JSON stay as they are", fit(shown, Tty()) == shown and
+      fit('{"a": "' + "y " * 60 + '"}', Tty()).count("\n") == 0)
+cmd = fit("pzdd:   efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader '\\EFI\\fedora\\shimx64.efi' --label PuzzleOS",
+          Tty(), True).split("\n")
+check("wrap: a broken command ends its lines with a backslash", len(cmd) == 2 and cmd[0].endswith(" \\") and len(cmd[0]) <= 80, cmd)
 
 print("\n%d passed, %d failed" % (passes, len(fails)))
 if fails:

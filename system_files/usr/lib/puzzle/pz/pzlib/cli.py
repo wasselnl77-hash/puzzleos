@@ -8,6 +8,7 @@ from . import cmds
 from . import live as L
 from .errors import PzError
 from .host import Host
+from .wrap import fit
 
 
 def harden():
@@ -32,7 +33,8 @@ def main(name, argv=None, host=None):
     want_json = "--json" in argv
     if name in REFUSED and L.is_live(host) and os.path.exists(host.path(L.MODE_FILE)):
         code, title = REFUSED[name]
-        sys.stderr.write("%s: error[%s]: %s\nerror: aborting (%s is fatal)\n" % (name, code, title, code))
+        text = "%s: error[%s]: %s\nerror: aborting (%s is fatal)\n" % (name, code, title, code)
+        sys.stderr.write(fit(text, sys.stderr))
         return 1
     try:
         return cmds.COMMANDS[name](host, argv)
@@ -40,7 +42,7 @@ def main(name, argv=None, host=None):
         if want_json:
             host.say(json.dumps({"ok": False, "error": str(e), "exit": e.code}))
         else:
-            sys.stderr.write("%s: %s\n" % (name, e))
+            sys.stderr.write(fit("%s: %s\n" % (name, e), sys.stderr))
         return e.code
     except KeyboardInterrupt:
         sys.stderr.write("%s: stopped\n" % name)

@@ -19,6 +19,7 @@ from . import store
 from .errors import PzError
 from .l10n import N_, num, start, tr
 from .tui import UI, Back
+from .wrap import fit
 
 WAITS = [(N_("Hidden: the first puzzle starts at once (hold F4 at startup to see the menu)"), None), (N_("5 seconds"), 5), (N_("10 seconds"), 10),
          (N_("30 seconds"), 30), (N_("1 minute"), 60)]
@@ -582,7 +583,8 @@ def main(host, argv):
     try:
         curses.wrapper(run)
     except Exception as e:
-        sys.stderr.write("\nThe puzzle screens stopped because of a mistake in the program (%s: %s).\nNothing was changed by that.\n"
-                         % (type(e).__name__, one_line(e, 120)))
+        text = ("\nThe puzzle screens stopped because of a mistake in the program (%s: %s).\nNothing was changed by that.\n"
+                % (type(e).__name__, one_line(e, 120)))
+        sys.stderr.write(fit(text, sys.stderr))
         return 1
     return 0

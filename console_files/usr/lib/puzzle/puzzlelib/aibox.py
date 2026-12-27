@@ -3,6 +3,8 @@ import os
 import subprocess
 import sys
 
+from .wrap import fit
+
 RUN = "/run/puzzle/ai"                  # the only part of /run the agent sees: the helper's socket
 KEEP = "/run/puzzle/aiguard"            # root only: the chosen disk, what was sealed
 SOCKET = RUN + "/helper.sock"
@@ -35,7 +37,7 @@ class Box:
 
     def say(self, s=""):
         try:
-            self.out.write(printable(s) + "\n")
+            self.out.write(fit(printable(s), self.out) + "\n")
             self.out.flush()
         except OSError:
             pass
@@ -60,7 +62,7 @@ class Box:
         if self.word:
             text = prompt.lstrip("\n")
             prompt = prompt[:len(prompt) - len(text)] + "[%s] %s" % (self.word, text)
-        self.out.write("\a" + printable(prompt))
+        self.out.write("\a" + fit(printable(prompt), self.out))
         self.out.flush()
         self.waiting(True)
         try:
