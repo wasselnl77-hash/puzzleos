@@ -23,6 +23,9 @@ grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE="fedora"' >> /usr/lib/o
 grep '^ID=\|^ID_LIKE=\|^VERSION_ID=' /usr/lib/os-release
 if grep -q '^VARIANT=' /usr/lib/os-release; then sed -i 's|^VARIANT=.*|VARIANT="Base"|' /usr/lib/os-release; else echo 'VARIANT="Base"' >> /usr/lib/os-release; fi
 if grep -q '^VARIANT_ID=' /usr/lib/os-release; then sed -i 's|^VARIANT_ID=.*|VARIANT_ID=puzzleos-base|' /usr/lib/os-release; else echo 'VARIANT_ID=puzzleos-base' >> /usr/lib/os-release; fi
+# The name of a computer that was never given one (no /etc/hostname).
+sed -i '/^DEFAULT_HOSTNAME=/d' /usr/lib/os-release
+echo 'DEFAULT_HOSTNAME="puzzleos"' >> /usr/lib/os-release
 
 ### Packages
 # Packages from the Fedora repos and RPM Fusion (enabled in Universal Blue images) go here, e.g.:
