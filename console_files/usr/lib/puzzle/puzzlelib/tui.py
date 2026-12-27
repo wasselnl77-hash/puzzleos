@@ -5,6 +5,7 @@ import curses
 import json
 import locale
 import os
+import re
 import threading
 import time
 
@@ -228,7 +229,8 @@ class UI:
     def progress(self, shared, worker):
         self.scr.timeout(200)
         spin = "|/-\\"
-        n, dl = 0, None
+        copied = (0.0, "")
+        n, dl, cp = 0, None, None
         while worker.is_alive() or shared.get("pending"):
             win, h, w = self.frame(tr("Installing PuzzleOS"), tr("Please wait. This takes a while, do not turn the computer off."))
             stage, frac, line = shared.get("stage", N_("Starting")), shared.get("frac", 0.0), shared.get("line", "")
@@ -239,6 +241,14 @@ class UI:
                 part, line = dl.state(now, time.monotonic())
                 frac += part * shared.get("download_share", 0.0)
                 line = shared.get("note", "") + line
+            elif stage == "Installing PuzzleOS" and shared.get("layers"):
+                now = time.monotonic()
+                w = engine.written_bytes(shared["disk"])
+                cp = cp or engine.Copying(shared["layers"], now, w)
+                if n % 10 == 0 or not copied[1]:   # counting files 5 times a second would be a waste
+                    copied = cp.state(now, w)
+                frac += copied[0] * shared.get("copy_share", 0.0)
+                line = copied[1] or line
             win.addstr(4, 3, tr(stage)[:w - 6])
             bar = w - 14
             filled = int(bar * frac)
@@ -258,6 +268,9 @@ def cmd_loadkeys(keymap):
         subprocess.run(["loadkeys", keymap], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
     except Exception:
         pass
+
+
+SKIPPED = object()   # returned by a step that had nothing to ask
 
 
 class Wizard:
@@ -285,7 +298,7 @@ class Wizard:
     def s_network(self):
         ui = self.ui
         if wifi.is_online():
-            return
+            return SKIPPED
         while True:
             i = ui.menu(tr("Network"), [tr("Connect to a Wi-Fi network"), tr("I connected a cable: check again"),
                                         tr("Skip (I know what I do)")],
@@ -509,8 +522,10 @@ class Wizard:
         ui = self.ui
         cfg = self.config()
         plan = engine.build_plan(cfg)
-        share = sum(s.weight for s in plan if s.name.startswith("Downloading")) / sum(s.weight for s in plan)
-        shared = {"stage": N_("Starting"), "frac": 0.0, "line": "", "err": None, "download_share": share}
+        total = sum(s.weight for s in plan)
+        share = sum(s.weight for s in plan if s.name.startswith("Downloading")) / total
+        shared = {"stage": N_("Starting"), "frac": 0.0, "line": "", "err": None, "download_share": share,
+                  "copy_share": engine.W_COPY / total, "disk": cfg.disk}
 
         def seen(line):
             if line.startswith("download-size "):   # from check-image.sh, not for people
@@ -518,6 +533,9 @@ class Wizard:
             elif line.startswith("try-again "):
                 shared["note"] = tr("Connection lost, try %s of %s: ") % tuple(line.split()[1:])
             else:
+                m = re.search(r"layers needed: (\d+)", line)   # from bootc, the only number it gives
+                if m:
+                    shared["layers"] = int(m.group(1))
                 shared["line"] = line[:200]
 
         def work():
@@ -585,14 +603,15 @@ class Wizard:
         steps = [("language", self.s_lang), ("welcome", self.s_welcome), ("keyboard", self.s_keyboard), ("network", self.s_network),
                  ("disk", self.s_disk), ("encrypt", self.s_encrypt), ("time zone", self.s_tz),
                  ("account", self.s_account), ("summary", self.s_summary)]
-        i = 0
+        i, way = 0, 1
         while i < len(steps):
             self.ui.step_text = tr("step %d of %d") % (i + 1, len(steps) + 1)
             try:
-                steps[i][1]()
-                i += 1
+                if steps[i][1]() is not SKIPPED:   # a step that asks nothing must not send Esc forward again
+                    way = 1
             except Back:
-                i = max(0, i - 1)
+                way = -1
+            i = max(0, i + way)
         self.ui.step_text = tr("last step")
         self.s_install()
 

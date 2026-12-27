@@ -247,6 +247,60 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(engine.Download(0, 0, 0).state(2_000_000_000, 60), (0.0, "2.0 GB so far"))
 
 
+class CopyingTest(unittest.TestCase):
+    def test_counts_finished_layers(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = engine.Copying(128, 0.0, 1000, os.path.join(d, "blob"))
+            self.assertEqual(c.state(5), (0.0, "part 0 of 128"))     # the folder is not there yet
+            os.makedirs(os.path.join(d, "blob", "sha256"))
+            for i in range(64):
+                open(os.path.join(d, "blob", "sha256", str(i)), "w").close()
+            f, t = c.state(300, 5000)
+            self.assertAlmostEqual(f, 0.3)
+            self.assertEqual(t, "part 64 of 128, about 12 minutes left")
+            for i in range(64, 130):
+                open(os.path.join(d, "blob", "sha256", str(i)), "w").close()
+            seen = [c.state(600 + i, 11000 + i * 1000)[0] for i in range(9)]
+            self.assertEqual(seen, sorted(seen))                     # it goes on moving after the last layer
+            self.assertAlmostEqual(seen[0], 0.6)
+            self.assertAlmostEqual(seen[-1], 0.99)
+            self.assertAlmostEqual(engine.Copying(1, 0, 0, d + "/blob").state(1, 0)[0], 0.6)   # no numbers from the disk
+
+    def test_bar_never_goes_back_and_fits_the_time(self):
+        for plan in (engine.build_plan(cfg()), engine.build_plan(cfg(luks_passphrase="Another-Pass-1"))):
+            total, copy, load = sum(s.weight for s in plan), engine.W_COPY, engine.W_DOWNLOAD
+            before = 0
+            for s in plan:
+                if s.weight == load:
+                    self.assertLess(before / total, 0.06)            # the short steps are only a short piece
+                if s.weight == copy:
+                    self.assertGreater((before + copy) / total, 0.9)
+                before += s.weight
+
+
+class EscTest(unittest.TestCase):
+    def test_esc_passes_a_step_that_asks_nothing(self):
+        seen = []
+        w = tui.Wizard(ScreenUI(), (engine.OFFICIAL_IMAGE, False), None, lambda: {"blockdevices": []})
+
+        def step(name, *answers):
+            answers = list(answers)
+
+            def run():
+                seen.append(name)
+                a = answers.pop(0) if answers else None
+                if a == "esc":
+                    raise tui.Back()
+                return a
+            return run
+        w.s_lang, w.s_welcome, w.s_keyboard = step("lang"), step("welcome"), step("keyboard", None, "esc")
+        w.s_network = lambda: tui.SKIPPED
+        w.s_disk = step("disk", "esc")
+        w.s_encrypt = w.s_tz = w.s_account = w.s_summary = w.s_install = lambda: None
+        w.run()
+        self.assertEqual(seen, ["lang", "welcome", "keyboard", "disk", "keyboard", "welcome", "keyboard", "disk"])
+
+
 class StallTest(unittest.TestCase):
     def runner(self, act):
         r = engine.RealRunner()

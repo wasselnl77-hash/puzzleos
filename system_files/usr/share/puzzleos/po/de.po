@@ -1332,6 +1332,14 @@ msgid "%s of %s GB"
 msgstr "%s von %s GB"
 
 #: lib/puzzle/puzzlelib/engine.py
+msgid "part %d of %d"
+msgstr "Teil %d von %d"
+
+#: lib/puzzle/puzzlelib/engine.py
+msgid "all parts are here, putting them together"
+msgstr "alle Teile sind da, sie werden zusammengesetzt"
+
+#: lib/puzzle/puzzlelib/engine.py
 msgid ", about a minute left"
 msgstr ", noch etwa eine Minute"
 

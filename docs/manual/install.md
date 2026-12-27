@@ -244,8 +244,10 @@ is removed). Entries of other disks stay, whatever their name. So do the entries
 starts with `PciRoot` or similar), entries on old-style (MBR) disks, and everything if the list cannot be read. You may
 therefore still see a dead entry. PuzzleOS 0.5 and older remove none of these.
 
-The download stage is about 40 percent of the bar and the install stage another 40 percent. The time estimate for the
-download is a guess from the bytes received, so it never shows 100 percent before the stage is done.
+The bar follows the time the stages usually take: about 40 percent for the download, the rest for the install
+stage. New in 0.7: while it installs, the line shows `part 45 of 128` and an estimate of the minutes left. In
+0.6 and older the bar stands still at 56 percent for many minutes; that is normal, wait. The estimates are guesses from
+what is done so far.
 
 The first stage is the safety check. If the network is down, the server cannot be reached, or the image has no
 signature, you get `Nothing was installed` with the reason, and the disk is untouched.

@@ -26,6 +26,9 @@ TOP = "/mnt/puzzle-top"          # the whole btrfs file system (subvolid 5): the
 TARGET = beside.TARGET           # "/mnt/puzzle-target": subvolume "root" with /boot and /boot/efi
 TMPVOL = TOP + "/_installtmp"    # scratch subvolume, deleted at the end: holds the image while it is installed
 CSTORE = TMPVOL + "/containers"  # becomes /var/lib/containers inside the install container
+# About the seconds these two take in a virtual machine; every other step is 1. The bar is made of these.
+W_DOWNLOAD, W_COPY = 400, 600
+LAYERS = TARGET + "/ostree/repo/refs/heads/ostree/container/blob"   # bootc leaves one entry here for every finished layer
 PULLTMP = TMPVOL + "/tmp"        # podman unpacks blobs here (TMPDIR); the default /var/tmp is RAM on the live system
 LIBCONT = "/var/lib/containers"  # podman's normal place; CSTORE is bind-mounted here (the path is stored in podman's database,
                                  # so it must be the same on the live system and inside the install container)
@@ -169,7 +172,7 @@ def build_plan(cfg):
     add(Step("Mounting the new system", ["mkdir", "-p", CSTORE, PULLTMP, LIBCONT]))
     add(Step("Mounting the new system", ["mount", "--bind", CSTORE, LIBCONT]))
     # The image goes to the new disk, never to RAM: podman's storage lives in the scratch subvolume.
-    add(Step("Downloading PuzzleOS", pm + ["pull", "docker://" + cfg.image], weight=40,
+    add(Step("Downloading PuzzleOS", pm + ["pull", "docker://" + cfg.image], weight=W_DOWNLOAD,
              env={"TMPDIR": PULLTMP}, tries=10, stall=120))
     install = ["bootc", "install", "to-filesystem", "--target-imgref", cfg.image if cfg.custom_image else OFFICIAL_IMAGE]
     if not cfg.custom_image:
@@ -197,7 +200,7 @@ def build_plan(cfg):
                    "-v", "/dev:/dev", "-v", LIBCONT + ":/var/lib/containers", "-v", TARGET + ":/target", cfg.image]
     # bootc unpacks every layer in the console's own /var/tmp, also from inside its container: RAM unless it is the disk
     add(Step("Installing PuzzleOS", ["mount", "--bind", PULLTMP, "/var/tmp"]))
-    add(Step("Installing PuzzleOS", inside + install, weight=40))
+    add(Step("Installing PuzzleOS", inside + install, weight=W_COPY))
     add(Step("Installing PuzzleOS", ["umount", "/var/tmp"]))
     if job:
         ours("Installing the boot loader", "mounted")
@@ -273,6 +276,41 @@ class Download:
         elif frac >= 0.99:
             text += tr(", unpacking")
         return frac, text
+
+
+def written_bytes(disk):
+    try:
+        with open("/sys/class/block/%s/stat" % os.path.basename(disk)) as f:
+            return int(f.read().split()[6]) * 512
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+class Copying:
+    """Progress of `bootc install`, which says how many layers it needs and then nothing for many minutes. First the
+    layers arrive one by one (60 percent of the time), then they become one system. That part only shows in what is
+    written to the disk: about 0.65 times as much as before (measured with 0.6)."""
+    LAYER_SHARE, REST = 0.6, 0.65
+
+    def __init__(self, total, start_time, written=0, folder=LAYERS):
+        self.total, self.t0, self.w0, self.folder, self.full = total, start_time, written, folder, None
+
+    def done(self):
+        return sum(len(f) for _, _, f in os.walk(self.folder))
+
+    def state(self, now, written=0):
+        n = self.total if self.full else min(self.done(), self.total)
+        if n == self.total:
+            self.full = self.full or written
+            rest = max(1, (self.full - self.w0) * self.REST)
+            return self.LAYER_SHARE + (0.99 - self.LAYER_SHARE) * min(1.0, (written - self.full) / rest), \
+                tr("all parts are here, putting them together")
+        text = tr("part %d of %d") % (n, self.total)
+        dt = now - self.t0
+        if dt > 20 and n > 5:
+            left = dt / n * (self.total / self.LAYER_SHARE - n) / 60
+            text += tr(", about %d minutes left") % round(left) if left >= 1.5 else tr(", about a minute left")
+        return self.LAYER_SHARE * n / self.total, text
 
 
 def fill(text, values):
