@@ -180,6 +180,8 @@ warning, not meant to be removed.
   copies for the two Plasma parts under `/usr/share/locale/de/LC_MESSAGES/`. The language is the one of the system
   (`LANG`, or `/etc/locale.conf` when `pzui` is started without one). Where a translation is missing, the English text
   shows.
+- `/usr/libexec/puzzle-dav`, `/usr/share/plasma/plasmoids/org.puzzleos.dav/`: the [music bars](dav.md),
+  off until switched on.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.

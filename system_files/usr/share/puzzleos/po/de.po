@@ -2628,8 +2628,8 @@ msgid "change one thing"
 msgstr "eine Sache ändern"
 
 #: lib/puzzle/look/look.py
-msgid "dark or light; bottom, top, left or right; facets, plain or a picture file"
-msgstr "dark oder light; bottom, top, left oder right; facets, plain oder eine Bilddatei"
+msgid "dark or light; bottom, top, left or right; facets, plain or a picture file; on or off"
+msgstr "dark oder light; bottom, top, left oder right; facets, plain oder eine Bilddatei; on oder off"
 
 #: lib/puzzle/look/look.py
 msgid "put your old settings back"
@@ -3942,3 +3942,43 @@ msgstr "Kreuz an, was in dieses Puzzle soll. Du kannst auch alles weglassen."
 #: lib/puzzle/pz/pzlib/ui.py
 msgid "There are no extras."
 msgstr "Es gibt keine Extras."
+
+#: lib/puzzle/look/look.py
+msgid "The music bars are only for the PuzzleOS Plasma desktop, on or off."
+msgstr "Die Musikbalken gibt es nur auf dem Plasma-Desktop von PuzzleOS, on oder off."
+
+#: share/puzzle-welcome/main.qml
+msgid "Music bars"
+msgstr "Musikbalken"
+
+#: share/puzzle-welcome/main.qml
+msgid "Small bars in the panel that move with your music."
+msgstr "Kleine Balken in der Leiste, die sich zur Musik bewegen."
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "Follows your music"
+msgstr "Folgt deiner Musik"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "Follows everything"
+msgstr "Folgt allem"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "Follows %1"
+msgstr "Folgt %1"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "Follow"
+msgstr "Folgen"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "My music (automatic)"
+msgstr "Meine Musik (automatisch)"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "Everything"
+msgstr "Alles"
+
+#: share/plasma/plasmoids/org.puzzleos.dav/contents/ui/main.qml
+msgid "An app shows up here once it plays something."
+msgstr "Eine App erscheint hier, sobald sie etwas abspielt."

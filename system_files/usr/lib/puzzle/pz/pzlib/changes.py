@@ -146,6 +146,7 @@ OURS = (
         "init ls cat add rm dump mk sw up back keep menu drop sync new ui").split())),
     ("Help Center", ("bin/puzzle-help", "share/puzzle-help")),
     ("Quick Settings", ("share/plasma/plasmoids/org.puzzleos.quicksettings",)),
+    ("DAV", ("share/plasma/plasmoids/org.puzzleos.dav", "libexec/puzzle-dav")),
     ("spare piece", ("lib/flshbos",)),    # not its payload: that is built anew for every version
     ("wallpaper and theme", ("share/plasma/look-and-feel/org.puzzleos.base", "share/plasma/desktoptheme/puzzleos",
               "share/plasma/wallpapers/org.puzzleos.facets.animated", "share/wallpapers/PuzzleOS-Facets")),

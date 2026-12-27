@@ -23,6 +23,7 @@ unstick.md|Unstick: put back one change
 spare-piece.md|The spare piece
 backups.md|Backups
 keep-awake.md|Keep awake
+dav.md|DAV, the music bars
 look.md|Wallpaper, colours and the terminal
 gaming.md|Games
 windows-programs.md|Windows programs

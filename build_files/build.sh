@@ -127,6 +127,10 @@ grep -qx 'Hidden=true' /etc/xdg/autostart/org.kde.discover.notifier.desktop
 grep -qx 'only basic indexing=true' /etc/xdg/baloofilerc
 grep -qx 'VirtualKeyboardEnabled=false' "$KWINRC"
 
+### DAV, the music bars: off until somebody switches them on. The widget needs these two from pulseaudio-utils.
+install -m 0755 /ctx/dav-bin/puzzle-dav /usr/libexec/puzzle-dav
+test -x /usr/bin/pactl && test -x /usr/bin/parec
+
 ### The spare piece (flshbos): this image's kernel and a small initramfs, shipped in /usr. It is copied to /boot only
 ### after this version has started properly (docs/FLSHBOS-SPEC.md). Keep this after every package step.
 python3 -B /ctx/flshbos/mkspare.py --flsh /ctx/flshbos-bin/flsh --wrapper /ctx/flshbos-bin/spare-root \

@@ -482,6 +482,12 @@ s = w.data()["plasma"]
 check("plasma: bar and wallpaper are set", s["panels"] == ["bottom"] and s["desktops"][0] == ["org.kde.image", "file:///usr/share/wallpapers/PuzzleOS-Facets/"], s)
 w.run("undo")
 check("plasma: undone", w.settings() == before, w.settings())
+check("plasma without the widget: no music bars", st["rows"]["dav"] is None and w.run("set", "dav", "on")["rc"] == 1 and w.settings() == before)
+os.makedirs(os.path.join(w.root, "usr/share/plasma/plasmoids/org.puzzleos.dav"))
+check("music bars are off until somebody switches them on", w.run("status")["dav"] == "off" and w.settings() == before)
+w.run("set", "dav", "on")
+check("music bars: on, undo takes them out again", w.run("status")["dav"] == "on" and w.run("undo")["rc"] == 0 and w.run("status")["dav"] == "off")
+check("music bars: only on or off", w.run("set", "dav", "loud")["rc"] == 1)
 check("plasma: colours and the look are refused", w.run("set", "colours", "light")["rc"] == 1 and w.run("apply")["rc"] == 1 and w.settings() == before)
 
 # refusals

@@ -268,8 +268,11 @@ class Spice(Backend):
         self.write(key, self.default(key))
 
 
+DAV = "org.puzzleos.dav"
+
+
 class Plasma(Backend):
-    """key: "wallpaper N" (desktop N) or "location N" (panel N), through plasmashell's scripting."""
+    """key: "wallpaper N" (desktop N), "location N" (panel N) or "dav 0" (music bars), through plasmashell's scripting."""
 
     def script(self, text):
         out = must("gdbus", "call", "--session", "--dest", "org.kde.plasmashell", "--object-path", "/PlasmaShell",
@@ -283,12 +286,16 @@ class Plasma(Backend):
 
     def available(self, key):
         what, n = key.split()
+        if what == "dav":
+            return os.path.isdir(p("/usr/share/plasma/plasmoids/" + DAV)) and self.count("panels") > 0
         return int(n) < self.count("desktops" if what == "wallpaper" else "panels")
 
     def read(self, key):
         what, n = key.split()
         if what == "location":
             return self.script("print(panels()[%d].location)" % int(n)) or None
+        if what == "dav":
+            return self.script('print(panels().some(p => p.widgets("%s").length) ? "on" : "off")' % DAV) or None
         out = self.script('var d = desktops()[%d]; d.currentConfigGroup = ["Wallpaper", d.wallpaperPlugin, "General"]; '
                           'print(d.wallpaperPlugin + "\\n" + d.readConfig("Image", ""))' % int(n))
         plugin, _, image = out.partition("\n")
@@ -302,6 +309,13 @@ class Plasma(Backend):
             if value not in BARS:
                 raise LookError("panel position %r" % value)
             self.script("panels()[%d].location = %s" % (int(n), json.dumps(value)))
+            return
+        if what == "dav":       # next to the system tray, or at the end of a panel without one
+            self.script('panels().forEach(p => p.widgets("%s").forEach(w => w.remove()))' % DAV)
+            if value == "on":
+                self.script('const p = panels().find(p => p.widgets("org.kde.plasma.systemtray").length) || panels()[0]; '
+                            'const t = p.widgets("org.kde.plasma.systemtray")[0]; const w = p.addWidget("%s"); '
+                            'if (t) w.index = t.index' % DAV)
             return
         plugin, image = json.loads(value)
         text = "var d = desktops()[%d]; d.wallpaperPlugin = %s; " % (int(n), json.dumps(plugin))
@@ -747,14 +761,19 @@ def current_bar(desktop):
 def status(desktop, journal):
     look = bool(journal.look)
     own = desktop != "plasma"
-    rows = {"colours": ["dark", "light"] if own and look else None,
+    dav = None
+    try:
+        dav = BACKENDS["plasma"].read("dav 0") if not own and BACKENDS["plasma"].available("dav 0") else None
+    except LookError:
+        pass
+    rows = {"colours": ["dark", "light"] if own and look else None, "dav": ["off", "on"] if dav else None,
             "wallpaper": ["facets", "plain", "file"],
             "bar": list(BARS) if desktop != "gnome" or look else None}
     bar = current_bar(desktop) if rows["bar"] else None
     if rows["bar"] and bar is None:
         rows["bar"] = None
     return {"desktop": desktop, "look": look, "possible": look_possible(desktop), "changes": len(journal.changes),
-            "colours": journal.options.get("colours", "dark"), "bar": bar,
+            "colours": journal.options.get("colours", "dark"), "bar": bar, "dav": dav,
             "wallpaper": journal.options.get("wallpaper"), "rows": rows}
 
 
@@ -783,6 +802,10 @@ def do(desktop, command, option=None, value=None, colours=None, bar=None, force=
         wanted = settings(desktop, journal.options.get("colours", "dark"), value, {"bar"})
     elif option == "wallpaper":
         wanted = wallpaper(desktop, value)
+    elif option == "dav":
+        if value not in ("on", "off") or desktop != "plasma" or not BACKENDS["plasma"].available("dav 0"):
+            raise LookError(tr("The music bars are only for the PuzzleOS Plasma desktop, on or off."))
+        wanted = [Setting("dav", "plasma", "dav 0", value)]
     else:
         raise LookError("unknown option")
     journal.options[option] = value
@@ -830,8 +853,8 @@ def main(argv=None):
     a.add_argument("--colours", choices=sorted(THEME))
     a.add_argument("--bar", choices=BARS)
     a = sub.add_parser("set", help=tr("change one thing"))
-    a.add_argument("option", choices=("colours", "bar", "wallpaper"))
-    a.add_argument("value", help=tr("dark or light; bottom, top, left or right; facets, plain or a picture file"))
+    a.add_argument("option", choices=("colours", "bar", "wallpaper", "dav"))
+    a.add_argument("value", help=tr("dark or light; bottom, top, left or right; facets, plain or a picture file; on or off"))
     a = sub.add_parser("undo", help=tr("put your old settings back"))
     a.add_argument("--force", action="store_true", help=tr("also what you changed yourself since"))
     o = ap.parse_args(argv)

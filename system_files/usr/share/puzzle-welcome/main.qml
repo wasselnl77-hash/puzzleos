@@ -39,7 +39,7 @@ Window {
     property int kept: 0
     property bool copied: false
 
-    function tx(s) { return l10n.tr(s) }
+    function tx(s) { return l10n ? l10n.tr(s) : s }     // null while the window closes
     function take(answer) {
         var r = JSON.parse(answer)
         failed = r.error || ""
@@ -406,6 +406,32 @@ Window {
                                 Txt { y: 75 - height / 2; width: 96; horizontalAlignment: Text.AlignHCenter; text: modelData.title; font.pixelSize: 12; color: parent.on ? win.fg : win.dim }
                             }
                         }
+                    }
+                }
+                Item {
+                    visible: !!(win.st.rows && win.st.rows.dav)
+                    width: body.width; height: 34
+                    Txt { y: 17 - height / 2; text: win.tx("Music bars"); font.pixelSize: 13 }
+                    Rectangle {
+                        x: 126; width: 150; height: 34; radius: 7; color: win.card
+                        Row {
+                            x: 3; y: 3
+                            Repeater {
+                                model: [{"id": "off", "title": win.tx("Off")}, {"id": "on", "title": win.tx("On")}]
+                                Choice {
+                                    width: 72; height: 28; radius: 5
+                                    on: win.st.dav === modelData.id
+                                    color: on ? win.accentSel : (activeFocus ? win.hover : "transparent")
+                                    label: modelData.title
+                                    onPicked: win.take(backend.set("dav", modelData.id))
+                                    Txt { anchors.centerIn: parent; text: modelData.title; color: parent.on ? "#ffffff" : win.dim }
+                                }
+                            }
+                        }
+                    }
+                    Txt {
+                        x: 292; y: 17 - height / 2; width: body.width - x; wrapMode: Text.WordWrap; font.pixelSize: 12; color: win.dim
+                        text: win.tx("Small bars in the panel that move with your music.")
                     }
                 }
             }

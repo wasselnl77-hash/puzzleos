@@ -338,6 +338,8 @@ def main():
         ok("permission question in German", '<message xml:lang="de">Zum ' in policy)
         pzl10n.build(tmp)
         ok("build twice changes nothing", desktop == open(os.path.join(tmp, "usr/share/applications/put.desktop"), encoding="utf-8").read())
+        own = {"plasma_applet_" + n for n in os.listdir(os.path.join(ROOT, "system_files/usr/share/plasma/plasmoids"))}
+        ok("every widget of ours has its catalog", own <= set(pzl10n.KDE_DOMAINS))
         widget = os.path.join(tmp, "usr/share/locale/de/LC_MESSAGES/plasma_applet_org.puzzleos.quicksettings.mo")
         ok("the widget's catalog is one gettext reads", gettext.GNUTranslations(open(widget, "rb")).gettext("Wi-Fi") == "WLAN")
 

@@ -6,11 +6,18 @@ RUN dnf5 install -y gcc make && mkdir /out && cd /src/flsh && \
     gcc -O2 -Wall -Wextra -Werror -fstack-protector-strong -Wl,-z,relro,-z,now -o /out/spare-root /src/spare-root.c && \
     strip -o /out/flsh flsh && strip /out/spare-root
 
+# DAV, the music bars: no outside crates, so nothing is downloaded for it; the compiler stays in this stage
+FROM quay.io/fedora/fedora:45 AS dav
+COPY build_files/dav /src
+RUN dnf5 install -y cargo && cd /src && cargo build --release --locked --offline && \
+    mkdir /out && cp target/release/puzzle-dav /out/
+
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 COPY --from=flshbos /out /flshbos-bin
+COPY --from=dav /out /dav-bin
 
 # Base Image
 FROM ghcr.io/ublue-os/kinoite-main:latest

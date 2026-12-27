@@ -12,7 +12,8 @@ import sys
 
 DOMAIN = "puzzleos"
 CATALOGS = "usr/share/puzzleos/locale"
-KDE_DOMAINS = ("plasma_applet_org.puzzleos.quicksettings", "plasma_wallpaper_org.puzzleos.facets.animated")
+KDE_DOMAINS = ("plasma_applet_org.puzzleos.quicksettings", "plasma_applet_org.puzzleos.dav",
+               "plasma_wallpaper_org.puzzleos.facets.animated")
 DESKTOP_FILES = ("usr/share/applications/put.desktop", "usr/share/applications/puzzle-help.desktop",
                  "usr/share/applications/keep-awake.desktop", "usr/share/applications/org.puzzleos.unstick.desktop",
                  "usr/share/kio/servicemenus/put.desktop", "usr/share/kio/servicemenus/put-folder.desktop",

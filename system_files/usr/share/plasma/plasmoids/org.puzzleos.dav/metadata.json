@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            { "Name": "PuzzleOS" }
+        ],
+        "Category": "Multimedia",
+        "Description": "Small bars that move with your music",
+        "Description[de]": "Kleine Balken, die sich zur Musik bewegen",
+        "FormFactors": [ "desktop" ],
+        "Icon": "view-media-equalizer",
+        "Id": "org.puzzleos.dav",
+        "License": "Apache-2.0",
+        "Name": "DAV (music bars)",
+        "Name[de]": "DAV (Musikbalken)",
+        "Version": "0.1",
+        "Website": "https://github.com/wasselnl77-hash/puzzleos"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

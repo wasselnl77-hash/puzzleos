@@ -113,6 +113,14 @@ def plasma(s, script):
         plasma["panels"][int(m.group(1))] = m.group(2)
         changed(s)
         return ""
+    if "org.puzzleos.dav" in script:
+        if script.startswith("print("):
+            return "on" if plasma.get("dav") else "off"
+        plasma.pop("dav", None)
+        if "addWidget" in script:
+            plasma["dav"] = True
+        changed(s)
+        return ""
     m = re.match(r"var d = desktops\(\)\[(\d+)\]; (.*)", script, re.S)
     d = plasma["desktops"][int(m.group(1))]
     if "readConfig" in m.group(2):

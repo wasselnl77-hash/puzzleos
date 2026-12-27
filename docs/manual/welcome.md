@@ -28,7 +28,7 @@ and not two. The tour itself is still in the menu, as **Tour**.
    **Next**. Your files and apps stay as they are.
 2. **Fine-tuning.** Dark or light (with the look), wallpaper, and where the bar is. Changes show at once. A row that
    cannot work on your desktop is not shown: GNOME can move its bar only with the look, and Plasma has no colours row
-   here (use System Settings).
+   here (use System Settings). Plasma has a switch for the [music bars](dav.md) (new in 0.7).
 3. **What is missing.** Welcome looks for Bluetooth, printing, password storage and an app store on this computer and
    shows the commands that add what is not there. It never runs them.
 4. **Done.** The Help Center, this handbook, and the button that takes the look back.
@@ -60,6 +60,7 @@ puzzle-look apply
 puzzle-look set colours light
 puzzle-look set bar left
 puzzle-look set wallpaper plain
+puzzle-look set dav on
 puzzle-look undo
 ```
 
@@ -78,6 +79,7 @@ undo --force` puts those back too.
 | `set colours VALUE` | `dark` or `light`, with the look on |
 | `set bar VALUE` | `bottom`, `top`, `left` or `right` |
 | `set wallpaper VALUE` | `facets`, `plain` or the full path of a picture |
+| `set dav VALUE` | `on` or `off`: the [music bars](dav.md), only on Plasma |
 | `undo` | the old settings back; `--force` also over your own later changes |
 
 `--desktop cinnamon`, `xfce`, `gnome` or `plasma` before the command names the desktop; without it the one you are
