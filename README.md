@@ -15,9 +15,9 @@ system from pieces.
 **[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[Features](docs/manual/features.md)** ·
 **[Known problems](docs/manual/known-problems.md)**
 
-> **Status: version 0.5, a pre-release.** One laptop uses it every day. The installer has only been tested in virtual
-> machines, and it **erases the whole disk you choose**. Building your own system is experimental. Use a spare computer
-> or a virtual machine, and keep backups.
+> **Status: version 0.6, a pre-release.** It runs on two laptops. The installer has only been tested in virtual
+> machines, and it **erases the whole disk you choose**, unless you pick the free space next to another system. Building
+> your own system is experimental. Use a spare computer or a virtual machine, and keep backups.
 
 ![Put, the tool for old versions of your files, open on the PuzzleOS desktop with its panel on the left](site/img/put.png)
 
@@ -50,7 +50,7 @@ next restart and keeps the one before.
 
 | Way | What you get | State |
 |---|---|---|
-| Console ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases), then `puzzle install base` | PuzzleOS Base on a whole disk | Tested in virtual machines, with Secure Boot and encryption. Not on a real disk, Wi-Fi not tried. |
+| Console ISO from the [releases page](https://github.com/wasselnl77-hash/puzzleos/releases), then `puzzle install base` | PuzzleOS Base on a whole disk, or in free space next to another system | Tested in virtual machines, with Secure Boot and encryption, and next to Windows 11. Not on a real disk, Wi-Fi not tried. |
 | Switch from another Fedora atomic system (below) | PuzzleOS Base, your files stay | Not tested with each of those systems |
 | [Pieces](docs/manual/pieces.md) on a running PuzzleOS | Your own system, next to or instead of Base | Experimental. Virtual machines; one Cinnamon system on a real laptop. |
 | [`puzzle install`, by hand](docs/manual/install-by-hand.md) | Your own system straight onto a disk | New on the 0.5 ISO. Tried in a virtual machine only. |
@@ -88,7 +88,7 @@ There is also a `testing` channel with untested builds: [Versions and channels](
 - [Building the image and the ISOs](docs/manual/build.md), [a tour of the repository](docs/manual/repo-tour.md),
   [make your own version](docs/manual/make-your-own.md)
 - [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
-- What is planned or in work, none of it released: [docs/PLAN.md](docs/PLAN.md)
+- Plans and open ideas: [docs/PLAN.md](docs/PLAN.md)
 
 ## Made by one person and an AI
 

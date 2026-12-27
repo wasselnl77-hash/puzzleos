@@ -2,7 +2,7 @@
 <h1>PuzzleOS</h1>
 <p>A Linux desktop for people who want their computer to keep working, and for people who want to take it apart. The system is
 one finished image: an update swaps it for a new one, and if you do not like the new one, you start the old one again.</p>
-<p><a href="download.html"><strong>Download PuzzleOS 0.5</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
+<p><a href="download.html"><strong>Download PuzzleOS 0.6</strong></a> &middot; <a href="docs/features.html">What it has, and what it does not</a> &middot;
 <a href="docs/index.html">The handbook</a></p>
 
 <figure>
@@ -11,9 +11,31 @@ one finished image: an update swaps it for a new one, and if you do not like the
 </figure>
 
 <div class="warn">
-  <p><strong>This is an early version.</strong> It runs every day on one laptop. The installer has only been tested in virtual
-  machines, and it erases the whole disk you choose. Try it on a spare computer or in a virtual machine, and keep backups.</p>
+  <p><strong>This is an early version.</strong> It runs on two laptops. The installer has only been tested in virtual
+  machines. It erases the whole disk you choose, unless you pick the free space next to another system. Try it on a spare
+  computer or in a virtual machine, and keep backups.</p>
 </div>
+
+<h2>New in 0.6</h2>
+<ul>
+  <li><strong>Keep Windows.</strong> Make free space with Windows' own tool, and the installer can use only that. Tested with
+  Windows 11 in a virtual machine. Not tested on a real computer, or with BitLocker switched on.
+  <a href="docs/next-to-windows.html">Install next to Windows</a></li>
+  <li><strong>German.</strong> The installer asks for the language first. With German, the installer and most of our own tools
+  speak German. The handbook stays English.</li>
+  <li><strong>Welcome.</strong> A small window with the first steps after the first login. On Cinnamon, Xfce and GNOME you can
+  add the PuzzleOS look, as an optional piece. Tried in virtual machines only. <a href="docs/welcome.html">Welcome</a></li>
+  <li><strong>Windows programs.</strong> A double-click on a <code>.exe</code> or <code>.msi</code> file asks before anything
+  runs. Wine and Bottles are an optional piece. Only a few small programs were tried, in a virtual machine, and Bottles was
+  not. <a href="docs/windows-programs.html">Windows programs</a></li>
+  <li><strong>What changed?</strong> <code>puzzle changes</code> lists what an update changed.
+  <a href="docs/updates.html#what-changed">What changed?</a></li>
+  <li><strong>Leave folders out of Put.</strong> Games and virtual machine disks no longer have to fill up the snapshots. Put
+  cannot bring back files from a folder you left out. <a href="docs/put.html#leave-a-folder-out">Leave a folder out</a></li>
+  <li><strong>AI install, new and experimental.</strong> An AI program that you fetch on the stick can do the install. You
+  type the disk name and the passwords, and the AI never sees them. Tried once, in a virtual machine.
+  <a href="docs/install-with-ai.html">Install with an AI agent</a></li>
+</ul>
 
 <h2>What is different here</h2>
 <ul>

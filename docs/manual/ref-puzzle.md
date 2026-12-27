@@ -8,7 +8,7 @@ screen](install.md).
 This `puzzle` exists only on the console ISO; the code is in `console_files/`. An installed system has another
 program of the same name with `share` and `get`, see [Share: the file format and the commands](ref-share.md).
 
-**0.6, not released:** it can also use only the unallocated space of a GPT disk, next to another system. See
+**New in 0.6:** it can also use only the unallocated space of a GPT disk, next to another system. See
 [Next to another system](#next-to-another-system).
 
 > **Careful:** `puzzle install base` erases the whole disk you pick, unless you choose the free space. Before it
@@ -78,7 +78,7 @@ screen, but it is still counted.
 
 | Step | Screen | What it asks | Default |
 |---|---|---|---|
-| 1 | Language | The language of the system and of the installer: German for the German entries, else English (German is in work, not released). | English (United States) |
+| 1 | Language | The language of the system and of the installer: German for the German entries, else English. | English (United States) |
 | 2 | Hello | Nothing. Says what is coming. | |
 | 3 | Keyboard | Your keyboard, applied at once with `loadkeys`. | the one that fits the language |
 | 4 | Network | Only if the computer cannot reach `ghcr.io:443`. Connect to Wi-Fi, check the cable again, or skip. | |
@@ -126,7 +126,7 @@ can tell it apart. To confirm, you type its short name (for example `nvme0n1`). 
 
 ### Next to another system
 
-Version 0.6, not released. Offered if the disk has a sound GPT (both copies), the computer started in UEFI mode,
+New in 0.6. Offered if the disk has a sound GPT (both copies), the computer started in UEFI mode,
 nothing on the disk is in use and one unallocated piece of at least 24 GiB and three free table entries exist.
 
 The steps run `/usr/lib/puzzle/beside STEP`, with the confirmed plan as JSON on standard input:

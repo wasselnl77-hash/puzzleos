@@ -19,7 +19,7 @@ If it does not start, type `flatpak run com.valvesoftware.Steam` in the terminal
 Windows games run through **Proton**, Steam's tool for that (Steam's compatibility settings). Whether it works for your
 games on PuzzleOS was not tested.
 
-For Windows programs that are not games, see [Windows programs](windows-programs.md) (0.6, not released).
+For Windows programs that are not games, see [Windows programs](windows-programs.md) (new in 0.6).
 
 ## What the system provides
 
@@ -38,8 +38,8 @@ For Windows programs that are not games, see [Windows programs](windows-programs
 ## More game launchers
 
 These exist on Flathub (checked): Lutris (`net.lutris.Lutris`), Heroic Games Launcher (`com.heroicgameslauncher.hgl`)
-and Bottles (`com.usebottles.bottles`). Install them with `flpkg install lutris` and so on. PuzzleOS has not tested
-them.
+and Bottles (`com.usebottles.bottles`). Install them with `flpkg install lutris` and so on. We tried Bottles
+with a small program, not with a game, and the other two not at all.
 
 ## Other drives for your game library
 

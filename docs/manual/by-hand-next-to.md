@@ -1,7 +1,7 @@
 # By hand, next to another system
 
 This page adds what [Install by hand](install-by-hand.md) and [Install manual](install-manual.md) need when another
-system stays on the disk. **Version 0.6, not released; tested only with played programs, never on a real disk.**
+system stays on the disk. **New in 0.6. Tested only with played programs, never on a real disk.**
 
 > **Careful:** One wrong partition number destroys the other system. Make the backup and, for Windows, do the steps
 > [1 to 4 of Install next to Windows](next-to-windows.md#1-full-backup) first.

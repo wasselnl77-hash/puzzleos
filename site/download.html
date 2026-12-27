@@ -1,28 +1,31 @@
 <!-- Download PuzzleOS -->
-<h1>Download PuzzleOS 0.5</h1>
-<p><a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.5/puzzleos-0.5-x86_64.iso"><strong>puzzleos-0.5-x86_64.iso</strong></a> (1.2 GB)
-&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.5/puzzleos-0.5-x86_64.iso.sha256">checksum</a>
-&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/tag/v0.5">release notes</a></p>
+<h1>Download PuzzleOS 0.6</h1>
+<p><a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.6/puzzleos-0.6-x86_64.iso"><strong>puzzleos-0.6-x86_64.iso</strong></a> (TODO-SIZE)
+&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/download/v0.6/puzzleos-0.6-x86_64.iso.sha256">checksum</a>
+&middot; <a href="https://github.com/wasselnl77-hash/puzzleos/releases/tag/v0.6">release notes</a></p>
+<p>Already on PuzzleOS 0.5? You do not need this file. The update arrives by itself and starts at the next restart.</p>
 
 <div class="warn">
-  <p><strong>The installer erases the whole disk you choose.</strong> Everything on it is gone: Windows, photos, everything. Copy
-  what you need to another disk first. This is an early version, so do not put it on a computer you need tomorrow.</p>
+  <p><strong>The installer erases the whole disk you choose,</strong> unless you made free space on it and pick
+  <em>Use only the free space</em>. Erased means gone: Windows, photos, everything. Copy what you need to another disk first,
+  also if you keep Windows. This is an early version, so do not put it on a computer you need tomorrow.</p>
 </div>
 
 <h2>What you need</h2>
 <table>
   <tr><th>Computer</th><td>64-bit Intel or AMD, with UEFI (nearly every PC since 2013)</td></tr>
   <tr><th>Memory</th><td>4 GB or more. It started in a virtual machine with 2.4 GB, but a browser needs room too</td></tr>
-  <tr><th>Disk</th><td>at least 24 GB, better 64 GB or more</td></tr>
+  <tr><th>Disk</th><td>at least 24 GB, better 64 GB or more. Next to Windows: at least 26 GB of free space, better 60 GB or more</td></tr>
   <tr><th>Internet</th><td>needed while installing: the system is downloaded then, about 3.5 GB</td></tr>
   <tr><th>USB stick</th><td>2 GB or more, it will be erased</td></tr>
 </table>
 
 <h2>1. Check the file</h2>
 <p>Put both files in the same folder. On Linux:</p>
-<pre><code>sha256sum -c puzzleos-0.5-x86_64.iso.sha256</code></pre>
+<pre><code>sha256sum -c puzzleos-0.6-x86_64.iso.sha256</code></pre>
 <p>On Windows, compare the result with the number in the checksum file:</p>
-<pre><code>certutil -hashfile puzzleos-0.5-x86_64.iso SHA256</code></pre>
+<pre><code>certutil -hashfile puzzleos-0.6-x86_64.iso SHA256</code></pre>
+<p>The number for this release is <code>TODO-SHA256</code>.</p>
 
 <h2>2. Put it on a stick</h2>
 <p>Use <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a> (Windows, macOS, Linux) and choose the
@@ -32,8 +35,24 @@ must be off while you install.</p>
 <h2>3. Start from it</h2>
 <p>When the text console appears, type this and answer the questions:</p>
 <pre><code>puzzle install base</code></pre>
+<p>The first question is the language. With German the installer goes on in German.</p>
 <p>Every screen is explained in <a href="docs/install.html">Install PuzzleOS, screen by screen</a>. Before that, read
 <a href="docs/before-you-install.html">Before you install</a>.</p>
+
+<h2>Keeping Windows</h2>
+<p>Make a full backup and write down your BitLocker recovery key, if Windows is encrypted. Then shrink Windows with its own
+Disk Management, so that there is unallocated space. The installer adds PuzzleOS there and offers this first.
+<a href="docs/next-to-windows.html">Install next to Windows</a> explains every step.</p>
+<p>Tested with Windows 11 in a virtual machine: PuzzleOS and Windows both started afterwards, PuzzleOS first. Not tested: a
+real computer with Windows, and a Windows drive with BitLocker switched on.</p>
+
+<h2>Let an AI install it (new, experimental)</h2>
+<p>On the stick you can fetch a browser and an AI program, Claude Code or OpenCode, and ask it to install PuzzleOS. You type
+the disk name and all passwords yourself. The AI never sees them. The disk you choose is erased. What the AI reads is sent to
+a company, and it may cost money. Count on 8 GB of memory and a disk of at least 40 GB.</p>
+<p>It was run once, in a virtual machine, with OpenCode and the free model DeepSeek V4.1 Flash 1214. That took about 85
+minutes, 43 of them because of a bug that is fixed now. Claude Code, signing in with an account and a real computer are not tested.
+Read <a href="docs/install-with-ai.html">Install with an AI agent</a> first.</p>
 
 <h2>Already on a Fedora Atomic desktop?</h2>
 <p>You can switch without installing again. Your files stay. Read <a href="docs/ref-versions.html">Versions and channels</a> first.</p>

@@ -25,7 +25,7 @@ A good report has:
 
    (the Version line and the Digest) and which channel you follow. See [Versions and channels](ref-versions.md).
 4. **Your computer:** make and model, the graphics (AMD, Intel, NVIDIA), and whether it is a laptop. Many problems
-   depend on hardware, and PuzzleOS has been tried on one laptop only.
+   depend on hardware, and PuzzleOS runs on two laptops only.
 5. **Logs, if you have them:** for a service, `journalctl -u NAME` or `journalctl --user -u NAME`; for the installer,
    `/var/log/puzzle-install.log` (copy it before you restart; the console ISO forgets it).
 
@@ -92,7 +92,7 @@ These are what the existing code does. New code does the same.
 
 ## Adding a language
 
-In work: this is for 0.6. German is the first one. Here `fr` stands for your language code.
+German is the first one, new in 0.6. Here `fr` stands for your language code.
 
 1. Make the catalog. Copy `system_files/usr/share/puzzleos/po/de.po` to `fr.po` next to it, change the `Language`
    line, set `Plural-Forms` for your language and translate every `msgstr`. Keep the `%s` and `%1` marks (the `%s` and

@@ -5,7 +5,7 @@ Short answers, each with a link to the page that explains it.
 ## Basics
 
 **Is PuzzleOS ready for daily use?**
-It is a pre-release. One laptop has used it every day. Keep backups. See [What PuzzleOS is](what-is-puzzleos.md).
+It is a pre-release. It runs on two laptops. Keep backups. See [What PuzzleOS is](what-is-puzzleos.md).
 
 **Is it Fedora?**
 It is built on Fedora's KDE atomic desktop (a system that is updated as one whole image) through the Universal Blue
@@ -25,8 +25,9 @@ No. It needs a 64-bit Intel or AMD computer that starts with UEFI. See
 [Before you install](before-you-install.md).
 
 **Will my Windows programs run?**
-Some might. Look for a Linux version or a similar app in Discover first. Bottles, or the `windows` piece in 0.6 (not
-released), can try to run a `.exe`; nobody here has tested a program yet: [Windows programs](windows-programs.md).
+Some might. Look for a Linux version or a similar app in Discover first. Bottles, or the `windows` piece, can try to
+run a `.exe`. Only a few small programs were tried, in a virtual machine:
+[Windows programs](windows-programs.md).
 Windows games run through Steam (not tested here, see [Games](gaming.md)).
 
 **Does it have a web browser?**
@@ -35,8 +36,9 @@ Yes, Firefox. It is downloaded at the first start with a network. See [Your firs
 ## Installing
 
 **Can I install next to Windows or Linux?**
-Not with the released 0.5: it erases the whole disk you choose. Version 0.6, not released yet, can use only
-unallocated space. It was tested with Windows 11 in a virtual machine, never on a real computer.
+Yes, since 0.6, if you make free space first: the installer can use only unallocated space. The ISOs of 0.5 and older
+erase the whole disk you choose. It was tested with Windows 11 in a virtual machine, never on a real computer. Next to
+another Linux it was not tried in a virtual machine or on a real computer.
 See [Install next to Windows](next-to-windows.md).
 
 **Can I try it without installing?**

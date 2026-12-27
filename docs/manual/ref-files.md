@@ -162,7 +162,7 @@ warning, not meant to be removed.
   20 codes.
 - `/usr/bin/puzzle-help`, `/usr/share/puzzle-help/`, `/usr/share/applications/puzzle-help.desktop`: the Help Center
   app (PyQt6 and QML). Its texts are in `/usr/share/puzzle-help/content/en/`; `content/de/` has the German pages
-  (in work, not released).
+  (new in 0.6).
   Pages named `NAME-other.md` are shown instead of `NAME.md` on desktops other than Plasma.
 - `/usr/bin/puzzle-welcome`, `/usr/share/puzzle-welcome/`: [Welcome](welcome.md). Its menu entry is
   `/usr/share/applications/org.puzzleos.welcome.desktop`, its start at the first login
@@ -172,10 +172,10 @@ warning, not meant to be removed.
   piece `look` is built; Base does not have them.
 - `/usr/bin/puzzle-winopen`: the question before a Windows program runs
   ([Windows programs](windows-programs.md)), with `/usr/share/applications/org.puzzleos.winopen.desktop` and
-  `/etc/xdg/mimeapps.list`, which makes it the default for `.exe`, `.msi` and `.lnk` files. 0.6, not released.
+  `/etc/xdg/mimeapps.list`, which makes it the default for `.exe`, `.msi` and `.lnk` files. New in 0.6.
 - `/etc/binfmt.d/wine.conf`: only a comment. It hides Wine's rule that would run a `.exe` file directly, should Wine's
   `wine-systemd` package ever be in your system. Delete it if you want that.
-- Translations (in work, not released): `/usr/lib/puzzle/pzl10n.py` reads them, `/usr/share/puzzleos/po/de.po` is the
+- Translations (new in 0.6): `/usr/lib/puzzle/pzl10n.py` reads them, `/usr/share/puzzleos/po/de.po` is the
   German source, and the image build compiles it to `/usr/share/puzzleos/locale/de/LC_MESSAGES/puzzleos.mo`, with
   copies for the two Plasma parts under `/usr/share/locale/de/LC_MESSAGES/`. The language is the one of the system
   (`LANG`, or `/etc/locale.conf` when `pzui` is started without one). Where a translation is missing, the English text
@@ -214,7 +214,7 @@ All are described on [Services and timers](ref-services.md).
 | `~/.local/state/flpkg/` | `flpkg`: what it installed. |
 | `~/.local/bin/`, `~/.local/share/applications/` | `flpkg`, through Distrobox: commands and menu entries. |
 | `~/.local/share/containers/` | Podman: the boxes and their images. |
-| `~/.local/state/puzzleos/changes.json`, `~/.config/puzzleos/changes-notice-off` | [`puzzle changes`](ref-changes.md): the notice after an update (0.6, not released). |
+| `~/.local/state/puzzleos/changes.json`, `~/.config/puzzleos/changes-notice-off` | [`puzzle changes`](ref-changes.md): the notice after an update (new in 0.6). |
 | `~/.local/state/puzzleos-keep-awake-lid.json` | `keep-awake`: the lid settings from before. |
 | `~/.config/powerdevilrc` | `keep-awake`, temporarily: `LidAction` of three power profiles. |
 | `/var/lib/puzzleos/flatpak-preinstall.sha` | The preinstall script: the first apps were installed (when). |

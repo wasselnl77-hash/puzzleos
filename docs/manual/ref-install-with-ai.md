@@ -1,7 +1,7 @@
 # Install with an AI agent: commands and rules
 
-Reference for [Install with an AI agent](install-with-ai.md). For PuzzleOS 0.6, not released, not tested. These
-commands exist on the console stick only.
+Reference for [Install with an AI agent](install-with-ai.md). New in PuzzleOS 0.6 and
+experimental: it was run once, in a virtual machine, with OpenCode. These commands exist on the console stick only.
 
 ## Commands
 

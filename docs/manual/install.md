@@ -2,7 +2,7 @@
 
 This page walks through the console installer in the order of its screens, with the texts you will see and what each
 choice does. Read [Before you install](before-you-install.md) first: the installer can erase a whole disk.
-Using only free space, next to another system, is **version 0.6 and not released**: the 0.4 ISO always erases the
+Using only free space, next to another system, is new in 0.6; the ISOs of 0.5 and older always erase the
 disk. It has its own page: [Install next to Windows](next-to-windows.md).
 
 The installer is a text program (`puzzle install base`). It is used with the keyboard only.
@@ -64,8 +64,8 @@ Notes on that screen:
   `puzzle install` leaves that mode again.
 - `puzzle help` prints a short list of the commands. Of this handbook, the pages of `puzzle install manual`, of
   [Install by hand](install-by-hand.md) and of [Install with an AI agent](install-with-ai.md) are on the stick.
-- From 0.6 (not released, not tested) you can let an AI agent install for you: [Install with an AI
-  agent](install-with-ai.md).
+- New in 0.6 and experimental: you can let an AI agent install for you, tried once in a virtual machine:
+  [Install with an AI agent](install-with-ai.md).
 - Ctrl+Alt+F2 to F6 open more consoles: log in as `root`, there is no password on the stick.
 - Before any question, the command checks that this stick carries a signature rule for the PuzzleOS image. If not it
   prints `Refusing to install: this console image has no signature rule ...` and changes nothing.
@@ -76,7 +76,7 @@ Fourteen entries, from English (United States) to Turkish, for example English (
 Français, Español, Italiano, Nederlands, Polski. The highlight starts on **English (United States)**. This sets the
 system language (`LANG`). This is the first question, asked in English and German at once. With one of the three
 German entries every screen after it is in German; with any other entry the installer stays in English. The texts on
-this page are the English ones. German is in work and not released yet.
+this page are the English ones. German is new in 0.6.
 
 Your choice also moves the highlight in the next lists: it suggests a keyboard and a time zone that fit the language.
 They
@@ -139,7 +139,7 @@ To find the right one, unplug every other USB drive first. The computer's own di
 and its size matches what the computer was sold with. If you are not sure, press Esc and stop here.
 
 If the disk has a sound GPT partition table and at least 24 GiB of unallocated space in one piece, you are asked
-**How should PuzzleOS go on this disk?** (0.6, not released):
+**How should PuzzleOS go on this disk?** (new in 0.6):
 
 | Choice | Result |
 |---|---|

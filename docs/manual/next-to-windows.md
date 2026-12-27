@@ -1,7 +1,7 @@
 # Install next to Windows
 
 This page is for a computer that runs Windows and should keep it. PuzzleOS takes only free space that you make for it
-with Windows' own disk tool. **This is version 0.6 and not released yet: the 0.5 ISO erases the whole disk.**
+with Windows' own disk tool. **This needs the 0.6 ISO: the ISOs of 0.5 and older erase the whole disk.**
 
 > **Careful:** This was tested once with Windows 11 in a virtual machine (Secure Boot on, no BitLocker): nothing was
 > written to the partitions of Windows, and both systems started. Nobody has done it on a real computer yet. Until
