@@ -133,8 +133,9 @@ flpkg search TEXT
 
 Searches Flathub and every existing box. Several words are joined with a space. Output is one line per hit,
 `SOURCE/NAME VERSION TEXT` (TEXT is the app's name for Flathub, a description for a box), at most 25 lines per
-source. Exit code 1 and
-`flpkg: nothing found for 'TEXT'` if there is no hit. Without TEXT: `usage: flpkg search TEXT`.
+source. Flathub's hits are sorted: the app that is called TEXT, then names that start with it, then names that have it
+in them, then the rest; plugins come last. A box is searched only once it exists (`install --from=apt` and so on
+create it). Exit code 1 and `flpkg: nothing found for 'TEXT'` if there is no hit. Without TEXT: `usage: flpkg search TEXT`.
 
 Example of the shape:
 

@@ -15,6 +15,7 @@ echo "flatpak $*" >> "$LOG"
 case $1 in
 remotes) echo flathub ;;
 search) case "$*" in *htop*) printf 'org.dupot.beatmatchtopass\tBeat And Match To Pass\t1.16.1\tBeat the enemies\n'; exit 0 ;;
+	*vlc*) printf 'org.videolan.VLC.Plugin.bdj\t3\tBDJ plugin for VLC\norg.x.Tube\t1\tTube\norg.y.VlcRemote\t1\tVLC Remote\norg.videolan.VLC\t3.0\tVLC\n'; exit 0 ;;
 	*spotify*) printf 'com.spotify.Client\tSpotify\t1\tMusic\nx.y.Other\tOther for spotify\t1\tx\n'; exit 0 ;; esac
 	printf 'org.mozilla.firefox\tFirefox\t140.0\tWeb browser\n' ;;
 install) for a; do last=$a; done; printf '%s\t1\tuser\n' "$last" >> "$LOGDIR/fp-installed" ;;
@@ -114,6 +115,8 @@ exit 0
 F
 run $'\n' search firefox
 check "search shows Flathub before apt" '[ "$(grep -n "^flathub/" "$d/out" | head -1 | cut -d: -f1)" -lt "$(grep -n "^apt/" "$d/out" | head -1 | cut -d: -f1)" ]'
+reset; run '' search vlc
+check "search: the app first, plugins last" '[ "$(grep "^flathub/" "$d/out" | cut -d" " -f1 | tr "\n" " ")" = "flathub/org.videolan.VLC flathub/org.y.VlcRemote flathub/org.x.Tube flathub/org.videolan.VLC.Plugin.bdj " ]'
 reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install firefox
 check "two sources: list with Flathub preselected, Enter picks Flathub" 'grep -q "1) Flathub.*(preselected)" "$d/out" && grep -q "2) Ubuntu" "$d/out" && grep -q "^flatpak install" "$LOG" && ! grep -q "apt-get install" "$LOG"'
 reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'2\n' install firefox

@@ -173,6 +173,13 @@ exact_flatpak() {
 	ex=$(printf '%s\n' "$all" | is_app "$t")
 	if [ -n "$ex" ]; then printf '%s\n' "$ex"; else printf '%s\n' "$all" | head -n 5; fi
 }
+# "app.id<TAB>version<TAB>name" lines, best match first: is TERM, starts with it, has it, only mentions it; plugins last
+rank_flatpak() {
+	awk -F'\t' -v t="$1" '{ n = split($1, p, "."); i = tolower(p[n]); m = tolower($3); l = tolower(t)
+		r = (i == l || m == l || tolower($1) == l) ? 0 : (index(m, l) == 1 || index(i, l) == 1) ? 1 : (index(m, l) || index(i, l)) ? 2 : 3
+		if (tolower($1) ~ /\.(plugin|plugins|extension|addon|addons|baseapp)\./) r += 4
+		print r "\t" NR "\t" $0 }' | sort -t "$(printf '\t')" -k1,1n -k2,2n | cut -f3-
+}
 # installed apps of both installations: "app.id<TAB>version<TAB>user|system"
 fp_installed() {
 	"$FLATPAK" list --app --columns=application,version,installation 2> /dev/null |
@@ -436,7 +443,7 @@ do_search() {
 	for b in $ORDER; do
 		[ -z "$FROM" ] || [ "$FROM" = "$b" ] || continue
 		case $b in
-			flatpak) lines=$(fp_ok && fp_remote > /dev/null 2>&1 && "$FLATPAK" search --user --columns=application,version,name "$t" 2> /dev/null | awk -F'\t' '$1 ~ /\./ { print "flathub/" $1 " " $2 " " $3 }') ;;
+			flatpak) lines=$(fp_ok && fp_remote > /dev/null 2>&1 && "$FLATPAK" search --user --columns=application,version,name "$t" 2> /dev/null | rank_flatpak "$t" | awk -F'\t' '$1 ~ /\./ { print "flathub/" $1 " " $2 " " $3 }') ;;
 			*) lines=$(search_box "$b" "$t" | awk -F'\t' -v b="$b" '{ print b "/" $2 " " $3 " " $4 }') ;;
 		esac
 		[ -n "$lines" ] || continue
