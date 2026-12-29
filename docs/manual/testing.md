@@ -235,7 +235,12 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
 - **From 0.7 to 0.8 (2026-12-27, test version, virtual machine):** the three old timers were on before and off after it,
   the daily look was on, and no service failed that did not fail before. `rpm-ostree` went on downloading after the
   first way of stopping it (`SIGTERM`) and stopped after the one used now (`SIGINT`).
-- **Not tested:** "Build again" for a system built from pieces, and the window on Cinnamon, Xfce and GNOME.
+- **A system built from pieces (2026-12-29, test version, virtual machine, `xfce`):** the window on Xfce, "Build again",
+  "Install all" and "Stop" (the build really ends; without the password it goes on), then the restart into the new
+  system. After it the app said "up to date" and the three timers were off. Two errors came out and are corrected: the
+  button **Restart** did nothing on Xfce, and files that are new in a version were missing after the first build.
+- **The idle timer of `flpkg` (2026-12-29, test version, real laptop):** it stopped an unused Ubuntu box by itself.
+- **Not tested:** the window on Cinnamon and GNOME, and a self-built system going from 0.7 to 0.8.
 
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 

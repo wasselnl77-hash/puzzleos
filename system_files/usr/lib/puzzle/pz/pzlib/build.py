@@ -245,7 +245,7 @@ def build(host, plan, recipe, refs, say, stream=True, assume_yes=True):
     trusted = 0 if host.is_root else None
     gen.stage_context(host, plan, bdir, text, trusted)
     lock_doc = {"recipe_sha256": rsha, "base": lock["base"], "tools": lock["tools"],
-                "pieces": {p.name: p.sha256 for p in plan.order}}
+                "pieces": {p.name: p.sha256 for p in plan.order}, "tool_list": "image"}
     store.save_json(host, Z.lock_file(host), lock_doc)
     logp = host.path(Z.log_file(host))
     os.makedirs(os.path.dirname(logp), exist_ok=True)

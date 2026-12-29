@@ -174,7 +174,9 @@ An option has a `default` and a table `packages` that maps each allowed value to
 5. Packages, removed packages, Flatpak apps and services of all pieces are joined, sorted, without duplicates.
 6. The base is the signed PuzzleOS image if the desktop is `plasma`. `gnome` is built on Universal Blue's
    `silverblue-main` (GNOME already set up and tested by them; the signature rule for `ghcr.io/ublue-os` covers it).
-   Every other desktop is built on `base-main`. Both get the PuzzleOS tools copied in.
+   Every other desktop is built on `base-main`. Both get the PuzzleOS tools copied in. Which files these are says the
+   list in the image they come from (since 0.8). Until 0.7 the system that built used its own list, so files that were
+   new in an update were missing; `pzup` of 0.8 builds such a system once more.
 7. Your own `package` and `flatpak` lines are added to the packages and Flatpak apps of the pieces.
 
 ## The pieces in the image

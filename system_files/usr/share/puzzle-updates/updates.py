@@ -30,7 +30,7 @@ def ask_restart():
     for argv in (["busctl", "--user", "call", "org.kde.LogoutPrompt", "/LogoutPrompt", "org.kde.LogoutPrompt", "promptReboot"],
                  ["gnome-session-quit", "--reboot"], ["cinnamon-session-quit", "--reboot"], ["xfce4-session-logout"]):
         desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
-        if argv[0].split("-")[0] not in desktop and not (argv[0] == "busctl" and "kde" in desktop):
+        if argv[0].split("-")[0].rstrip("4") not in desktop and not (argv[0] == "busctl" and "kde" in desktop):
             continue
         if shutil.which(argv[0]) and subprocess.run(argv, stdout=subprocess.DEVNULL).returncode == 0:
             return True

@@ -643,7 +643,8 @@ def pzup(host, argv):
     B.check_space(host, plan, refs)
     lock = state["built"]["lock"]
     fresh = B.pull_and_lock(host, plan, refs, say)
-    same = (not state.get("unstaged") and R.digest(rec) == lock["recipe_sha256"] and fresh["base"]["digest"] == lock["base"]["digest"] and
+    # no "tool_list": built by 0.7 or older, with its own list of files, so what is new since then is missing
+    same = (not state.get("unstaged") and (not fresh["tools"] or lock.get("tool_list") == "image") and R.digest(rec) == lock["recipe_sha256"] and fresh["base"]["digest"] == lock["base"]["digest"] and
             (fresh["tools"] or {}).get("digest") == (lock["tools"] or {}).get("digest") and
             {p.name: p.sha256 for p in plan.order} == lock["pieces"])
     state["update_check"] = {"time": int(time.time()), "needed": not same}

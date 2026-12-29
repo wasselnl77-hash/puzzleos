@@ -241,6 +241,13 @@ check("our own news file: banners are there, 1200 wide or less than 300 kB", all
 build = open(R + "/build_files/build.sh").read()
 check("the image turns the three update timers off", "systemctl disable rpm-ostreed-automatic.timer flatpak-system-update.timer" in build and
       "systemctl --global disable flatpak-user-update.timer" in build)
+for name in ("busctl", "gnome-session-quit", "cinnamon-session-quit", "xfce4-session-logout"):
+    fake(name, "exit 0")
+for desktop, want in (("KDE", "busctl"), ("GNOME", "gnome-session-quit"), ("X-Cinnamon", "cinnamon-session-quit"), ("XFCE", "xfce4-session-logout"), ("sway", None)):
+    clear()
+    os.environ["XDG_CURRENT_DESKTOP"] = desktop
+    done, c = updates.ask_restart(), calls()
+    check("Restart on %s asks with its own window" % desktop, done == bool(want) and len(c) == bool(want) and (not want or c[0].startswith(want)), c)
 check("the launcher is executable", os.stat(SF + "/usr/bin/puzzle-updates").st_mode & stat.S_IXUSR)
 check("Python 3 reads it", subprocess.run([sys.executable, "-c", "import ast,sys;ast.parse(open(sys.argv[1]).read())", SF + "/usr/share/puzzle-updates/updates.py"]).returncode == 0)
 print("%d passed, %d failed" % (passed, failed))

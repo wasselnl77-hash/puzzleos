@@ -31,6 +31,12 @@ TOOLS_SH = """#!/bin/bash
 # Written by pzmk. Copies PuzzleOS's own tools ("$@") out of the PuzzleOS image mounted at /pz-tools, in one step.
 set -euo pipefail
 cd /pz-tools
+# The image's own list counts: the one above is as old as the system that builds, and misses what is new.
+own=usr/lib/puzzle/pz/pzlib/consts.py
+if [ -f "$own" ]; then
+    mapfile -t list < <(sed -n '/^TOOLS = \\[/,/^\\]/p' "$own" | grep -oE '"/(usr|etc)/[^"]+"' | tr -d '"')
+    [ "${#list[@]}" -eq 0 ] || set -- "${list[@]}"
+fi
 take=()
 for p in "$@"; do
     if [ ! -e ".$p" ] && [ ! -L ".$p" ]; then

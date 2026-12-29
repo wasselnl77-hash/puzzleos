@@ -934,6 +934,13 @@ su.run("pzsw")
 su.runner.calls.clear()
 rc, out = su.run("pzup", "--tools-image", "localhost/tools:1")
 check("pzup with nothing new does nothing", rc == 0 and "nothing to do" in out and not su.runner.sub("build") and not su.runner.where(C.BOOTC))
+sfile = su.root + C.STATE_FILE
+old = json.load(open(sfile))
+check("the lock says that the file list came from the image", old["built"]["lock"].pop("tool_list", None) == "image")
+json.dump(old, open(sfile, "w"))
+check("a system built by 0.7, with its shorter list, is built once more", su.run("pzup", "--check", "--tools-image", "localhost/tools:1")[0] == 10)
+su.run("pzup", "--tools-image", "localhost/tools:1")
+check("and then it is complete", su.run("pzup", "--check", "--tools-image", "localhost/tools:1")[0] == 0)
 DIG[C.UBLUE_BASE] = "sha256:" + "e" * 64
 su.runner.calls.clear()
 rc, out = su.run("pzup", "--check", "--tools-image", "localhost/tools:1")
@@ -1881,6 +1888,15 @@ check("tools: an image from before the Windows question builds, with none of its
 old_image = [p for p in C.TOOLS if "grub-boot-success" not in p]
 r_old = copy_tools(old_image, list(C.TOOLS))
 check("tools: an image from before the boot timer switch builds", r_old[:2] == (0, old_image), r_old[2])
+src, dst = tempfile.mkdtemp(dir=tmp), tempfile.mkdtemp(dir=tmp)
+own = "/usr/lib/puzzle/pz/pzlib/consts.py"
+for f in [p for p in C.TOOLS if p != "/usr/lib/puzzle"] + [own]:
+    os.makedirs(os.path.dirname(src + f), exist_ok=True)
+    open(src + f, "w").write(open(SF + own).read() if f == own else "x")
+script = gen.TOOLS_SH.replace("cd /pz-tools", "cd " + src).replace("-C / ", "-C %s " % dst)
+r_new = subprocess.run(["bash", "-c", script, "x", "/usr/bin/flpkg", "/usr/bin/gone-in-the-new-version"], capture_output=True, text=True)
+check("tools: the new image's own list counts, not the one of the system that builds", r_new.returncode == 0 and
+      not [p for p in C.TOOLS if not os.path.lexists(dst + p)], r_new.stderr)
 
 # files of the screens
 for c in ("pznew", "pzui"):
