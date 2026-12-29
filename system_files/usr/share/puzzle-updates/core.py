@@ -366,6 +366,14 @@ def install_apps(rows, progress, holder=None, stopped=lambda: False):
             raise Problem(tr("the server gave a strange answer"))
         progress(i / len(rows), row["name"])
         follow(["flatpak", "update", "-y", "--noninteractive", row["where"], row["ref"]], lambda s: None, holder)
+    # the timers that did this are off since 0.8; old runtimes are up to 1 GB each
+    for where in sorted({row["where"] for row in rows}):
+        if stopped():
+            return
+        try:
+            follow(["flatpak", "uninstall", "--unused", "-y", "--noninteractive", where], lambda s: None, holder)
+        except Problem:
+            pass
 
 
 # ---- the two switches

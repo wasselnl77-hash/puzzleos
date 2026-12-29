@@ -21,12 +21,13 @@
 #
 # Which source installed what is written to $STATE/sources.list (per person).
 #
-# Test hooks (environment): FLPKG_FLATPAK, FLPKG_DISTROBOX (programs to run instead of flatpak /
-# distrobox), FLPKG_STATE (state directory), FLPKG_OS_RELEASE (default /etc/os-release),
+# Test hooks (environment): FLPKG_FLATPAK, FLPKG_DISTROBOX, FLPKG_PODMAN (programs to run instead of
+# flatpak / distrobox / podman), FLPKG_IDLE_WAIT (seconds between the two looks of stop-idle), FLPKG_STATE (state directory), FLPKG_OS_RELEASE (default /etc/os-release),
 # FLPKG_ASSUME_TTY=1 (behave as if on a terminal), FLPKG_CMDLINE (default /proc/cmdline).
 
 FLATPAK=${FLPKG_FLATPAK:-flatpak}
 DBX=${FLPKG_DISTROBOX:-distrobox}
+PODMAN=${FLPKG_PODMAN:-podman}
 OSREL=${FLPKG_OS_RELEASE:-/etc/os-release}
 CMDLINE=${FLPKG_CMDLINE:-/proc/cmdline}
 STATE=${FLPKG_STATE:-${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}/flpkg}
@@ -195,6 +196,22 @@ fp_installed() {
 dbx_ok() { have "$DBX"; }
 box_exists() { dbx_ok && "$DBX" list --no-color 2> /dev/null | awk -F'|' -v n="$(box_name "$1")" '{ gsub(/ /, "", $2) } $2 == n { f = 1 } END { exit !f }'; }
 box_run() { local b=$1; shift; "$DBX" enter -n "$(box_name "$b")" -- "$@"; }
+# Nothing runs in it but Distrobox's own first process and its sleep: no app, no open terminal
+box_idle() {
+	local ps
+	ps=$("$PODMAN" top "$(box_name "$1")" pid,ppid,comm 2> /dev/null) || return 1
+	printf '%s\n' "$ps" | awk 'NR > 1 { n++; if ($1 != 1 && !($2 == 1 && $3 == "sleep")) busy = 1 } END { exit !(n && !busy) }'
+}
+# runtimes that no app needs any more, up to 1 GB each
+fp_clean() { "$FLATPAK" uninstall --unused -y --noninteractive "$@" > /dev/null 2>&1 || true; }
+# downloaded packages are not needed once they are installed
+box_clean() {
+	case $1 in
+		apt) box_run "$1" sudo apt-get clean ;;
+		pacman) box_run "$1" sudo sh -c 'rm -rf /var/cache/pacman/pkg/*' ;;
+		dnf) box_run "$1" sudo dnf -q clean packages ;;
+	esac > /dev/null 2>&1 || true
+}
 box_search_cmd() {
 	case $1 in
 		apt) echo "apt-cache search --names-only" ;;
@@ -230,6 +247,7 @@ box_install() { # box_install BACKEND PKG
 		pacman) box_run "$b" sudo pacman -Sy --noconfirm "$p" ;;
 		dnf) box_run "$b" sudo dnf install -y "$p" ;;
 	esac || return 1
+	box_clean "$b"
 	# apps into the start menu (a package with a .desktop file), commands into ~/.local/bin
 	box_run "$b" distrobox-export --app "$p" > /dev/null 2>&1 || true
 	bin=$(box_run "$b" sh -c "command -v $p" 2> /dev/null | tail -n 1)
@@ -418,6 +436,7 @@ do_remove_one() {
 		*) box_remove "$b" "$id" ;;
 	esac || { say "$(t '%s: removing failed' "$id")"; return 1; }
 	record_del "$b" "$id"
+	[ "$b" != flatpak ] || fp_clean
 }
 
 do_upgrade() {
@@ -426,15 +445,33 @@ do_upgrade() {
 		say "Flathub (Flatpak)"
 		# no --user/--system: flatpak updates both installations
 		"$FLATPAK" update -y --noninteractive || rc=1
+		fp_clean
 	fi
 	if dbx_ok; then
 		for b in apt pacman dnf; do
 			box_exists "$b" || continue
 			say "$(label "$b")"
 			"$DBX" upgrade "$(box_name "$b")" || rc=1
+			box_clean "$b"
 		done
 	fi
 	return $rc
+}
+
+# Run every 10 minutes by flpkg-idle.timer. Only flpkg's own boxes; a stopped one starts again when it is used.
+do_stop_idle() {
+	local b idle=()
+	have "$PODMAN" || return 0
+	for b in apt pacman dnf; do
+		[ "$("$PODMAN" container inspect --format '{{.State.Status}}' "$(box_name "$b")" 2> /dev/null)" = running ] && box_idle "$b" && idle+=("$b")
+	done
+	[ "${#idle[@]}" -gt 0 ] || return 0
+	sleep "${FLPKG_IDLE_WAIT:-20}"
+	for b in "${idle[@]}"; do
+		box_idle "$b" || continue
+		"$PODMAN" stop -t 2 "$(box_name "$b")" > /dev/null 2>&1 && say "$(t 'nothing runs in the %s container: stopped' "$(label "$b")")"
+	done
+	return 0
 }
 
 do_search() {
@@ -512,6 +549,7 @@ case $CMD in
 	upgrade) do_upgrade || rc=1 ;;
 	search) do_search || rc=1 ;;
 	list) do_list ;;
+	stop-idle) do_stop_idle ;;
 	help) usage ;;
 	*) say "$(t "unknown command '%s'" "$CMD")"; usage >&2; rc=1 ;;
 esac

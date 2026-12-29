@@ -101,6 +101,9 @@ The container shares your home folder, the display, sound and USB devices with t
 (see https://distrobox.it/). Programs inside can read and change your files, so the container is for convenience, not
 for running untrusted software.
 
+A container in which nothing runs is stopped after about 10 to 20 minutes and starts again when you use it (new in
+0.8). See [flpkg stop-idle](ref-flpkg.md#stop-idle).
+
 ### Where commands land
 
 A command from a container is a small launcher in `~/.local/bin`. A new terminal has that folder on its path (the

@@ -60,6 +60,8 @@ TOOLS = [
     "/usr/bin/puzzle-updates", "/usr/share/puzzle-updates", "/usr/share/icons/hicolor/scalable/apps/puzzle-updates.svg",
     "/usr/lib/systemd/user/puzzle-updates.service", "/usr/lib/systemd/user/puzzle-updates.timer",
     "/usr/lib/systemd/user/timers.target.wants/puzzle-updates.timer",
+    "/usr/lib/systemd/user/flpkg-idle.service", "/usr/lib/systemd/user/flpkg-idle.timer",
+    "/usr/lib/systemd/user/timers.target.wants/flpkg-idle.timer",
     "/usr/bin/unstick", "/usr/lib/unstick", "/usr/libexec/unstick", "/usr/share/man/man1/unstick.1",
     "/usr/share/applications/org.puzzleos.unstick.desktop", "/etc/xdg/autostart/unstick-notice.desktop",
     "/usr/lib/systemd/system/unstick-boot.service", "/usr/lib/systemd/system/unstick-ok.service",

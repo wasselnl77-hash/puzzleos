@@ -139,7 +139,11 @@ restart. It is never applied while you work. A staged update also triggers Put's
 NetworkManager says the connection is not metered (value "no" or "guess no"). On a mobile hotspot marked as metered,
 nothing is downloaded automatically.
 
-**Flatpak.** `flatpak-system-update.service` first removes unused runtimes
+**Containers.** `flpkg-idle.timer` (user, new in 0.8) looks every 10 minutes and stops the boxes of `flpkg` in which
+nothing runs. It touches no other container. See [flpkg stop-idle](ref-flpkg.md#stop-idle).
+
+**Flatpak.** The app Updates and `flpkg upgrade` remove unused runtimes after an update.
+`flatpak-system-update.service` first removes unused runtimes
 (`flatpak --system uninstall --unused`), then updates, then runs `flatpak --system repair`.
 
 To check or run an update yourself:

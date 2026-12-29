@@ -1,0 +1,10 @@
+[Unit]
+Description=Look every 10 minutes if flpkg's containers are in use
+
+[Timer]
+OnStartupSec=10min
+OnUnitInactiveSec=10min
+AccuracySec=2min
+
+[Install]
+WantedBy=timers.target

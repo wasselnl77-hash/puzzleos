@@ -1868,6 +1868,10 @@ msgid "creating the container failed (is the network up?)"
 msgstr "der Container ließ sich nicht anlegen (geht das Netzwerk?)"
 
 #: bin/flpkg
+msgid "nothing runs in the %s container: stopped"
+msgstr "im Container für %s läuft nichts: angehalten"
+
+#: bin/flpkg
 msgid "the %s container is gone, so %s is gone with it; dropping the record"
 msgstr "der Container für %s ist weg, damit auch %s; ich streiche den Eintrag"
 

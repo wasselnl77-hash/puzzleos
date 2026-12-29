@@ -19,7 +19,7 @@ search) case "$*" in *htop*) printf 'org.dupot.beatmatchtopass\tBeat And Match T
 	*spotify*) printf 'com.spotify.Client\tSpotify\t1\tMusic\nx.y.Other\tOther for spotify\t1\tx\n'; exit 0 ;; esac
 	printf 'org.mozilla.firefox\tFirefox\t140.0\tWeb browser\n' ;;
 install) for a; do last=$a; done; printf '%s\t1\tuser\n' "$last" >> "$LOGDIR/fp-installed" ;;
-uninstall) : > "$LOGDIR/fp-installed" ;;
+uninstall) case "$*" in *--unused*) ;; *) : > "$LOGDIR/fp-installed" ;; esac ;;
 list) cat "$LOGDIR/fp-installed" 2>/dev/null ;;
 esac
 exit 0
@@ -33,9 +33,20 @@ create) for a; do [ "$prev" = -n ] && n=$a; prev=$a; done; printf ' 1 | %s | now
 esac
 exit 0
 F
+cat > "$d/bin/podman" <<'F'
+#!/bin/sh
+echo "podman $*" >> "$LOG"
+for a; do n=$a; done
+case $1 in
+container) cat "$LOGDIR/run-$n" 2> /dev/null || exit 125 ;;
+top) cat "$LOGDIR/ps-$2" ;;
+esac
+exit 0
+F
 chmod +x "$d"/bin/*
 printf 'NAME=Fedora\nVERSION_ID=44\n' > "$d/os-release"
 export LOG LOGDIR=$d FLPKG_FLATPAK=$d/bin/flatpak FLPKG_DISTROBOX=$d/bin/distrobox FLPKG_STATE=$d/state \
+	FLPKG_PODMAN=$d/bin/podman FLPKG_IDLE_WAIT=0 \
 	FLPKG_OS_RELEASE=$d/os-release FLPKG_ASSUME_TTY=1 HOME=$d/home FLPKG_CMDLINE=$d/cmdline
 printf 'BOOT_IMAGE=/vmlinuz root=UUID=x rw\n' > "$d/cmdline"
 fails=0
@@ -147,6 +158,7 @@ check "remove hello: apt in its box, no flatpak call" 'grep -q "sudo apt-get rem
 check "record of hello is gone" '! grep -q "hello" "$d/state/sources.list"'
 : > "$LOG"; run '' remove firefox
 check "remove firefox: flatpak uninstall --user" 'grep -q "^flatpak uninstall --user -y --noninteractive org.mozilla.firefox" "$LOG" && ! grep -q "apt-get remove" "$LOG"'
+check "and the runtimes only it needed" 'grep -q "^flatpak uninstall --unused -y --noninteractive" "$LOG"'
 reset; run '' remove nothing
 check "removing something unknown fails" '[ "$(cat "$d/rc")" != 0 ] && grep -q "not installed" "$d/out"'
 
@@ -158,6 +170,33 @@ check "list shows system and user Flatpaks" 'grep -q "flatpak/org.kde.MissionCen
 check "remove of a system Flatpak (not recorded) uses --system" 'grep -q "^flatpak uninstall --system -y --noninteractive org.kde.MissionCenter" "$LOG"'
 reset; printf 'org.kde.MissionCenter\t1.0\tsystem\n' > "$d/fp-installed"; run '' upgrade
 check "upgrade updates both installations (no --user)" 'grep -qx "flatpak update -y --noninteractive" "$LOG"'
+check "upgrade then removes runtimes nobody needs" 'grep -qx "flatpak uninstall --unused -y --noninteractive" "$LOG"'
+
+echo "downloads and idle containers"
+for b in apt pacman dnf; do
+	reset; run 'y
+' install --from=$b --yes hello
+	case $b in apt) w="apt-get clean" ;; pacman) w="rm -rf /var/cache/pacman/pkg/" ;; dnf) w="dnf -q clean packages" ;; esac
+	check "$b: the downloaded packages go after the install" 'grep -q "enter -n puzzleos-$b -- sudo .*$w" "$LOG"'
+done
+H='PID PPID COMMAND'
+quiet="$H\n1 0 entrypoint\n9 1 sleep"
+idle() { reset; rm -f "$d"/run-* "$d"/ps-*; echo "$2" > "$d/run-puzzleos-apt"; printf "$1\n" > "$d/ps-puzzleos-apt"; run '' stop-idle; }
+idle "$quiet" running
+check "nothing runs in it: stopped, and only this one" '[ "$(grep -c "^podman stop" "$LOG")" = 1 ] && grep -q "^podman stop -t 2 puzzleos-apt$" "$LOG" && [ "$(cat "$d/rc")" = 0 ]'
+idle "$quiet\n40 0 gimp" running
+check "an app runs in it: left alone" '! grep -q "^podman stop" "$LOG"'
+idle "$quiet\n40 0 sleep" running
+check "a sleep somebody typed counts as in use" '! grep -q "^podman stop" "$LOG"'
+idle "$quiet\n40 1 dbus-daemon" running
+check "something left in the background counts as in use" '! grep -q "^podman stop" "$LOG"'
+idle "$H" running
+check "no process list: left alone" '! grep -q "^podman stop" "$LOG"'
+idle "$quiet" exited
+check "already stopped: nothing to do" '! grep -qE "^podman (stop|top)" "$LOG" && [ ! -s "$d/out" ]'
+reset; rm -f "$d"/run-* "$d"/ps-*; run '' stop-idle
+check "no containers: silent, exit 0" '[ ! -s "$d/out" ] && [ "$(cat "$d/rc")" = 0 ]'
+check "only ever asks for flpkg's own boxes" '! grep "^podman" "$LOG" | grep -vqE " puzzleos-(apt|pacman|dnf)$"'
 
 echo "list from all sources"
 reset; printf ' 1 | puzzleos-apt | now | Up | img\n' > "$d/boxes"; run $'\n' install --from=apt hello; run '' install --from=flatpak firefox; run '' list

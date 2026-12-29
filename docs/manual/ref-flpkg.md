@@ -14,6 +14,7 @@ flpkg remove  [--from=SOURCE] [--yes] NAME...
 flpkg upgrade
 flpkg search TEXT
 flpkg list
+flpkg stop-idle
 flpkg help
 ```
 
@@ -110,6 +111,7 @@ installed with Discover or preinstalled apps can be removed too.
 - A system-wide Flatpak (for example Mission Center) is removed with `--system`. That asks for your password.
 - A box package is removed with the box's own tool (`apt-get remove -y`, `pacman -R --noconfirm`, `dnf remove -y`).
   The exported menu entry and command are removed too.
+- After a Flatpak, the runtimes that no app needs any more go too (`flatpak uninstall --unused`). New in 0.8.
 - If the box itself is gone, the record is dropped and `flpkg` says so.
 - If NAME is in several sources, you choose, as for `install`.
 - `flpkg: NAME is not installed` and exit code 1 if nothing matches.
@@ -121,9 +123,9 @@ flpkg upgrade
 ```
 
 No arguments. It runs `flatpak update -y --noninteractive` (both your account and the system installation) if any
-Flatpak app is installed, then `distrobox upgrade puzzleos-apt`, `-pacman` and `-dnf` for each box that exists. It
-does not touch the system image: that is updated by the system itself (see [Updates](updates.md)). Exit code 1 if any
-part failed.
+Flatpak app is installed, and removes the runtimes that no app needs any more. Then it runs
+`distrobox upgrade puzzleos-apt`, `-pacman` and `-dnf` for each box that exists. It does not touch the system image:
+that is updated by the system itself (see [Updates](updates.md)). Exit code 1 if any part failed.
 
 ### search
 
@@ -161,6 +163,25 @@ apt/htop
 
 The part in brackets says which Flatpak installation has the app: `user` (your account) or `system`. Only apps are
 listed, not runtimes. Box packages are listed from the record, only while their box exists.
+
+### stop-idle
+
+```
+flpkg stop-idle
+```
+
+New in 0.8. Stops the boxes in which nothing runs. You do not need to type it: `flpkg-idle.timer`, a user timer, does it
+every 10 minutes. A box starts again by itself when you open an app from it or use `flpkg` (about 2 seconds).
+
+- It only looks at `puzzleos-apt`, `puzzleos-pacman` and `puzzleos-dnf`. Containers you made yourself are never touched.
+- A box is in use while anything runs in it: an app, an open terminal, a program left in the background. It looks twice,
+  20 seconds apart, and stops the box only if it was empty both times.
+- Stopping frees the memory and the processor time of the box, not its disk space. Your packages stay installed.
+- To switch it off: `systemctl --user mask --now flpkg-idle.timer`. Back on:
+  `systemctl --user unmask --now flpkg-idle.timer`, then log in again.
+
+The packages a box downloads are deleted once they are installed (after `install` and `upgrade`). That is what saves
+disk space, most of all with Arch, which otherwise keeps every version it ever downloaded.
 
 ### help
 
@@ -255,6 +276,8 @@ For tests only (the test suite uses them to run `flpkg` against fake programs; d
 | `FLPKG_DISTROBOX` | `distrobox` | Program to run instead of `distrobox`. |
 | `FLPKG_STATE` | see Files | State folder. |
 | `FLPKG_OS_RELEASE` | `/etc/os-release` | File the Fedora version is read from. |
+| `FLPKG_PODMAN` | `podman` | Program to run instead of `podman` (only `stop-idle` calls it). |
+| `FLPKG_IDLE_WAIT` | `20` | Seconds between the two looks of `stop-idle`. |
 | `FLPKG_ASSUME_TTY` | unset | If set, behave as if standard input were a terminal. |
 | `FLPKG_CMDLINE` | `/proc/cmdline` | File checked for `rd.live.image`. |
 

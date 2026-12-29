@@ -1,0 +1,9 @@
+[Unit]
+Description=Stop flpkg's containers when nothing runs in them
+ConditionPathExists=%h/.local/share/containers/storage
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flpkg stop-idle
+Nice=15
+IOSchedulingClass=idle

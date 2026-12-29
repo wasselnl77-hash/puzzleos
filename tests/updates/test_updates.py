@@ -148,7 +148,8 @@ check("no look on a metered connection", not [c for c in calls() if "skopeo" in 
 clear()
 updates.terminal(["install"])
 i = installs()
-check("'install' updates the parts, the app, then the system", len(i) == 3 and "Platform" in i[0] and "org.a.App" in i[1] and i[2] == "rpm-ostree upgrade", i)
+check("'install' updates the parts, the app, cleans up, then the system", len(i) == 4 and "Platform" in i[0] and "org.a.App" in i[1] and
+      i[2:] == ["flatpak uninstall --unused -y --noninteractive --system", "rpm-ostree upgrade"], i)
 check("it never restarts the computer", not [c for c in calls() if "reboot" in c])
 m = core.Meter()
 for text, net in (("ostree chunk layers already present: 60", 5e6), ("ostree chunk layers needed: 2 (100.0 MB)", 5e6), ("custom layers needed: 1 (300.0\xa0MB)", 6e6)):
@@ -190,6 +191,11 @@ s = core.system()
 check("without internet a self-built system is still known as one", s["kind"] == "own" and s["state"] == "unknown" and s["error"], s)
 status()
 check("an odd app name is refused", updates.look(lambda: core.install_apps([{"ref": "--all", "where": "--system", "name": "x"}], lambda d, t: None))[1] != "")
+clear()
+row = {"ref": "org.a.App/x86_64/stable", "where": "--user", "name": "x"}
+core.install_apps([row, row], lambda d, t: None)
+check("after the apps, runtimes nobody needs are removed once", [c for c in calls() if c.startswith("flatpak")][2:] ==
+      ["flatpak uninstall --unused -y --noninteractive --user"], calls())
 
 fake("flatpak", "case \"$*\" in *--user*) echo 'broken remote' >&2; exit 1;; *remote-ls*) printf 'app/org.a.App/x86_64/stable\\tThe App\\t1.1\\t3.0 MB\\n';; esac")
 a = core.apps()
