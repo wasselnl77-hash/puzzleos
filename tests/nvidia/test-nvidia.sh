@@ -15,7 +15,8 @@ state() { # card driver secureboot key running
     [ "$1" = card ] && echo 0x10de > "$T/sys/bus/pci/devices/0000:01:00.0/vendor" || echo 0x1002 > "$T/sys/bus/pci/devices/0000:01:00.0/vendor"
     [ "$2" = driver ] && fake modinfo 'echo 620.85.02' || fake modinfo 'exit 1'
     [ "$3" = on ] && echo "SecureBoot enabled" > "$T/sb" || echo "SecureBoot disabled" > "$T/sb"
-    case $4 in known) echo "k is already enrolled" ;; waiting) echo "k is already in the enrollment request" ;; *) echo "k is not enrolled" ;; esac > "$T/mok"
+    case $4 in known) echo "k is already enrolled" ;; *) echo "k is not enrolled" ;; esac > "$T/mok"
+    [ "$4" = waiting ] && mkdir -p "$T/sys/firmware/efi/efivars" && touch "$T/sys/firmware/efi/efivars/MokNew-605dab50"
     [ "$5" = runs ] && mkdir -p "$T/proc/driver/nvidia" && touch "$T/proc/driver/nvidia/version"
 }
 run() { out=$(PUZZLE_SYS=$T PATH="$T/bin:$PATH" bash "$R/system_files/usr/bin/puzzle-nvidia" "$@" 2>&1); rc=$?; }
@@ -36,7 +37,7 @@ ok "no NVIDIA card" '[ $rc = 1 ] && has "no NVIDIA card found" && ! has "GTX 16"
 state card none on no no; run
 ok "the normal PuzzleOS has no driver" '[ $rc = 1 ] && has "not in this system" && ! has "Secure Boot"'
 state card driver on no no; run key
-ok "key: explains, then asks mokutil" 'has "Enroll MOK" && [ "$(cat "$T/sudo")" = "mokutil --import $T/etc/pki/akmods/certs/akmods-ublue.der" ]'
+ok "key: explains, also the 10 seconds, then asks mokutil" 'has "Enroll MOK" && has "10 seconds" && [ "$(cat "$T/sudo")" = "mokutil --import $T/etc/pki/akmods/certs/akmods-ublue.der" ]'
 state card driver off no no; run key
 ok "key: does nothing with Secure Boot off" '[ $rc = 0 ] && [ ! -e "$T/sudo" ]'
 state card driver on known no; run key

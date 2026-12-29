@@ -226,7 +226,8 @@ def shutdown(s):
     a = st["armed"]
     trial = not auto_off(s) and has_unstick(s, d)
     if trial and d["checksum"] != b["checksum"] and d["checksum"] not in st["ok"] and d["time"] > b["time"]:
-        if not a or a["target"] != d["checksum"]:
+        # stage 2 and the new one is first again: 'unstick undo' right after we went back, so its count starts afresh
+        if not a or a["target"] != d["checksum"] or a.get("stage") == 2:
             fallback = b if b["checksum"] in st["ok"] or not a else next(
                 (x for x in deps if x["checksum"] == a["fallback"]), b)
             st["armed"] = {"target": d["checksum"], "fallback": fallback["checksum"], "digest": d["digest"],

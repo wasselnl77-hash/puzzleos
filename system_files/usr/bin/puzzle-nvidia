@@ -13,7 +13,7 @@ card() {
 }
 secure() { mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; }
 known() { mokutil --test-key "$KEY" 2>/dev/null | grep -q 'already enrolled'; }
-waiting() { mokutil --test-key "$KEY" 2>/dev/null | grep -q 'enrollment request'; }
+waiting() { compgen -G "$SYS/sys/firmware/efi/efivars/MokNew-*" > /dev/null; }   # only root may read which key it is
 driver() { modinfo -F version nvidia 2>/dev/null; }
 
 case ${1:-} in
@@ -43,7 +43,9 @@ everything signed with it. To take it back: sudo mokutil --delete /etc/pki/akmod
 
 1. Now: think of a password for one single use, and type it twice. At the restart the keyboard is a US one,
    so digits are easiest.
-2. Restart. On the blue screen choose: Enroll MOK, Continue, Yes, the password, Reboot.
+2. Restart. A blue screen comes and waits only 10 seconds: press a key at once. Then choose:
+   Enroll MOK, Continue, Yes, the password, Reboot.
+   Missed it? Nothing is lost: run this again.
 T
     exec sudo mokutil --import "$KEY" ;;
 *)

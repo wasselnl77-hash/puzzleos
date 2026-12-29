@@ -781,6 +781,22 @@ def test_boot_entry():
     check("/boot is read-only again afterwards", w.calls("mount")[-1][2] == "remount,ro")
 
 
+def test_undo_right_after_going_back():
+    """'unstick undo' before the previous version has run for two minutes: the new one must really start next."""
+    w = update_world()
+    for _ in range(3):
+        grub(w)
+    boot_into(w, "a", "unstick.fell=" + cs("b")[:16])
+    check("undo early: we are on the previous one, still being counted", B.state(w.s)["armed"]["stage"] == 2)
+    code, out = w.cli("undo")
+    check("undo early: the new one is first again", code == 0 and w.load()["deps"][0]["checksum"] == cs("b"), out)
+    w.fake = w.load()
+    B.shutdown(w.s)
+    check("undo early: the new one gets two fresh starts", B.counter(w.s) == "0" and "stage" not in B.state(w.s)["armed"]
+          and B.state(w.s)["armed"]["fallback"] == cs("a"), (B.counter(w.s), B.state(w.s)["armed"]))
+    check("undo early: GRUB starts the new one", grub(w) is None and grub(w) is None and grub(w) == "unstick-previous")
+
+
 def test_two_failed_starts():
     w = update_world()
     home = tree(w.home)
