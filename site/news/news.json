@@ -3,42 +3,42 @@
   "items": [
     {
       "id": "puzzleos-0.8", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-08.png",
-      "title": "You decide when it updates",
-      "text": "PuzzleOS no longer installs updates behind your back. This app shows what is new, how big it is, and waits. If you liked it the old way, there is a switch for that.",
+      "title": "major update",
+      "text": "updates dont install themselves anymore. you open this app, you press the button, done. if you want the old way back theres a switch. ok im going to bed.",
       "link": "https://wasselnl77-hash.github.io/puzzleos/docs/updates.html",
       "de": {
-        "title": "Du entscheidest, wann aktualisiert wird",
-        "text": "PuzzleOS installiert keine Updates mehr hinter deinem Rücken. Diese App zeigt dir, was es Neues gibt und wie groß es ist, und wartet dann. Wenn dir das alte Verhalten lieber war, gibt es dafür einen Schalter."
+        "title": "großes update",
+        "text": "updates installieren sich nicht mehr von selbst. app aufmachen, knopf drücken, fertig. wer es wie früher will: gibt nen schalter. ok ich geh schlafen."
       }
     },
     {
       "id": "hell-mode", "date": "2026-12-27", "about": "PuzzleOS", "banner": "hell-mode.png",
-      "title": "I installed my own OS the hardest way",
-      "text": "\"puzzle install manual\" does nothing for you. It took me 2 hours and 27 minutes, with help from an AI for the long parts, and then I forgot my own username. The handbook tells you how, if you want to suffer too.",
+      "title": "i did the manual install",
+      "text": "took 2 hours and 27 minutes. an ai did the long parts. then i forgot my own username. its in the handbook if you really want to. i wouldnt.",
       "link": "https://wasselnl77-hash.github.io/puzzleos/docs/install-manual.html",
       "de": {
-        "title": "Ich habe mein eigenes System auf die härteste Art installiert",
-        "text": "\"puzzle install manual\" nimmt dir nichts ab. Ich habe 2 Stunden und 27 Minuten gebraucht, bei den langen Teilen hat mir eine KI geholfen, und danach wusste ich meinen Benutzernamen nicht mehr. Wenn du auch leiden willst: Im Handbuch steht, wie es geht."
+        "title": "ich hab die manuelle installation gemacht",
+        "text": "hat 2 stunden und 27 minuten gedauert. die langen teile hat ne ki gemacht. danach hab ich meinen eigenen benutzernamen vergessen. steht im handbuch, falls du das wirklich willst. ich würds lassen."
       }
     },
     {
       "id": "dssl-moved", "date": "2026-12-27", "about": "DSSL", "banner": "dssl-moved.png",
-      "title": "DSSL has a new home",
-      "text": "My style language for the web now lives on GitHub: the engine, the editor extension and the docs in one place.",
+      "title": "dssl moved",
+      "text": "its on github now. engine, extension, docs, all in one place. thats it, thats the news.",
       "link": "https://github.com/wasselnl77-hash/dssl",
       "de": {
-        "title": "DSSL ist umgezogen",
-        "text": "Meine Style-Sprache fürs Web liegt jetzt auf GitHub: die Engine, die Editor-Erweiterung und die Anleitung an einem Ort."
+        "title": "dssl ist umgezogen",
+        "text": "liegt jetzt auf github. engine, erweiterung, anleitung, alles an einem ort. das wars, mehr news gibts nicht."
       }
     },
     {
       "id": "puzzleos-0.7", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-07.png",
-      "title": "0.7 brought the music bars",
-      "text": "Small bars in the panel that move with your music. They are off until you switch them on.",
+      "title": "less major update",
+      "text": "little bars in the panel that move to your music. theyre off by default. turn them on or dont, i need coffee.",
       "link": "https://wasselnl77-hash.github.io/puzzleos/docs/dav.html",
       "de": {
-        "title": "Mit 0.7 kamen die Musikbalken",
-        "text": "Kleine Balken in der Leiste, die sich zu deiner Musik bewegen. Sie sind aus, bis du sie einschaltest."
+        "title": "nicht so großes update",
+        "text": "kleine balken in der leiste, die sich zur musik bewegen. sind standardmäßig aus. mach sie an oder nicht, ich brauch kaffee."
       }
     }
   ]
