@@ -239,6 +239,8 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
   "Install all" and "Stop" (the build really ends; without the password it goes on), then the restart into the new
   system. After it the app said "up to date" and the three timers were off. Two errors came out and are corrected: the
   button **Restart** did nothing on Xfce, and files that are new in a version were missing after the first build.
+- **A new installation (2026-12-29, 0.8 test ISO, virtual machine, Secure Boot on):** the guided installer took about 14
+  minutes; the three timers were off, the daily look and the idle timer of `flpkg` were on, Welcome opened.
 - **The idle timer of `flpkg` (2026-12-29, test version, real laptop):** it stopped an unused Ubuntu box by itself.
 - **Not tested:** the window on Cinnamon and GNOME, and a self-built system going from 0.7 to 0.8.
 
