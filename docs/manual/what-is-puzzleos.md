@@ -4,7 +4,7 @@ PuzzleOS is a Linux desktop system that updates as one piece and can go back to 
 finished KDE Plasma desktop or build your own system from pieces. This page says what it is made of, what PuzzleOS
 itself adds, and how far along it is.
 
-> **Careful:** This handbook documents PuzzleOS 0.7, a pre-release. It runs on two laptops so far. Keep
+> **Careful:** This handbook documents PuzzleOS 0.8, a pre-release. It runs on two laptops so far. Keep
 > backups of anything you cannot lose (see [Backups](backups.md)).
 
 ## The short version

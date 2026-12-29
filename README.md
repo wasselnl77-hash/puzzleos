@@ -15,7 +15,7 @@ system from pieces.
 **[Handbook](https://wasselnl77-hash.github.io/puzzleos/docs/)** · **[Features](docs/manual/features.md)** ·
 **[Known problems](docs/manual/known-problems.md)**
 
-> **Status: version 0.7, a pre-release.** It runs on two laptops. The installer has only been tested in virtual
+> **Status: version 0.8, a pre-release.** It runs on two laptops. The installer has only been tested in virtual
 > machines, and it **erases the whole disk you choose**, unless you pick the free space next to another system. Building
 > your own system is experimental. Use a spare computer or a virtual machine, and keep backups.
 
