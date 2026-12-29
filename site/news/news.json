@@ -2,7 +2,7 @@
   "version": 1,
   "items": [
     {
-      "id": "puzzleos-0.8", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-08.png",
+      "id": "puzzleos-0.8", "date": "2026-12-29", "about": "PuzzleOS", "banner": "puzzleos-08.png",
       "title": "major update",
       "text": "updates dont install themselves anymore. you open this app, you press the button, done. if you want the old way back theres a switch. ok im going to bed.",
       "link": "https://wasselnl77-hash.github.io/puzzleos/docs/updates.html",
