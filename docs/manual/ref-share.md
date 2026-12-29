@@ -8,6 +8,7 @@ is [Share a puzzle](share.md).
 ```
 puzzle share [NAME] [--as NAME] [--description TEXT] [-o FILE]
 puzzle get LINK-or-FILE [--dry-run] [--as NAME]
+puzzle nvidia [key]
 puzzle help
 ```
 
@@ -19,6 +20,8 @@ puzzle help
 | `share -o FILE` | Where to write. Default: `NAME.puzzle` in the current folder. Never overwrites |
 | `get --dry-run` | Only show. Needs no root and no terminal |
 | `get --as NAME` | The name of the new puzzle. A taken name gets `-2`, `-3` and so on |
+
+`puzzle nvidia` belongs to another page: [NVIDIA graphics](nvidia.md).
 
 `share` and `get` ask before they write and need a terminal for it. There is no `--yes`. `share` needs no root. A puzzle
 that is not running and has no recipe of its own cannot be read; start it and run `puzzle share` there.

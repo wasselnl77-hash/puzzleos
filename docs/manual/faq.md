@@ -54,7 +54,8 @@ About 15 minutes in a virtual machine. The installer says 15 to 40 minutes, most
 No. The system is downloaded during the install.
 
 **Does it work with Secure Boot?**
-Yes, tested on one HP laptop and in a virtual machine. NVIDIA with Secure Boot is untested. See
+Yes, tested on one HP laptop and in a virtual machine. For NVIDIA cards see
+[NVIDIA graphics](nvidia.md). More:
 [Security, signatures and who you trust](security.md#secure-boot).
 
 **Why is my disk missing in the installer?**

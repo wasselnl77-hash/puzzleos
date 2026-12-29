@@ -9,7 +9,7 @@ on:
   push:
     branches:
       - main
-      - '0.8'   # the next version: gets one tag, dev-0.8-<commit>, and nothing else
+      - '0.9'   # the next version: gets one tag, dev-0.9-<commit>, and nothing else
     paths-ignore:
       - '**/README.md'
   workflow_dispatch:
@@ -30,6 +30,8 @@ jobs:
       contents: read
       packages: write
       id-token: write
+    outputs:
+      digest: ${{ steps.push-image.outputs.digest }}
 
     steps:
       # These stage versions are pinned by https://github.com/renovatebot/renovate
@@ -98,7 +100,7 @@ jobs:
 
           # a branch never touches the tags of main
           if [ "$GITHUB_REF" != "refs/heads/${{ github.event.repository.default_branch }}" ]; then
-            alias_tags="dev-0.8-$(git rev-parse --short=7 HEAD)"
+            alias_tags="dev-0.9-$(git rev-parse --short=7 HEAD)"
           fi
 
           echo "Tags for this Action..."
@@ -119,14 +121,14 @@ jobs:
       # They also check if the runner is on the default branch so that things like the merge queue (if you enable it), are going to work
       - name: Login to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.8')
+        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.9')
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push To GHCR
-        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.8')
+        if: github.event_name != 'pull_request' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.ref == 'refs/heads/0.9')
         id: push-image
         env:
           ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
@@ -142,3 +144,40 @@ jobs:
           done
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
+
+  # The same system with NVIDIA's own driver: one more layer on the image that was just pushed (Containerfile.nvidia).
+  # No driver for this kernel yet (exit 3): the old NVIDIA image stays, and the normal one is out already.
+  nvidia:
+    name: NVIDIA version
+    needs: build_push
+    if: github.event_name != 'pull_request' && needs.build_push.outputs.digest != ''
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        env:
+          DIGEST: ${{ needs.build_push.outputs.digest }}
+        run: |
+          set -euox pipefail
+          image="${IMAGE_REGISTRY,,}/puzzleos"
+          rc=0; tools/build-nvidia.sh "${image}@${DIGEST}" localhost/puzzleos:nvidia || rc=$?
+          if [ "$rc" = 3 ]; then echo "::warning::no NVIDIA driver for this kernel yet, nothing pushed"; exit 0; fi
+          [ "$rc" = 0 ]
+          one="nvidia-testing-$(git rev-parse --short=7 HEAD)"
+          podman push --digestfile=/tmp/digestfile localhost/puzzleos:nvidia "${image}:${one}"
+          skopeo copy --preserve-digests "docker://${image}@$(< /tmp/digestfile)" "docker://${image}:nvidia-testing"

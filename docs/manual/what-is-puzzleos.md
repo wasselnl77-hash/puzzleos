@@ -64,7 +64,7 @@ The full list, including what is missing, is in [What it has, and what it does n
   system with the Cinnamon desktop was built and started on a real laptop.
 - The guided installer installs PuzzleOS Base only. [Installing by hand](install-by-hand.md), where you choose the
   pieces from the stick, was tried in a virtual machine only.
-- There is no NVIDIA variant yet. NVIDIA graphics with Secure Boot have not been tested.
+- The [NVIDIA version](nvidia.md) is for testing and has never run with a real card.
 
 ## Where it comes from
 

@@ -26,6 +26,7 @@ keep-awake.md|Keep awake
 dav.md|DAV, the music bars
 look.md|Wallpaper, colours and the terminal
 gaming.md|Games
+nvidia.md|NVIDIA graphics (test version)
 windows-programs.md|Windows programs
 development.md|Programming on PuzzleOS
 pieces.md|Building your own system from pieces

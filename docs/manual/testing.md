@@ -244,6 +244,16 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
 - **The idle timer of `flpkg` (2026-12-29, test version, real laptop):** it stopped an unused Ubuntu box by itself.
 - **Not tested:** the window on Cinnamon and GNOME, and a self-built system going from 0.7 to 0.8.
 
+### NVIDIA: `tests/nvidia/test-nvidia.sh`
+
+- **How:** `bash tests/nvidia/test-nvidia.sh`. A fake card and a fake `mokutil`, no root, no network.
+- **Covers:** `puzzle nvidia` names the right reason in every case, `puzzle nvidia key`, and that the tags `latest` and
+  `nvidia` need our signature.
+- **In a virtual machine (2026-12-29), Secure Boot on, without an NVIDIA card:** an installed PuzzleOS switched to the
+  NVIDIA version. Without the key the driver was refused and the desktop started. After the key was added the driver
+  loaded and said that there is no card. The desktop also started with nothing but the simple display of the firmware.
+- **Not tested:** any real NVIDIA card. So also no games, no sleep, no second screen, no laptop with two graphics chips.
+
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 
 - **How:** from a terminal **inside a running Plasma session on the real system, not in a box**. Turn your own

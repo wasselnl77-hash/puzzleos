@@ -118,7 +118,7 @@ Discover or with `flpkg`.
 ## What is not in it
 
 - No office suite and no media player. Install them (see [Your first hour](first-hour.md)).
-- No NVIDIA driver. An NVIDIA variant (`puzzleos-nvidia`) is planned and not built.
+- No NVIDIA driver. The [NVIDIA version](nvidia.md) is this image with one more layer (`Containerfile.nvidia`).
 - No Nix. `flpkg` has no Nix source yet.
 
 ## Other images in the repository

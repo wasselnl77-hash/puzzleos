@@ -15,6 +15,7 @@ name for one build of it.
 | `latest` | The tested build. Installed systems update from here. | Yes, and checked |
 | `latest-YYYYMMDD` | A dated copy of what `latest` was on that day. | The same build as `latest` was |
 | `testing` | The newest build. Every change and the daily rebuild land here. | No |
+| `nvidia-testing`, `nvidia-testing-SHA` | `testing` with NVIDIA's own driver, see [NVIDIA graphics](nvidia.md). New in 0.9. | No |
 | `testing-SHA` | One build of `testing`, by commit (for example `testing-6386a15`). The daily rebuild does not move it. | No |
 | `testing-YYYYMMDD` | The last `testing` build of a day. | No |
 | `testing-YYYYMMDD-SHA` | One build, by date and commit. | No |

@@ -85,7 +85,7 @@ readable, because the computer must read the kernel before it can ask for the pa
 | Secure Boot with the installed system | Works on one HP laptop. |
 | Secure Boot with the ISO | Works in a virtual machine. |
 | Ventoy sticks | Work only with Secure Boot off, or after you approve Ventoy's own key. |
-| NVIDIA graphics with Secure Boot | Not tested. |
+| NVIDIA graphics | Not tested with a real card. There is a [test version](nvidia.md). |
 
 If your case is in the "not tested" rows, expect to find problems and report them.
 

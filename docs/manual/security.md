@@ -63,8 +63,9 @@ checked while the image is downloaded. The installed system follows `latest` fro
 ## Secure Boot
 
 Fedora's boot chain is signed: the first-stage loader (shim), GRUB and the kernel. With Secure Boot on, the firmware
-checks that chain. Tested: the installed system on one HP laptop, and the ISO in a virtual machine. Not tested: NVIDIA
-drivers (they need a key you enroll), and Ventoy sticks (which need Secure Boot off, or Ventoy's key approved).
+checks that chain. Tested: the installed system on one HP laptop, and the ISO in a virtual machine. NVIDIA's driver
+needs a key that you add yourself, see [NVIDIA graphics](nvidia.md). Not tested: Ventoy sticks (which need Secure Boot
+off, or Ventoy's key approved).
 
 Secure Boot protects the boot chain. It does not protect your files, and it does not check the image; the signature
 policy above does that.

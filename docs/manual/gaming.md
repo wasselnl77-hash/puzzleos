@@ -32,8 +32,8 @@ For Windows programs that are not games, see [Windows programs](windows-programs
   Flatpak game picks it up by itself was not tested.
 - **Wayland and Plasma**: games run in the Plasma session. Variable refresh rate and HDR depend on your display and on
   Plasma's display settings. Not tested by the project.
-- **NVIDIA**: NVIDIA's own driver is not in the image and there is no NVIDIA variant yet. An NVIDIA card gets only the
-  open drivers that Fedora ships. Games on NVIDIA were not tested.
+- **NVIDIA**: the normal PuzzleOS has only the open driver that Fedora ships. A second version with NVIDIA's own driver
+  exists for testing, see [NVIDIA graphics](nvidia.md). Games on NVIDIA were not tested.
 
 ## More game launchers
 
