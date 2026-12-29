@@ -1,0 +1,51 @@
+#!/bin/bash
+# puzzle nvidia: does the NVIDIA driver run, and if not, why?   puzzle nvidia key: let Secure Boot accept it.
+# SPDX-License-Identifier: Apache-2.0
+SYS=${PUZZLE_SYS:-}
+KEY=$SYS/etc/pki/akmods/certs/akmods-ublue.der
+card() {
+    local d v c
+    for d in "$SYS"/sys/bus/pci/devices/*; do
+        v=$(cat "$d/vendor" 2>/dev/null); c=$(cat "$d/class" 2>/dev/null)
+        [[ $v = 0x10de && $c = 0x03* ]] && { lspci -s "${d##*/}" 2>/dev/null | sed 's/^[^:]*:[^:]*: //' | grep . || echo "NVIDIA $(cat "$d/device")"; return 0; }
+    done
+    return 1
+}
+secure() { mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; }
+known() { mokutil --test-key "$KEY" 2>/dev/null | grep -q 'already enrolled'; }
+waiting() { mokutil --test-key "$KEY" 2>/dev/null | grep -q 'enrollment request'; }
+driver() { modinfo -F version nvidia 2>/dev/null; }
+
+case ${1:-} in
+"")
+    if c=$(card); then echo "Card:         $c"; else echo "Card:         no NVIDIA card found"; fi
+    if v=$(driver) && [ -n "$v" ]; then echo "Driver:       $v"; else
+        echo "Driver:       not in this system. It comes with the NVIDIA version of PuzzleOS."; exit 1; fi
+    if secure; then
+        if known; then echo "Secure Boot:  on, the driver's key is known"
+        elif waiting; then echo "Secure Boot:  on, the key waits for the restart: choose 'Enroll MOK' on the blue screen"
+        else echo "Secure Boot:  on, the driver's key is NOT known. Run: puzzle nvidia key"; fi
+    else echo "Secure Boot:  off, no key needed"; fi
+    if [ -e "$SYS/proc/driver/nvidia/version" ]; then echo "Running:      yes"; exit 0; fi
+    echo "Running:      no"
+    card > /dev/null || exit 1
+    secure && ! known && exit 1
+    echo "The key is not the reason. The driver needs a GeForce GTX 16, RTX 20 or newer; for older cards use the normal PuzzleOS."
+    echo "What the kernel says: journalctl -k -b | grep -iE 'nvidia|nvrm'"
+    exit 1 ;;
+key)
+    [ -e "$KEY" ] || { echo "The key is missing: $KEY" >&2; exit 1; }
+    secure || { echo "Secure Boot is off, so no key is needed."; exit 0; }
+    known && { echo "The key is known already."; exit 0; }
+    cat <<'T'
+This adds the key of Universal Blue, who build the driver, to this computer. From then on Secure Boot accepts
+everything signed with it. To take it back: sudo mokutil --delete /etc/pki/akmods/certs/akmods-ublue.der
+
+1. Now: think of a password for one single use, and type it twice. At the restart the keyboard is a US one,
+   so digits are easiest.
+2. Restart. On the blue screen choose: Enroll MOK, Continue, Yes, the password, Reboot.
+T
+    exec sudo mokutil --import "$KEY" ;;
+*)
+    echo "usage: puzzle nvidia [key]" >&2; exit 2 ;;
+esac

@@ -607,16 +607,19 @@ puzzle changes [--next | FROM [TO]] [--all] [--json]
 puzzle changes list
 puzzle changes notice [on|off]
 puzzle updates [install | news]
+puzzle nvidia [key]
 
 share writes a puzzle to one file (names only, nothing is uploaded). get reads such a file, shows what it would
 build and asks before it saves the recipe. Nothing is built by either. changes shows what is different
 since the last update; it changes nothing and needs no root. updates shows what is new and installs it only
-when you say install. See: man puzzle"""
+when you say install. nvidia says whether the NVIDIA driver runs. See: man puzzle"""
 
 
 def main(host, argv):
     if argv and argv[0] == "updates":
         os.execv("/usr/bin/puzzle-updates", ["puzzle-updates", "--terminal", *argv[1:]])
+    if argv and argv[0] == "nvidia":
+        os.execv("/usr/bin/puzzle-nvidia", ["puzzle-nvidia", *argv[1:]])
     if argv and argv[0] == "changes":
         from . import changes
         return changes.main(host, argv[1:])

@@ -1,0 +1,19 @@
+# PuzzleOS with NVIDIA's own driver: a finished PuzzleOS image and one more layer, so both are the same system.
+# KERNEL must be the kernel of BASE (label ostree.linux): the driver is built for exactly one kernel. tools/build-nvidia.sh
+# finds it out. The modules come ready-made and signed from Universal Blue, like our base image.
+ARG BASE=ghcr.io/wasselnl77-hash/puzzleos:latest
+ARG KERNEL
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KERNEL} AS driver
+
+FROM scratch AS ctx
+COPY build_files/nvidia.sh build_files/signing-policy.jq /
+COPY system_files/usr/bin/puzzle-nvidia /
+
+FROM ${BASE}
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=bind,from=driver,source=/rpms,target=/driver \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/nvidia.sh
+RUN bootc container lint
