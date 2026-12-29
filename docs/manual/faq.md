@@ -115,7 +115,7 @@ No. It is on the same disk. See [Backups](backups.md).
 
 **Why did the free space not grow when I deleted big files?**
 Put's snapshots still hold them: the automatic ones for up to four weeks, manual and pinned ones longer. See
-[Getting files back with Put](put.md#what-it-costs-on-disk).
+[Delete snapshots by hand](put.md#delete-snapshots-by-hand).
 
 ## Desktop
 

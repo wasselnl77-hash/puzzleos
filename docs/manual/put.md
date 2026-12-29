@@ -141,14 +141,61 @@ never deleted.
 A snapshot costs only the data that changed since. But deleted or replaced files stay on the disk as long as one
 snapshot holds them: up to four weeks for the automatic snapshots, and longer if a manual or pinned snapshot holds them.
 If you delete 20 GB of videos, the free space does **not** grow until the snapshots that contain them are gone. Put
-frees space itself when less than 10 percent is free. To free space earlier, delete snapshots (`put list`, then
-`put delete N`, which asks for the administrator password).
+frees space itself when less than 10 percent is free. To free space earlier, see
+[Delete snapshots by hand](#delete-snapshots-by-hand).
 
 > **Careful:** A deleted snapshot is gone, with every old version only it held.
 
 Snapshots contain the whole of `/var/home`, so `~/.cache`, Flatpak data in `~/.var/app` and containers in
 `~/.local/share/containers` are part of them. These folders are hidden from the Put window and from `put changed` and
 `put deleted`: `.cache`, `.local/share/Trash` and `.put`. You cannot put back files in those.
+
+### Delete snapshots by hand
+
+Most of the time you do not have to: automatic snapshots go by themselves, and Put frees space when the disk is nearly
+full. Do it by hand when you deleted something big and want the space now.
+
+- **Why the space is not back.** The snapshots share the file with your home folder. Deleting the file in your home
+  only removes your own hold on it. The space is free when the **last** snapshot that holds the file is gone, so
+  deleting one of several often frees little or nothing.
+- **Containers count too.** A container or container image you delete or update stays in the snapshots just like a big
+  video. Stopping a container frees memory, not disk space.
+- **Manual and pinned ones matter most.** They do not go after four weeks. One old manual snapshot can hold many
+  gigabytes for months.
+
+> **Careful:** Deleting a snapshot cannot be undone. Every old version of a file that only this snapshot held is gone,
+> for all users of the computer. Your files as they are now are not touched. If you may still need an old version, get
+> it back first (`put back FILE`). `put delete` does not ask "are you sure?", and it also deletes pinned snapshots.
+
+1. See what there is:
+
+```
+put list
+```
+
+Each line has the number, the date and time, the kind (`hourly`, `daily`, `weekly`, `update`, `manual`) and the name.
+
+2. Pick the ones made **after** the big file was saved and **before** you deleted it. Only those can hold it. Start with
+   `manual` ones you no longer need. The automatic ones can also just be left to run out.
+
+3. Delete them one at a time, with the number from the list. It asks for the administrator password:
+
+```
+put delete 96
+```
+
+You see `Snapshot 96 deleted.`
+
+4. Look at the free space, `Avail` in the output:
+
+```
+df -h /var/home
+```
+
+`put delete` waits until the space is really free, so it can take a moment. If the number did not grow, another snapshot
+still holds the file.
+
+Big folders you do not need old versions of, such as games, are better [left out](#leave-a-folder-out) from the start.
 
 ## Leave a folder out
 
