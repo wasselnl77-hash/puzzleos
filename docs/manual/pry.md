@@ -1,5 +1,7 @@
 # pry: opening the read-only system
 
+![The sleepy one, cut in wood](img/pry.svg)
+
 `pry` makes the read-only system files of PuzzleOS writable, on purpose the hard way. This page is the guide to it:
 what it is for, what it can cost, every gate in order, how to read what it prints, and a full walk-through. The manual
 pages (`man pry`) and one page per code say the same in a dry, exact form.

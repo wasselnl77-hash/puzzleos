@@ -581,7 +581,7 @@ sy = Sys(TINY)
 rec, pl = B.make_plan(sy.host)
 ctx = os.path.join(tmp, "ctxtest")
 gen.stage_context(sy.host, pl, ctx, "FROM x\n", None)
-check("context: Containerfile, helpers and files are staged", all(os.path.exists(os.path.join(ctx, x)) for x in ("Containerfile", "pz-dnf.sh", "pz-image.sh", "pz-brand/brand-logos.py", "pz-brand/logo.svg", "pieces/lean/files/etc/greetd/config.toml", "pieces/zsh/build.sh", "pieces/tiny/files/etc/xdg/labwc/rc.xml")))
+check("context: Containerfile, helpers and files are staged", all(os.path.exists(os.path.join(ctx, x)) for x in ("Containerfile", "pz-dnf.sh", "pz-image.sh", "pz-brand/brand-logos.py", "pz-brand/logo.svg", "pz-brand/pixel.txt", "pieces/lean/files/etc/greetd/config.toml", "pieces/zsh/build.sh", "pieces/tiny/files/etc/xdg/labwc/rc.xml")))
 
 # ================================================================== logos
 import glob  # noqa: E402
@@ -615,9 +615,10 @@ for rel, data in olds.items():
 BL.main(fr)
 now = {rel: read(os.path.join(fr, rel)) for rel in olds}
 check("logos: every Fedora logo file is replaced, others stay", [r for r in olds if now[r] == olds[r]] == ["usr/share/pixmaps/other.png"], [r for r in olds if now[r] == olds[r]])
-check("logos: PNGs keep their size", all(now[r][16:24] == olds[r][16:24] for r in olds if r.endswith(".png") and r != "usr/share/pixmaps/other.png"))
+check("logos: PNGs keep their size", all(now[r][16:24] == olds[r][16:24] for r in olds if r.endswith(".png") and r not in ("usr/share/pixmaps/other.png", "usr/share/plymouth/" + BL.WATERMARK)))
+check("logos: the boot picture gets our own size", now["usr/share/plymouth/" + BL.WATERMARK][16:24] == struct.pack(">II", *BL.BOOT))
 check("logos: os-release names ours", b"\nLOGO=puzzleos-logo\n" in now["usr/lib/os-release"] and b"fedora-logo" not in now["usr/lib/os-release"])
-check("logos: purple icons for the light About page", all(b"#9a4fcf" in read(os.path.join(fr, BL.ICONS, n)) for n in ("puzzleos-logo-text.svg", "puzzleos-logo-text-dark.svg")))
+check("logos: our logo for the light About page", all(read(os.path.join(LIB, "brand", "logo.svg")) == read(os.path.join(fr, BL.ICONS, n)) for n in ("puzzleos-logo-text.svg", "puzzleos-logo-text-dark.svg")))
 with open(os.path.join(fr, "usr/lib/os-release"), "w") as f:
     f.write("  LOGO=fedora-logo-icon\n")
 try:
@@ -628,11 +629,33 @@ except SystemExit:
 check("logos: the build fails while os-release names a Fedora logo", stopped)
 
 
-def shape_of(p):
-    return re.findall(r' d="[^"]+"|<circle [^>]+?r="[\d.]+"|stroke-width="[\d.]+"', read(p).decode())
+ICON = os.path.join(ROOT, "system_files/usr/share/icons/hicolor")
+check("logos: the same drawing in branding/, the menu and the app icon", len({read(p) for p in (
+    os.path.join(LIB, "brand", "logo.svg"), os.path.join(ROOT, "branding/logo.svg"),
+    os.path.join(ICON, "scalable/apps/puzzleos-logo.svg"), os.path.join(ICON, "scalable/apps/puzzleos.svg"))}) == 1)
+GR = BL.load_pixels(read(os.path.join(LIB, "brand", "pixel.txt")).decode())
 
 
-check("logos: the purple logo has the geometry of branding/logo.svg", shape_of(os.path.join(LIB, "brand", "logo.svg")) == shape_of(os.path.join(ROOT, "branding", "logo.svg")))
+def pixels(png):
+    w, h = struct.unpack(">II", png[16:24])
+    n = struct.unpack(">I", png[33:37])[0]
+    raw = BL.zlib.decompress(png[41:41 + n])
+    return w, h, [[raw[y * (4 * w + 1) + 1 + 4 * x:y * (4 * w + 1) + 5 + 4 * x] for x in range(w)] for y in range(h)]
+
+
+for w, h in ((8, 8), (16, 16), (22, 40), (60, 20), (149, 43), (144, 144), (1, 1)):
+    pw, ph, px = pixels(BL.render(GR, w, h))
+    seen = {c for row in px for c in row}
+    check("logos: a %dx%d picture is drawn, inside its borders" % (w, h), (pw, ph) == (w, h) and len(px) == h and all(len(r) == w for r in px)
+          and (min(w, h) < 16 or (bytes(4) in seen and b"\xff\xff\xff\xff" in seen)), seen)
+_, _, px = pixels(BL.render(GR, 144, 144))
+check("logos: big pixels are whole", all(px[y][x] == px[y // 3 * 3][x // 3 * 3] for y in range(144) for x in range(144)))
+for bad in ("16\n....\n", "2\n..\n...\n"):
+    try:
+        BL.load_pixels(bad)
+        check("logos: a broken drawing is refused", False, bad)
+    except ValueError:
+        check("logos: a broken drawing is refused", True)
 im = os.path.join(tmp, "initramfs.img")
 with open(im, "wb") as f:
     f.write(b"ORIGINAL" * 7 + b"x")
@@ -661,11 +684,11 @@ for name, theme in (("base", True), ("nosplash", False)):
     os.makedirs(os.path.join(br, "usr/share/plymouth/themes/spinner" if theme else "usr/share"))
     if theme:
         open(os.path.join(br, "usr/share/plymouth/themes/spinner/spinner.plymouth"), "w").close()
-    added = BL.replace(br, BL.load_shape(read(os.path.join(LIB, "brand", "logo.svg")).decode()), "<svg/>")
+    added = BL.replace(br, GR, "<svg/>")
     wp = os.path.join(br, "usr/share/plymouth", BL.WATERMARK)
     if theme:
         check("logos: a spinner theme without a watermark gets one, and it counts for the initramfs",
-              os.path.exists(wp) and read(wp)[16:24] == struct.pack(">II", 96, 96) and "usr/share/plymouth/" + BL.WATERMARK in added, added)
+              os.path.exists(wp) and read(wp)[16:24] == struct.pack(">II", *BL.BOOT) and "usr/share/plymouth/" + BL.WATERMARK in added, added)
     else:
         check("logos: a system without the spinner theme gets no watermark", not os.path.exists(wp) and added == [], added)
 check("logos: the base image build runs the same script", "/usr/lib/puzzle/pz/brand/brand-logos.py" in read(os.path.join(ROOT, "build_files", "build.sh")).decode())

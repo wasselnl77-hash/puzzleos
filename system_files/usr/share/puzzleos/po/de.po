@@ -3104,8 +3104,8 @@ msgid "PuzzleOS look"
 msgstr "PuzzleOS-Look"
 
 #: share/puzzle-welcome/main.qml
-msgid "Dark surfaces, a purple accent and one bar with the P> menu."
-msgstr "Dunkle Flächen, ein violetter Akzent und eine Leiste mit dem P>-Menü."
+msgid "Dark surfaces, a purple accent and one bar with the menu."
+msgstr "Dunkle Flächen, ein violetter Akzent und eine Leiste mit dem Puzzleteil-Menü."
 
 #: share/puzzle-welcome/main.qml
 msgid "Leave it as it is"

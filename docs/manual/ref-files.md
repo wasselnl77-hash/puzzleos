@@ -83,7 +83,9 @@ All of these are read-only parts of the image, below `/usr/share`. They are defa
 - `plasma/plasmoids/org.puzzleos.quicksettings/`: the Quick Settings panel widget (QML). Settings: open on hover
   (off) and own animation (off).
 - `icons/hicolor/scalable/apps/`: `puzzleos-logo.svg` (menu button), `puzzleos.svg` (app icon), `put.svg`,
-  `puzzle-help.svg`.
+  `puzzle-help.svg`. `16x16` to `48x48` hold `puzzleos-logo.png` and `puzzleos.png`, the pixel drawing for small sizes;
+  `symbolic/apps/puzzleos-logo-symbolic.svg` is the one-colour version.
+- `plasma/look-and-feel/org.puzzleos.base/contents/splash/`: the loading screen after the login.
 - `puzzleos/fastfetch-logo.txt`: the ASCII logo used by fastfetch.
 
 **The panel.** The layout script builds one solid panel, 48 pixels wide, on the left edge. From top to bottom: Quick

@@ -33,7 +33,7 @@ each screen a line names the keys that work there.
    - `PuzzleOS console`
    - `PuzzleOS console (also on the serial port)`
    - `PuzzleOS console (safe graphics mode)`, which adds `nomodeset`. Use it if the screen stays black or garbled.
-3. The system starts into a text console and logs in as `root` by itself. No password is asked. You see the P> logo
+3. The system starts into a text console and logs in as `root` by itself. No password is asked. You see the logo
    and this text:
 
 ```

@@ -34,6 +34,20 @@ It is drawn by the graphics processor, so it costs power on a laptop; the pause 
 or full-screen window hides it. It has not been tested on real hardware (see [Testing](testing.md)), and its effect on
 battery was not measured.
 
+## The logo
+
+Since 0.9 the logo is a puzzle piece with one tired eye, "the sleepy one". It is drawn in four styles by
+`branding/sleepy.py`, and each has its own places:
+
+| Style | Where |
+|---|---|
+| Ink | menu button, app icons, Welcome, Help Center, Updates |
+| Airbrush | the loading screen after the login: asleep while the desktop loads, awake when it is there |
+| Pixels | the start of the computer, and every icon of 48 pixels or less |
+| Woodcut | places with one colour, and the page about [pry](pry.md) |
+
+The loading screen can be changed in System Settings under **Splash Screen**. A choice made there is kept.
+
 ## Colours
 
 PuzzleOS sets these defaults for new users:
@@ -104,7 +118,7 @@ The full list is in the kitty documentation: https://sw.kovidgoyal.net/kitty/.
 
 ## fastfetch
 
-`fastfetch` prints the system data next to the P> logo, in the purple colours. Its config
+`fastfetch` prints the system data next to the logo, a sleepy puzzle piece, in the purple colours. Its config
 (`/etc/xdg/fastfetch/config.jsonc`) lists system, kernel, desktop, the number of Flathub apps, shell, CPU, GPU, memory,
 disk use of `/var/home` and uptime. It does not run by itself. Your own `~/.config/fastfetch/config.jsonc` replaces it.
 

@@ -12,8 +12,8 @@ At the first login the [Welcome](welcome.md) window opens. It shows what this co
 when you are done; it is in the menu if you want it again.
 
 - The panel (the taskbar) is on the left edge. Top: a small arrow button (Quick Settings). Middle: Help Center,
-  Firefox, Discover, Mission Center, kitty. Bottom: network icon, clock, and the P> menu button, which works like the
-  Windows Start button. See [The desktop](desktop.md).
+  Firefox, Discover, Mission Center, kitty. Bottom: network icon, clock, and the menu button (the puzzle piece), which
+  works like the Windows Start button. See [The desktop](desktop.md).
 - Click the arrow at the top. A popup opens to the right with volume, brightness, Wi-Fi and more. See
   [Quick Settings](quick-settings.md).
 - Open the **Help Center** (lifebuoy icon). It has six short pages.

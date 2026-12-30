@@ -11,7 +11,7 @@ what is kept and for how long, the limits, and the terminal use. The complete co
 
 ## Get a file back
 
-1. Open **Put** from the application menu (the P> button, type `put`).
+1. Open **Put** from the application menu (the puzzle piece, type `put`).
 2. Click through the list to the folder where the file was.
 3. Drag the slider at the top to a time when the file was as you want it. A file that was deleted shows up again in the
    list. (Or turn on **Ghost files** at the right: it lists deleted files, marked `(deleted)`.)

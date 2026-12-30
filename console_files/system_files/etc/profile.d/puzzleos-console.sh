@@ -10,9 +10,11 @@ if [ -e /run/puzzle/mode ]; then
     return 0
 fi
 LOGO=/usr/share/puzzleos/fastfetch-logo.txt
-if [ -r "$LOGO" ]; then
-    # $1 and $2 in the logo file are colour markers (fastfetch): P in the terminal's own colour, chevron purple
-    sed -e "s/\\\$1/$(printf '\033[39m')/g" -e "s/\\\$2/$(printf '\033[95m')/g" "$LOGO"
+# left out on a screen with fewer than 40 lines, where it would push the commands away (a serial line says 0)
+ROWS=$(stty size 2>/dev/null | cut -d" " -f1)
+if [ -r "$LOGO" ] && { [ "${ROWS:-0}" -eq 0 ] || [ "$ROWS" -ge 40 ]; }; then
+    # $1 and $2 in the logo file are colour markers (fastfetch): the piece purple, its eye in the terminal's own colour
+    sed -e "s/\\\$1/$(printf '\033[95m')/g" -e "s/\\\$2/$(printf '\033[39m')/g" "$LOGO"
     printf '\033[0m'
 fi
 cat <<'TXT'

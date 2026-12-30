@@ -265,7 +265,7 @@ Window {
                 spacing: 16
                 Repeater {
                     model: [
-                        {"id": "pz", "title": win.tx("PuzzleOS look"), "text": win.tx("Dark surfaces, a purple accent and one bar with the P> menu.")},
+                        {"id": "pz", "title": win.tx("PuzzleOS look"), "text": win.tx("Dark surfaces, a purple accent and one bar with the menu.")},
                         {"id": "keep", "title": win.tx("Leave it as it is"), "text": win.tx("%1 as Fedora ships it, with the PuzzleOS wallpaper.").replace("%1", info.name)}]
                     Choice {
                         width: (body.width - 16) / 2; height: 298; radius: 10

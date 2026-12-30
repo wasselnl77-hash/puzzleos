@@ -20,7 +20,7 @@ For most things, use Discover.
 ## Discover
 
 1. Open **Discover** from the panel.
-2. Search for the app and press **Install**. When it is done, the app is in the menu (the P> button).
+2. Search for the app and press **Install**. When it is done, the app is in the menu (the puzzle piece).
 
 To remove an app, open the "Installed" page and press **Remove**.
 

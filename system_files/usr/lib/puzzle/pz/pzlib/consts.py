@@ -57,7 +57,7 @@ TOOLS = [
     "/usr/bin/puzzle-welcome", "/usr/bin/puzzle-look", "/usr/share/puzzle-welcome", "/usr/bin/puzzle-help",
     "/usr/share/puzzle-help", "/usr/share/icons/hicolor/scalable/apps/puzzle-welcome.svg",
     "/usr/share/icons/hicolor/scalable/apps/puzzle-help.svg",
-    "/usr/bin/puzzle-nvidia", "/usr/bin/puzzle-rice", "/etc/xdg/plasma-workspace/env/puzzle-rice.sh", "/usr/bin/puzzle-updates", "/usr/share/puzzle-updates", "/usr/share/icons/hicolor/scalable/apps/puzzle-updates.svg",
+    "/usr/bin/puzzle-nvidia", "/usr/bin/puzzle-rice", "/etc/xdg/plasma-workspace/env/puzzle-rice.sh", "/etc/xdg/plasma-workspace/env/puzzle-splash.sh", "/usr/bin/puzzle-updates", "/usr/share/puzzle-updates", "/usr/share/icons/hicolor/scalable/apps/puzzle-updates.svg",
     "/usr/lib/systemd/user/puzzle-updates.service", "/usr/lib/systemd/user/puzzle-updates.timer",
     "/usr/lib/systemd/user/timers.target.wants/puzzle-updates.timer",
     "/usr/lib/systemd/user/flpkg-idle.service", "/usr/lib/systemd/user/flpkg-idle.timer",

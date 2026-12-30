@@ -13,7 +13,7 @@ This is early work, so you may find rough edges. If you do, the "Getting help" p
 ## The Welcome window
 
 On Cinnamon, Xfce and GNOME, open **Welcome** from the menu. It can switch the **PuzzleOS look** on and off (dark
-surfaces, a purple accent and one bar with the P> menu), change the wallpaper and where the bar is, and it shows what
+surfaces, a purple accent and one bar with the menu), change the wallpaper and where the bar is, and it shows what
 this computer does not have yet.
 
 Switching the look off puts back the settings you had before. In a terminal the same is `puzzle-look status`,

@@ -107,10 +107,11 @@ maintainers and not the way to install. It never reaches an installed system.
 
 The sources of the look, not part of the image:
 
-- `logo.svg`, `logo-dark.svg`: the logo (a P and a chevron with a round socket).
+- `sleepy.py`: draws the logo, "the sleepy one": a puzzle piece with one tired eye, in four styles.
+- `logo.svg`, `logo-dark.svg`: the main style, inked by hand, with and without a light edge.
+- `woodcut.svg`: the same piece in one colour.
 - `facets.py`: makes the low-poly wallpaper `facets.svg` from a few numbers. The PNG in
   `system_files/usr/share/wallpapers/` is rendered from it.
-- `fastfetch-logo.py`: makes the ASCII logo from the real logo.
 
 ## tools/
 

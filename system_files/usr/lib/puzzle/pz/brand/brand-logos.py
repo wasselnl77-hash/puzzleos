@@ -1,8 +1,7 @@
 #!/usr/bin/python3
-"""Puts the PuzzleOS logo (logo.svg next to this file) where Fedora's logo is, at image build. Base and every puzzle run this.
+"""Puts the PuzzleOS logo (logo.svg, and pixel.txt for pictures with a fixed size, next to this file) where Fedora's logo is, at image build. Base and every puzzle run this.
 brand-logos.py [ROOT]   SPDX-License-Identifier: Apache-2.0"""
 import glob
-import math
 import os
 import re
 import shutil
@@ -20,82 +19,42 @@ TARGETS = [
 ]
 ICONS = "usr/share/icons/hicolor/scalable/apps"
 WATERMARK = "themes/spinner/watermark.png"
+BOOT = (144, 144)
 SPLASH_DIR = rb"(?m)^d.* usr/share/plymouth/themes/spinner$"
 
 
-def load_shape(svg):
-    """The paths of logo.svg as line segments (M H h V v L and half-circle arcs), its stroke, colour and socket."""
-    paths = []
-    for d, masked in re.findall(r'<path d="([^"]+)"( mask=)?', svg):
-        tok = re.findall(r"[A-Za-z]|-?\d*\.?\d+", d)
-        i, cmd, x, y, segs = 0, "", 0.0, 0.0, []
-        while i < len(tok):
-            if tok[i].isalpha():
-                cmd, i = tok[i], i + 1
-            n = {"M": 2, "L": 2, "H": 1, "h": 1, "V": 1, "v": 1, "a": 7}[cmd]
-            v = [float(t) for t in tok[i:i + n]]
-            i += n
-            if cmd == "a":
-                rx, _, _, _, sweep, dx, dy = v
-                cx, cy = x + dx / 2, y + dy / 2
-                if abs(math.hypot(dx, dy) - 2 * rx) > 0.01:
-                    raise ValueError("only half circles are drawn")
-                a0 = math.atan2(y - cy, x - cx)
-                for k in range(1, 49):
-                    a = a0 + (1 if sweep else -1) * math.pi * k / 48
-                    nx, ny = cx + rx * math.cos(a), cy + rx * math.sin(a)
-                    segs.append((x, y, nx, ny))
-                    x, y = nx, ny
-                continue
-            nx, ny = {"M": lambda: v, "L": lambda: v, "H": lambda: (v[0], y), "h": lambda: (x + v[0], y),
-                      "V": lambda: (x, v[0]), "v": lambda: (x, y + v[0])}[cmd]()
-            if cmd != "M":
-                segs.append((x, y, nx, ny))
-            x, y = nx, ny
-            if cmd == "M":
-                cmd = "L"
-        paths.append((segs, bool(masked)))
-    hole = tuple(float(v) for v in re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"', svg).groups())
-    half = float(re.search(r'stroke-width="([\d.]+)"', svg).group(1)) / 2
-    rgb = bytes.fromhex(re.search(r'stroke="#([0-9a-fA-F]{6})"', svg).group(1))
-    return paths, hole, half, rgb
+COLOURS = [None, (26, 12, 34), (80, 28, 122), (112, 44, 160), (160, 92, 208), (216, 172, 244), (255, 255, 255), (250, 240, 214)]
 
 
-def render(shape, w, h):
-    """PNG bytes of w x h with the logo centred on a transparent background."""
-    paths, (hx, hy, hr), half, rgb = shape
-    xs = [c for segs, _ in paths for s in segs for c in (s[0], s[2])]
-    ys = [c for segs, _ in paths for s in segs for c in (s[1], s[3])]
-    bw, bh = max(xs) - min(xs) + 2 * half, max(ys) - min(ys) + 2 * half
-    k = 0.92 * min(w / bw, h / bh)
-    ox, oy = (min(xs) + max(xs)) / 2 - w / 2 / k, (min(ys) + max(ys)) / 2 - h / 2 / k
-    alpha = [0.0] * (w * h)
-    reach = half + 1 / k
-    for segs, masked in paths:
-        near = {}
-        for ax, ay, bx, by in segs:
-            for py in range(max(0, int((min(ay, by) - reach - oy) * k)), min(h, int((max(ay, by) + reach - oy) * k) + 2)):
-                y = oy + (py + .5) / k
-                for px in range(max(0, int((min(ax, bx) - reach - ox) * k)), min(w, int((max(ax, bx) + reach - ox) * k) + 2)):
-                    x = ox + (px + .5) / k
-                    dx, dy = bx - ax, by - ay
-                    t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
-                    d = math.hypot(x - ax - t * dx, y - ay - t * dy)
-                    i = py * w + px
-                    if d < near.get(i, reach):
-                        near[i] = d
-        for i, d in near.items():
-            a = max(0.0, min(1.0, (half - d) * k + .5))
-            if masked:
-                d = math.hypot(ox + (i % w + .5) / k - hx, oy + (i // w + .5) / k - hy)
-                a *= max(0.0, min(1.0, (d - hr) * k + .5))
-            alpha[i] = max(alpha[i], a)
-    raw = b"".join(b"\0" + b"".join(rgb + bytes([round(a * 255)]) for a in alpha[r * w:(r + 1) * w]) for r in range(h))
+def load_pixels(text):
+    """{side: rows} from pixel.txt: a line with the side, then that many rows of colour numbers ('.' = nothing)."""
+    lines, grids = text.split(), {}
+    while lines:
+        n = int(lines.pop(0))
+        grids[n], lines = lines[:n], lines[n:]
+        if len(grids[n]) != n or any(len(row) != n for row in grids[n]):
+            raise ValueError("pixel.txt: the %d drawing is not square" % n)
+    return grids
+
+
+def render(grids, w, h):
+    """PNG bytes of w x h with the pixel logo centred on a transparent background, in whole steps so it stays sharp."""
+    side = min(w, h)
+    fits = [n for n in grids if n <= side]
+    n = max(fits, key=lambda g: (side // g * g, g)) if fits else min(grids)
+    size = side // n * n if fits else side
+    x0, y0 = (w - size) // 2, (h - size) // 2
+    table = {".": bytes(4), **{str(i): bytes(c) + b"\xff" for i, c in enumerate(COLOURS) if c}}
+    rows = []
+    for y in range(h):
+        row = b"".join(table[grids[n][(y - y0) * n // size][x * n // size]] for x in range(size)) if 0 <= y - y0 < size else b""
+        rows.append(b"\0" + (bytes(4 * x0) + row).ljust(4 * w, b"\0"))
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
 
 
 def write(path, data):
@@ -106,7 +65,7 @@ def write(path, data):
     os.chmod(path, 0o644)
 
 
-def replace(root, shape, svg):
+def replace(root, grids, svg):
     done = []
     for pattern in TARGETS:
         for p in sorted(glob.glob(os.path.join(root, pattern))):
@@ -115,9 +74,9 @@ def replace(root, shape, svg):
             elif p.endswith(".png"):
                 with open(p, "rb") as f:
                     w, h = struct.unpack(">II", f.read(24)[16:])
-                write(p, render(shape, w, h))
+                write(p, render(grids, *(BOOT if p.endswith(WATERMARK) else (w, h))))
             elif p.endswith(".ico"):
-                png = render(shape, 256, 256)
+                png = render(grids, 256, 256)
                 write(p, struct.pack("<HHHBBBBHHII", 0, 1, 1, 0, 0, 0, 0, 1, 32, len(png), 22) + png)
             else:
                 continue
@@ -125,11 +84,11 @@ def replace(root, shape, svg):
     mark = os.path.join("usr/share/plymouth", WATERMARK)
     p = os.path.join(root, mark)
     if os.path.isfile(os.path.join(os.path.dirname(p), "spinner.plymouth")) and not os.path.lexists(p):
-        write(p, render(shape, 96, 96))
+        write(p, render(grids, *BOOT))
         done.append(mark)
     icons = os.path.join(root, ICONS)
     os.makedirs(icons, exist_ok=True)
-    # GNOME's About page looks for these names first; the menu logo itself is white and vanishes on a light page.
+    # GNOME's About page looks for these names first.
     for name in ("puzzleos-logo-text.svg", "puzzleos-logo-text-dark.svg"):
         write(os.path.join(icons, name), svg.encode())
     return done
@@ -180,7 +139,9 @@ def main(root="/"):
     with open(os.path.join(HERE, "logo.svg")) as f:
         svg = f.read()
     name_logo(root)
-    done = replace(root, load_shape(svg), svg)
+    with open(os.path.join(HERE, "pixel.txt")) as f:
+        grids = load_pixels(f.read())
+    done = replace(root, grids, svg)
     print("brand-logos: replaced %d files" % len(done))
     if root == "/":
         if shutil.which("gtk-update-icon-cache"):

@@ -24,8 +24,9 @@ Keep the "State" and "Next" sections current after every round.
 
 ## Decisions (user)
 - Look: purple-magenta low-poly wallpaper "PuzzleOS Facets" (branding/facets.py, COLS = 9.7 as in the approved
-  mockup), solid panel on the LEFT without any outline, menu button at the bottom with the P> logo
-  (branding/logo.svg: P + chevron with a round socket), accent #9a4fcf, NO accent picker. Calm, not "look at me",
+  mockup), solid panel on the LEFT without any outline, menu button at the bottom with the logo
+  ("the sleepy one", a puzzle piece with one tired eye, chosen 2026-12-30; branding/sleepy.py draws all four styles:
+  ink = main logo, airbrush = loading screen, pixels = boot and small icons, woodcut = one colour; must not look modern), accent #9a4fcf, NO accent picker. Calm, not "look at me",
   not "AI-ish". Ask before UX changes.
 - Pinned: Help Center (own app puzzle-help), Discover, Mission Center (Flathub, preinstalled on first online
   boot), kitty.
@@ -75,7 +76,7 @@ Keep the "State" and "Next" sections current after every round.
   so promote regularly. The live ISO installs whatever tag it was built from, but always updates from :latest.
 - TEST AND RELEASE THE SAME TAG: have the user switch to testing-<sha> and release that tag (tools/release.sh
   testing-<sha>), because :testing moves with every push. Release candidate: see "Next".
-- In the image since e97695d: fastfetch with the ASCII P> logo (user approved "perfect"; no block characters),
+- In the image since e97695d: fastfetch with the ASCII logo (no block characters),
   keep-awake (/usr/bin/keep-awake + user service + Quick Settings tile; tests/keep-awake), zram zstd + swappiness 180.
   The user's own Ctrl+: shortcut still starts their ~/.local/bin/sleep-mode; point it to `keep-awake toggle` once their
   system has it.

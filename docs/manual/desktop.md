@@ -10,11 +10,11 @@ named here is normal Plasma, and KDE's own documentation applies.
 
 ## In short
 
-- To start a program, click the **P>** button at the bottom left, type the name and press Enter. It works like the
+- To start a program, click the **puzzle piece** at the bottom left, type the name and press Enter. It works like the
   Windows Start button.
 - Programs that are running appear in the panel. Click one to go back to it.
 - Volume, brightness and Wi-Fi are behind the small arrow at the top ([Quick Settings](quick-settings.md)).
-- To shut down or restart, use the buttons in the P> menu.
+- To shut down or restart, use the buttons in the menu.
 
 ## The panel
 
@@ -29,7 +29,7 @@ floating) and opaque. From top to bottom it holds:
 | 4 | flexible space | the pinned apps sit in the vertical middle |
 | 5 | system tray (small icons) | the network icon; other things are behind the tray arrow |
 | 6 | clock | time only; the date shows when you hover or click it |
-| 7 (bottom) | menu button | the P> logo, no text. Opens the application menu. |
+| 7 (bottom) | menu button | the puzzle piece, no text. Opens the application menu. |
 
 Details:
 
@@ -42,7 +42,7 @@ Details:
   devices, media controller, keyboard layout, screen layout, KDE Connect, vaults) stays behind the tray arrow. The Keep
   awake program registers its own
   tray icon while it is on.
-- **Menu.** The menu button opens Plasma's standard application menu with the P> logo as icon.
+- **Menu.** The menu button opens Plasma's standard application menu with the puzzle piece as icon.
 - To change any of this, right-click an empty part of the panel and choose **Show Panel Configuration**.
 
 The panel layout is built once, when a new user logs in for the first time. Changes you make afterwards stay.
@@ -83,7 +83,8 @@ Checked on an installed system:
 Not included: an office suite, a media player application and compilers. `git` is there. Install them
 (see [Installing software](installing-software.md) and [Programming on PuzzleOS](development.md)).
 
-`fastfetch` prints the system information with the P> logo. It does not run by itself; type `fastfetch`.
+`fastfetch` prints the system information with the logo, a sleepy puzzle piece. It does not run by itself; type
+`fastfetch`.
 
 ## What was turned off and how to turn it on
 
