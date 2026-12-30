@@ -36,12 +36,13 @@ battery was not measured.
 
 ## The logo
 
-Since 0.9 the logo is a puzzle piece with one tired eye, "the sleepy one". It is drawn in four styles by
+Since 0.9 the logo is a puzzle piece with one tired eye, "the sleepy one". It is drawn in five styles by
 `branding/sleepy.py`, and each has its own places:
 
 | Style | Where |
 |---|---|
-| Ink | menu button, app icons, Welcome, Help Center, Updates |
+| Outlines | the menu button: white on a dark bar, dark on a light one |
+| Ink | app icons, Welcome, Help Center, Updates |
 | Airbrush | the loading screen after the login: asleep while the desktop loads, awake when it is there |
 | Pixels | the start of the computer, and every icon of 48 pixels or less |
 | Woodcut | places with one colour, and the page about [pry](pry.md) |

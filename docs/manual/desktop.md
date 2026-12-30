@@ -18,8 +18,8 @@ named here is normal Plasma, and KDE's own documentation applies.
 
 ## The panel
 
-One solid panel (the taskbar) sits on the **left edge**. It is 48 pixels wide, attached to the screen edge (not
-floating) and opaque. From top to bottom it holds:
+One solid panel (the taskbar) sits on the **left edge**. It is 56 pixels wide (48 before 0.9), attached to
+the screen edge (not floating) and opaque. From top to bottom it holds:
 
 | Position | Item | Notes |
 |---|---|---|
@@ -29,7 +29,7 @@ floating) and opaque. From top to bottom it holds:
 | 4 | flexible space | the pinned apps sit in the vertical middle |
 | 5 | system tray (small icons) | the network icon; other things are behind the tray arrow |
 | 6 | clock | time only; the date shows when you hover or click it |
-| 7 (bottom) | menu button | the puzzle piece, no text. Opens the application menu. |
+| 7 (bottom) | menu button | the puzzle piece as white outlines, no text. Opens the application menu. |
 
 Details:
 
@@ -46,6 +46,8 @@ Details:
 - To change any of this, right-click an empty part of the panel and choose **Show Panel Configuration**.
 
 The panel layout is built once, when a new user logs in for the first time. Changes you make afterwards stay.
+The update to 0.9 brings the outline icon and the wider panel to older accounts once, but only where the icon and the
+width were never changed.
 
 ## Look
 

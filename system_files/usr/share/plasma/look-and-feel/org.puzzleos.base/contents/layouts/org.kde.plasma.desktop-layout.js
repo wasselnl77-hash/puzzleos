@@ -4,7 +4,7 @@
 
 var panel = new Panel;
 panel.location = "left";
-panel.height = 48;                 // thickness in pixels (for a vertical panel "height" is the width)
+panel.height = 56;                 // thickness in pixels (for a vertical panel "height" is the width)
 if (panel.floating !== undefined) {
     panel.floating = false;        // attached to the screen edge, not floating
 }
@@ -71,12 +71,12 @@ tray.writeConfig("hiddenItems",
 
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", false);   // time only: the date took three lines in the 48 px bar; it is in the tooltip and the calendar
+clock.writeConfig("showDate", false);   // time only: the date took three lines in the narrow bar; it is in the tooltip and the calendar
 
-// Menu button LAST = bottom-left corner: our logo, no text label.
+// Menu button LAST = bottom-left corner: our logo as white outlines, no text label.
 var menu = panel.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "puzzleos-logo");
+menu.writeConfig("icon", "puzzleos-menu");
 menu.writeConfig("menuLabel", "");
 
 // Wallpaper: PuzzleOS Facets (/usr/share/wallpapers/PuzzleOS-Facets).

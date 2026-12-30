@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the PuzzleOS logo, the sleepy one: one shape in four styles (ink, airbrush, pixels, woodcut).
+"""Draws the PuzzleOS logo, the sleepy one: one shape in five styles (ink, airbrush, pixels, woodcut, outlines).
 sleepy.py OUTDIR   needs numpy, opencv and pillow. SPDX-License-Identifier: Apache-2.0"""
 import math
 import os
@@ -84,6 +84,11 @@ sil,fill,inkm,op,ld,gg=inkparts();edge=np.clip((.045-sdm(sil))*S/2.2,0,1);PUR,LI
 rest=[(fill,PUR),(op,CR),(ld,LID),(inkm,INK),(gg,CR)]
 svg([(sil,CR)]+rest,f0,'logo-dark.svg');svg([(edge,CR)]+rest,f1,'logo.svg')
 im=wood();a=np.array(im).astype(float);sy=(a[...,3]/255)*(a[...,0]<150);svg([(sy,'#232629')],frame_of(sy),'symbolic.svg');svg([(np.maximum(sy,al(D)),CR),(sy,(66,22,100))],frame_of(sy),'woodcut.svg')
+def outline(k=.040):
+    d=cv2.GaussianBlur(sdm(al(D)).astype(np.float32),(0,0),9);x,y=EX-.05,EY-.01;e=np.hypot((ew[0]-x)/1.12,(ew[1]-y)/.98)-.262
+    pu=np.maximum(circ(P0,x+.045,y+.13,.092),ll-P0[1]);return np.max(np.stack([al(np.abs(d+k*.4)-k),al(np.abs(e)-k*.8),al(np.maximum(np.abs(P0[1]-ll)-k*.8,e)),al(pu)]),0)
+o=outline();svg([(o,'currentColor')],frame_of(o),'menu.svg')
+q=os.path.join(OUT,'menu.svg');t=open(q).read().replace('<g ','<style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#ffffff;}</style><g ',1).replace('<path ','<path class="ColorScheme-Text" ');open(q,'w').write(t);open(os.path.join(OUT,'menu-dark.svg'),'w').write(t.replace('#ffffff','#232629'))
 def airpic(closed):
     global opn,lid,pup,ll
     o=(opn,lid,pup,ll)

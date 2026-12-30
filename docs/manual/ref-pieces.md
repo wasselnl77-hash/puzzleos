@@ -189,7 +189,7 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `cosmic` | desktop | COSMIC with its own login screen (cosmic-greeter). Default wallpaper. |
 | `sway` | desktop | Sway with the PuzzleOS bar, colours and wallpaper. Needs `lean`. |
 | `niri` | desktop | Niri with the same bar and colours. Needs `lean`. Not run in a VM yet (see the guide). |
-| `tiny` | desktop | labwc with a solid 48 px bar on the left edge. Needs `lean`. |
+| `tiny` | desktop | labwc with a solid 56 px bar on the left edge. Needs `lean`. |
 | `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`, `windows`. |
 | `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. With `zsh` there is no first-run wizard, and without a `~/.zshrc` of your own you get history, completion and a short prompt. |
 | `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |

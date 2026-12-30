@@ -1,7 +1,7 @@
 {
     "layer": "top",
     "position": "left",
-    "width": 48,
+    "width": 56,
     "exclusive": true,
     "spacing": 6,
     "reload_style_on_change": false,
@@ -52,8 +52,8 @@
     "image#web": {"path": "/usr/share/icons/hicolor/256x256/apps/firefox.png", "size": 30, "interval": 3600, "tooltip": false, "on-click": "firefox"},
     "image#term": {"path": "/usr/share/icons/hicolor/scalable/apps/kitty.svg", "size": 30, "interval": 3600, "tooltip": false, "on-click": "kitty"},
     "image#menu": {
-        "path": "/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg",
-        "size": 28,
+        "path": "/usr/share/icons/hicolor/scalable/apps/puzzleos-menu.svg",
+        "size": 34,
         "interval": 3600,
         "tooltip": false,
         "on-click": "fuzzel"

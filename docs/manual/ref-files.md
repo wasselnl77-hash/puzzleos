@@ -82,17 +82,20 @@ All of these are read-only parts of the image, below `/usr/share`. They are defa
   with compiled `.qsb` files). Off by default. Settings: seconds per loop (90) and pause while a window covers it (on).
 - `plasma/plasmoids/org.puzzleos.quicksettings/`: the Quick Settings panel widget (QML). Settings: open on hover
   (off) and own animation (off).
-- `icons/hicolor/scalable/apps/`: `puzzleos-logo.svg` (menu button), `puzzleos.svg` (app icon), `put.svg`,
+- `icons/hicolor/scalable/apps/`: `puzzleos-menu.svg` (menu button), `puzzleos-logo.svg`,
+  `puzzleos.svg` (app icon), `put.svg`,
   `puzzle-help.svg`. `16x16` to `48x48` hold `puzzleos-logo.png` and `puzzleos.png`, the pixel drawing for small sizes;
   `symbolic/apps/puzzleos-logo-symbolic.svg` is the one-colour version.
 - `plasma/look-and-feel/org.puzzleos.base/contents/splash/`: the loading screen after the login.
 - `puzzleos/fastfetch-logo.txt`: the ASCII logo used by fastfetch.
 
-**The panel.** The layout script builds one solid panel, 48 pixels wide, on the left edge. From top to bottom: Quick
+**The panel.** The layout script builds one solid panel, 56 pixels wide, on the left edge. From top to bottom: Quick
 Settings, a spacer, the pinned apps (Help Center, Firefox, Discover, Mission Center,
 kitty), a spacer, the system tray with
 only the network icon visible, the clock (time only), and the menu button with the logo. The script runs **once for a
-new user**. An existing user keeps their own panel, and you can change yours freely.
+new user**. An existing user keeps their own panel, and you can change yours freely. One
+exception: `plasma/shells/org.kde.plasma.desktop/contents/updates/puzzleos_09_menu.js` brings the outline menu icon and
+the wider panel of 0.9 to older accounts, once, and only where the old defaults are untouched.
 
 ### System-wide defaults written by the image build
 

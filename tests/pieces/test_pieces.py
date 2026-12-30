@@ -420,8 +420,8 @@ for dp, _, fs in os.walk(os.path.join(SF, "usr/share/puzzle/pieces/lean")):
     for f in fs:
         blob += open(os.path.join(dp, f), errors="replace").read().lower()
 check("look: background, text and accent colours are used", all(c in blob for c in ("1b1d20", "e6e4ea", "9a4fcf")))
-check("look: the bar is 48 px wide and on the left", '"position": "left"' in blob and '"width": 48' in blob)
-check("look: the logo button uses the PuzzleOS logo", "puzzleos-logo.svg" in blob)
+check("look: the bar is 56 px wide and on the left", '"position": "left"' in blob and '"width": 56' in blob)
+check("look: the logo button uses the PuzzleOS logo", "puzzleos-menu.svg" in blob)
 check("look: no glow and no outlines in the bar style", "box-shadow: none" in blob and "border: none" in blob and "blur" not in blob and "glow" not in blob.replace("no glow", ""))
 check("tools list: every path exists in the repo (or is made by build.sh)",
       [p for p in C.TOOLS if not os.path.exists(SF + p)] == ["/etc/containers/policy.json", "/etc/containers/registries.d/puzzleos.yaml"],
@@ -633,6 +633,10 @@ ICON = os.path.join(ROOT, "system_files/usr/share/icons/hicolor")
 check("logos: the same drawing in branding/, the menu and the app icon", len({read(p) for p in (
     os.path.join(LIB, "brand", "logo.svg"), os.path.join(ROOT, "branding/logo.svg"),
     os.path.join(ICON, "scalable/apps/puzzleos-logo.svg"), os.path.join(ICON, "scalable/apps/puzzleos.svg"))}) == 1)
+MENU = read(os.path.join(ICON, "scalable/apps/puzzleos-menu.svg"))
+check("logos: the menu icon is outlines in the text colour, white by default", b'class="ColorScheme-Text" fill="currentColor"' in MENU
+      and b"color:#ffffff" in MENU and MENU.count(b"<path") == 1)
+check("logos: its dark twin is the same drawing", read(os.path.join(SF, "usr/share/puzzle-welcome/menu-dark.svg")) == MENU.replace(b"#ffffff", b"#232629"))
 GR = BL.load_pixels(read(os.path.join(LIB, "brand", "pixel.txt")).decode())
 
 

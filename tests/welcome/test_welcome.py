@@ -373,7 +373,7 @@ data = json.loads(get(os.path.join(w.home, ".config/cinnamon/spices/grouped-wind
 check("cinnamon: pinned programs the person chose stay", data["pinned-apps"]["value"] == ["mine.desktop"] and data["__md5__"] == "x", data)
 menu = json.loads(get(os.path.join(w.home, ".config/cinnamon/spices/menu@cinnamon.org/0.json")))
 check("cinnamon: the menu button gets our logo and no word, and Cinnamon is told", menu["menu-custom"]["value"] is True
-      and menu["menu-icon"]["value"].endswith("puzzleos-logo.svg") and menu["menu-label"]["value"] == ""
+      and menu["menu-icon"]["value"].endswith("puzzleos-menu.svg") and menu["menu-label"]["value"] == ""
       and ["menu@cinnamon.org", "0", "menu-label"] in [a[:3] for a in w.data()["told"]], menu)
 
 # gtk.css of the person on GNOME
@@ -717,7 +717,7 @@ else:
         put(w.root + "/etc/puzzle/recipe")
         shutil.copy(os.path.join(ROOT, "system_files/usr/share/wallpapers/PuzzleOS-Facets/contents/images/3840x2160.png"),
                     w.root + "/usr/share/wallpapers/PuzzleOS-Facets/contents/images/3840x2160.png")
-        for icon in ("puzzleos-logo.svg", "puzzle-help.svg"):
+        for icon in ("puzzleos-menu.svg", "puzzle-help.svg"):
             put(w.root + "/usr/share/icons/hicolor/scalable/apps/" + icon,
                 get(os.path.join(ROOT, "system_files/usr/share/icons/hicolor/scalable/apps", icon)))
         put(os.path.join(w.home, "look"), "#!/bin/sh\nexec %s %s \"$@\"\n" % (sys.executable, LOOK))

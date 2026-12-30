@@ -314,7 +314,7 @@ What your system needs, in this order:
 2. The PuzzleOS tools, so that the system can rebuild itself. From the first stage: `/usr/lib/puzzle`,
    `/usr/bin/pz*` and the two units `puzzle-up.service` and `puzzle-up.timer` in `/usr/lib/systemd/system/`.
    `tiny` and `sway` also use pictures from there: `/usr/share/wallpapers/PuzzleOS-Facets` and
-   `/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg`.
+   `/usr/share/icons/hicolor/scalable/apps/puzzleos-menu.svg`.
 3. Your trust, so that it can check what it downloads: `policy.json` to `/etc/containers/`, the keys to
    `/etc/pki/containers/`, `registries.d` to `/etc/containers/registries.d/`.
 4. The packages of all your pieces: `dnf5 install -y` (`-y` answers yes; `--setopt=install_weak_deps=False` leaves out

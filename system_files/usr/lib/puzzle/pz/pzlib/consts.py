@@ -77,6 +77,7 @@ TOOLS = [
     "/usr/lib/systemd/system/multi-user.target.wants/puzzle-sync.path",
     "/usr/share/puzzleos", "/usr/share/put", "/usr/share/puzzle", "/usr/share/doc/pry", "/usr/share/man/man7",
     "/usr/share/man/man8", "/usr/share/polkit-1/actions", "/usr/share/wallpapers/PuzzleOS-Facets",
+    "/usr/share/icons/hicolor/scalable/apps/puzzleos-menu.svg",
     "/usr/share/icons/hicolor/scalable/apps/puzzleos-logo.svg", "/usr/share/icons/hicolor/scalable/apps/puzzleos.svg",
     "/usr/share/flatpak/preinstall.d/puzzleos.preinstall",
     "/usr/bin/puzzle-winopen", "/usr/share/applications/org.puzzleos.winopen.desktop", "/etc/xdg/mimeapps.list", "/etc/binfmt.d/wine.conf",
