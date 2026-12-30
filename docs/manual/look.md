@@ -1,7 +1,8 @@
 # Wallpaper, colours and the terminal
 
 This page covers the wallpaper (static and animated), the colours, and the kitty terminal: its defaults and its
-shortcuts. For the panel, see [The desktop](desktop.md).
+shortcuts. For the panel, see [The desktop](desktop.md). To save a whole look, switch it or share it, see
+[Rice](rice.md).
 
 ## Wallpaper
 

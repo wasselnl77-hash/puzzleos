@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -I
+"""puzzle rice: see docs/manual/rice.md. SPDX-License-Identifier: Apache-2.0"""
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/puzzle/rice")
+import rice  # noqa: E402
+
+sys.exit(rice.main(sys.argv[1:]))

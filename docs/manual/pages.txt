@@ -25,6 +25,7 @@ backups.md|Backups
 keep-awake.md|Keep awake
 dav.md|DAV, the music bars
 look.md|Wallpaper, colours and the terminal
+rice.md|Rice: save, try and share a look
 gaming.md|Games
 nvidia.md|NVIDIA graphics (test version)
 windows-programs.md|Windows programs

@@ -102,6 +102,9 @@ Keep the "State" and "Next" sections current after every round.
 - Secure Boot works on the HP (Fedora-signed shim/GRUB/kernel). Not tested: live ISO + Secure Boot, NVIDIA (needs MOK).
 
 
+- RICE (2026-12-30, 0.9, user: "yes thats good build that"): `puzzle rice` (usr/lib/puzzle/rice/rice.py, tests/rice, handbook rice.md), KDE only,
+  proven in a VM. Still to do: niri with a starter piece (bar, launcher, notifications, wallpaper), and a real laptop.
+
 ## Next
 - PUZZLE MENU AND SCREENS: done and proven in a VM end to end (boot menu > New puzzle > 19 min > started "weasel" = tiny + zsh, same
   account; Secure Boot on: same look). Limits: only the running puzzle updates; GRUB orders only the default first; ~6 puzzles

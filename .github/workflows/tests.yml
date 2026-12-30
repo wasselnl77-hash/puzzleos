@@ -49,6 +49,8 @@ jobs:
         run: python3 tests/dav/test_dav.py
       - name: NVIDIA
         run: bash tests/nvidia/test-nvidia.sh
+      - name: Rice (saving, trying and sharing looks)
+        run: python3 tests/rice/test-rice.py
       - name: Updates
         run: python3 tests/updates/test_updates.py
       - name: pry

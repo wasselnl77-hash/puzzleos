@@ -608,11 +608,13 @@ puzzle changes list
 puzzle changes notice [on|off]
 puzzle updates [install | news]
 puzzle nvidia [key]
+puzzle rice [save | try | keep | undo | show | rm | share | get] ...
 
 share writes a puzzle to one file (names only, nothing is uploaded). get reads such a file, shows what it would
 build and asks before it saves the recipe. Nothing is built by either. changes shows what is different
 since the last update; it changes nothing and needs no root. updates shows what is new and installs it only
-when you say install. nvidia says whether the NVIDIA driver runs. See: man puzzle"""
+when you say install. nvidia says whether the NVIDIA driver runs.
+rice saves, tries and shares whole KDE looks: puzzle rice help. See: man puzzle"""
 
 
 def main(host, argv):
@@ -620,6 +622,8 @@ def main(host, argv):
         os.execv("/usr/bin/puzzle-updates", ["puzzle-updates", "--terminal", *argv[1:]])
     if argv and argv[0] == "nvidia":
         os.execv("/usr/bin/puzzle-nvidia", ["puzzle-nvidia", *argv[1:]])
+    if argv and argv[0] == "rice":
+        os.execv("/usr/bin/puzzle-rice", ["puzzle-rice", *argv[1:]])
     if argv and argv[0] == "changes":
         from . import changes
         return changes.main(host, argv[1:])

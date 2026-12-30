@@ -262,6 +262,16 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
   loaded and said that there is no card. The desktop also started with nothing but the simple display of the firmware.
 - **Not tested:** any real NVIDIA card. So also no games, no sleep, no second screen, no laptop with two graphics chips.
 
+### Rice: `tests/rice/test-rice.py`
+
+- **How:** `python3 tests/rice/test-rice.py`. Two made-up people with a home folder each, no desktop, no network.
+- **Covers:** save, try, keep, undo, share and get; that login brings the old look back; a power cut after every step;
+  that pinned apps, desktop icons and settings which are not the look stay; files that want to write elsewhere.
+- **In a virtual machine (2026-12-30), Plasma 6.8:** four different looks one after the other, `undo`, `keep`, a new
+  login after `try` and after `keep`, a look from another computer with a live wallpaper and a widget, `share`.
+- **Not tested:** a real laptop, several screens, big icon themes, Kvantum, window effects from the internet, a rice by
+  someone we do not know.
+
 ### Keep awake: `tests/keep-awake/test-keep-awake.sh`
 
 - **How:** from a terminal **inside a running Plasma session on the real system, not in a box**. Turn your own
