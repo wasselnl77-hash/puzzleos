@@ -62,7 +62,8 @@ have their own entry.
 - **Flatpak:** a way to install desktop apps that bring their own libraries and are kept apart from the system.
   PuzzleOS apps come from Flatpak.
 - **flpkg:** PuzzleOS's command for installing software. It looks on *Flathub* and in *boxes*.
-- **Fork:** (1) On GitHub, your own copy of a repository. (2) `pry fork`: a level of *pry* that is not built.
+- **Fork:** (1) On GitHub, your own copy of a repository. (2) `pry fork`: makes what you changed
+  with *pry* part of your own system.
 
 ## G
 

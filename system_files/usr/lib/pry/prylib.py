@@ -56,6 +56,7 @@ NONCE_TTL_S = 600
 OPEN_WARN_DAYS = 30
 MAX_NONCES = 16
 JOKE = "return while you can."
+JOKE_FORK = "you stayed."
 JOKE_HP = "SHOW 'EM"
 VENDOR = "/sys/class/dmi/id/sys_vendor"
 
@@ -95,8 +96,10 @@ CODES = {c.code: c for c in [
     Code("P0502", "not running as root", "none", state="geteuid(2)"),
     Code("P0603", "battery low and no AC power", "7", state="/sys/class/power_supply/*/{type,online,capacity}"),
     Code("P0701", "level is not implemented", "none", state="argument vector of the pry process"),
-    Code("P0712", "unexplained files in pry diff", "fork", implemented=False, state="pry diff (reserved)"),
-    Code("P0730", "test build failed", "fork", implemented=False, state="local image build (reserved)"),
+    Code("P0712", "unexplained files in pry diff", "10",
+         state="the overlay on /usr and both package databases (rpm -qa), against /var/lib/pry/fork.notes"),
+    Code("P0713", "package not in any repository", "10", state="dnf5 repoquery --available"),
+    Code("P0730", "test build failed", "11", state="exit status of pzinit, pzadd, pzmk --yes and pzsw"),
     Code("P0801", "the system mechanism refused", "none",
          state="exit status of bootc usr-overlay, ostree admin unlock --hotfix, bootc rollback"),
     Code("P0802", "state precondition of the command not met", "none",
@@ -108,8 +111,9 @@ CODES = {c.code: c for c in [
 # gate number -> (name used in diagnostics). 9 = the extra gate of hotfix. 8 is evaluated last because it asks.
 GATE_NAMES = {1: "attested_session", 2: "rollback_reachable", 3: "data_recoverable", 4: "image_quiescent",
               5: "time_elapsed", 6: "accountable_caller", 7: "power_stable", 8: "consent_given",
-              9: "level_precedent"}
-GATE_ORDER = {"loose": [1, 2, 3, 4, 5, 6, 7, 8], "hotfix": [1, 2, 3, 4, 5, 6, 7, 9, 8]}
+              9: "level_precedent", 10: "changes_explained", 11: "image_builds"}
+GATE_ORDER = {"loose": [1, 2, 3, 4, 5, 6, 7, 8], "hotfix": [1, 2, 3, 4, 5, 6, 7, 9, 8],
+              "fork": [2, 4, 6, 7, 10, 8, 11]}
 
 ATTEST_TEXT = """\
 pry opens the read-only system for writing. Read all of this.
@@ -119,7 +123,7 @@ pry opens the read-only system for writing. Read all of this.
   3. A broken /usr can leave the machine unable to boot. The rollback entry is the way back.
   4. The reference value of this notice is {code}. It appears here and nowhere else.
   5. Put snapshots protect your files. They do not protect the system.
-  6. What you change here is not reproducible. Nobody else can restore it, including you.
+  6. What you change here is not reproducible. Nobody can restore it, unless you fork it.
   7. Firmware, Secure Boot keys, other deployments and Put snapshots stay read-only.
 
 If any of this is unclear, stop.
@@ -251,8 +255,9 @@ class Host:
         return line.rstrip("\n")
 
     # -- running programs. Mock: record, answer from the world, apply the effect to the world.
-    def run(self, argv, user=None):
-        """argv[0] is always one of the compiled-in programs. user = (uid, gid, home) drops privileges for the child."""
+    def run(self, argv, user=None, timeout=120, stream=False):
+        """argv[0] is always one of the compiled-in programs. user = (uid, gid, home) drops privileges for the child.
+        stream: a person watches; the output goes to standard error, so that standard output stays pry's own."""
         if self.mock:
             return self._mock_run(argv, user)
         env = {"PATH": SAFE_PATH, "LC_ALL": "C"}
@@ -261,8 +266,10 @@ class Host:
             env["HOME"] = user[2]
             kw = {"user": user[0], "group": user[1], "extra_groups": []}
         try:
+            if stream:
+                return subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=sys.stderr, env=env, cwd="/", timeout=timeout).returncode, "", ""
             r = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env, cwd="/",
-                               timeout=120, **kw)
+                               timeout=timeout, **kw)
         except (OSError, subprocess.SubprocessError) as e:
             return 127, "", str(e)
         return r.returncode, r.stdout, r.stderr
@@ -274,6 +281,9 @@ class Host:
         key = " ".join(argv)
         if key in w.get("fail", {}):
             return 1, "", w["fail"][key]
+        for start, answer in w.get("answers", {}).items():
+            if key.startswith(start):
+                return tuple(answer)
         if argv == STATE_CMD["deployments"]:
             return 0, json.dumps({"deployments": w["deployments"]}), ""
         if argv == STATE_CMD["put"]:
@@ -725,14 +735,15 @@ def check_nonce(ctx, nonce):
 GATES = {1: gate1, 2: gate2, 3: gate3, 4: gate4, 5: gate5, 6: gate6, 7: gate7, 8: gate8, 9: gate9}
 
 
-def run_gates(ctx):
+def run_gates(ctx, more=None):
     order = GATE_ORDER[ctx.level]
+    gates = {**GATES, **(more or {})}
     for n, g in enumerate(order):
         try:
-            GATES[g](ctx)
+            gates[g](ctx)
         except Diag as d:
             d.not_evaluated = len(order) - n - 1
-            if d.code == "P0001":
+            if d.code in ("P0001", "P0802"):
                 d.not_evaluated = None
             raise
 
@@ -1050,6 +1061,9 @@ def check_open_warning(h):
     m = read_marker(h)
     if not m.get("since", "").isdigit():
         return None
+    if h.mounts() and not re.search(r"^\S+ \S+ \S+ \S+ /usr .* - overlay ", h.mounts(), re.M):   # closed by a restart or an update
+        drop_marker(h)
+        return None
     age_d = (h.wall() - int(m["since"])) / 86400
     if age_d <= OPEN_WARN_DAYS:
         return None
@@ -1060,7 +1074,7 @@ def check_open_warning(h):
 
 # ---- command line -----------------------------------------------------------------------------------------------
 COMMANDS = ("loose", "hotfix", "fork", "graft", "reset", "arm", "diff", "log", "explain")
-USAGE = "usage: pry [--json] (--read | loose | hotfix | reset | arm | diff | log | explain) [--attest=HEX] [--machine NONCE]"
+USAGE = "usage: pry [--json] (--read | loose | hotfix | fork | reset | arm | diff | log | explain) [--attest=HEX] [--machine NONCE]"
 
 
 def split_eq(argv):
@@ -1129,10 +1143,14 @@ def main(argv):
         warn = None if cmd == "log" else check_open_warning(h)
         if warn and not out_json:
             sys.stderr.write(render(warn))
-        if cmd in ("fork", "graft"):
+        if cmd == "graft":
             cmd_not_implemented(h, cmd)
         if cmd in ("loose", "hotfix"):
             data, lines = cmd_loose_hotfix(h, cmd, args)
+            closing = True
+        elif cmd == "fork":
+            import forklib
+            data, lines = forklib.cmd_fork(h, args)
             closing = True
         else:
             fn = {"reset": lambda: cmd_reset(h, args), "arm": lambda: cmd_arm(h, args), "read": lambda: cmd_read(h, args),
@@ -1144,13 +1162,13 @@ def main(argv):
             if warn:
                 doc["warnings"] = [warn.as_dict()]
             if closing:
-                doc["closing"] = JOKE
+                doc["closing"] = JOKE_FORK if cmd == "fork" else JOKE
             sys.stdout.write(json.dumps(doc) + "\n")
         else:
             sys.stdout.write("\n".join(lines) + "\n")
             if closing:
-                hp = cmd != "reset" and h.read(VENDOR).lower() in ("hp", "hewlett-packard")
-                sys.stdout.write("\n" + (JOKE_HP if hp else JOKE) + "\n")
+                hp = cmd not in ("reset", "fork") and h.read(VENDOR).lower() in ("hp", "hewlett-packard")
+                sys.stdout.write("\n" + (JOKE_FORK if cmd == "fork" else JOKE_HP if hp else JOKE) + "\n")
         if h and cmd != "log":
             log_append(h, ident_name, uid, ["pry"] + redact(argv), "ok")
         return 0

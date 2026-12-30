@@ -3,11 +3,13 @@
 pry\-gates \- the gates of pry
 .SH DESCRIPTION
 .PP
-A level command (\fBloose\fR, \fBhotfix\fR) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.
+A level command (\fBloose\fR, \fBhotfix\fR, \fBfork\fR) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.
 .PP
 Order for \fBloose\fR: 1 2 3 4 5 6 7 8 (8 gates).
 .PP
 Order for \fBhotfix\fR: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before gate 8 because gate 8 is the only one that asks a question.
+.PP
+Order for \fBfork\fR: 2 4 6 7 10 8 11 (7 gates). The system is open already, so gates 1, 3 and 5 have been passed. Gate 11 is last because it takes the longest.
 .SH THE GATES
 .IP \(bu 3
 1  attestation: \fB\-\-attest=\fR carries the value from \fBpry \-\-read\fR (P0103)
@@ -27,6 +29,10 @@ Order for \fBhotfix\fR: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before 
 9  hotfix only: \fBloose\fR active for at least 10 minutes in this boot (P0417)
 .IP \(bu 3
 8  the typed sentence, or \fB\-\-machine NONCE\fR without a terminal (P0108, P0901, P0904)
+.IP \(bu 3
+10  fork only: every changed file has a package or a reason (P0712), every package a repository (P0713)
+.IP \(bu 3
+11  fork only: the new system builds (P0730)
 .PP
 Gates 1 and 3 need to know who the invoking user is. If that is not established, gate 1 fails with P0501 and says so in a note; gate 6 would have failed the same way.
 .SH SESSION
@@ -57,4 +63,10 @@ return while you can.
 .RE
 .fi
 .PP
-It is printed after a successful \fBloose\fR, \fBhotfix\fR, and the reset of a hotfix, never after a failure.
+It is printed after a successful \fBloose\fR, \fBhotfix\fR, and the reset of a hotfix, never after a failure. After a \fBfork\fR it is:
+.PP
+.nf
+.RS 4
+you stayed.
+.RE
+.fi

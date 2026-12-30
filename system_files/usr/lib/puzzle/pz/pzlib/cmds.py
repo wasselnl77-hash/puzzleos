@@ -434,8 +434,8 @@ def pzmk(host, argv):
         L.check_storage(host)
     _pick(host, o.puzzle)
     rec, plan = B.make_plan(host)
-    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host))
     state = store.load_json(host, Z.state_file(host)) or {}
+    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host), B.follow(host, (state.get("built") or {}).get("lock")))
     old = (state.get("built") or {}).get("plan")
     changes = resolve.diff_summary(old, plan.to_data())
     need = B.space_needed(host, plan, refs)
@@ -452,7 +452,7 @@ def pzmk(host, argv):
         for line in R.dump(rec).splitlines():
             host.say("  " + line)
         host.say("\nplan:")
-        host.say("  base:      " + refs["base"] + (" (the signed PuzzleOS image)" if plan.base == C.BASE_PUZZLEOS
+        host.say("  base:      " + refs["base"] + ((" (the signed PuzzleOS image)" if refs["base"] == C.OFFICIAL else " (the PuzzleOS channel this system follows)") if plan.base == C.BASE_PUZZLEOS
                                                     else " (signed by Universal Blue), tools from " + refs["tools"]))
         host.say("  pieces:    " + ", ".join(p.name + (" (yours)" if p.yours else "") for p in plan.order))
         host.say("  packages:  %d to install, %d to remove" % (len(plan.packages), len(plan.remove)))
@@ -639,9 +639,9 @@ def pzup(host, argv):
     if not state.get("switched"):
         raise PzError("this system was not switched with pzsw, so there is nothing to update (pzmk, then pzsw first)")
     rec, plan = B.make_plan(host)
-    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host))
-    B.check_space(host, plan, refs)
     lock = state["built"]["lock"]
+    refs = B.pull_refs(plan, o.tools_image or B.own_ref(host), B.follow(host, lock))
+    B.check_space(host, plan, refs)
     fresh = B.pull_and_lock(host, plan, refs, say)
     # no "tool_list": built by 0.7 or older, with its own list of files, so what is new since then is missing
     same = (not state.get("unstaged") and (not fresh["tools"] or lock.get("tool_list") == "image") and R.digest(rec) == lock["recipe_sha256"] and fresh["base"]["digest"] == lock["base"]["digest"] and

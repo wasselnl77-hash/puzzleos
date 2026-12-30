@@ -3,22 +3,24 @@
 pry\-P0730 \- test build failed
 .SH MEANING
 .PP
-Reserved. Not emitted by this release. For \fBpry fork\fR: the local test build failed.
+Gate 11 of \fBpry fork\fR failed: one of the programs that make the new system (\fBpzinit\fR, \fBpzadd\fR, \fBpzmk\fR, \fBpzsw\fR) ended with an error.
 .SH GATE
 .PP
-Reserved for \fBpry fork\fR, which is not implemented in this release.
+Gate 11, \fBfork\fR only: the new system builds and passes its checks (\fBinvariant<image_builds>\fR).
 .SH RATIONALE
 .PP
 An image that does not build must not become the boot image.
 .SH STATE
 .PP
-pry reads: local image build (reserved).
+pry reads: exit status of pzinit, pzadd, pzmk \-\-yes and pzsw.
+.PP
+The recipe and the piece \fBforked\fR are put back as they were. The running system and the last good image are not touched.
 .SH RESOLUTION
 .PP
-Not applicable yet.
+Read the end of /var/lib/puzzle/last\-build.log. If it says that the image has changed these files too, a newer image brings its own version of a file you changed: \fBforce\fR in /var/lib/pry/fork.notes keeps yours, \fBdrop\fR takes the new one. If it names a package, that package cannot be installed next to the others. If there is no space, free about 20 GB.
 .SH VERIFICATION
 .PP
-Not applicable yet.
+\fBsudo pry fork\fR ends with \fByou stayed.\fR
 .SH SEE ALSO
 .PP
-\fBpry\fR(8), \fBpry\-errors\fR(7).
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

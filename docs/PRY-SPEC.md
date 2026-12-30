@@ -5,7 +5,7 @@ use: terminal only, no GUI, no Help Center page, no menu entry, nothing in the d
 obstacle has a real safety purpose, and every error is cryptic like a C++ compiler diagnostic but has an exact
 meaning that is documented in depth.
 
-Status: stage 1 built (everything except `fork`), not yet tried on a real system.
+Status: built, `fork` since 0.9 (see the handbook page pry.md).
 
 ## Levels
 

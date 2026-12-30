@@ -1,0 +1,26 @@
+.TH "PRY-P0713" "7" "2026-12-19" "PuzzleOS" "pry"
+.SH NAME
+pry\-P0713 \- package not in any repository
+.SH MEANING
+.PP
+Gate 10 of \fBpry fork\fR failed. A package that you installed is not in any repository that the new system will have.
+.SH GATE
+.PP
+Gate 10, \fBfork\fR only: every change has a package or a line in the notes (\fBinvariant<changes_explained>\fR).
+.SH RATIONALE
+.PP
+A fork installs packages by name, so that every update brings the newest version. A package from a downloaded file has no such source.
+.SH STATE
+.PP
+pry reads: dnf5 repoquery \-\-available.
+.PP
+A package counts as reachable if an enabled repository of the image has it, or one of yours whose file has a \fBkeep\fR line in the notes.
+.SH RESOLUTION
+.PP
+The note names the packages. If they came from a repository you added, keep its file in /var/lib/pry/fork.notes. If they came from a downloaded file, remove them (\fBsudo dnf remove NAME\fR) or find a repository that has them.
+.SH VERIFICATION
+.PP
+\fBdnf repoquery \-\-available NAME\fR prints a line.
+.SH SEE ALSO
+.PP
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

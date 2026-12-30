@@ -79,7 +79,6 @@ Nothing in this list works today. Some of it is planned, none of it has a date.
 | An AI agent on the ISO itself. You fetch one, see [Install with an AI agent](install-with-ai.md) | No, on purpose |
 | A finished NVIDIA version. There is one [for testing](nvidia.md), never tried with a real card | Yes |
 | Nix packages in flpkg | Yes |
-| `pry fork`, the deepest level of pry | Yes |
 | Choosing partitions yourself in the installer | With `puzzle install` |
 | An offline installer. The system is downloaded during the installation | Not decided |
 | Old computers without UEFI, 32-bit computers, ARM computers | No |

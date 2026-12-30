@@ -27,6 +27,8 @@ U
 __puzzleos_dnf() { # dnf/yum: block only the subcommands that change the system
 	local tool=$1; shift
 	local a sub=""
+	# pried open (man pry): then it can install here
+	if [[ $(< /proc/self/mountinfo) =~ \ /usr\ [^$'\n']*\ -\ overlay\  ]]; then command "$tool" "$@"; return; fi
 	for a in "$@"; do case $a in -*) ;; *) sub=$a; break ;; esac; done
 	case $sub in
 		install | in | reinstall | remove | rm | erase | upgrade | up | update | downgrade | swap | autoremove | distro-sync | group | groupinstall | localinstall)
@@ -51,7 +53,9 @@ pacman() { __puzzleos_other pacman "$@"; }
 zypper() { __puzzleos_other zypper "$@"; }
 sudo() { # "sudo dnf install ..." would bypass the functions above
 	case ${1-} in
-		dnf | dnf5 | yum) local t=$1; shift; __puzzleos_dnf "$t" "$@" ;;
+		dnf | dnf5 | yum)
+			if [[ $(< /proc/self/mountinfo) =~ \ /usr\ [^$'\n']*\ -\ overlay\  ]]; then command sudo "$@"; return; fi
+			local t=$1; shift; __puzzleos_dnf "$t" "$@" ;;
 		apt | apt-get | pacman | zypper) local t=$1; shift; __puzzleos_other "$t" "$@" ;;
 		*) command sudo "$@" ;;
 	esac

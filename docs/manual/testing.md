@@ -27,6 +27,7 @@ bash tests/flpkg/test-flpkg.sh
 bash tests/pkg-hint/test-pkg-hint.sh
 bash tests/put/test-put.sh
 python3 tests/pry/test-pry.py
+python3 tests/pry/test-fork.py
 python3 tools/gen-pry-docs.py --check
 python3 -W ignore tests/install/test_install.py
 bash tests/install/negative-control.sh
@@ -113,6 +114,13 @@ runs the installer's tests, its negative control and a syntax check of its scrip
   snapshots, manual snapshots, `put list`). Not tested: the polkit prompts, the Dolphin menus, the window, the
   free-space
   numbers after deleting snapshots.
+
+### pry fork: `tests/pry/test-fork.py`
+
+- **How:** `python3 tests/pry/test-fork.py`. A made-up overlay, made-up package databases, recorded `pz` commands. The
+  build script then runs for real on a made-up root.
+- **Covers:** which packages and files are taken, the notes, both new gates, a failed build, a fork of a fork.
+- **In a virtual machine:** see [pry](pry.md#keep-it-fork).
 
 ### pry: `tests/pry/test-pry.py` and `tests/pry/negative-control.sh`
 

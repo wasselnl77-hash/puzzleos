@@ -3,22 +3,26 @@
 pry\-P0712 \- unexplained files in pry diff
 .SH MEANING
 .PP
-Reserved. Not emitted by this release. For \fBpry fork\fR: files in \fBpry diff\fR that have no line in the fork notes.
+Gate 10 of \fBpry fork\fR failed. Files under /usr differ from the image, no package explains them, and the notes do not either. Or a line of the notes cannot be read; then the location names it.
 .SH GATE
 .PP
-Reserved for \fBpry fork\fR, which is not implemented in this release.
+Gate 10, \fBfork\fR only: every change has a package or a line in the notes (\fBinvariant<changes_explained>\fR).
 .SH RATIONALE
 .PP
-A fork bakes the changes into an image; every file in it must be explained.
+A fork makes the changes part of every system you build from now on. A year later the reason is the only thing that tells you whether a file is still needed.
 .SH STATE
 .PP
-pry reads: pry diff (reserved).
+pry reads: the overlay on /usr and both package databases (rpm \-qa), against /var/lib/pry/fork.notes.
+.PP
+pry reads the overlay (see DIFF in pry(8)), leaves out what belongs to packages that were installed, removed or changed, and what package scripts write by themselves (caches, the package database). Files of a new package that were changed after the installation count as yours (\fBrpm \-V\fR). Repository files in /etc/yum.repos.d that the image does not have count too.
+.PP
+A note \fBnot portable\fR names a change that can only be dropped: a renamed directory, or a file in /usr/lib/modules, which fits one kernel only.
 .SH RESOLUTION
 .PP
-Not applicable yet.
+Edit /var/lib/pry/fork.notes. pry has written a line \fB? PATH\fR for every open change. Turn each into \fBkeep PATH REASON\fR, \fBforce PATH REASON\fR or \fBdrop PATH\fR, then run \fBsudo pry fork\fR again. A path that ends in \fB/\fR speaks for everything below it; the longest path that fits wins. A path with a space stands in double quotes.
 .SH VERIFICATION
 .PP
-Not applicable yet.
+No line in /var/lib/pry/fork.notes starts with \fB?\fR.
 .SH SEE ALSO
 .PP
-\fBpry\fR(8), \fBpry\-errors\fR(7).
+\fBpry\fR(8), \fBpry\-gates\fR(7), \fBpry\-errors\fR(7).

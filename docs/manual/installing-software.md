@@ -127,6 +127,8 @@ swap it whole and roll it back. Install software like this instead:
 More: flpkg help, or the Help Center page "Installing apps".
 ```
 
+While the system is opened with [pry](pry.md), the hint steps aside and `dnf install` works.
+
 This applies to `dnf`, `dnf5`, `yum` (only the commands that change the system: install, remove, upgrade, swap,
 autoremove, group and a few more), and to `apt`, `apt-get`, `pacman` and `zypper`, which do not exist on this system.
 Read-only dnf commands such as `dnf search`, `dnf info` and `dnf list` run normally. The hint is set up in

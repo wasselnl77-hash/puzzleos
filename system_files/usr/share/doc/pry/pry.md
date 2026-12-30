@@ -7,6 +7,7 @@ pry --read
 pry arm
 pry [--attest=HEX] [--machine NONCE] loose
 pry [--attest=HEX] [--machine NONCE] hotfix
+pry [--machine NONCE] fork
 pry [--machine NONCE] reset
 pry diff | log | explain
 pry [--json] COMMAND
@@ -24,7 +25,7 @@ pry opens the system, it never closes it silently: the changes are made by the s
 
 - `loose`  /usr becomes writable through an overlay over the image. It lasts until the next restart. Mechanism: `bootc usr-overlay`, which asks libostree to unlock the booted deployment in the `development` state.
 - `hotfix`  the same, persistent. It lasts until the next system update. Mechanism: `ostree admin unlock --hotfix`. Because ostree refuses to unlock a deployment twice, `hotfix` after `loose` takes the loose overlay off, makes the hotfix overlay and replays the loose changes into it (see TRANSITION).
-- `fork`  not implemented in this release (P0701).
+- `fork`  the changes become part of a system of your own. It survives updates. See FORK.
 - `reset`  drops all changes at the next restart.
 
 What stays read-only: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, Put snapshots.
@@ -34,6 +35,7 @@ What stays read-only: the signed image underneath the overlay, the other deploym
 - `pry --read`  prints the notice. The attestation token is embedded in it, in a sentence.
 - `pry arm`  starts the 60 second cooldown (gate 5). Valid for this boot and this user.
 - `pry loose`, `pry hotfix`  run the gates, then apply the level. On success the last line is `return while you can.`
+- `pry fork`  makes the changes permanent, see FORK. On success the last line is `you stayed.`
 - `pry reset`  for `loose` it only explains: a restart drops the overlay. For a `hotfix` it asks for confirmation (type `reset`) and runs `bootc rollback`, which queues the pristine deployment for the next restart. It also discards a staged update.
 - `pry diff`  every file under /usr that differs from the image: `A` added, `M` changed, `D` deleted, `R` renamed directory. See DIFF.
 - `pry log`  the log (/var/log/pry.log). Needs no privileges.
@@ -62,7 +64,23 @@ Sources: libostree `ostree_sysroot_deployment_unlock()` in src/libostree/ostree-
 
 `hotfix` after `loose`: pry reads the diff of the loose overlay, runs `umount /usr` (the overlay on top, nothing else), removes the runtime flag `/run/ostree/deployment-state/CHECKSUM.SERIAL/unlocked-development`, runs `ostree admin unlock --hotfix`, and replays the recorded changes through the new mount, so that they land in the persistent upper directory. If the unlock fails, pry mounts the loose overlay again. If the replay fails, the state is stated in the diagnostic (P0801).
 
+## FORK
+
+`fork` works while the system is open as `loose` or `hotfix`. It reads what was changed and writes it into a piece named `forked` (/etc/puzzle/pieces/forked, see `pzcat forked`). Then it runs `pzadd forked`, `pzmk --yes` and `pzsw`. On plain Base it makes the recipe first: Plasma and bash, which is Base itself.
+
+- Packages you installed go in by name, without what they brought along, and come fresh from the repositories. Packages you removed are removed. A package that only has another version than in the image is named and left out.
+- Every other file needs a line in /var/lib/pry/fork.notes (P0712). The files travel in one tar archive, with their modes and links.
+- A repository you added is taken along if its file is kept.
+- For a file of the image that you changed, the fingerprint of the original is stored. If a later image brings another original, the build stops instead of undoing the change of the image. `force` instead of `keep` switches that off.
+- Changes in /etc, /var, /opt and /usr/local are not in it and need not be: they stay on the machine through every update.
+- After the restart /usr is closed again. An update (`puzzle updates`, `pzup`) builds the system again from the newest image, with the changes.
+- Opened and forked again, the new changes are added to the first ones. Without opening, `pry fork` only applies changed notes.
+- `sudo pzback` returns to the plain system. `sudo pzrm forked` takes the changes out of the recipe.
+
 ## STATE AND MARKER
+
+- /var/lib/pry/fork.notes  the reasons, written by you (world-readable)
+- /var/lib/pry/fork.old  the piece before the last fork
 
 - /var/lib/pry/arm.json  the arm record (root, 0600)
 - /var/lib/pry/nonces.json  hashes of the nonces issued (root, 0600)

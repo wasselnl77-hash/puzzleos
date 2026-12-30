@@ -112,8 +112,15 @@ def own_ref(host):
     return ref if img.get("transport") == "registry" and re.fullmatch(re.escape(name) + r":[A-Za-z0-9_][A-Za-z0-9._-]{0,127}", ref) else None
 
 
-def pull_refs(plan, tools_image):
-    refs = {"base": plan.base_ref}
+def follow(host, lock):
+    """The channel under a PuzzleOS system of your own: the one this system follows, or the last build was made from.
+    Only channels that move: a system that stays on one build for ever would never get an update."""
+    ref = own_ref(host) or ((lock or {}).get("base") or {}).get("ref") or ""
+    return ref if re.fullmatch(re.escape(C.OFFICIAL.rsplit(":", 1)[0]) + r":(testing|nvidia|nvidia-testing)", ref) else None
+
+
+def pull_refs(plan, tools_image, base=None):
+    refs = {"base": base if base and plan.base == C.BASE_PUZZLEOS else plan.base_ref}
     if plan.base == C.BASE_UBLUE:
         refs["tools"] = tools_image or C.OFFICIAL
     return refs

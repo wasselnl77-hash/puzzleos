@@ -26,5 +26,11 @@ out=$(dnf info htop 2>&1)
 chk "dnf info runs the real dnf" '[ "$out" = "REAL dnf info htop" ]'
 out=$(sudo systemctl restart foo 2>&1)
 chk "other sudo commands run the real sudo" '[ "$out" = "REAL sudo systemctl restart foo" ]'
+m=$(mktemp); echo '61 41 0:45 / /usr rw,relatime shared:1 - overlay overlay rw,lowerdir=usr' > "$m"
+# shellcheck disable=SC1090
+. <(sed -e '/^case \$- in/d' -e "s#/proc/self/mountinfo#$m#g" "$F")
+chk "pried open: dnf install runs the real dnf" '[ "$(dnf install htop 2>&1)" = "REAL dnf install htop" ]'
+chk "pried open: also with sudo" '[ "$(sudo dnf install htop 2>&1)" = "REAL sudo dnf install htop" ]'
+rm -f "$m"
 [ $fail -eq 0 ] && echo "pkg-hint tests: PASS" || echo "pkg-hint tests: FAIL"
 exit $fail

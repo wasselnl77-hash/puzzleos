@@ -32,14 +32,15 @@ GATE_TEXT = {
     "8": "Gate 8, the typed sentence, or a nonce for callers without a terminal (`invariant<consent_given>`).",
     "9": "Gate 9, extra for `hotfix`: `loose` has been active for at least 10 minutes in this boot (`invariant<level_precedent>`).",
     "none": "No gate. This diagnostic is raised outside the gate sequence.",
-    "fork": "Reserved for `pry fork`, which is not implemented in this release.",
+    "10": "Gate 10, `fork` only: every change has a package or a line in the notes (`invariant<changes_explained>`).",
+    "11": "Gate 11, `fork` only: the new system builds and passes its checks (`invariant<image_builds>`).",
 }
 
 PROSE = {
     "P0001": dict(
         MEANING="The command line is not one pry understands: an unknown argument, two commands, or an option without its value.",
         RATIONALE="pry runs as root. It accepts a small closed set of words and refuses to guess, so that no argument is ever interpreted as something it was not meant to be.",
-        RESOLUTION="Use one of: `--read`, `loose`, `hotfix`, `reset`, `arm`, `diff`, `log`, `explain`, optionally with `--json`, `--attest=HEX` and `--machine NONCE`. `pry --help` prints the line.",
+        RESOLUTION="Use one of: `--read`, `loose`, `hotfix`, `fork`, `reset`, `arm`, `diff`, `log`, `explain`, optionally with `--json`, `--attest=HEX` and `--machine NONCE`. `pry --help` prints the line.",
         VERIFICATION="`pry --help` exits 0 and prints the usage line. A malformed call exits 2."),
     "P0103": dict(
         MEANING="Gate 1 failed. `--attest=` is missing, or its value is not the one derived for this machine, this day, this boot and this user.",
@@ -112,18 +113,28 @@ PROSE = {
         RESOLUTION="Connect the charger, or charge the battery to 30 % or more.",
         VERIFICATION="`cat /sys/class/power_supply/*/online` shows a 1, or `cat /sys/class/power_supply/BAT*/capacity` shows 30 or more."),
     "P0701": dict(
-        MEANING="The level `fork` (or `graft`) is not implemented in this release.",
-        RATIONALE="`pry fork` turns the changes into the user's own image. It is specified (docs/PRY-SPEC.md, codes P0712 and P0730) and not built yet.",
-        RESOLUTION="Use `loose` or `hotfix`.",
-        VERIFICATION="`pry explain` lists the state that a future `fork` would start from."),
+        MEANING="The level `graft` is not implemented in this release.",
+        RATIONALE="The word is reserved, so that nothing else takes it.",
+        RESOLUTION="Use `loose`, `hotfix` or `fork`.",
+        VERIFICATION="`pry --help` lists what there is."),
     "P0712": dict(
-        MEANING="Reserved. Not emitted by this release. For `pry fork`: files in `pry diff` that have no line in the fork notes.",
-        RATIONALE="A fork bakes the changes into an image; every file in it must be explained.",
-        RESOLUTION="Not applicable yet.", VERIFICATION="Not applicable yet."),
+        MEANING="Gate 10 of `pry fork` failed. Files under /usr differ from the image, no package explains them, and the notes do not either. Or a line of the notes cannot be read; then the location names it.",
+        RATIONALE="A fork makes the changes part of every system you build from now on. A year later the reason is the only thing that tells you whether a file is still needed.",
+        STATE_EXTRA="pry reads the overlay (see DIFF in pry(8)), leaves out what belongs to packages that were installed, removed or changed, and what package scripts write by themselves (caches, the package database). Files of a new package that were changed after the installation count as yours (`rpm -V`). Repository files in /etc/yum.repos.d that the image does not have count too.\n\nA note `not portable` names a change that can only be dropped: a renamed directory, or a file in /usr/lib/modules, which fits one kernel only.",
+        RESOLUTION="Edit /var/lib/pry/fork.notes. pry has written a line `? PATH` for every open change. Turn each into `keep PATH REASON`, `force PATH REASON` or `drop PATH`, then run `sudo pry fork` again. A path that ends in `/` speaks for everything below it; the longest path that fits wins. A path with a space stands in double quotes.",
+        VERIFICATION="No line in /var/lib/pry/fork.notes starts with `?`."),
+    "P0713": dict(
+        MEANING="Gate 10 of `pry fork` failed. A package that you installed is not in any repository that the new system will have.",
+        RATIONALE="A fork installs packages by name, so that every update brings the newest version. A package from a downloaded file has no such source.",
+        STATE_EXTRA="A package counts as reachable if an enabled repository of the image has it, or one of yours whose file has a `keep` line in the notes.",
+        RESOLUTION="The note names the packages. If they came from a repository you added, keep its file in /var/lib/pry/fork.notes. If they came from a downloaded file, remove them (`sudo dnf remove NAME`) or find a repository that has them.",
+        VERIFICATION="`dnf repoquery --available NAME` prints a line."),
     "P0730": dict(
-        MEANING="Reserved. Not emitted by this release. For `pry fork`: the local test build failed.",
+        MEANING="Gate 11 of `pry fork` failed: one of the programs that make the new system (`pzinit`, `pzadd`, `pzmk`, `pzsw`) ended with an error.",
         RATIONALE="An image that does not build must not become the boot image.",
-        RESOLUTION="Not applicable yet.", VERIFICATION="Not applicable yet."),
+        STATE_EXTRA="The recipe and the piece `forked` are put back as they were. The running system and the last good image are not touched.",
+        RESOLUTION="Read the end of /var/lib/puzzle/last-build.log. If it says that the image has changed these files too, a newer image brings its own version of a file you changed: `force` in /var/lib/pry/fork.notes keeps yours, `drop` takes the new one. If it names a package, that package cannot be installed next to the others. If there is no space, free about 20 GB.",
+        VERIFICATION="`sudo pry fork` ends with `you stayed.`"),
     "P0801": dict(
         MEANING="A program that pry runs to read or change the system exited with an error, printed something unreadable, or the replay of a transition failed. The location line names the command; the last notes carry its first message line and the state pry believes the system is in.",
         RATIONALE="pry does not hide failures of ostree or bootc, and does not guess what a failure left behind. It states the state it expects and leaves the check to you.",
@@ -151,11 +162,13 @@ PROSE = {
 }
 
 GATES_BODY = """\
-A level command (`loose`, `hotfix`) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.
+A level command (`loose`, `hotfix`, `fork`) applies a level only after every gate has passed. The gates are evaluated in a fixed order; the first failure aborts, prints one diagnostic and states how many gates it did not evaluate.
 
 Order for `loose`: 1 2 3 4 5 6 7 8 (8 gates).
 
 Order for `hotfix`: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before gate 8 because gate 8 is the only one that asks a question.
+
+Order for `fork`: 2 4 6 7 10 8 11 (7 gates). The system is open already, so gates 1, 3 and 5 have been passed. Gate 11 is last because it takes the longest.
 
 ## The gates
 
@@ -168,6 +181,8 @@ Order for `hotfix`: 1 2 3 4 5 6 7 9 8 (9 gates). Gate 9 is evaluated before gate
 - 7  AC power, or battery of at least 30 % (P0603)
 - 9  hotfix only: `loose` active for at least 10 minutes in this boot (P0417)
 - 8  the typed sentence, or `--machine NONCE` without a terminal (P0108, P0901, P0904)
+- 10  fork only: every changed file has a package or a reason (P0712), every package a repository (P0713)
+- 11  fork only: the new system builds (P0730)
 
 Gates 1 and 3 need to know who the invoking user is. If that is not established, gate 1 fails with P0501 and says so in a note; gate 6 would have failed the same way.
 
@@ -193,7 +208,9 @@ The level is applied by the system's own mechanism, a marker is written (see pry
 
     return while you can.
 
-It is printed after a successful `loose`, `hotfix`, and the reset of a hotfix, never after a failure.
+It is printed after a successful `loose`, `hotfix`, and the reset of a hotfix, never after a failure. After a `fork` it is:
+
+    you stayed.
 """
 
 ERRORS_INTRO = """\
@@ -223,7 +240,7 @@ Codes are grouped by area:
 - P04xx  timing
 - P05xx  identity
 - P06xx  power
-- P07xx  fork (reserved in this release)
+- P07xx  fork
 - P08xx  mechanism
 - P09xx  machine callers
 
@@ -237,6 +254,7 @@ PRY_BODY = """\
     pry arm
     pry [--attest=HEX] [--machine NONCE] loose
     pry [--attest=HEX] [--machine NONCE] hotfix
+    pry [--machine NONCE] fork
     pry [--machine NONCE] reset
     pry diff | log | explain
     pry [--json] COMMAND
@@ -253,7 +271,7 @@ pry opens the system, it never closes it silently: the changes are made by the s
 
 - `loose`  /usr becomes writable through an overlay over the image. It lasts until the next restart. Mechanism: `bootc usr-overlay`, which asks libostree to unlock the booted deployment in the `development` state.
 - `hotfix`  the same, persistent. It lasts until the next system update. Mechanism: `ostree admin unlock --hotfix`. Because ostree refuses to unlock a deployment twice, `hotfix` after `loose` takes the loose overlay off, makes the hotfix overlay and replays the loose changes into it (see TRANSITION).
-- `fork`  not implemented in this release (P0701).
+- `fork`  the changes become part of a system of your own. It survives updates. See FORK.
 - `reset`  drops all changes at the next restart.
 
 What stays read-only: the signed image underneath the overlay, the other deployments in the boot menu, firmware and Secure Boot keys, Put snapshots.
@@ -263,6 +281,7 @@ What stays read-only: the signed image underneath the overlay, the other deploym
 - `pry --read`  prints the notice. The attestation token is embedded in it, in a sentence.
 - `pry arm`  starts the 60 second cooldown (gate 5). Valid for this boot and this user.
 - `pry loose`, `pry hotfix`  run the gates, then apply the level. On success the last line is `return while you can.`
+- `pry fork`  makes the changes permanent, see FORK. On success the last line is `you stayed.`
 - `pry reset`  for `loose` it only explains: a restart drops the overlay. For a `hotfix` it asks for confirmation (type `reset`) and runs `bootc rollback`, which queues the pristine deployment for the next restart. It also discards a staged update.
 - `pry diff`  every file under /usr that differs from the image: `A` added, `M` changed, `D` deleted, `R` renamed directory. See DIFF.
 - `pry log`  the log (/var/log/pry.log). Needs no privileges.
@@ -291,7 +310,23 @@ Sources: libostree `ostree_sysroot_deployment_unlock()` in src/libostree/ostree-
 
 `hotfix` after `loose`: pry reads the diff of the loose overlay, runs `umount /usr` (the overlay on top, nothing else), removes the runtime flag `/run/ostree/deployment-state/CHECKSUM.SERIAL/unlocked-development`, runs `ostree admin unlock --hotfix`, and replays the recorded changes through the new mount, so that they land in the persistent upper directory. If the unlock fails, pry mounts the loose overlay again. If the replay fails, the state is stated in the diagnostic (P0801).
 
+## FORK
+
+`fork` works while the system is open as `loose` or `hotfix`. It reads what was changed and writes it into a piece named `forked` (/etc/puzzle/pieces/forked, see `pzcat forked`). Then it runs `pzadd forked`, `pzmk --yes` and `pzsw`. On plain Base it makes the recipe first: Plasma and bash, which is Base itself.
+
+- Packages you installed go in by name, without what they brought along, and come fresh from the repositories. Packages you removed are removed. A package that only has another version than in the image is named and left out.
+- Every other file needs a line in /var/lib/pry/fork.notes (P0712). The files travel in one tar archive, with their modes and links.
+- A repository you added is taken along if its file is kept.
+- For a file of the image that you changed, the fingerprint of the original is stored. If a later image brings another original, the build stops instead of undoing the change of the image. `force` instead of `keep` switches that off.
+- Changes in /etc, /var, /opt and /usr/local are not in it and need not be: they stay on the machine through every update.
+- After the restart /usr is closed again. An update (`puzzle updates`, `pzup`) builds the system again from the newest image, with the changes.
+- Opened and forked again, the new changes are added to the first ones. Without opening, `pry fork` only applies changed notes.
+- `sudo pzback` returns to the plain system. `sudo pzrm forked` takes the changes out of the recipe.
+
 ## STATE AND MARKER
+
+- /var/lib/pry/fork.notes  the reasons, written by you (world-readable)
+- /var/lib/pry/fork.old  the piece before the last fork
 
 - /var/lib/pry/arm.json  the arm record (root, 0600)
 - /var/lib/pry/nonces.json  hashes of the nonces issued (root, 0600)
@@ -415,7 +450,7 @@ def code_page(c):
     add("RESOLUTION", pr["RESOLUTION"])
     add("VERIFICATION", pr["VERIFICATION"])
     see = ["`pry`(8)", "`pry-errors`(7)"]
-    if c.gate not in ("none", "fork"):
+    if c.gate not in ("none",):
         see.insert(1, "`pry-gates`(7)")
     add("SEE ALSO", ", ".join(see) + ".")
     return sec

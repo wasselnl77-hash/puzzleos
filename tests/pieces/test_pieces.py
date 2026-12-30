@@ -2064,6 +2064,26 @@ cmd = fit("pzdd:   efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader '\\
           Tty(), True).split("\n")
 check("wrap: a broken command ends its lines with a backslash", len(cmd) == 2 and cmd[0].endswith(" \\") and len(cmd[0]) <= 80, cmd)
 
+# the channel under a Plasma system of your own (somebody on the NVIDIA version must not lose the driver)
+import types as _t
+from pzlib import build as _B, consts as _C
+_N = _C.OFFICIAL.rsplit(":", 1)[0]
+
+
+def _host(ref, transport="registry"):
+    return _t.SimpleNamespace(run=lambda *a, **k: _t.SimpleNamespace(rc=0, out=json.dumps({"spec": {"image": {"image": ref, "transport": transport}}}), err=""))
+
+
+_own = _host("localhost/puzzleos-custom:current", "containers-storage")
+_lock = {"base": {"ref": _N + ":nvidia-testing"}}
+check("channel: followed when the first build is made", _B.follow(_host(_N + ":nvidia-testing"), None) == _N + ":nvidia-testing")
+check("channel: and remembered by later builds", _B.follow(_own, _lock) == _N + ":nvidia-testing")
+check("channel: a tag that never moves, latest and strangers are not",
+      [_B.follow(_host(r), None) for r in (_N + ":testing-987ac0c", _C.OFFICIAL, "ghcr.io/other/puzzleos:nvidia")] == [None] * 3)
+_pl = _t.SimpleNamespace(base=_C.BASE_PUZZLEOS, base_ref=_C.OFFICIAL)
+check("channel: only for Plasma", _B.pull_refs(_pl, None, _N + ":nvidia")["base"] == _N + ":nvidia" and _B.pull_refs(_pl, None, None)["base"] == _C.OFFICIAL
+      and _B.pull_refs(_t.SimpleNamespace(base=_C.BASE_UBLUE, base_ref=_C.UBLUE_BASE), None, _N + ":nvidia")["base"] == _C.UBLUE_BASE)
+
 print("\n%d passed, %d failed" % (passes, len(fails)))
 if fails:
     print("FAILED: " + "; ".join(fails))

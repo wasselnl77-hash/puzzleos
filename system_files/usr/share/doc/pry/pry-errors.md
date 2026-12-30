@@ -30,7 +30,7 @@ Codes are grouped by area:
 - P04xx  timing
 - P05xx  identity
 - P06xx  power
-- P07xx  fork (reserved in this release)
+- P07xx  fork
 - P08xx  mechanism
 - P09xx  machine callers
 
@@ -50,8 +50,9 @@ Codes are grouped by area:
 - `P0502`  not running as root (error)
 - `P0603`  battery low and no AC power (error)
 - `P0701`  level is not implemented (error)
-- `P0712`  unexplained files in pry diff (reserved)
-- `P0730`  test build failed (reserved)
+- `P0712`  unexplained files in pry diff (error)
+- `P0713`  package not in any repository (error)
+- `P0730`  test build failed (error)
 - `P0801`  the system mechanism refused (error)
 - `P0802`  state precondition of the command not met (error)
 - `P0901`  no usable nonce (error)

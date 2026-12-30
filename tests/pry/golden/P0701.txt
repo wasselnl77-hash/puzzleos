@@ -1,8 +1,8 @@
 pry: error[P0701]: level is not implemented
-  --> level::fork
+  --> level::graft
    |
-   | level<fork> { implemented: false }
-   |               ^^^^^^^^^^^^^^^^^^ expected `true`
+   | level<graft> { implemented: false }
+   |                ^^^^^^^^^^^^^^^^^^ expected `true`
    |
-   = note: required by 'command::fork'
+   = note: required by 'command::graft'
 error: aborting (P0701 is fatal)

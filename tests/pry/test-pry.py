@@ -303,7 +303,7 @@ check("root: environment is cleared, only SUDO_USER/SUDO_UID and PATH survive",
       sorted(os.environ) == ["PATH", "SUDO_UID", "SUDO_USER"] and os.environ["PATH"] == P.SAFE_PATH, dict(os.environ))
 os.geteuid = real_euid
 os.environ.clear(); os.environ.update(saved); os.environ.pop("PRY_MOCK", None)
-src_lib = open(os.path.join(LIB, "prylib.py")).read()
+src_lib = open(os.path.join(LIB, "prylib.py")).read() + open(os.path.join(LIB, "forklib.py")).read()
 src_bin = open(BIN).read()
 check("root: shebang is python3 -I", src_bin.startswith("#!/usr/bin/python3 -I\n"))
 check("root: PRY_LIB is only honoured for non-root", 'os.geteuid() != 0 and os.environ.get("PRY_LIB")' in src_bin)
@@ -542,8 +542,8 @@ check("loose: a read-only overlay made by someone else is refused (P0802)", w.co
 w = World(); w.ready(); w.w["fail"] = {" ".join(P.STATE_CMD["unlock_loose"]): "bootc: not allowed"}; w.save()
 r = w.pry("loose", "--attest=" + w.token(), tty=True, stdin=SENT + "\n")
 check("loose: mechanism failure -> P0801 with its message, no marker, no joke", w.code(r) == "P0801" and "bootc: not allowed" in r.stderr and w.read("/var/lib/pry/tainted") is None and "return while" not in r.stdout, r.stderr)
-w = World(); r = w.pry("fork"); r2 = w.pry("graft")
-check("fork/graft: diagnostic that the level is not implemented", w.code(r) == "P0701" and w.code(r2) == "P0701" and not w.mutating(), r.stderr)
+w = World(); r = w.pry("graft")
+check("graft: diagnostic that the level is not implemented", w.code(r) == "P0701" and not w.mutating(), r.stderr)
 
 # P0430
 w, _ = World(), None
@@ -551,6 +551,11 @@ w.fs("/var/lib/pry/tainted", "level=hotfix\nsince=%d\nsince_boottime=1\nboot_id=
 r = w.pry("arm")
 check("P0430: warning after 31 days open, command still succeeds", "warning[P0430]" in r.stderr and r.returncode == 0 and "is not fatal" in r.stderr, r.stderr)
 w.fs("/var/lib/pry/tainted", "level=hotfix\nsince=%d\nsince_boottime=1\nboot_id=x\ndeployment=%s.0\nreset_pending=0\n" % (T0 - 29 * 86400, CS))
+w.fs("/var/lib/pry/tainted", "level=loose\nsince=%d\n" % (T0 - 31 * 86400))
+w.fs("/proc/self/mountinfo", "61 1 0:45 / /usr ro - composefs composefs ro\n")
+check("P0430: closed by a restart: no warning, and the marker is gone", "P0430" not in w.pry("arm").stderr and w.read("/var/lib/pry/tainted") is None)
+os.unlink(w.d + "/fs/proc/self/mountinfo")
+w.fs("/var/lib/pry/tainted", "level=hotfix\nsince=%d\n" % (T0 - 29 * 86400))
 check("P0430: no warning after 29 days", "P0430" not in w.pry("arm").stderr)
 
 # profile.d snippet
@@ -583,7 +588,7 @@ md = {f[len("pry-"):-3] for f in os.listdir(os.path.join(SF, "usr/share/doc/pry"
 check("docs: every code in the program has a man page", not (codes - man7), codes - man7)
 check("docs: every code in the program has a Markdown page", not (codes - md), codes - md)
 check("docs: no page without a code in the program", not (man7 - codes) and not (md - codes), (man7 - codes, md - codes))
-used = set(re.findall(r'"(P\d{4})"', src_lib)) - {"P0712", "P0730"}
+used = set(re.findall(r'"(P\d{4})"', src_lib))
 check("docs: every code the program can raise is in the catalog", used <= codes, used - codes)
 check("docs: every catalog code except the reserved ones is raised somewhere (no dead pages)",
       {c for c in codes if P.CODES[c].implemented} <= used, {c for c in codes if P.CODES[c].implemented} - used)
@@ -657,7 +662,7 @@ w = gold_world(); _e = w.pry("loose", "--attest=" + w.token(), tty=True, stdin="
 golden("P0108", _e[_e.index("pry: error"):])
 w = gold_world(); golden("P0901", w.pry("loose", "--attest=" + w.token()).stderr)
 w = gold_world(); golden("P0501", w.pry("loose", user=None, tty=True, stdin="x\n").stderr)
-w = World(); golden("P0701", w.pry("fork").stderr)
+w = World(); golden("P0701", w.pry("graft").stderr)
 w = World(); w.fs("/var/lib/pry/tainted", "level=hotfix\nsince=%d\nsince_boottime=1\nboot_id=x\ndeployment=%s.0\nreset_pending=0\n" % (T0 - 40 * 86400, CS)); golden("P0430", w.pry("arm").stderr)
 gd = open(os.path.join(SF, "usr/share/doc/pry/pry-gates.md")).read()
 ex = open(os.path.join(GOLD, "P0207.txt")).read().replace(CS, "<checksum>")

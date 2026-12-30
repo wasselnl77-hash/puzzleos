@@ -29,7 +29,7 @@ Read this list before the first command. `pry --read` prints the same list.
 - `/usr` stops being a verified image. Nothing below it is checked while it is open.
 - The next update does not know what you changed. A hotfix is dropped by it.
 - A broken `/usr` can leave the machine unable to start. The previous system in the boot menu is the way back.
-- What you change is not reproducible. Nobody else can restore it, including you, unless you write it down.
+- What you change is not reproducible. Nobody can restore it, unless you [fork](#keep-it-fork) it.
 - Put snapshots protect your files. They do not protect the system.
 - It does not touch firmware, Secure Boot keys, the other systems in the boot menu or the Put snapshots.
 
@@ -43,16 +43,15 @@ the boot menu, firmware and Secure Boot keys, and the Put snapshots.
 | `loose` | `/usr` is writable, as an overlay on top of the image | until the next restart | `bootc usr-overlay` |
 | `hotfix` | the same, and it stays | until the next system update | `ostree admin unlock --hotfix` |
 | `reset` | drops the changes of a hotfix | at the next restart | `bootc rollback` |
-| `fork` | your changes become your own image | not built | |
+| `fork` | your changes become part of a system of your own | for good, updates keep them | `pzmk`, `pzsw` |
 | `graft` | a reserved word | not built | |
 
 - An **overlay** puts a writable layer over the read-only files. Reading shows the combination, writing goes into the
   layer. The image underneath is never changed. Removing the layer returns the image.
 - `loose` is the one to start with: a restart undoes everything.
 - `hotfix` keeps the layer across restarts, until the next update replaces the system.
-- `fork` and `graft` are in the command list so that nobody has to guess, but they print the error `P0701`
-  (the level is not implemented). The idea of `fork` is to make your changes your own image that survives updates.
-  For that today, see [Make your own version](make-your-own.md).
+- `fork` keeps what you changed, also after updates. See [Keep it: fork](#keep-it-fork). New in 0.9.
+- `graft` is only a reserved word and prints the error `P0701`.
 
 ## Before you start
 
@@ -79,7 +78,7 @@ pry [--machine NONCE] reset
 pry diff
 pry log
 pry explain
-pry fork
+pry [--machine NONCE] fork
 pry graft
 pry [--json] COMMAND
 ```
@@ -91,6 +90,7 @@ Every command except `log` needs root. Run them as `sudo pry ...` from your own 
 - **`pry arm`** starts the 60 second cooldown. It is valid for this boot and this user.
 - **`pry loose`** and **`pry hotfix`** run the gates, then open `/usr`. On success the last line is
   `return while you can.` On one maker's computers it is something else.
+- **`pry fork`** makes the changes part of your own system. See [Keep it: fork](#keep-it-fork).
 - **`pry reset`** drops the changes. See [Reset](#reset).
 - **`pry diff`** lists every file under `/usr` that differs from the image. See [diff](#diff).
 - **`pry log`** prints the log. It needs no privileges.
@@ -112,6 +112,7 @@ Nothing is changed by a command that fails.
 
 - Order for `loose`: gates 1, 2, 3, 4, 5, 6, 7, 8.
 - Order for `hotfix`: gates 1, 2, 3, 4, 5, 6, 7, 9, 8.
+- Order for `fork`: gates 2, 4, 6, 7, 10, 8, 11. Gates 10 and 11 are explained in [Keep it: fork](#keep-it-fork).
 
 Gate 9 belongs to `hotfix` only. Gate 8 is last because it is the only one that asks you something.
 
@@ -251,7 +252,7 @@ opened.
 
 ## The codes
 
-Every code has a page. 18 are in use, 2 are reserved for `fork`.
+Every code has a page.
 
 | Code | Gate | Meaning |
 |---|---|---|
@@ -268,9 +269,10 @@ Every code has a page. 18 are in use, 2 are reserved for `fork`.
 | [P0501](../../system_files/usr/share/doc/pry/pry-P0501.md) | 6 | no valid invoking user |
 | [P0502](../../system_files/usr/share/doc/pry/pry-P0502.md) | none | not running as root |
 | [P0603](../../system_files/usr/share/doc/pry/pry-P0603.md) | 7 | battery low and no AC power |
-| [P0701](../../system_files/usr/share/doc/pry/pry-P0701.md) | none | level is not implemented (`fork`, `graft`) |
-| [P0712](../../system_files/usr/share/doc/pry/pry-P0712.md) | fork | unexplained files in `pry diff` (reserved) |
-| [P0730](../../system_files/usr/share/doc/pry/pry-P0730.md) | fork | test build failed (reserved) |
+| [P0701](../../system_files/usr/share/doc/pry/pry-P0701.md) | none | level is not implemented (`graft`) |
+| [P0712](../../system_files/usr/share/doc/pry/pry-P0712.md) | 10 | unexplained files in `pry diff` |
+| [P0713](../../system_files/usr/share/doc/pry/pry-P0713.md) | 10 | package not in any repository |
+| [P0730](../../system_files/usr/share/doc/pry/pry-P0730.md) | 11 | test build failed |
 | [P0801](../../system_files/usr/share/doc/pry/pry-P0801.md) | none | the system mechanism refused |
 | [P0802](../../system_files/usr/share/doc/pry/pry-P0802.md) | none | state precondition of the command not met |
 | [P0901](../../system_files/usr/share/doc/pry/pry-P0901.md) | 8 | no usable nonce |
@@ -338,6 +340,69 @@ The line holds the time, your user id and name, the command (attestation values 
 `<token>` and `<nonce>`) and the result: `ok` or the code. The file is world-readable and only ever appended to. `pry
 log` itself is not logged.
 
+## Keep it: fork
+
+*New in 0.9.* An update throws away what you changed with `loose` or `hotfix`. `pry fork` keeps it: it reads what is
+different, and builds a system of your own from the PuzzleOS image plus your changes. When there is an update, the
+system is built again with the newest image, and your changes go in again.
+
+You need about 20 GB of free space, and time: the first build downloads about 4 GB.
+
+1. Open the system (`loose` or `hotfix`) and change what you want. `sudo dnf install NAME` works while it is open,
+   and so do scripts that install things.
+2. Run it once. It stops and writes a list of the files that no package explains:
+
+   ```
+   sudo pry fork
+   ```
+
+   ```
+   pry: error[P0712]: unsatisfied precondition in instantiation of 'gate<level::fork, 10>'
+     --> /var/lib/pry/fork.notes
+      |
+      | delta { files: 3, explained: 0, unexplained: 3 }
+      |                                 ^^^^^^^^^^^^^^ expected `0`
+   ```
+
+3. Give each one a line. Open the list with `sudoedit /var/lib/pry/fork.notes`:
+
+   ```
+   keep /usr/bin/mytool my own script
+   keep /usr/share/icons/MyIcons/ the icons I like
+   drop /usr/bin/test
+   ```
+
+   | Word | Meaning |
+   |---|---|
+   | `keep PATH REASON` | It comes along. The reason is for you, a year from now |
+   | `force PATH REASON` | It comes along, even if a newer image has changed the same file |
+   | `drop PATH` | It stays behind |
+
+   A path that ends in `/` speaks for everything below it. A path with a space goes in double quotes.
+4. Run `sudo pry fork` again. It shows what it takes along, asks for the sentence of gate 8, builds, and ends with:
+
+   ```
+   you stayed.
+   ```
+
+5. Restart. `/usr` is closed again, with your changes in it. The system before stays in the boot menu.
+
+Good to know:
+
+- **Packages** are taken by name and come fresh with every update. Without a line in the list: only files need one.
+- **A repository you added** (Copr, RPM Fusion) is a file in `/etc/yum.repos.d`, and it is on the list. If you drop it,
+  packages that only it has are refused (`P0713`). So are packages from a downloaded file.
+- **When a newer image has changed a file that you changed too**, the build stops and names it. Your running system
+  stays as it is. Decide with `force` or `drop`, then `sudo pry fork`.
+- **More changes later:** open the system again, change it, and fork again. It adds to the first fork.
+- **Kernel modules cannot come along.** They fit one kernel only.
+- **Settings in `/etc` and your files** are not part of it. They stay on the computer anyway.
+- **Undo:** `sudo pzback` goes back to the plain PuzzleOS. The fork is a [piece](pieces.md) named `forked`.
+
+Tested in a virtual machine on 2026-12-30: niri and other packages, a removed package, own and changed files, two forks
+after another, the stop when the image has changed the same file, and a restart after each. Not tested: a real laptop,
+an update to a really newer image, a repository of your own.
+
 ## Reset
 
 `pry reset` is how you drop a `hotfix`.
@@ -359,8 +424,8 @@ log` itself is not logged.
 - A marker file `/var/lib/pry/tainted` records level, start time, boot id and system. A `loose` marker counts only in
   the boot that made it. A `hotfix` marker counts only while the same system is booted.
 - Not yet shown while open: the Help Center and `put status`. (The first design planned it; it is not built.)
-- A system update replaces the hotfix: after it, `/usr` is the new image again and your changes are gone. Save them
-  first (`pry diff` tells you what they are).
+- A system update replaces the hotfix: after it, `/usr` is the new image again and your changes are gone. To keep them,
+  [fork](#keep-it-fork) first.
 
 ## A complete walk-through
 
@@ -403,7 +468,7 @@ You want to try a change in a system file. This goes from a closed system to an 
      3. A broken /usr can leave the machine unable to boot. The rollback entry is the way back.
      4. The reference value of this notice is f056e8. It appears here and nowhere else.
      5. Put snapshots protect your files. They do not protect the system.
-     6. What you change here is not reproducible. Nobody else can restore it, including you.
+     6. What you change here is not reproducible. Nobody can restore it, unless you fork it.
      7. Firmware, Secure Boot keys, other deployments and Put snapshots stay read-only.
 
    If any of this is unclear, stop.
@@ -445,12 +510,13 @@ You want to try a change in a system file. This goes from a closed system to an 
    pry: diff: 1 change(s) against the image (development)
    ```
 
-7. **Decide.** Three ways out:
+7. **Decide.** Four ways out:
 
    - **Restart.** Everything is gone, the system is the image again. This is the normal end.
    - **Keep it until the next update:** wait at least 10 minutes after step 4, then `sudo pry hotfix --attest=VALUE`
      (the same value, the same boot, the same day; the arming of step 2 is still valid). `pry` takes the loose layer
      off, makes the persistent one and replays your changes into it.
+   - **Keep it for good:** `sudo pry fork`, see [Keep it: fork](#keep-it-fork).
    - **Drop a hotfix:** `sudo pry reset`, type `reset`, restart.
 
 8. **If the system does not start.** After `loose`, restart. After `hotfix`, choose the second entry in the boot menu

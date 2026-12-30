@@ -52,7 +52,9 @@ jobs:
       - name: Updates
         run: python3 tests/updates/test_updates.py
       - name: pry
-        run: python3 tests/pry/test-pry.py
+        run: |
+          python3 tests/pry/test-pry.py
+          python3 tests/pry/test-fork.py
       - name: pry documentation is complete and up to date
         run: python3 tools/gen-pry-docs.py --check
       - name: Pieces
