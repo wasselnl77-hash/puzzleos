@@ -52,6 +52,8 @@ Justfile, image-template.env   local builds with just and podman
 
 - `build.sh`: copies `system_files/` over `/`, renames the system, removes and installs packages, sets the defaults,
   installs the signature policy, enables services, and then checks the result. See [What is in the image](ref-image.md).
+- `coal/`: DAV's helper and the Quick Settings of the small desktops, in Coal, and `get-coal.sh`, which fetches the
+  compiler (fixed version and checksum).
 - `signing-policy.jq`: the one rule that makes `:latest` need our signature (a `jq` filter applied to
   `/etc/containers/policy.json`).
 - `puzzleos-registry.yaml`: tells the tools where the signatures are stored.

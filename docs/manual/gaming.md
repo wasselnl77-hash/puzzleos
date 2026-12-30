@@ -41,6 +41,11 @@ These exist on Flathub (checked): Lutris (`net.lutris.Lutris`), Heroic Games Lau
 and Bottles (`com.usebottles.bottles`). Install them with `flpkg install lutris` and so on. We tried Bottles
 with a small program, not with a game, and the other two not at all.
 
+## Roblox
+
+Roblox runs through Sober (`org.vinegarhq.Sober` on Flathub). If your graphics are weak, Drunk starts it at a lower
+resolution: see [Coal and Drunk](pieces.md#coal-and-drunk).
+
 ## Other drives for your game library
 
 A Flatpak app sees only what it is allowed to. To let Steam use a second disk, mounted for example at

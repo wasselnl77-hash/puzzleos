@@ -45,8 +45,12 @@ jobs:
         run: bash tests/put/test-put.sh
       - name: Menu entry and boot timer
         run: bash tests/desktop/test-desktop.sh
-      - name: DAV (music bars), needs cargo
-        run: python3 tests/dav/test_dav.py
+      - name: DAV (music bars) and Quick Settings of the small desktops, in Coal
+        run: |
+          sh build_files/coal/get-coal.sh "$RUNNER_TEMP/coal"
+          export COAL="$RUNNER_TEMP/coal/bin/coal"
+          python3 tests/dav/test_dav.py
+          python3 tests/quick/test_quick.py
       - name: NVIDIA
         run: bash tests/nvidia/test-nvidia.sh
       - name: Rice (saving, trying and sharing looks)

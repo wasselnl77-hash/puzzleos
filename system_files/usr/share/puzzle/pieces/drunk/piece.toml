@@ -1,0 +1,6 @@
+name = "drunk"
+summary = "Drunk, a Roblox launcher for more FPS"
+kind = "extra"
+conflicts = ["none"]
+flatpaks = ["org.vinegarhq.Sober"]
+services = ["puzzleos-flatpak-preinstall.service"]

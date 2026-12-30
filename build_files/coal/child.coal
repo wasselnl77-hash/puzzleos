@@ -1,0 +1,107 @@
+// Another program whose output is read: "ls" -> child, "-l" -> child, -> child.start, then read from child.number.
+// It gets LC_ALL=C, no input, and nobody hears its complaints. SPDX-License-Identifier: Apache-2.0
+#Child(linux) {
+    +bytes:u8[4096] = 0
+    +used:u64 = 0
+    +words:u64[32] = 0
+    +count:u64 = 0
+    +vars:u64[1024] = 0
+    +path:u8[1024] = 0
+    +ends:u64[1] = 0
+    +from:u64 = 0
+    +id:u64 = 0
+    +bound = true
+
+    // The program first, then what stands behind it
+    <- text {
+        ? count == 31 or used + text.length + 1 > 4000 { fail "this is too much for one program" }
+        bytes[used..].address -> words[count]
+        text -> bytes[used..]
+        0 -> bytes[used + text.length]
+        used + text.length + 1 -> used
+        count + 1 -> count
+        0 -> words[count]
+    }
+    clear <- {
+        0 -> used
+        0 -> count
+    }
+    // It goes on when this program ends. Otherwise it ends, too.
+    stays <- { false -> bound }
+    // Where to read from, 0 when it is not running
+    number -> n:u64 { from -> n }
+
+    replace <- {
+        ? bytes[0] == '/' { +r = (59, bytes[0..], words, vars) -> linux.call }
+        +v = linux.env["PATH"] ! "/usr/bin:/bin"
+        +a = 0
+        *b : v.length + 1 {
+            ? b < v.length and v[b] != ':' { next }
+            ? b > a and b - a + used < 1000 {
+                v[a..b] -> path[0..]
+                '/' -> path[b - a]
+                +k = 0
+                * {
+                    bytes[k] -> path[b - a + 1 + k]
+                    ? bytes[k] == 0 { leave }
+                    k + 1 -> k
+                }
+                +r = (59, path[0..], words, vars) -> linux.call
+            }
+            b + 1 -> a
+        }
+    }
+    start <- {
+        ? count == 0 { fail "there is no program to start" }
+        "LC_ALL=C\0" -> bytes[4000..]
+        bytes[4000..].address -> vars[0]
+        +n = 1
+        *i : linux.env_count {
+            +e = linux.env[i]
+            ? n == 1023 or (e.length > 6 and e[0..7] == "LC_ALL=") { next }
+            e.address -> vars[n]
+            n + 1 -> n
+        }
+        0 -> vars[n]
+        +null = (2, "/dev/null\0", 0x80002) -> linux.call
+        ? null < 0 or ((293, ends, 0x80000) -> linux.call) < 0 { fail "there is no way to listen to it" }
+        +child = (57, 0) -> linux.call
+        ? child == 0 {
+            // From here on this is the new program, until it is replaced
+            +r = (33, null, 0) -> linux.call
+            (33, ends[0] >> 32, 1) -> linux.call -> r
+            (33, null, 2) -> linux.call -> r
+            ? bound { (157, 1, 9) -> linux.call -> r }
+            -> replace
+            * { (231, 127) -> linux.call -> r }
+        }
+        +r = (3, null) -> linux.call
+        (3, ends[0] >> 32) -> linux.call -> r
+        ? child < 0 {
+            (3, ends[0] & 0xFFFFFFFF) -> linux.call -> r
+            fail "no program can be started now"
+        }
+        child -> u64 -> id
+        ends[0] & 0xFFFFFFFF -> from
+    }
+    stop <- {
+        ? id == 0 { done }
+        +r = (62, id, 9) -> linux.call
+        * { ? ((61, id, 0, 0, 0) -> linux.call) != -4 { leave } }
+        (3, from) -> linux.call -> r
+        0 -> id
+        0 -> from
+    }
+}
+
+test "listening to a program" {
+    +child = Child(linux)
+    "echo" -> child
+    "hi there" -> child
+    -> child.start
+    +said:u8[20] = 0
+    +n = (0, child.number, said[0..], 20) -> linux.call
+    must n == 9 and said[0..9] == "hi there\n"
+    -> child.stop
+    must child.number == 0
+}

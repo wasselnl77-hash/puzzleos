@@ -169,3 +169,26 @@ warning that starts with `[quicksettings]` to the log. To see it (not tested her
 ```
 journalctl --user -b | grep quicksettings
 ```
+
+## On tiny, sway and niri
+
+These desktops have a small window of their own since 0.9. Click the volume, network or battery sign in the bar to open
+it, and click again, or press Esc, to close it.
+
+| Part | What it does |
+|---|---|
+| Volume | Drag, turn the mouse wheel over it, or use the arrow keys. **Mute** switches the sound off and on. |
+| Brightness | The same, never below 5 percent. Only there if the computer has a built-in screen that can do it. |
+| Wi-Fi | On and off, and the networks around you, the strongest first. Turn the wheel for more. Click a network to connect, click the connected one to leave it. |
+| Battery | How full it is, and whether it charges. |
+| Lock, Log out, Restart, Shut down | The last three ask "Sure?" and want a second click within 4 seconds. |
+
+For a new network with a password, NetworkManager's own text window opens and asks for it. Quick Settings never sees
+a password. A right click on the volume sign switches the sound off and on, a right click on the network sign opens the
+text window with all network settings.
+
+The window is written in [Coal](pieces.md#coal-and-drunk), needs about 1.2 MB of memory while it is open, and nothing of
+it runs while it is closed. It speaks English and German. It does not follow your colours.
+
+Tested: every button on a pretend desktop with made-up networks; volume, mouse-free use and closing on tiny in a
+virtual machine. Not tested: with a real Wi-Fi card, real brightness, on sway and on niri.

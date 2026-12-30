@@ -55,6 +55,8 @@ bindsym $mod+Shift+8 move container to workspace number 8
 bindsym $mod+9 workspace number 9
 bindsym $mod+Shift+9 move container to workspace number 9
 exec waybar -c /usr/share/puzzle/lean/waybar.jsonc -s /usr/share/puzzle/lean/waybar.css
+for_window [app_id="org.puzzleos.quick"] floating enable, border none
+for_window [app_id="puzzle-popup"] floating enable
 exec mako
 exec swayidle -w timeout 600 'swaylock -f' before-sleep 'swaylock -f'
 include /etc/sway/config.d/*

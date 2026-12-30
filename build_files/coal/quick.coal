@@ -1,0 +1,618 @@
+// puzzle-quick: volume, brightness, Wi-Fi, battery and the power buttons in one small window, for the small desktops.
+// Nothing of it runs while the window is closed. wpctl, nmcli, busctl and systemctl do the work.
+// SPDX-License-Identifier: Apache-2.0
+<- child { Child }
+<- io { Whole }
+<- letters { small, normal, big }
+<- os { Folder }
+<- text { contains, starts, trim }
+<- ui { Ui }
+<- window { Window, esc_key, key, left_key, right_key, up_key, down_key, turned, pressed }
+
+wide = 380
+most_high = 640
+pad = 20
+rows = 5
+row_high = 40
+most_nets = 40
+// The four buttons at the bottom
+power_at = [20, 98, 188, 272]
+power_wide = [72, 84, 78, 88]
+
+back = 0x1B1D20
+tile = 0x272A2F
+hover = 0x34383F
+front = 0xE6E4EA
+quiet = 0x8D8B94
+accent = 0x9A4FCF
+bright_accent = 0xAE66E0
+
+// Each part ends with a line that is only "="
+net_script = "nmcli radio wifi; echo =; nmcli -t -f TYPE,NAME con; echo =; nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan \"$1\"; echo ="
+
+whole <- text -> n:u64 {
+    0 -> n
+    *b : text {
+        ? b < '0' or b > '9' { leave }
+        n * 10 + b - '0' -> n
+    }
+}
+
+// "Volume: 0.45 [MUTED]" is 45
+percent <- line:text -> n:u64 {
+    0 -> n
+    +behind = 0
+    +point = false
+    *b : line {
+        ? b == '[' { leave }
+        ? b == '.' {
+            true -> point
+            next
+        }
+        ? b < '0' or b > '9' or behind == 2 { next }
+        n * 10 + b - '0' -> n
+        ? point { behind + 1 -> behind }
+    }
+    *i : 2 - behind { n * 10 -> n }
+}
+
+// Where the n-th piece of a line from nmcli starts. A colon that belongs to a name has a \ in front.
+behind_colon <- (line:text, n:u64) -> at:u64 {
+    0 -> at
+    +seen = 0
+    * at < line.length and seen < n {
+        ? line[at] == '\\' { at + 1 -> at } ! ? line[at] == ':' { seen + 1 -> seen }
+        at + 1 -> at
+    }
+    ? at > line.length { line.length -> at }
+}
+
+#Net {
+    +line:u8[400] = 0
+    +used:u64 = 0
+    +stage:u64 = 0
+    +on = false
+    +ready = false
+    +known:note[64][64] = ""
+    +known_count:u64 = 0
+    +name:note[64][most_nets] = ""
+    +signal:u64[most_nets] = 0
+    +closed:bool[most_nets] = false
+    +ours:bool[most_nets] = false
+    +is_known:bool[most_nets] = false
+    +count:u64 = 0
+    +clean:u8[64] = 0
+
+    begin <- {
+        0 -> used
+        0 -> stage
+    }
+    // Without the \ that nmcli writes
+    plain <- coded:text -> n:u64 {
+        0 -> n
+        +i = 0
+        * i < coded.length and n < 64 {
+            ? coded[i] == '\\' and i + 1 < coded.length { i + 1 -> i }
+            coded[i] -> clean[n]
+            n + 1 -> n
+            i + 1 -> i
+        }
+    }
+    take <- all:text {
+        ? all == "=" {
+            stage + 1 -> stage
+            ? stage == 1 { 0 -> known_count }
+            ? stage == 2 { 0 -> count }
+            ? stage == 3 { true -> ready }
+            done
+        }
+        ? stage == 0 {
+            all == "enabled" -> on
+            done
+        }
+        ? stage == 1 {
+            ? known_count == 64 or not ((all, "802-11-wireless:") -> starts) { done }
+            +n = all[16..] -> plain
+            clean[0..n] -> known[known_count]
+            known_count + 1 -> known_count
+            done
+        }
+        ? stage != 2 or count == most_nets { done }
+        +at = (all, 3) -> behind_colon
+        +n = all[at..] -> plain
+        // No name is a hidden network, and one that starts with - would be an option for nmcli
+        ? n == 0 or clean[0] == '-' { done }
+        +mine = all[0] == '*'
+        *i : count {
+            ? name[i] == clean[0..n] {
+                ? mine { true -> ours[i] }
+                done
+            }
+        }
+        clean[0..n] -> name[count]
+        all[(all, 1) -> behind_colon..] -> whole -> signal[count]
+        at - ((all, 2) -> behind_colon) > 1 -> closed[count]
+        mine -> ours[count]
+        false -> is_known[count]
+        *k : known_count { ? known[k] == clean[0..n] { true -> is_known[count] } }
+        count + 1 -> count
+    }
+    <- piece:text {
+        *b : piece {
+            ? b == '\n' {
+                line[0..used] -> take
+                0 -> used
+            } ! ? used < 400 {
+                b -> line[used]
+                used + 1 -> used
+            }
+        }
+    }
+    many -> n:u64 { count -> n }
+    is_on -> yes:bool { on -> yes }
+    set_on <- yes:bool { yes -> on }
+    is_ready -> yes:bool { ready -> yes }
+    called <- i:u64 -> t:text { name[i] -> t }
+    bars <- i:u64 -> n:u64 { signal[i] >= 75 ? 4 ! signal[i] >= 50 ? 3 ! signal[i] >= 25 ? 2 ! 1 -> n }
+    is_closed <- i:u64 -> yes:bool { closed[i] -> yes }
+    is_ours <- i:u64 -> yes:bool { ours[i] -> yes }
+    knows <- i:u64 -> yes:bool { is_known[i] -> yes }
+}
+
+// What the computer has and does. Programs run beside the window, one of each kind at a time.
+#Computer(linux) {
+    +net = Net()
+    +asks = Child(linux)
+    +sets = Child(linux)
+    +scans = Child(linux)
+    +joins = Child(linux)
+    +other = Child(linux)
+    +said:u8[2048] = 0
+    +ready:u64[1] = 0
+    +root:note[200] = linux.env["PUZZLE_ROOT"] ! ""
+
+    +volume:u64 = 0
+    +muted = false
+    +sound = false
+    +want_volume:u64 = 1000
+    +light_name:note[100] = ""
+    +light:u64 = 0
+    +light_most:u64 = 0
+    +want_light:u64 = 1000
+    +wifi = false
+    +battery_name:note[100] = ""
+    +battery:u64 = 0
+    +charges = false
+    +ask_at:u64 = 0
+    +scan_at:u64 = 0
+    +scanned:u64 = 0
+    +joining:note[64] = ""
+    +joined = false
+    +failed:note[64] = ""
+    +found:note[100] = ""
+
+    now -> ms:u64 { linux.clock.ms -> ms }
+    number_in <- path:text -> n:u64 {
+        +file = Whole[100](linux @ path)
+        file.all -> whole -> n
+    }
+    // The first thing in a folder that starts like this, or is not that. Empty when there is nothing.
+    first_in <- (path:text, start:text) {
+        "" -> found
+        +folder = Folder(linux)
+        path -> folder.open ! { done }
+        * folder.next {
+            +n = folder.name
+            ? n.length > 99 or not ((n, start) -> starts) { next }
+            n -> found
+            leave
+        }
+    }
+    begin <- {
+        ("\(root)/sys/class/backlight", "") -> first_in
+        found -> light_name
+        ? light_name.length > 0 {
+            "\(root)/sys/class/backlight/\(light_name)/max_brightness" -> number_in -> light_most ! { 0 -> light_most }
+            +is = "\(root)/sys/class/backlight/\(light_name)/brightness" -> number_in ! 0
+            ? light_most > 0 { (is * 100 + light_most / 2) / light_most -> light }
+        }
+        ("\(root)/sys/class/power_supply", "BAT") -> first_in
+        found -> battery_name
+        +folder = Folder(linux)
+        "\(root)/sys/class/net" -> folder.open ! { done }
+        * folder.next {
+            ? folder.name.length > 99 { next }
+            +card:note[100] = folder.name
+            +look = Folder(linux)
+            "\(root)/sys/class/net/\(card)/wireless" -> look.open ! { next }
+            -> look.close
+            true -> wifi
+        }
+    }
+    has_light -> yes:bool { light_most > 0 -> yes }
+    has_wifi -> yes:bool { wifi -> yes }
+    has_battery -> yes:bool { battery_name.length > 0 -> yes }
+    has_sound -> yes:bool { sound -> yes }
+    is_muted -> yes:bool { muted -> yes }
+    loud -> n:u64 { want_volume < 1000 ? want_volume ! volume -> n }
+    lit -> n:u64 { want_light < 1000 ? want_light ! light -> n }
+    power -> n:u64 { battery -> n }
+    is_charging -> yes:bool { charges -> yes }
+    waits_for -> t:text { joining -> t }
+    went_wrong -> t:text { failed -> t }
+
+    set_volume <- n:u64 { n -> want_volume }
+    set_light <- n:u64 { n < 5 ? 5 ! n -> want_light }
+    mute <- {
+        ? sets.number != 0 { done }
+        not muted -> muted
+        -> sets.clear
+        "wpctl" -> sets
+        "set-mute" -> sets
+        "@DEFAULT_AUDIO_SINK@" -> sets
+        muted ? "1" ! "0" -> sets
+        -> sets.start ! { }
+        now + 300 -> ask_at
+    }
+    switch_wifi <- on:bool {
+        ? joins.number != 0 { done }
+        on -> net.set_on
+        "" -> failed
+        -> joins.clear
+        "nmcli" -> joins
+        "radio" -> joins
+        "wifi" -> joins
+        on ? "on" ! "off" -> joins
+        "" -> joining
+        -> joins.start ! { }
+        now + (on ? 2500 ! 500) -> scan_at
+    }
+    // Something that goes on when this window is closed
+    leave_it <- (a:text, b:text, c:text, d:text, f:text) {
+        -> other.stop
+        -> other.clear
+        -> other.stays
+        a -> other
+        ? b.length > 0 { b -> other }
+        ? c.length > 0 { c -> other }
+        ? d.length > 0 { d -> other }
+        ? f.length > 0 { f -> other }
+        -> other.start ! { }
+    }
+    join <- i:u64 {
+        ? joins.number != 0 { done }
+        +name:note[64] = i -> net.called
+        "" -> failed
+        ? not (i -> net.is_ours) and (i -> net.is_closed) and not (i -> net.knows) {
+            // The password is typed into NetworkManager's own window, never into this one
+            ("kitty", "--class=puzzle-popup", "nmtui-connect", name, "") -> leave_it
+            now + 8000 -> scan_at
+            done
+        }
+        -> joins.clear
+        "nmcli" -> joins
+        ? i -> net.is_ours {
+            "connection" -> joins
+            "down" -> joins
+            "id" -> joins
+            true -> joined
+        } ! {
+            "--wait" -> joins
+            "25" -> joins
+            "device" -> joins
+            "wifi" -> joins
+            "connect" -> joins
+            false -> joined
+        }
+        name -> joins
+        name -> joining
+        -> joins.start ! { }
+    }
+    lock <- { ("swaylock", "-f", "", "", "") -> leave_it }
+    log_out <- {
+        +session = linux.env["XDG_SESSION_ID"] ! "self"
+        ("loginctl", "terminate-session", session, "", "") -> leave_it
+    }
+    restart <- { ("systemctl", "reboot", "", "", "") -> leave_it }
+    turn_off <- { ("systemctl", "poweroff", "", "", "") -> leave_it }
+
+    waiting <- fd:u64 -> yes:bool {
+        fd | 1 << 32 -> ready[0]
+        +r = (7, ready, 1, 0) -> linux.call
+        r > 0 -> yes
+    }
+    battery_now <- {
+        ? battery_name.length == 0 { done }
+        "\(root)/sys/class/power_supply/\(battery_name)/capacity" -> number_in -> battery ! { }
+        +file = Whole[100](linux @ "\(root)/sys/class/power_supply/\(battery_name)/status") ! { done }
+        +t = file.all ! ""
+        (t -> trim) == "Charging" -> charges
+    }
+    // Goes on with everything that runs, without waiting for any of it
+    work <- {
+        +t = now
+        ? asks.number != 0 and (asks.number -> waiting) {
+            +n = (0, asks.number, said[0..], 200) -> linux.call
+            ? n > 0 {
+                +line = said[0..n -> u64]
+                // An answer from before the last change is worth nothing
+                +old = sets.number != 0 or (want_volume < 1000 and want_volume != volume)
+                ? not old and ((line, "Volume:") -> starts) {
+                    true -> sound
+                    line[7..] -> percent -> volume
+                    (line, "[MUTED]") -> contains -> muted
+                    1000 -> want_volume
+                }
+            }
+            -> asks.stop
+        }
+        ? sets.number != 0 and (sets.number -> waiting) {
+            +n = (0, sets.number, said[0..], 200) -> linux.call
+            ? n <= 0 { -> sets.stop }
+        }
+        ? sets.number == 0 and want_volume < 1000 and want_volume != volume {
+            want_volume -> volume
+            -> sets.clear
+            "wpctl" -> sets
+            "set-volume" -> sets
+            "@DEFAULT_AUDIO_SINK@" -> sets
+            "\(want_volume)%" -> sets
+            -> sets.start ! { }
+            t + 400 -> ask_at
+        }
+        ? sets.number == 0 and want_light < 1000 {
+            ? want_light != light {
+                want_light -> light
+                -> sets.clear
+                "busctl" -> sets
+                "call" -> sets
+                "org.freedesktop.login1" -> sets
+                "/org/freedesktop/login1/session/auto" -> sets
+                "org.freedesktop.login1.Session" -> sets
+                "SetBrightness" -> sets
+                "ssu" -> sets
+                "backlight" -> sets
+                light_name -> sets
+                "\((want_light * light_most + 50) / 100)" -> sets
+                -> sets.start ! { }
+            }
+            1000 -> want_light
+        }
+        ? asks.number == 0 and sets.number == 0 and t >= ask_at {
+            t + 2000 -> ask_at
+            -> battery_now
+            -> asks.clear
+            "wpctl" -> asks
+            "get-volume" -> asks
+            "@DEFAULT_AUDIO_SINK@" -> asks
+            -> asks.start ! { }
+        }
+        ? joins.number != 0 and (joins.number -> waiting) {
+            +n = (0, joins.number, said[0..], 2048) -> linux.call
+            ? n > 0 {
+                ? (said[0..n -> u64], "successfully") -> contains { true -> joined }
+            } ! {
+                -> joins.stop
+                ? joining.length > 0 and not joined { joining -> failed }
+                "" -> joining
+                ? scan_at > t { t -> scan_at }
+            }
+        }
+        ? not wifi { done }
+        ? scans.number != 0 and (scans.number -> waiting) {
+            +n = (0, scans.number, said[0..], 2048) -> linux.call
+            ? n > 0 { said[0..n -> u64] -> net } ! { -> scans.stop }
+        }
+        ? scans.number == 0 and t >= scan_at {
+            t + 10000 -> scan_at
+            -> scans.clear
+            "sh" -> scans
+            "-c" -> scans
+            net_script -> scans
+            "sh" -> scans
+            // What is known already comes at once, the second time it really looks around
+            scanned == 0 ? "no" ! "auto" -> scans
+            ? scanned == 0 { t + 200 -> scan_at }
+            scanned + 1 -> scanned
+            -> net.begin
+            -> scans.start ! { }
+        }
+    }
+    // How long the window may wait before `work` has something to do
+    rest -> ms:u64 {
+        1000 -> ms
+        ? asks.number + sets.number + scans.number + joins.number > 0 or (scanned < 2 and wifi) { 50 -> ms }
+        ? want_volume < 1000 and want_volume != volume or want_light < 1000 { 10 -> ms }
+    }
+
+    nets -> n:u64 { net.many -> n }
+    wifi_on -> yes:bool { net.is_on -> yes }
+    looked -> yes:bool { net.is_ready -> yes }
+    net_name <- i:u64 -> t:text { i -> net.called -> t }
+    net_bars <- i:u64 -> n:u64 { i -> net.bars -> n }
+    net_closed <- i:u64 -> yes:bool { i -> net.is_closed -> yes }
+    net_ours <- i:u64 -> yes:bool { i -> net.is_ours -> yes }
+}
+
+// The few shapes this window is made of: flat tiles, a slider, signs. Every one says whether it was used.
+#View(window:Window[wide, most_high], ui:Ui[wide, most_high]) {
+    tile_at <- (x:u64, y:u64, w:u64, h:u64, on:bool) -> hit:bool {
+        (x, y, w, h, 4) -> ui.spot -> hit
+        +over = (x, y) -> ui.is_hot
+        (x, y, w, h, 8, on ? (over ? bright_accent ! accent) ! over ? hover ! tile) -> window.round
+    }
+    button <- (x:u64, y:u64, w:u64, h:u64, on:bool, name:text) -> hit:bool {
+        (x, y, w, h, on) -> tile_at -> hit
+        +tall = small -> window.height
+        (x, w, y + (h - tall) / 2, small, front, name) -> window.middle
+    }
+    // 0 to 100, with the mouse, its wheel or the arrow keys
+    slider <- (x:u64, y:u64, w:u64, is:u64, dim:bool) -> now:u64 {
+        is > 100 ? 100 ! is -> now
+        +hit = (x, y, w, 24, 4) -> ui.spot
+        +e = ui.event
+        +way = w - 16
+        ? ((x, y) -> ui.is_held) and e.x < 1000000 {
+            +at = e.x > x + 8 ? e.x - x - 8 ! 0
+            ((at < way ? at ! way) * 100 + way / 2) / way -> now
+        }
+        +more = false
+        +less = false
+        ? ((x, y) -> ui.has_focus) and e.what == key {
+            e.key == right_key or e.key == up_key -> more
+            e.key == left_key or e.key == down_key -> less
+        }
+        ? ((x, y) -> ui.is_hot) and e.what == turned { ? e.turn < 0 { true -> more } ! { true -> less } }
+        ? more { now + 5 < 100 ? now + 5 ! 100 -> now }
+        ? less { now > 5 ? now - 5 ! 0 -> now }
+        +knob = now * way / 100
+        (x, y + 8, w, 8, 4, hover) -> window.round
+        (x, y + 8, knob + 16, 8, 4, dim ? quiet ! accent) -> window.round
+        ((x + 8 + knob) -> f64, (y + 12) -> f64, 8.0, front) -> window.circle
+    }
+    bars <- (x:u64, y:u64, n:u64, strong:u32, weak:u32) {
+        *i : 4 {
+            +h = 4 + i * 4
+            (x + i * 5, y + 16 - h, 3, h, i < n ? strong ! weak) -> window.box
+        }
+    }
+    shut <- (x:u64, y:u64, color:u32) {
+        (x, y + 6, 10, 8, color) -> window.box
+        (x + 2, y + 1, 6, 1, color) -> window.box
+        (x + 1, y + 2, 2, 4, color) -> window.box
+        (x + 7, y + 2, 2, 4, color) -> window.box
+    }
+    // As much of a name as fits
+    name_in <- (x:u64, y:u64, w:u64, color:u32, name:text) {
+        ? ((normal, name) -> window.width) <= w {
+            (x, y, normal, color, name) -> window.write
+            done
+        }
+        +n = name.length
+        * n > 0 and ((normal, name[0..n]) -> window.width) + 14 > w {
+            n - 1 -> n
+            * n > 0 and name[n] & 0xC0 == 0x80 { n - 1 -> n }
+        }
+        (x, y, normal, color, "\(name[0..n])...") -> window.write
+    }
+}
+
+#Main(linux) {
+    +lang:text = linux.env["LC_ALL"] ! ""
+    ? lang.length == 0 { linux.env["LC_MESSAGES"] ! "" -> lang }
+    ? lang.length == 0 { linux.env["LANG"] ! "" -> lang }
+    +de = (lang, "de") -> starts
+    +pc = Computer(linux)
+    -> pc.begin
+    +w = Window[wide, most_high](linux)
+    +nets_high = pc.has_wifi ? 60 + rows * row_high ! 0
+    +high = pad + 68 + (pc.has_light ? 68 ! 0) + nets_high + (pc.has_battery ? 28 ! 0) + 40 + pad
+    "org.puzzleos.quick" -> w.app
+    (wide, high) -> w.resizable
+    (wide, high) -> w.smallest
+    (de ? "Schnelleinstellungen" ! "Quick Settings") -> w.open
+    +ui = Ui(w)
+    (back, front, quiet, hover, tile) -> ui.colors
+    +view = View(w, ui)
+    +first = 0
+    // Which power button was pressed once, and until when that counts
+    +sure = 0
+    +sure_until = 0
+    -> pc.work
+    * pc.rest -> ui.next_within {
+        -> pc.work
+        +e = ui.event
+        ? esc_key -> ui.key_is { leave }
+        -> ui.clear
+        +y = pad
+        +wide_in = wide - 2 * pad
+
+        +off = pc.is_muted
+        (pad, y + 4, normal, front, de ? "Lautstärke" ! "Volume") -> w.write
+        ? (wide - pad - 84, y, 84, 28, off, off ? (de ? "Stumm" ! "Muted") ! de ? "Stumm" ! "Mute") -> view.button { -> pc.mute }
+        (wide - pad - 96, y + 4, normal, quiet, pc.has_sound ? "\(pc.loud) %" ! "-") -> w.right
+        +loud = (pad, y + 32, wide_in, pc.loud, off or not pc.has_sound) -> view.slider
+        ? loud != pc.loud and pc.has_sound { loud -> pc.set_volume }
+        y + 68 -> y
+
+        ? pc.has_light {
+            (pad, y + 4, normal, front, de ? "Helligkeit" ! "Brightness") -> w.write
+            (wide - pad, y + 4, normal, quiet, "\(pc.lit) %") -> w.right
+            +lit = (pad, y + 32, wide_in, pc.lit, false) -> view.slider
+            ? lit != pc.lit { lit -> pc.set_light }
+            y + 68 -> y
+        }
+
+        ? pc.has_wifi {
+            +on = pc.wifi_on
+            (pad, y + 8, normal, front, de ? "WLAN" ! "Wi-Fi") -> w.write
+            ? (wide - pad - 84, y + 4, 84, 28, on, on ? (de ? "An" ! "On") ! de ? "Aus" ! "Off") -> view.button { not on -> pc.switch_wifi }
+            y + 44 -> y
+            +many = on ? pc.nets ! 0
+            ? e.what == turned and e.y >= y and e.y < y + rows * row_high {
+                ? e.turn < 0 { ? first > 0 { first - 1 -> first } } ! { first + 1 -> first }
+            }
+            ? first + rows > many { many > rows ? many - rows ! 0 -> first }
+            ? many == 0 {
+                +t = not on ? (de ? "WLAN ist aus" ! "Wi-Fi is off") ! pc.looked ? (de ? "Kein Netz gefunden" ! "No network found") ! de ? "Suche Netze" ! "Looking for networks"
+                (pad, y + 10, normal, quiet, t) -> w.write
+            }
+            *k : rows {
+                +i = first + k
+                ? i >= many { leave }
+                +ry = y + k * row_high
+                +mine = i -> pc.net_ours
+                ? (pad, ry, wide_in, row_high - 4, mine) -> view.tile_at { i -> pc.join }
+                +name:note[64] = i -> pc.net_name
+                +says = name == pc.waits_for ? (de ? "Moment" ! "Wait") ! name == pc.went_wrong ? (de ? "Ging nicht" ! "Failed") ! mine ? (de ? "Verbunden" ! "Connected") ! ""
+                +says_wide = (small, says) -> w.width
+                (pad + 12, ry + 9, wide_in - 74 - says_wide - 12, front, name) -> view.name_in
+                (wide - pad - 54, ry + 11, small, mine ? front ! quiet, says) -> w.right
+                ? i -> pc.net_closed { (wide - pad - 46, ry + 10, mine ? front ! quiet) -> view.shut }
+                (wide - pad - 30, ry + 10, i -> pc.net_bars, front, mine ? 0x7A3CA8 ! 0x45494F) -> view.bars
+            }
+            y + rows * row_high + 16 -> y
+        }
+
+        ? pc.has_battery {
+            +t = pc.is_charging ? (de ? ", lädt" ! ", charging") ! ""
+            (pad, y, small, quiet, "\(de ? "Akku" ! "Battery") \(pc.power) %\(t)") -> w.write
+            y + 28 -> y
+        }
+
+        ? sure > 0 and w.ms > sure_until { 0 -> sure }
+        ? (pad, y, power_wide[0], 40, false, de ? "Sperren" ! "Lock") -> view.button {
+            -> pc.lock
+            leave
+        }
+        *b : 1..4 {
+            +t = b == sure ? (de ? "Sicher?" ! "Sure?") ! b == 1 ? (de ? "Abmelden" ! "Log out") ! b == 2 ? (de ? "Neustart" ! "Restart") ! de ? "Ausschalten" ! "Shut down"
+            ? (power_at[b], y, power_wide[b], 40, b == sure, t) -> view.button {
+                ? b == sure {
+                    ? b == 1 { -> pc.log_out }
+                    ? b == 2 { -> pc.restart }
+                    ? b == 3 { -> pc.turn_off }
+                    0 -> sure
+                } ! {
+                    b -> sure
+                    w.ms + 4000 -> sure_until
+                }
+            }
+        }
+    }
+}
+
+test "what wpctl says" {
+    must ("Volume: 0.45" -> percent) == 45 and ("Volume: 1.00 [MUTED]" -> percent) == 100 and ("Volume: 0.4" -> percent) == 40
+}
+
+test "what nmcli says" {
+    +net = Net()
+    -> net.begin
+    "enabled\n=\n802-11-wireless:Caf\\: one\nethernet:Wired\n=\n*:87:WPA2:Home\n :40:WPA2 WPA3:Caf\\: one\n" -> net
+    " :20::Open\n :90:WPA2:\n :10:WPA2:Home\n :70:WPA2:-x\n=\n" -> net
+    must net.is_on and net.is_ready and net.many == 3
+    must (0 -> net.called) == "Home" and (0 -> net.is_ours) and (0 -> net.bars) == 4 and not (0 -> net.knows)
+    must (1 -> net.called) == "Caf: one" and (1 -> net.is_closed) and (1 -> net.knows) and (1 -> net.bars) == 2
+    must (2 -> net.called) == "Open" and not (2 -> net.is_closed)
+}

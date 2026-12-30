@@ -14,6 +14,11 @@ spawn-at-startup "swaybg" "-i" "/usr/share/wallpapers/PuzzleOS-Facets/contents/i
 spawn-at-startup "waybar" "-c" "/usr/share/puzzle/lean/waybar.jsonc" "-s" "/usr/share/puzzle/lean/waybar.css"
 spawn-at-startup "mako"
 spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock -f" "before-sleep" "swaylock -f"
+window-rule {
+    match app-id="^org\\.puzzleos\\.quick$"
+    match app-id="^puzzle-popup$"
+    open-floating true
+}
 binds {
     Mod+Return { spawn "kitty"; }
     Mod+Space { spawn "fuzzel"; }

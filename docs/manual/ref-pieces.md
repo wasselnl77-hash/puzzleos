@@ -192,11 +192,13 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `tiny` | desktop | labwc with a solid 56 px bar on the left edge. Needs `lean`. |
 | `none` | desktop | No desktop: text login on the console, `fastfetch`, `nmtui`. Conflicts with `gaming`, `office`, `windows`. |
 | `bash`, `zsh`, `fish` | shell | The login shell of new users. `bash` is what Base has. With `zsh` there is no first-run wizard, and without a `~/.zshrc` of your own you get history, completion and a short prompt. |
-| `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |
+| `lean` | extra | The bar, launcher, notifications, lock screen, login screen (greetd), file manager and fonts, and the button for [Quick Settings](quick-settings.md#on-tiny-sway-and-niri), used by `tiny`, `sway` and `niri`. Conflicts with every desktop that has its own login. |
 | `xlogin` | extra | lightdm, the X server, sound and network tools for `xfce` and `cinnamon`. |
 | `bluetooth` | extra | bluez, blueman; enables `bluetooth.service`. |
 | `printing` | extra | CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units. |
 | `gaming` | extra | Steam, Gamescope, MangoHud, GameMode. |
+| `drunk` | extra | [Drunk](https://github.com/wasselnl77-hash/drunk) 0.2, a launcher that runs Roblox at a lower resolution, and Sober (Flathub), which runs Roblox. Its `build.sh` downloads Drunk from GitHub and checks its SHA-256. Conflicts with `none`. New in 0.9, not built in an image yet. |
+| `coal` | extra | [Coal](https://github.com/wasselnl77-hash/coal) 0.4, a small programming language: compiler, library, examples and guide in `/usr/lib/coal`, the command `coal`. Its `build.sh` downloads it from GitHub and checks its SHA-256. New in 0.9, not built in an image yet. |
 | `windows` | extra | Wine, winetricks, Bottles (Flathub): [Windows programs](windows-programs.md). Its `build.sh` stops Wine from adding file types. New in 0.6; a few small programs were tried in a virtual machine. |
 | `dev` | extra | Compilers, build tools, debuggers, git, tmux. Option `editor`: `neovim` (default), `helix`, `vim`, `emacs`. |
 | `office` | extra | LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer. |

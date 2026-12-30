@@ -186,7 +186,10 @@ warning, not meant to be removed.
   (`LANG`, or `/etc/locale.conf` when `pzui` is started without one). Where a translation is missing, the English text
   shows.
 - `/usr/libexec/puzzle-dav`, `/usr/share/plasma/plasmoids/org.puzzleos.dav/`: the [music bars](dav.md),
-  off until switched on.
+  off until switched on. Since 0.9 the helper is written in Coal (`build_files/coal/dav.coal`).
+- `/usr/lib/puzzle/quick/puzzle-quick`: the
+  [Quick Settings of tiny, sway and niri](quick-settings.md#on-tiny-sway-and-niri), also in Coal. New in 0.9. Plasma
+  does not use it.
 - `/usr/libexec/puzzleos-flatpak-preinstall`: the script behind the Flatpak install at the first start.
 - `/usr/share/flatpak/preinstall.d/puzzleos.preinstall`: the Flatpak apps a new system gets:
   Firefox, Okular, Gwenview and Mission Center, branch `stable`.

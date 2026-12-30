@@ -3879,6 +3879,14 @@ msgstr "flpkg: Apps von Flathub, Ubuntu, Arch, Fedora"
 msgid "Steam and tools for games"
 msgstr "Steam und Werkzeuge für Spiele"
 
+#: share/puzzle/pieces/gaming
+msgid "Coal, a small language for fast programs"
+msgstr "Coal, eine kleine Sprache für schnelle Programme"
+
+#: share/puzzle/pieces/gaming
+msgid "Drunk, a Roblox launcher for more FPS"
+msgstr "Drunk, ein Roblox-Starter für mehr FPS"
+
 #: share/puzzle/pieces/gnome
 msgid "GNOME: calm and complete, the Fedora classic"
 msgstr "GNOME: ruhig, komplett, der Fedora-Klassiker"

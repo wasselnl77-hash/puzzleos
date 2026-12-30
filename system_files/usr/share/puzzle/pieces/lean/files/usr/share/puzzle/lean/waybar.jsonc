@@ -23,8 +23,8 @@
         "format-icons": ["\uf027", "\uf028"],
         "tooltip-format": "volume {volume}%",
         "scroll-step": 5,
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-click-right": "kitty --class puzzle-popup wpctl status"
+        "on-click": "pkill -x puzzle-quick || exec /usr/lib/puzzle/quick/puzzle-quick",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
     "network": {
         "format-wifi": "\uf1eb",
@@ -34,7 +34,8 @@
         "tooltip-format-wifi": "{essid} ({signalStrength}%)",
         "tooltip-format-ethernet": "{ifname}",
         "tooltip-format-disconnected": "not connected",
-        "on-click": "kitty --class puzzle-popup nmtui"
+        "on-click": "pkill -x puzzle-quick || exec /usr/lib/puzzle/quick/puzzle-quick",
+        "on-click-right": "kitty --class puzzle-popup nmtui"
     },
     "battery": {
         "format": "{icon}",
@@ -42,6 +43,7 @@
         "format-plugged": "\uf1e6",
         "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
         "tooltip-format": "{capacity}%, {timeTo}",
+        "on-click": "pkill -x puzzle-quick || exec /usr/lib/puzzle/quick/puzzle-quick",
         "states": {"warning": 20, "critical": 10}
     },
     "clock": {

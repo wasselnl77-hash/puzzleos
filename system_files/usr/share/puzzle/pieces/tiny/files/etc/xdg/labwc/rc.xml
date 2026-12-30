@@ -23,5 +23,9 @@
   </mouse>
   <windowRules>
     <windowRule identifier="puzzle-popup" serverDecoration="yes"/>
+    <windowRule identifier="org.puzzleos.quick" serverDecoration="yes" skipTaskbar="yes">
+      <action name="MoveToEdge" direction="left" snapWindows="no"/>
+      <action name="MoveToEdge" direction="down" snapWindows="no"/>
+    </windowRule>
   </windowRules>
 </labwc_config>

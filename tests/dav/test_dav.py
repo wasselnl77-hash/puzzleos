@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DAV's helper with a made-up sound system (pactl and parec are fakes). SPDX-License-Identifier: Apache-2.0
-python3 tests/dav/test_dav.py [PUZZLE-DAV]   without an argument it is built with cargo"""
+python3 tests/dav/test_dav.py [PUZZLE-DAV]   without an argument it is built with $COAL (or coal)"""
 import http.client
 import os
 import shutil
@@ -11,7 +11,7 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "../../build_files/dav")
+SRC = os.path.join(HERE, "../../build_files/coal/dav.coal")
 FAKE = r'''#!/usr/bin/env python3
 import math, os, struct, sys, time
 D = os.path.dirname(os.path.abspath(sys.argv[0]))
@@ -46,10 +46,9 @@ def check(name, ok, more=""):
 
 
 tmp = tempfile.mkdtemp(prefix="dav-")
-prog = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tmp, "t/release/puzzle-dav")
+prog = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tmp, "puzzle-dav")
 if len(sys.argv) < 2:
-    subprocess.run(["cargo", "build", "--release", "--locked", "--offline", "--quiet"], cwd=SRC, check=True,
-                   env=dict(os.environ, CARGO_TARGET_DIR=os.path.join(tmp, "t")))
+    subprocess.run([os.environ.get("COAL", "coal"), "build", SRC, "-o", prog, "--own", "--any"], check=True)
 b, run = os.path.join(tmp, "bin"), os.path.join(tmp, "run")
 os.makedirs(b), os.makedirs(run)
 for n in ("pactl", "parec"):

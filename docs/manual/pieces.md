@@ -69,6 +69,29 @@ Each desktop keeps its own look; only `plasma`, `tiny`, `sway` and `niri` use th
 `cinnamon`, `xfce` and `gnome` if you add the [piece `look`](#cinnamon-xfce-and-gnome-the-piece-look). The
 PuzzleOS wallpaper is set in all of them except `cosmic`. The keyboard layout of the installed system is used in all.
 
+### Coal and Drunk
+
+Two pieces are programs by the maker of PuzzleOS. Nobody gets them without asking. New in 0.9.
+
+- `sudo pzadd coal` adds **Coal**, a small programming language for fast programs and operating systems. The programs it
+  makes need no library, so they are small: parts of PuzzleOS are written in it ([DAV](dav.md) and the
+  [Quick Settings of the small desktops](quick-settings.md#on-tiny-sway-and-niri)). Start with
+  `coal new hello` and `coal run hello/main.coal`. The guide is `/usr/lib/coal/docs/GUIDE.md`. To try the
+  examples, copy them first (`cp -r /usr/lib/coal/examples ~/coal-examples`), because Coal puts the finished program
+  next to its source and `/usr` is read-only. Starting a kernel made with it needs QEMU, which is not in the piece.
+- `sudo pzadd drunk` adds **Drunk**, a launcher that runs Roblox at a lower resolution and stretches it over the screen,
+  for more FPS on weak graphics. It brings Sober from Flathub, the program that runs Roblox. For the stretching,
+  install one more part yourself and take the newest version it offers:
+
+  ```
+  flatpak install flathub org.freedesktop.Platform.VulkanLayer.gamescope
+  ```
+
+Both are downloaded from GitHub while your system is built. If the file there is not the one we checked, the build
+stops.
+
+### Your own programs
+
 Programs that are not pieces go into the recipe by name:
 
 ```

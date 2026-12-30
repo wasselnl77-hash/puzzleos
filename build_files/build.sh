@@ -137,7 +137,9 @@ grep -qx 'only basic indexing=true' /etc/xdg/baloofilerc
 grep -qx 'VirtualKeyboardEnabled=false' "$KWINRC"
 
 ### DAV, the music bars: off until somebody switches them on. The widget needs these two from pulseaudio-utils.
-install -m 0755 /ctx/dav-bin/puzzle-dav /usr/libexec/puzzle-dav
+install -m 0755 /ctx/coal-bin/puzzle-dav /usr/libexec/puzzle-dav
+# Quick Settings of tiny, sway and niri. It lies here so that systems made of pieces get it with the other tools.
+install -Dm 0755 /ctx/coal-bin/puzzle-quick /usr/lib/puzzle/quick/puzzle-quick
 test -x /usr/bin/pactl && test -x /usr/bin/parec
 
 ### The spare piece (flshbos): this image's kernel and a small initramfs, shipped in /usr. It is copied to /boot only

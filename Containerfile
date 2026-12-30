@@ -6,18 +6,20 @@ RUN dnf5 install -y gcc make && mkdir /out && cd /src/flsh && \
     gcc -O2 -Wall -Wextra -Werror -fstack-protector-strong -Wl,-z,relro,-z,now -o /out/spare-root /src/spare-root.c && \
     strip -o /out/flsh flsh && strip /out/spare-root
 
-# DAV, the music bars: no outside crates, so nothing is downloaded for it; the compiler stays in this stage
-FROM quay.io/fedora/fedora:45 AS dav
-COPY build_files/dav /src
-RUN dnf5 install -y cargo && cd /src && cargo build --release --locked --offline && \
-    mkdir /out && cp target/release/puzzle-dav /out/
+# DAV (the music bars) and Quick Settings of the small desktops, both in Coal; the compiler stays in this stage
+FROM quay.io/fedora/fedora:45 AS coal
+COPY build_files/coal /src
+RUN sh /src/get-coal.sh /coal && cd /src && mkdir /out && \
+    for f in child dav quick; do /coal/bin/coal test $f.coal || exit 1; done && \
+    /coal/bin/coal build dav.coal -o /out/puzzle-dav --own --any && \
+    /coal/bin/coal build quick.coal -o /out/puzzle-quick --own --any
 
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 COPY --from=flshbos /out /flshbos-bin
-COPY --from=dav /out /dav-bin
+COPY --from=coal /out /coal-bin
 
 # Base Image
 FROM ghcr.io/ublue-os/kinoite-main:latest

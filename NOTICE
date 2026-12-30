@@ -21,6 +21,12 @@ PuzzleOS-Light from packages installed in it. What it makes keeps the licence of
 - the GTK theme only imports adw-gtk3 (https://github.com/lassekongo83/adw-gtk3), LGPL-2.1-only, and sets colours.
 The window frames for Xfce are drawn by themes.py itself. Dash to Panel (GPL-2.0-or-later) is installed unchanged.
 
+/usr/libexec/puzzle-dav and /usr/lib/puzzle/quick/puzzle-quick are made with Coal (https://github.com/wasselnl77-hash/coal,
+MIT) and contain parts of its library: mathematics after fdlibm (Copyright (C) 1993 by Sun Microsystems, Inc. All rights
+reserved. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is
+preserved.) and, in puzzle-quick, letters drawn from Adwaita Sans (SIL Open Font License 1.1). The pieces coal and drunk
+install those programs with their own licences.
+
 PuzzleOS's own files are licensed under the Apache License, Version 2.0 (see
 LICENSE). If you redistribute PuzzleOS or a work based on it, keep this NOTICE
 file and mark the files you changed (Apache License 2.0, section 4).

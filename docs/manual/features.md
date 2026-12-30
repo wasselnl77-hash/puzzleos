@@ -48,7 +48,9 @@ machine only. "Untested" means it is in the system, but nobody has tried it yet.
 | A hint when you type `dnf`, `apt` or `pacman`, pointing to the right command | Works |
 | [Pieces](pieces.md): your own system from a recipe, with any Fedora package and Flathub app you name | VM; built once on a real laptop (cinnamon, office) |
 | Desktops to choose from: Plasma, tiny, sway, xfce, cinnamon, gnome, cosmic, none | VM; cinnamon also started on a real laptop |
+| [Quick Settings for tiny, sway and niri](quick-settings.md#on-tiny-sway-and-niri). New in 0.9 | VM (tiny), without Wi-Fi |
 | niri as a desktop; the extras gaming, dev, bluetooth and printing | Built, not tried |
+| The extras [coal and drunk](pieces.md#coal-and-drunk). New in 0.9 | Not built in an image yet |
 | [The puzzle menu](pieces.md#the-puzzle-menu): several systems side by side, chosen at startup; New puzzle and Manage puzzles there and on the desktop | VM, also with Secure Boot; used once on a real laptop |
 | [pry](pry.md): opens the read-only system, for people who take things apart | VM |
 | [Rice](rice.md): save a whole desktop look, try one until the next login, share it. KDE Plasma only. New in 0.9 | VM |

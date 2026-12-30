@@ -1,0 +1,742 @@
+// DAV helper: listens to one app (or everything), turns the sound into 9 bars, and hands them to the widget.
+// puzzle-dav start   starts the helper of this user if it is not running, and prints "PORT KEY"
+// GET /next?key=KEY&app=NAME&seq=N waits until there is a new picture, so nothing runs while it is quiet.
+// GET /apps?key=KEY lists the apps that have a sound stream. Only reachable from this computer, and only with the key,
+// which other users and websites do not have. SPDX-License-Identifier: Apache-2.0
+<- child { Child }
+<- io { Out, Whole }
+<- math { pi, cos, sin, pow, round }
+<- os { Socket }
+<- text { Line, after_word, contains, find, lower, part, starts, trim, word }
+
+hop = 800
+points = 2048
+bars = 9
+most_apps = 32
+most_clients = 16
+room = 4096
+calls = ["discord", "vesktop", "zoom", "teams", "plasma", "speech", "notif"]
+players = ["plouk", "spotify", "music", "strawberry", "elisa", "rhythmbox", "tidal", "deezer", "vlc", "mpv", "audacious"]
+browsers = ["brave", "chrom", "firefox", "vivaldi", "opera", "edge"]
+
+// 0 is never taken by itself
+rank <- app:text -> n:u64 {
+    1 -> n
+    *b : browsers { ? (app, b) -> contains { 2 -> n } }
+    *p : players { ? (app, p) -> contains { 3 -> n } }
+    *c : calls { ? (app, c) -> contains { 0 -> n } }
+}
+
+// "PipeWire ALSA [plouk]" is plouk
+short_name <- line:text -> t:text {
+    +from = 0
+    +to = line.length
+    * from < to and line[from] == '"' { from + 1 -> from }
+    * to > from and line[to - 1] == '"' { to - 1 -> to }
+    +open = to
+    +close = to
+    *i : from..to {
+        ? line[i] == '[' { i -> open }
+        ? line[i] == ']' { i -> close }
+    }
+    ? open < close and close < to {
+        open + 1 -> from
+        close -> to
+    }
+    // Not in the middle of a letter
+    ? to - from > 100 {
+        from + 100 -> to
+        * to > from and line[to] & 0xC0 == 0x80 { to - 1 -> to }
+    }
+    line[from..to] -> t
+}
+
+// One value of "a=1&b=2", empty when it is not there
+value <- (query:text, name:text) -> t:text {
+    "" -> t
+    +from = 0
+    *i : query.length + 1 {
+        ? i < query.length and query[i] != '&' { next }
+        +p = query[from..i]
+        ? p.length > name.length and p[name.length] == '=' and p[0..name.length] == name {
+            p[name.length + 1..] -> t
+            done
+        }
+        i + 1 -> from
+    }
+}
+
+nibble <- c:u8 = c >= '0' and c <= '9' ? c - '0' ! (c -> lower) >= 'a' and (c -> lower) <= 'f' ? (c -> lower) - 'a' + 10 ! 255
+
+// The sound: 16-bit samples come in, `level` is how high each bar is
+#Ear {
+    +heard:f64[points] = 0.0
+    +at:u64 = 0
+    +soft:f64[points] = 0.0
+    +c:f64[points / 2] = 0.0
+    +s:f64[points / 2] = 0.0
+    +re:f64[points] = 0.0
+    +im:f64[points] = 0.0
+    +edge:u64[bars + 1] = 0
+    +now:f64[bars] = 0.0
+    +top:f64 = 0.02
+    +level:u8[bars] = 0
+
+    prepare <- {
+        +n = points -> f64
+        *i : points { 0.5 - 0.5 * (2 * pi * (i -> f64) / n -> cos) -> soft[i] }
+        *i : points / 2 {
+            +a = -2 * pi * (i -> f64) / n
+            a -> cos -> c[i]
+            a -> sin -> s[i]
+        }
+        *i : bars + 1 { (50 * ((200.0, (i -> f64) / (bars -> f64)) -> pow) * n / 24000 -> round) -> u64 -> edge[i] }
+    }
+    forget <- {
+        *i : points { 0.0 -> heard[i] }
+        *b : bars {
+            0.0 -> now[b]
+            0 -> level[b]
+        }
+        0.02 -> top
+    }
+    turn <- {
+        +j = 0
+        *i : 1..points {
+            +b = points / 2
+            * j & b != 0 {
+                j ^ b -> j
+                b >> 1 -> b
+            }
+            j | b -> j
+            ? i < j {
+                +x = re[i]
+                re[j] -> re[i]
+                x -> re[j]
+            }
+        }
+        +long = 2
+        * long <= points {
+            +half = long / 2
+            +step = points / long
+            +from = 0
+            * from < points {
+                *k : half {
+                    +cc = c[k * step]
+                    +ss = s[k * step]
+                    +a = from + k
+                    +b = a + half
+                    +x = re[b] * cc - im[b] * ss
+                    +y = re[b] * ss + im[b] * cc
+                    re[a] - x -> re[b]
+                    im[a] - y -> im[b]
+                    re[a] + x -> re[a]
+                    im[a] + y -> im[a]
+                }
+                from + long -> from
+            }
+            long * 2 -> long
+        }
+    }
+    <- sound:text {
+        *i : sound.length / 2 {
+            +v = sound[i * 2] + ((sound[i * 2 + 1] -> u64) << 8)
+            ((v >= 32768 ? (v -> i64) - 65536 ! (v -> i64)) -> f64) / 32768 -> heard[at]
+            (at + 1) % points -> at
+        }
+        +loud = false
+        *i : points {
+            +v = heard[(at + i) % points]
+            ? v > 0.0005 or v < -0.0005 { true -> loud }
+            v * soft[i] -> re[i]
+            0.0 -> im[i]
+        }
+        +high:f64[bars] = 0.0
+        +most = 0.0
+        ? loud {
+            -> turn
+            *b : bars {
+                +big = 0.0
+                +to = edge[b + 1] > edge[b] ? edge[b + 1] ! edge[b] + 1
+                *k : edge[b]..to {
+                    +p = re[k] * re[k] + im[k] * im[k]
+                    ? p > big { p -> big }
+                }
+                // High notes are quieter in music, lift them
+                big.root / ((points / 4) -> f64) * (1 + (b -> f64) * 0.55) -> high[b]
+                ? high[b] > most { high[b] -> most }
+            }
+        }
+        most > top ? top + (most - top) * 0.4 ! top * 0.997 > 0.02 ? top * 0.997 ! 0.02 -> top
+        *b : bars {
+            +v = high[b] / top
+            ? v > 1 { 1.0 -> v }
+            (v, 0.7) -> pow -> v
+            v > now[b] ? now[b] + (v - now[b]) * 0.7 ! now[b] * 0.86 > v ? now[b] * 0.86 ! v -> now[b]
+            (now[b] * 100) -> u64 -> u8 -> level[b]
+        }
+    }
+    is <- b:u64 -> n:u8 { level[b] -> n }
+}
+
+// Who plays what: takes what pactl says, line by line
+#Apps(to:Line[room]) {
+    +line:u8[1024] = 0
+    +used:u64 = 0
+    +app:note[100][most_apps] = ""
+    +id:note[20][most_apps] = ""
+    +on:bool[most_apps] = false
+    +count:u64 = 0
+    +new_app:note[100][most_apps] = ""
+    +new_id:note[20][most_apps] = ""
+    +new_on:bool[most_apps] = false
+    +new:u64 = 0
+
+    take <- all:text {
+        ? (all, "Sink Input #") -> starts {
+            ? new == most_apps or all.length > 32 { done }
+            all[12..] -> new_id[new]
+            "" -> new_app[new]
+            true -> new_on[new]
+            new + 1 -> new
+            done
+        }
+        ? new == 0 { done }
+        +t = all -> trim
+        ? t == "Corked: yes" { false -> new_on[new - 1] }
+        ? (t, "application.name = ") -> starts { t[19..] -> short_name -> new_app[new - 1] }
+    }
+    <- piece:text {
+        *b : piece {
+            ? b == '\n' {
+                line[0..used] -> take
+                0 -> used
+            } ! ? used < 1024 {
+                b -> line[used]
+                used + 1 -> used
+            }
+        }
+    }
+    begin <- {
+        0 -> used
+        0 -> new
+    }
+    end <- {
+        0 -> count
+        *i : new {
+            ? new_app[i].length == 0 { next }
+            new_app[i] -> app[count]
+            new_id[i] -> id[count]
+            new_on[i] -> on[count]
+            count + 1 -> count
+        }
+    }
+    // Which stream to follow: nothing, "@all", or its number
+    choose <- want:text -> t:text {
+        "" -> t
+        +best = 0
+        *k : count {
+            +i = count - 1 - k
+            ? not on[i] { next }
+            ? want == "everything" {
+                "@all" -> t
+                done
+            }
+            ? want != "auto" {
+                ? app[i] == want {
+                    id[i] -> t
+                    done
+                }
+                next
+            }
+            +small:u8[100] = 0
+            +name = app[i]
+            *c : name.length { name[c] -> lower -> small[c] }
+            +n = small[0..name.length] -> rank
+            ? n > best {
+                n -> best
+                id[i] -> t
+            }
+        }
+    }
+    // Every name once, in order, one on each line
+    list <- {
+        +last:note[100] = ""
+        * {
+            +best = count
+            *i : count { ? app[i] > last and (best == count or app[i] < app[best]) { i -> best } }
+            ? best == count { done }
+            ? last.length > 0 { "\n" -> to }
+            app[best] -> last
+            last -> to
+        }
+    }
+}
+
+#Helper(linux) {
+    +body = Line[room]()
+    +ear = Ear()
+    +apps = Apps(body)
+    // Tells when an app starts or stops playing, lists them, records
+    +news = Child(linux)
+    +lister = Child(linux)
+    +sound = Child(linux)
+    +piece:u8[4096] = 0
+    +samples:u8[hop * 2] = 0
+    +filled:u64 = 0
+
+    +door:u64 = 0
+    +port_is:u64 = 0
+    +key:u8[32] = 0
+    +polls:u64[most_clients + 4] = 0
+
+    +want:note[300] = "auto"
+    +follows:note[24] = ""
+    +dead = false
+    +shown:u8[bars] = 0
+    +seq:u64 = 1
+    +seen:u64 = 0
+    +ask:bool = true
+    +ask_at:u64 = 0
+    +asked:u64 = 0
+    +news_at:u64 = 0
+
+    // The connections. A number of 0 means that this place is free.
+    +fd:u64[most_clients] = 0
+    +in:u8[most_clients * room] = 0
+    +used:u64[most_clients] = 0
+    +since:u64[most_clients] = 0
+    +good:bool[most_clients] = false
+    +waits:bool[most_clients] = false
+    +had:u64[most_clients] = 0
+    +head = Line[200]()
+
+    now -> ms:u64 { linux.clock.ms -> ms }
+    drop <- c:u64 {
+        ? fd[c] != 0 { +r = (3, fd[c]) -> linux.call }
+        0 -> fd[c]
+        false -> waits[c]
+    }
+    send <- (c:u64, text) {
+        ? fd[c] == 0 { done }
+        // Not waiting and no signal: who does not read gets nothing more
+        +n = (44, fd[c], text, text.length, 0x4040, 0, 0) -> linux.call
+        ? n != (text.length -> i64) { c -> drop }
+    }
+    answer <- c:u64 {
+        -> head.clear
+        "HTTP/1.1 200 OK\x0D\nContent-Type: text/plain; charset=utf-8\x0D\nContent-Length: \(body.count)\x0D\n\x0D\n" -> head
+        (c, head.all) -> send
+        (c, body.all) -> send
+        false -> waits[c]
+        now -> since[c]
+        now -> seen
+    }
+    picture <- c:u64 {
+        -> body.clear
+        "\(seq);" -> body
+        *b : bars { "\(b > 0 ? "," ! "")\(shown[b])" -> body }
+        c -> answer
+    }
+    publish <- {
+        +same = true
+        *b : bars {
+            ? shown[b] != (b -> ear.is) { false -> same }
+            b -> ear.is -> shown[b]
+        }
+        ? same { done }
+        seq + 1 -> seq
+        *c : most_clients { ? waits[c] { c -> picture } }
+    }
+
+    // What came is a whole question: the first line and the lines behind it
+    question <- (c:u64, all:text) {
+        +end = (all, "\x0D\n") -> find ! all.length
+        +first = all[0..end]
+        +local = false
+        +from = end
+        +host:note[40] = "host: 127.0.0.1:\(port_is)"
+        *i : end..all.length {
+            ? all[i] != '\n' { next }
+            +l = all[from..i] -> trim
+            ? l.length == host.length {
+                +same = true
+                *k : l.length { ? (l[k] -> lower) != host[k] { false -> same } }
+                ? same { true -> local }
+            }
+            i -> from
+        }
+        // A website that pretends to be this address gets nothing
+        ? not local { fail "not for us" }
+        +path = (first, ' ', 1) -> part
+        +cut = (path, "?") -> find ! path.length
+        +query:text = cut < path.length ? path[cut + 1..] ! ""
+        ? ((query, "key") -> value) != key[0..32] { fail "not for us" }
+        true -> good[c]
+        now -> seen
+        ? path[0..cut] == "/apps" {
+            -> body.clear
+            -> apps.list
+            c -> answer
+            done
+        }
+        +coded = (query, "app") -> value
+        ? coded.length > 900 { fail "too long" }
+        +app:u8[900] = 0
+        +n = 0
+        +i = 0
+        * i < coded.length {
+            coded[i] -> app[n]
+            ? coded[i] == '%' and i + 2 < coded.length and (coded[i + 1] -> nibble) < 16 and (coded[i + 2] -> nibble) < 16 {
+                (coded[i + 1] -> nibble) << 4 | (coded[i + 2] -> nibble) -> app[n]
+                i + 2 -> i
+            }
+            i + 1 -> i
+            n + 1 -> n
+        }
+        ? n > 0 and n <= 300 and app[0..n] != want {
+            app[0..n] -> want
+            true -> ask
+        }
+        +number = 0
+        *d : (query, "seq") -> value {
+            ? d < '0' or d > '9' { leave }
+            number * 10 + d - '0' -> number
+        }
+        number -> had[c]
+        now -> since[c]
+        true -> waits[c]
+        ? number != seq { c -> picture }
+    }
+    look <- c:u64 {
+        * fd[c] != 0 and not waits[c] {
+            +at = c * room
+            +end = (in[at..at + used[c]], "\x0D\n\x0D\n") -> find ! room
+            ? end == room {
+                ? used[c] == room { c -> drop }
+                done
+            }
+            (c, in[at..at + end + 2]) -> question ! {
+                c -> drop
+                done
+            }
+            +rest = used[c] - end - 4
+            *i : rest { in[at + end + 4 + i] -> in[at + i] }
+            rest -> used[c]
+        }
+    }
+    read <- c:u64 {
+        +at = c * room + used[c]
+        ? used[c] == room {
+            c -> drop
+            done
+        }
+        +n = (0, fd[c], in[at..], room - used[c]) -> linux.call
+        ? n == -11 or n == -4 { done }
+        ? n <= 0 {
+            c -> drop
+            done
+        }
+        used[c] + (n -> u64) -> used[c]
+        c -> look
+    }
+    welcome <- {
+        +n = (288, door, 0, 0, 0x80800) -> linux.call
+        ? n <= 0 { done }
+        +yes:u64[1] = 1
+        +r = (54, n, 6, 1, yes, 4) -> linux.call
+        *c : most_clients {
+            ? fd[c] == 0 {
+                n -> u64 -> fd[c]
+                0 -> used[c]
+                false -> good[c]
+                false -> waits[c]
+                now -> since[c]
+                done
+            }
+        }
+        (3, n) -> linux.call -> r
+    }
+
+    // Records what should be heard now, and nothing else
+    follow <- {
+        +target = want -> apps.choose
+        ? target == follows and not (dead and target.length > 0) { done }
+        -> sound.stop
+        false -> dead
+        0 -> filled
+        target -> follows
+        -> ear.forget
+        ? follows.length == 0 {
+            -> publish
+            done
+        }
+        -> sound.clear
+        "parec" -> sound
+        "--raw" -> sound
+        "--format=s16le" -> sound
+        "--channels=1" -> sound
+        "--latency-msec=30" -> sound
+        "--client-name=DAV" -> sound
+        "--stream-name=DAV" -> sound
+        "--rate=24000" -> sound
+        ? follows == "@all" { "--device=@DEFAULT_MONITOR@" -> sound } ! { "--monitor-stream=\(follows)" -> sound }
+        -> sound.start ! { true -> dead }
+    }
+    hear <- {
+        +n = (0, sound.number, samples[filled..], hop * 2 - filled) -> linux.call
+        ? n == -4 { done }
+        ? n <= 0 {
+            // It ended without being told to: look again in a moment
+            -> sound.stop
+            true -> dead
+            true -> ask
+            now + 1000 -> ask_at
+            done
+        }
+        filled + (n -> u64) -> filled
+        ? filled < hop * 2 { done }
+        0 -> filled
+        samples[0..] -> ear
+        -> publish
+    }
+    listed <- {
+        +n = (0, lister.number, piece[0..], 4096) -> linux.call
+        ? n == -4 { done }
+        ? n > 0 {
+            piece[0..n -> u64] -> apps
+            done
+        }
+        -> lister.stop
+        -> apps.end
+        -> follow
+    }
+    told <- {
+        +n = (0, news.number, piece[0..], 4096) -> linux.call
+        ? n == -4 { done }
+        true -> ask
+        ? n <= 0 {
+            -> news.stop
+            now + 3000 -> news_at
+        }
+    }
+    chores <- {
+        +t = now
+        ? news.number == 0 and t >= news_at {
+            -> news.clear
+            "pactl" -> news
+            "subscribe" -> news
+            t + 3000 -> news_at
+            -> news.start ! { }
+            true -> ask
+        }
+        ? lister.number != 0 and t > asked + 5000 {
+            -> lister.stop
+            true -> ask
+            t + 3000 -> ask_at
+        }
+        ? ask and lister.number == 0 and t >= ask_at {
+            false -> ask
+            t -> asked
+            t + 150 -> ask_at
+            -> lister.clear
+            "pactl" -> lister
+            "list" -> lister
+            "sink-inputs" -> lister
+            -> apps.begin
+            -> lister.start ! { }
+        }
+        *c : most_clients {
+            ? fd[c] == 0 { next }
+            ? waits[c] and t >= since[c] + 20000 {
+                c -> picture
+                c -> look
+            }
+            ? not good[c] and t >= since[c] + 5000 { c -> drop }
+        }
+    }
+    // How long nothing has to be done by itself
+    calm -> ms:u64 {
+        +t = now
+        +next_at = seen + 25000
+        ? news.number == 0 and news_at < next_at { news_at -> next_at }
+        ? lister.number != 0 and asked + 5001 < next_at { asked + 5001 -> next_at }
+        ? ask and lister.number == 0 and ask_at < next_at { ask_at -> next_at }
+        *c : most_clients {
+            ? fd[c] == 0 { next }
+            ? waits[c] and since[c] + 20000 < next_at { since[c] + 20000 -> next_at }
+            ? not good[c] and since[c] + 5000 < next_at { since[c] + 5000 -> next_at }
+        }
+        next_at > t ? next_at - t ! 0 -> ms
+    }
+    // Opens a place on this computer that only it can reach, and says where
+    open -> t:text {
+        -> ear.prepare
+        +s = (41, 2, 0x80801, 0) -> linux.call
+        +where_to:u64[2] = 0
+        0x0100007F00000002 -> where_to[0]
+        +r = (49, s, where_to, 16) -> linux.call
+        ? s < 0 or r < 0 { fail "there is no network" }
+        (50, s, 16) -> linux.call -> r
+        +long:u64[1] = 16
+        (51, s, where_to, long) -> linux.call -> r
+        s -> u64 -> door
+        (where_to[0] >> 16 & 255) << 8 | where_to[0] >> 24 & 255 -> port_is
+        +secret:u8[16] = 0
+        ? ((318, secret, 16, 0) -> linux.call) != 16 { fail "there are no random numbers" }
+        *i : 32 {
+            +d = secret[i / 2] >> (i % 2 == 0 ? 4 ! 0) & 15
+            (d < 10 ? d + '0' ! d + 'a' - 10) -> u8 -> key[i]
+        }
+        -> body.clear
+        "\(port_is) \(key[0..32])\n" -> body
+        body.all -> t
+    }
+    run <- {
+        now -> seen
+        * now < seen + 25000 {
+            -> chores
+            // 1 is "something came in", in the upper half
+            door | 1 << 32 -> polls[0]
+            news.number == 0 ? 0xFFFFFFFF ! news.number | 1 << 32 -> polls[1]
+            lister.number == 0 ? 0xFFFFFFFF ! lister.number | 1 << 32 -> polls[2]
+            sound.number == 0 ? 0xFFFFFFFF ! sound.number | 1 << 32 -> polls[3]
+            *c : most_clients { fd[c] == 0 ? 0xFFFFFFFF ! fd[c] | 1 << 32 -> polls[4 + c] }
+            +n = (7, polls, most_clients + 4, calm) -> linux.call
+            ? n <= 0 { next }
+            *c : most_clients { ? fd[c] != 0 and polls[4 + c] >> 48 != 0 { c -> read } }
+            ? polls[0] >> 48 != 0 { -> welcome }
+            ? polls[1] >> 48 != 0 { -> told }
+            ? polls[2] >> 48 != 0 { -> listed }
+            ? polls[3] >> 48 != 0 { -> hear }
+        }
+        -> sound.stop
+        -> lister.stop
+        -> news.stop
+    }
+}
+
+// Is the helper that wrote this line still there?
+#Alive(linux) {
+    +socket = Socket(linux)
+    +got:u8[12] = 0
+    <- line:text -> yes:bool {
+        false -> yes
+        +port_is = 0
+        *d : line -> word { ? d >= '0' and d <= '9' { port_is * 10 + d - '0' -> port_is } }
+        ? port_is == 0 or port_is > 65535 { done }
+        (1, 0x7F000001, port_is) -> socket.open ! { done }
+        "GET /apps?key=\(line -> after_word) HTTP/1.1\x0D\nHost: 127.0.0.1:\(port_is)\x0D\n\x0D\n" -> socket.write ! { done }
+        ? 1000 -> socket.wait {
+            +n = (45, socket.number, got, 12, 0, 0, 0) -> linux.call
+            n == 12 and got[0..12] == "HTTP/1.1 200" -> yes
+        }
+        -> socket.close
+    }
+}
+
+// The line of the helper that runs: from its file, or from a new one
+#Start(linux) {
+    +alive = Alive(linux)
+    +child = Child(linux)
+    +line:note[200] = ""
+    old <- path:text {
+        +file = Whole[200](linux @ path)
+        file.all -> line
+    }
+    <- path:text -> t:text {
+        path -> old ! { "" -> line }
+        ? line.length == 0 or not (line -> alive) {
+            "" -> line
+            "/proc/self/exe" -> child
+            "serve" -> child
+            -> child.stays
+            -> child.start
+            * line.length < 100 {
+                +one:u8[1] = 0
+                ? ((0, child.number, one, 1) -> linux.call) != 1 {
+                    "" -> line
+                    leave
+                }
+                "\(line)\(one[0..1])" -> line
+                ? one[0] == '\n' { leave }
+            }
+        }
+        line -> t
+    }
+}
+
+// Only this user may read it
+#Secret(linux) <- (folder:text, port_line:text) {
+    +new:note[600] = "\(folder)/puzzle-dav.\(port_line -> word)\0"
+    +path:note[600] = "\(folder)/puzzle-dav\0"
+    +f = (2, new[0..], 0x80241, 0x180) -> linux.call
+    ? f < 0 { fail "the key cannot be saved" }
+    +r = (1, f, port_line, port_line.length) -> linux.call
+    +closed = (3, f) -> linux.call
+    ? r != (port_line.length -> i64) { fail "the key cannot be saved" }
+    ? ((82, new[0..], path[0..]) -> linux.call) < 0 { fail "the key cannot be saved" }
+}
+
+#Main(linux) {
+    +out = Out(linux @ 1)
+    +errors = Out(linux @ 2)
+    +folder = linux.env["XDG_RUNTIME_DIR"] ! {
+        "puzzle-dav: no XDG_RUNTIME_DIR\n" -> errors
+        !! 1
+    }
+    +what = linux.count > 0 ? linux.args[0] ! ""
+    ? what == "start" {
+        +start = Start(linux)
+        +line = "\(folder)/puzzle-dav" -> start
+        ? line.length == 0 { !! 1 }
+        line -> out
+        !!
+    }
+    ? what != "serve" {
+        "usage: puzzle-dav start\n" -> errors
+        !! 2
+    }
+    +helper = Helper(linux)
+    +line:note[100] = helper.open
+    +secret = Secret(linux)
+    (folder, line) -> secret
+    line -> out
+    -> helper.run
+}
+
+test "names and values" {
+    must ("\"PipeWire ALSA [plouk]\"" -> short_name) == "plouk"
+    must ("\"Firefox\"" -> short_name) == "Firefox"
+    must (("key=ab&app=x%20y&seq=5", "app") -> value) == "x%20y"
+    must (("key=ab&happy=1", "app") -> value) == ""
+    must ("spotify" -> rank) == 3 and ("discord" -> rank) == 0 and ("firefox" -> rank) == 2 and ("game" -> rank) == 1
+}
+
+test "a tone lifts the bar it belongs to" {
+    +ear = Ear()
+    -> ear.prepare
+    +sound:u8[1600] = 0
+    *round_is : 6 {
+        *i : 800 {
+            +v = (10000 * (2 * pi * 440 * ((round_is * 800 + i) -> f64) / 24000 -> sin)) -> i64
+            v & 255 -> u8 -> sound[i * 2]
+            v >> 8 & 255 -> u8 -> sound[i * 2 + 1]
+        }
+        sound[0..] -> ear
+    }
+    must (3 -> ear.is) > 90 and (0 -> ear.is) < 10 and (8 -> ear.is) < 10
+}
+
+test "who plays" {
+    +l = Line[room]()
+    +apps = Apps(l)
+    -> apps.begin
+    "Sink Input #7\n\tCorked: no\n\t\tapplication.name = \"Firefox\"\nSink Input #12\n\tCorked: no\n" -> apps
+    "\t\tapplication.name = \"Spotify\"\nSink Input #13\n\tCorked: yes\n\t\tapplication.name = \"Firefox\"\n" -> apps
+    -> apps.end
+    must ("auto" -> apps.choose) == "12" and ("Firefox" -> apps.choose) == "7" and ("everything" -> apps.choose) == "@all"
+    must ("Elisa" -> apps.choose) == ""
+    -> apps.list
+    must l.all == "Firefox\nSpotify"
+}
