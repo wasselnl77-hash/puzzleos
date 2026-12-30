@@ -38,7 +38,7 @@ pictures differed, by one step of a hundred):
 
 | | Rust (0.7 and 0.8) | Coal (0.9) |
 |---|---|---|
-| the program on disk | 493 KB | 57 KB |
+| the program on disk | 493 KB | 53 KB |
 | memory while it runs | 2.9 MB | 0.2 MB |
 | processor, only the helper | 0.4 percent of one core | 0.4 percent of one core |
 | threads | 6 | 1 |
