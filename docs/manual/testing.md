@@ -249,6 +249,10 @@ in, and `pzup` rebuilt it with two more lines. What went wrong on the way is why
   button **Restart** did nothing on Xfce, and files that are new in a version were missing after the first build.
 - **A new installation (2026-12-29, 0.8 test ISO, virtual machine, Secure Boot on):** the guided installer took about 14
   minutes; the three timers were off, the daily look and the idle timer of `flpkg` were on, Welcome opened.
+- **A new installation (2026-12-31, 0.9, virtual machine, Secure Boot on):** the guided installer took about 20 minutes.
+  The new logo showed at the start, on the loading screen and in the menu, the helper of the music bars answered, and
+  only `mcelog.service` failed, as in every virtual machine here. The 0.9 ISO on the download page was built once more
+  after that, with a different colour on its first screen; that one was only started, not installed from.
 - **The idle timer of `flpkg` (2026-12-29, test version, real laptop):** it stopped an unused Ubuntu box by itself.
 - **Not tested:** the window on Cinnamon and GNOME, and a self-built system going from 0.7 to 0.8.
 
