@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install next to Windows - PuzzleOS</title>
+<meta name="description" content="Install next to Windows - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-next-to-windows">Install next to Windows</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#decide-whether-to-do-it-at-all">Decide whether to do it at all</a></li><li><a href="#what-the-installer-does-and-what-it-never-does">What the installer does, and what it never does</a></li><li><a href="#1-full-backup">1. Full backup</a></li><li><a href="#2-the-bitlocker-recovery-key">2. The BitLocker recovery key</a></li><li><a href="#3-make-free-space-with-windows-own-tool">3. Make free space, with Windows' own tool</a></li><li><a href="#4-turn-fast-startup-off-and-shut-down-fully">4. Turn fast startup off and shut down fully</a></li><li><a href="#5-install">5. Install</a></li><li><a href="#choose-the-system-at-start">Choose the system at start</a></li><li><a href="#when-something-is-wrong">When something is wrong</a></li><li><a href="#remove-puzzleos-again-and-give-the-space-back">Remove PuzzleOS again and give the space back</a></li></ul></details>
+<p>This page is for a computer that runs Windows and should keep it. PuzzleOS takes only free space that you make for it with Windows' own disk tool. <strong>This needs the 0.6 ISO: the ISOs of 0.5 and older erase the whole disk.</strong></p>
+<div class="warn"><p><strong>Careful:</strong> This was tested once with Windows 11 in a virtual machine (Secure Boot on, no BitLocker): nothing was written to the partitions of Windows, and both systems started. Nobody has done it on a real computer yet. Until somebody has, expect problems, and do it only if you could live with losing what is on the disk.</p></div>
+<h2 id="decide-whether-to-do-it-at-all">Decide whether to do it at all</h2>
+<p>Do not do it if:</p>
+<ul>
+<li>the computer holds the only copy of something you need,</li>
+<li>it is a work or school computer, or somebody else's,</li>
+<li>you have no second computer or phone to read this page on,</li>
+<li>you cannot get the BitLocker recovery key (step 2) although Windows is encrypted.</li>
+</ul>
+<p>Easier ways: a second computer, a second disk with PuzzleOS alone on it, or a virtual machine.</p>
+<h2 id="what-the-installer-does-and-what-it-never-does">What the installer does, and what it never does</h2>
+<ul>
+<li>It adds three partitions in <strong>unallocated space</strong> (space that belongs to no partition): an EFI partition of its own (600 MiB), one for the kernels (2 GiB) and one for the system (the rest).</li>
+<li>It never shrinks, moves, formats or opens for writing a partition it did not make. It does not write the partition table anew: it only adds entries to it.</li>
+<li>It does not write to Windows' EFI partition. It adds a start entry named PuzzleOS to the firmware (the start-up software of the computer), puts it first and removes none.</li>
+<li>The installed system does not use the swap or home partition of another Linux on the same disk.</li>
+<li><strong>Everything in the unallocated space is overwritten</strong>, also what a partition that once was there still holds. If you deleted a partition by mistake and hope to get it back, do not install here.</li>
+</ul>
+<h2 id="1-full-backup">1. Full backup</h2>
+<p>Copy everything you cannot lose to a disk that you unplug afterwards. A full disk image is better than copied files. Make a Windows install stick too (Microsoft offers a tool for it). Check that the copy opens on another computer.</p>
+<h2 id="2-the-bitlocker-recovery-key">2. The BitLocker recovery key</h2>
+<p>BitLocker (in Windows Home called <strong>device encryption</strong>) locks the Windows disk. Many computers have it on without ever asking you. After a change to the start-up of the computer, and installing PuzzleOS is one, Windows may ask for a <strong>recovery key</strong> of 48 digits. Without it the Windows files are lost.</p>
+<ol>
+<li>In Windows, open the Start menu, type <code>cmd</code>, choose <strong>Run as administrator</strong> and type:</li>
+</ol>
+<pre><code>manage-bde -status
+manage-bde -protectors -get C:</code></pre>
+<ol start="2">
+<li>If the first says protection is on, write down the <strong>Numerical Password</strong> that the second shows. That is the key. You may also find it at <code>https://account.microsoft.com/devices/recoverykey</code>.</li>
+<li>Keep it on paper or on your phone, not only on this computer.</li>
+</ol>
+<h2 id="3-make-free-space-with-windows-own-tool">3. Make free space, with Windows' own tool</h2>
+<ol>
+<li>Press the Windows key and X, choose <strong>Disk Management</strong>.</li>
+<li>Right-click the big Windows partition (usually <strong>C:</strong>) and choose <strong>Shrink Volume</strong>.</li>
+<li>Type how much to take away, in MB. PuzzleOS needs at least 26 GB (<code>26500</code>); 60 GB or more (<code>61440</code>) is better.</li>
+<li>Press <strong>Shrink</strong>. A black bar labelled <strong>Unallocated</strong> appears. Leave it like that: do not make a new volume there.</li>
+</ol>
+<p>If Windows offers less than you need, files it cannot move are in the way. Turning off hibernation (next step) often helps; restart and try again. Do not use other tools to force it.</p>
+<p>If the disk is shown as <strong>Dynamic</strong>, or uses <strong>Storage Spaces</strong>, or is an old <strong>MBR</strong> disk, the installer refuses it. In a command prompt, <code>diskpart</code> then <code>list disk</code> shows a <code>*</code> in the <code>Gpt</code> column for disks that are fine.</p>
+<h2 id="4-turn-fast-startup-off-and-shut-down-fully">4. Turn fast startup off and shut down fully</h2>
+<p>With fast startup, "Shut down" only half shuts Windows down. In the administrator command prompt:</p>
+<pre><code>powercfg /h off
+shutdown /s /t 0</code></pre>
+<p>The first turns off hibernation and fast startup, the second shuts down fully. Do not use sleep or hibernate before the install.</p>
+<h2 id="5-install">5. Install</h2>
+<ol>
+<li>Make the PuzzleOS stick and start from it, as in <a href="before-you-install.html">Before you install</a>. Secure Boot can stay on.</li>
+<li>Follow <a href="install.html">Install PuzzleOS, screen by screen</a>.</li>
+<li>At the disk screen choose your disk, then <strong>Use only the free space: everything else stays</strong> (it is the default).</li>
+<li>Read the <strong>Before and after</strong> screen. Every Windows partition must say <code>not touched</code>. Take a photo of it, with the sector numbers at the end.</li>
+<li>If you see <strong>Erase this disk?</strong> instead, the free space cannot be used. The screen before it said why. Press Esc.</li>
+</ol>
+<p>If the install stops or the power goes, start the stick again and run <code>puzzle install base</code>. It finds its own unfinished partitions and offers to remove them. Your other partitions stay as they were.</p>
+<p>The start entry comes last. If only that fails (<strong>Installed, without a start entry</strong>), or the power goes just then, PuzzleOS is complete on the disk: do not install again, start it as under <a href="#when-something-is-wrong">When something is wrong</a>.</p>
+<h2 id="choose-the-system-at-start">Choose the system at start</h2>
+<p>At every start a menu shows for 10 seconds:</p>
+<ul>
+<li><strong>PuzzleOS ...</strong> starts by itself.</li>
+<li><strong>Windows</strong> starts Windows. It is there only if the installer found Windows' EFI partition.</li>
+</ul>
+<p>You can always use the firmware's own boot menu too (a key right after switching on, often F9, F11, F12 or Esc) and choose <strong>Windows Boot Manager</strong> or <strong>PuzzleOS</strong>.</p>
+<p>Secure Boot: our menu starts only signed programs, and Windows' loader is signed by Microsoft. Starting it from our menu with Secure Boot on worked in a virtual machine and has <strong>not been tested</strong> on real computers. The firmware's boot menu does not depend on our menu.</p>
+<p>The clock: Windows keeps the hardware clock in local time, PuzzleOS in UTC, so one of them may be a few hours off after you switch. On PuzzleOS, <code>sudo timedatectl set-local-rtc 1</code> makes it use local time as well.</p>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<div class="table"><table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Windows asks for the BitLocker recovery key</td><td>Type it. If it asks only when started from our menu, start Windows from the firmware's boot menu.</td></tr>
+<tr><td>The computer starts only Windows</td><td>Open the firmware's boot menu and choose PuzzleOS. In the firmware settings, put PuzzleOS first. A Windows update can change the order.</td></tr>
+<tr><td>There is no PuzzleOS entry</td><td>In the firmware, "boot from file": the new EFI partition, <code>EFI/fedora/shimx64.efi</code>. Or see below.</td></tr>
+<tr><td>The computer starts only PuzzleOS</td><td>Choose <strong>Windows</strong> in our menu, or <strong>Windows Boot Manager</strong> in the firmware's boot menu.</td></tr>
+<tr><td>Our menu has no Windows entry</td><td>Use the firmware's boot menu. The entry is made during the install, from the disks that are there then.</td></tr>
+<tr><td>The installer sees no disk</td><td>See <a href="troubleshooting.html#the-installer-shows-no-disk">Troubleshooting</a>. Do not change RST or RAID settings without knowing how Windows takes it.</td></tr>
+</tbody></table></div>
+<p>To make a lost firmware entry again, start the PuzzleOS stick, type <code>lsdk</code> to find the 600 MB EFI partition, then (here disk <code>nvme0n1</code>, partition 5):</p>
+<pre><code>efibootmgr --create --disk /dev/nvme0n1 --part 5 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'</code></pre>
+<p>PuzzleOS does not open the Windows partition by itself. If you open it in the file manager, do so only after Windows was shut down fully.</p>
+<h2 id="remove-puzzleos-again-and-give-the-space-back">Remove PuzzleOS again and give the space back</h2>
+<div class="warn"><p><strong>Careful:</strong> Deleting the wrong partition destroys Windows. Have the backup and the BitLocker key at hand.</p></div>
+<ol>
+<li>Start Windows. In the firmware settings, put <strong>Windows Boot Manager</strong> first.</li>
+<li>In an administrator command prompt, start <code>diskpart</code> and type:</li>
+</ol>
+<pre><code>list disk
+select disk 0
+list partition</code></pre>
+<ol start="3">
+<li>The three PuzzleOS partitions lie one after another in the space you freed: one of 600 MB, one of 2048 MB and a big one. Windows' own EFI partition is usually much smaller (100 to 260 MB). <strong>Never delete that one.</strong></li>
+<li>For each of the three, with its number instead of <code>5</code>:</li>
+</ol>
+<pre><code>select partition 5
+detail partition
+delete partition override</code></pre>
+<ol start="5">
+<li>In <strong>Disk Management</strong>, right-click C: and choose <strong>Extend Volume</strong>. This works if the unallocated space is directly behind C:.</li>
+<li>The firmware may still list PuzzleOS. An entry without its partition does nothing. You can delete it in the firmware settings, if yours offers that.</li>
+</ol>
+<nav class="pager" aria-label="Pages"><a class="prev" href="virtual-machine.html">&larr; Try it in a virtual machine</a><a class="next" href="install-by-hand.html">Install by hand</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/next-to-windows.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

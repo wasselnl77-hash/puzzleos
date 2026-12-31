@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>pry-P0730(7): test build failed - PuzzleOS</title>
+<meta name="description" content="pry-P0730(7): test build failed - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="pry-p07307-test-build-failed">pry-P0730(7): test build failed</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#meaning">MEANING</a></li><li><a href="#gate">GATE</a></li><li><a href="#rationale">RATIONALE</a></li><li><a href="#state">STATE</a></li><li><a href="#resolution">RESOLUTION</a></li><li><a href="#verification">VERIFICATION</a></li><li><a href="#see-also">SEE ALSO</a></li></ul></details>
+<h2 id="meaning">MEANING</h2>
+<p>Gate 11 of <code>pry fork</code> failed: one of the programs that make the new system (<code>pzinit</code>, <code>pzadd</code>, <code>pzmk</code>, <code>pzsw</code>) ended with an error.</p>
+<h2 id="gate">GATE</h2>
+<p>Gate 11, <code>fork</code> only: the new system builds and passes its checks (<code>invariant&lt;image_builds&gt;</code>).</p>
+<h2 id="rationale">RATIONALE</h2>
+<p>An image that does not build must not become the boot image.</p>
+<h2 id="state">STATE</h2>
+<p>pry reads: exit status of pzinit, pzadd, pzmk --yes and pzsw.</p>
+<p>The recipe and the piece <code>forked</code> are put back as they were. The running system and the last good image are not touched.</p>
+<h2 id="resolution">RESOLUTION</h2>
+<p>Read the end of /var/lib/puzzle/last-build.log. If it says that the image has changed these files too, a newer image brings its own version of a file you changed: <code>force</code> in /var/lib/pry/fork.notes keeps yours, <code>drop</code> takes the new one. If it names a package, that package cannot be installed next to the others. If there is no space, free about 20 GB.</p>
+<h2 id="verification">VERIFICATION</h2>
+<p><code>sudo pry fork</code> ends with <code>you stayed.</code></p>
+<h2 id="see-also">SEE ALSO</h2>
+<p><code>pry</code>(8), <code>pry-gates</code>(7), <code>pry-errors</code>(7).</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="pry.html">&larr; pry</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/tools/gen-pry-docs.py">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

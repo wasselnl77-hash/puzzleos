@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>puzzle changes - PuzzleOS</title>
+<meta name="description" content="puzzle changes - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="puzzle-changes">puzzle changes</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#synopsis">Synopsis</a></li><li><a href="#which-systems-are-compared">Which systems are compared</a></li><li><a href="#options">Options</a></li><li><a href="#the-lines">The lines</a></li><li><a href="#the-notice">The notice</a></li><li><a href="#exit-codes">Exit codes</a></li></ul></details>
+<p>Every option of <code>puzzle changes</code>, which lists what is different between two systems on the disk. The short guide is in <a href="updates.html#what-changed">Updates and going back</a>. <em>New in 0.6.</em></p>
+<h2 id="synopsis">Synopsis</h2>
+<pre><code>puzzle changes [--next | FROM [TO]] [--all] [--json]
+puzzle changes list
+puzzle changes notice [on|off]</code></pre>
+<p>It changes nothing on the system, needs no root and no internet, and reads only what is on the disk.</p>
+<h2 id="which-systems-are-compared">Which systems are compared</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>Compares</th></tr></thead><tbody>
+<tr><td><code>puzzle changes</code></td><td>The system that was there before the running one, with the running one.</td></tr>
+<tr><td><code>puzzle changes --next</code></td><td>The running one, with the one that starts next (a waiting update or a rollback).</td></tr>
+<tr><td><code>puzzle changes FROM</code></td><td>System number FROM, with the running one.</td></tr>
+<tr><td><code>puzzle changes FROM TO</code></td><td>Any two, by their numbers from <code>puzzle changes list</code>.</td></tr>
+</tbody></table></div>
+<p>"Before" means: of the versions of the same puzzle, the one that arrived on this computer last before the running one. If there is none (you went back), the newer one you left is used, and the first line starts with <code>from</code>. If there is no other version of the same puzzle, another puzzle on the disk is used, with a note that says so.</p>
+<div class="table"><table><thead><tr><th>Case</th><th>What you get</th></tr></thead><tbody>
+<tr><td>Only one version on the disk (a new installation)</td><td>A sentence: there is nothing to compare it with. If an update waits, it says so.</td></tr>
+<tr><td>The same version twice (for example after <code>bootc switch</code> to another tag of the same image)</td><td>Copies of one version are never compared with each other. <code>--next</code> and <code>FROM TO</code> say in one sentence that they are the same.</td></tr>
+<tr><td>The next start uses something that is not a newer version (you went back, or another puzzle is the default)</td><td>It is not called an update: <code>the next start uses a different system</code>.</td></tr>
+<tr><td>Two builds that carry the same version number (a puzzle you rebuilt)</td><td>A note says so; the lines below show what differs.</td></tr>
+<tr><td>A puzzle you built (<code>pzmk</code>)</td><td>Compared with that puzzle's own earlier build. On its first start, with another system on the disk.</td></tr>
+</tbody></table></div>
+<h2 id="options">Options</h2>
+<div class="table"><table><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>--next</code></td><td>See above.</td></tr>
+<tr><td><code>--all</code></td><td>Also names every added and removed program, every changed package and every CVE number. The last two are one entry per line, never wrapped.</td></tr>
+<tr><td><code>--json</code></td><td>Prints the same as data. With <code>--all</code> it includes the packages.</td></tr>
+</tbody></table></div>
+<h2 id="the-lines">The lines</h2>
+<p>In this order:</p>
+<div class="table"><table><thead><tr><th>Line</th><th>What is in it</th></tr></thead><tbody>
+<tr><td>kernel</td><td>Linux, the boot loader, general firmware.</td></tr>
+<tr><td>sound</td><td>PipeWire, WirePlumber, ALSA, sound firmware.</td></tr>
+<tr><td>network</td><td>NetworkManager, Wi-Fi, network firmware, Bluetooth, the firewall.</td></tr>
+<tr><td>desktop</td><td>The login screen and the desktop: KDE Plasma, KDE libraries, Qt, or GNOME, Cinnamon, Xfce, COSMIC, Sway, niri.</td></tr>
+<tr><td>browser</td><td>A browser that is part of the system: Firefox, Chromium, Chrome, Brave, Vivaldi, LibreWolf, Falkon, GNOME Web. Base ships Firefox from Flathub, so it usually has no such line.</td></tr>
+<tr><td>graphics</td><td>Mesa, the NVIDIA driver, graphics firmware, Xwayland.</td></tr>
+<tr><td>our programs</td><td>PuzzleOS's own tools, compared file by file (they are not packages). Of the spare piece only its own code counts, not the kernel built into it.</td></tr>
+<tr><td>security</td><td>Only if there is something: see below.</td></tr>
+<tr><td>added, removed</td><td>Programs that have an entry in the menu, by their names. Without <code>--all</code> the first four.</td></tr>
+<tr><td>smaller parts</td><td>The number of all other packages that changed, came or went.</td></tr>
+</tbody></table></div>
+<p>A line is left out when nothing of its kind is installed. <code>parts changed</code> means the version shown is the same, but a package that belongs to it is different. <code>(older)</code> marks a version that went down.</p>
+<p>The text is wrapped to the width of the terminal, at most 96 columns; on a very narrow one the entries go under their label. Into a pipe or a file it is always 96 columns wide.</p>
+<p><strong>Security.</strong> The list counts CVE numbers (the public numbers of security holes) that are named in the change notes of newer packages, in notes written after the package you had was built. That is all the computer can tell without the internet. Fixes without a CVE number in the notes are not counted, so a missing line does <strong>not</strong> mean that an update had no security fixes.</p>
+<p>Apps from Flathub (Base gets Firefox from there) and programs in <code>flpkg</code> containers are not in the list.</p>
+<h2 id="the-notice">The notice</h2>
+<p>At login, <code>/etc/xdg/autostart/puzzle-changes-notice.desktop</code> runs <code>puzzle changes _notice</code>. It sends one notification if the running system is newer than the one before and its kernel (Linux), graphics or desktop changed. It does this once for each version, then ends. Nothing stays running. There is no notification after going back.</p>
+<p>The title is <code>PuzzleOS was updated</code>, the text <code>Changed: kernel, graphics. To see what: puzzle changes</code> (with the parts that changed, out of kernel, graphics and desktop). <code>graphics</code> includes graphics firmware and Xwayland, <code>desktop</code> includes the KDE libraries and Qt, so it shows after most bigger updates. It does not show: at the first start of a new installation, for a change to anything else only (sound, network, browser, our programs, the boot loader), in a live session, or for root. If it cannot be shown, or the file below cannot be written, it says nothing; a failed notification is tried again at the next login.</p>
+<p><code>puzzle changes notice off</code> turns it off for your account, <code>puzzle changes notice on</code> turns it on again, and <code>puzzle changes notice</code> says which it is.</p>
+<div class="table"><table><thead><tr><th>File</th><th>What</th></tr></thead><tbody>
+<tr><td><code>~/.config/puzzleos/changes-notice-off</code></td><td>Exists while the notice is off.</td></tr>
+<tr><td><code>~/.local/state/puzzleos/changes.json</code></td><td>The versions you were already told about.</td></tr>
+</tbody></table></div>
+<p>The notice was never seen in a real session: not on a desktop, not in a virtual machine.</p>
+<p>It is a setting of your account, so run these without <code>sudo</code>.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Done. Also when there is nothing to compare, and when the reader of a pipe stops early.</td></tr>
+<tr><td>2</td><td>Wrong use.</td></tr>
+<tr><td>4</td><td>The systems or a package list could not be read.</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-share.html">&larr; Share: the file format and the commands</a><a class="next" href="ref-puzzle.html">puzzle (the console ISO)</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-changes.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

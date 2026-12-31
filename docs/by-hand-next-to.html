@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>By hand, next to another system - PuzzleOS</title>
+<meta name="description" content="By hand, next to another system - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="by-hand-next-to-another-system">By hand, next to another system</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#the-rules">The rules</a></li><li><a href="#partitions">Partitions</a></li><li><a href="#with-puzzle-install">With puzzle install</a></li><li><a href="#with-puzzle-install-manual">With puzzle install manual</a></li></ul></details>
+<p>This page adds what <a href="install-by-hand.html">Install by hand</a> and <a href="install-manual.html">Install manual</a> need when another system stays on the disk. <strong>New in 0.6. Tested only with played programs, never on a real disk.</strong></p>
+<div class="warn"><p><strong>Careful:</strong> One wrong partition number destroys the other system. Make the backup and, for Windows, do the steps <a href="next-to-windows.html#1-full-backup">1 to 4 of Install next to Windows</a> first.</p></div>
+<h2 id="the-rules">The rules</h2>
+<ul>
+<li>In <code>fdisk</code>, never press <code>g</code> (it makes a new, empty table) and never delete or resize a partition that is not yours.</li>
+<li>Make your partitions only in unallocated space. Accept the start sector <code>fdisk</code> suggests.</li>
+<li>Make <strong>your own EFI partition</strong>, also if there is one already. Never format or mount the other one.</li>
+<li>Run <code>mkfs</code> only on partitions you made just now. Check the number with <code>p</code> in <code>fdisk</code> and with <code>lsdk</code>.</li>
+</ul>
+<h2 id="partitions">Partitions</h2>
+<p>Save the old table first, and copy the file to another stick or photograph it:</p>
+<pre><code>sfdisk --dump /dev/nvme0n1 &gt; /root/old-table.sfdisk</code></pre>
+<p>If something goes wrong, <code>sfdisk --wipe never --wipe-partitions never /dev/nvme0n1 &lt; old-table.sfdisk</code> puts it back. Without the two <code>never</code> words it may erase the start of file systems.</p>
+<pre><code>fdisk /dev/nvme0n1</code></pre>
+<p>Press <code>p</code> and note the numbers that are there. With <code>n</code> make three new ones: <code>+600M</code> (then <code>t</code>, type 1, EFI System), <code>+2G</code>, and the rest of the free space. Press <code>p</code> again: the old lines must be unchanged. Only then <code>w</code>.</p>
+<p>Format and mount the three new ones as on the other pages, with their numbers (here 5, 6 and 7):</p>
+<pre><code>mkfs.fat -F32 /dev/nvme0n1p5
+mkfs.ext4 /dev/nvme0n1p6
+mkfs.btrfs /dev/nvme0n1p7</code></pre>
+<h2 id="with-puzzle-install">With puzzle install</h2>
+<p><code>pzdd /mnt</code> installs the boot loader only to the partition mounted at <code>/mnt/boot/efi</code> and adds a firmware entry named PuzzleOS without removing any. It refuses an EFI partition that is not empty (<code>I0125</code>): it could be another system's. If it notices a second EFI partition, it also adds <code>/boot/efi</code> to the new system's fstab, lets the boot loader update only while that is mounted, and keeps the new system from using another Linux's swap and home (<code>systemd.gpt_auto=0</code>). <code>pzck</code> accepts a disk with other partitions on it.</p>
+<p>There is no Windows entry in the boot menu after an install by hand: use the firmware's boot menu.</p>
+<h2 id="with-puzzle-install-manual">With puzzle install manual</h2>
+<p>The commands on <a href="install-manual.html#8-write-it-to-the-disk">Install manual</a> already write the boot loader only to the EFI partition you mounted. One thing is missing next to another Linux: add <code>--karg=systemd.gpt_auto=0</code> to the <code>bootc install to-filesystem</code> command, before <code>/target</code>. Without it the new system uses every swap partition on the disk (a hibernated Linux loses what was open) and may mount another Linux's home.</p>
+<div class="warn"><p><strong>Careful:</strong> Do not leave out <code>--bootloader none</code>, and do not add <code>--device</code> or <code>--update-firmware</code> to <code>bootupctl</code>. Each of these can write to the <strong>first</strong> EFI partition of the disk, the other system's, or remove its start entry.</p></div>
+<p>Then make the firmware entry, with the number of your EFI partition:</p>
+<pre><code>efibootmgr --create --disk /dev/nvme0n1 --part 5 --label PuzzleOS --loader '\EFI\fedora\shimx64.efi'</code></pre>
+<p>Before you leave, add your EFI partition to the new system's <code>etc/fstab</code>, with the PARTUUID that <code>blkid /dev/nvme0n1p5</code> shows:</p>
+<pre><code>PARTUUID=... /boot/efi vfat umask=0077,shortname=winnt 0 0</code></pre>
+<p>and make <code>etc/systemd/system/bootloader-update.service.d/50-puzzle-own-esp.conf</code> with:</p>
+<pre><code>[Unit]
+RequiresMountsFor=/boot/efi
+ConditionPathIsMountPoint=/boot/efi</code></pre>
+<p>Without these two, a later boot loader update writes to the other system's EFI partition.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="install-manual.html">&larr; Install manual: nothing is done for you</a><a class="next" href="install-with-ai.html">Install with an AI agent</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/by-hand-next-to.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Install with an AI agent: commands and rules - PuzzleOS</title>
+<meta name="description" content="Install with an AI agent: commands and rules - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="install-with-an-ai-agent-commands-and-rules">Install with an AI agent: commands and rules</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#commands">Commands</a></li><li><a href="#what-pzget-checks">What pzget checks</a></li><li><a href="#when-pzai-refuses-to-start">When pzai refuses to start</a></li><li><a href="#the-steps-of-pzdo">The steps of pzdo</a></li><li><a href="#the-sign-in">The sign-in</a></li><li><a href="#the-chosen-disk">The chosen disk</a></li><li><a href="#the-boundary">The boundary</a></li><li><a href="#the-limits-of-the-unit">The limits of the unit</a></li><li><a href="#files">Files</a></li></ul></details>
+<p>Reference for <a href="install-with-ai.html">Install with an AI agent</a>. New in PuzzleOS 0.6 and experimental: it was run once, in a virtual machine, with OpenCode. These commands exist on the console stick only.</p>
+<h2 id="commands">Commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>Who</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>pzget --list</code></td><td>you</td><td>What can be fetched and whether it is here. Uses no network.</td></tr>
+<tr><td><code>pzget browser</code></td><td>you (root)</td><td>Firefox and cage, from Fedora's repositories.</td></tr>
+<tr><td><code>pzget claude</code></td><td>you (root)</td><td>Claude Code from <code>downloads.claude.ai</code>.</td></tr>
+<tr><td><code>pzget opencode</code></td><td>you (root)</td><td>OpenCode from <code>registry.npmjs.org</code>.</td></tr>
+<tr><td><code>pzai claude</code>, <code>pzai opencode</code></td><td>you (root), screen 1</td><td>Start the helper on screen 2, sign in, then start the program on screen 1.</td></tr>
+<tr><td><code>pzai claude console</code></td><td>you (root), screen 1</td><td>The same with an Anthropic Console account.</td></tr>
+<tr><td><code>pzai browser</code></td><td>you (root)</td><td>Open an empty browser on screen 3.</td></tr>
+<tr><td><code>pzai stop</code></td><td>you (root)</td><td>Stop the program, browser, helper and running containers; give root back.</td></tr>
+<tr><td><code>pzai forget</code></td><td>you (root)</td><td>Stop, then forget the chosen disk and the sign-in.</td></tr>
+<tr><td><code>pzai --help</code>, <code>pzget --help</code></td><td>you</td><td>The commands, in short.</td></tr>
+<tr><td><code>pzdo STEP</code></td><td>the AI</td><td>Ask the helper for a step.</td></tr>
+</tbody></table></div>
+<p><code>pzai guard</code> is the helper itself, started by <code>pzai-guard.service</code>.</p>
+<h2 id="what-pzget-checks">What pzget checks</h2>
+<div class="table"><table><thead><tr><th>What</th><th>From</th><th>Check</th><th>What the check does not catch</th></tr></thead><tbody>
+<tr><td>browser</td><td>Fedora packages <code>cage</code>, <code>firefox</code>, <code>dejavu-sans-fonts</code></td><td>Fedora's package signatures (<code>dnf5</code>)</td><td>-</td></tr>
+<tr><td>claude</td><td>version from <code>.../claude-code-releases/stable</code>, then <code>manifest.json</code> and <code>linux-x64/claude</code></td><td>GPG signature of the manifest by Anthropic's key <code>31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE</code> (the public key is on the stick), then SHA-256 and size</td><td>a break-in that gets their signing key</td></tr>
+<tr><td>opencode</td><td>version from <code>opencode.ai/update/api/latest/cli/npm</code>, package <code>@opencode/cli-linux-x64-baseline</code></td><td>SHA-512 of the package, signed with the npm registry's key</td><td>a break-in at the maker's npm account: the maker signs nothing we can check</td></tr>
+</tbody></table></div>
+<p>The version number of <code>claude</code> and <code>opencode</code> comes from an address that nothing signs, so whoever controls it could offer an older, properly signed version. <code>/usr/share/puzzle/ai/minimum.json</code> names the oldest versions the stick takes: when the stick is built, what the makers publish that day, or what the repository says if that is higher or cannot be fetched. A stick older than 90 days warns; older than 180 days it fetches no AI program, and so it does when the clock is before the day it was built. A version that is old but not older than the stick's is still taken.</p>
+<p>The downloads of <code>claude</code> and <code>opencode</code> run as the user <code>pzfetch</code>, over https only, and no install script is run. <code>browser</code> is installed by <code>dnf5</code> as root, with the packages' own scripts; its policy file is written first, so a broken install does not leave a browser without it. A download that moves less than 1000 bytes a second for 120 seconds is given up.</p>
+<p>The memory check adds up both programs, because the sign-in runs them together: the files of the one fetched now, the files of the other one if it is still missing (OpenCode is assumed when you fetch the browser first), and the working memory of both. It refuses when that does not fit into free memory, when Claude Code meets a computer below 4 GB, or when the live system has no room for the files (it then first lets <code>/run</code> use up to 75% of memory). The working-memory figures (browser 700 MB, Claude Code 600 MB, OpenCode 500 MB) are guesses. The browser needs about 270 MB of download and 920 MB of files (Fedora 45, December 2026). Claude Code was 320 MB. A disk already mounted at <code>/var/lib/containers</code> takes the downloads; installed files stay in memory.</p>
+<h2 id="when-pzai-refuses-to-start">When pzai refuses to start</h2>
+<p>Outside the console stick; in <code>puzzle install manual</code>; if the program was not fetched; on another screen than 1; if the stick was not started in UEFI mode; if Claude Code has no browser to sign in with; if <code>ghcr.io</code> cannot be reached; if less memory is free than the programs need; if the block on the local network cannot be shown to work; if the sign-in did not finish. None of these writes to a disk.</p>
+<h2 id="the-steps-of-pzdo">The steps of pzdo</h2>
+<p><code>pzdo ls</code>, <code>pzdo cat NAME</code> and <code>pzdo dump</code> only look and run as the AI's own user. Everything else goes to the helper.</p>
+<div class="table"><table><thead><tr><th>Step</th><th>Needs the chosen disk</th><th>Asks you on screen 2</th><th>Runs</th></tr></thead><tbody>
+<tr><td><code>disks</code></td><td>no</td><td>no</td><td>the list of <code>lsdk</code></td></tr>
+<tr><td><code>disk</code></td><td>no</td><td>the name of the disk</td><td>refused if the stick was not started in UEFI mode</td></tr>
+<tr><td><code>recipe show</code>, <code>set</code>, <code>add NAME</code>, <code>rm NAME</code></td><td>no</td><td>no</td><td><code>set</code> takes recipe text; comments are dropped</td></tr>
+<tr><td><code>partition</code></td><td>yes</td><td>only after <code>write</code></td><td><code>wipefs</code> (whole disk), <code>sgdisk</code> (EFI 600 MiB, /boot 2 GiB, root), <code>wipefs</code> (partitions)</td></tr>
+<tr><td><code>encrypt</code></td><td>yes</td><td>after <code>write</code> yes or no; the passphrase</td><td><code>cryptsetup luksFormat</code>, <code>open</code></td></tr>
+<tr><td><code>format</code></td><td>yes</td><td>if not encrypted, or after <code>write</code></td><td><code>mkfs.fat</code>, <code>mkfs.ext4</code>, <code>mkfs.btrfs</code></td></tr>
+<tr><td><code>mount</code>, <code>umount</code></td><td>yes</td><td>no</td><td>subvolumes <code>root</code> and <code>scratch</code>, <code>/mnt</code>, <code>/var/lib/containers</code></td></tr>
+<tr><td><code>build</code></td><td>yes</td><td>yes or no, with the recipe; added programs 20 at a time</td><td><code>pzmk</code></td></tr>
+<tr><td><code>write</code></td><td>yes</td><td>no</td><td><code>pzdd /mnt</code></td></tr>
+<tr><td><code>user NAME [admin]</code></td><td>yes</td><td>yes or no, then the password</td><td><code>useradd</code>, <code>usermod -aG wheel</code>, <code>passwd</code></td></tr>
+<tr><td><code>enable UNIT</code></td><td>yes</td><td>yes or no</td><td><code>systemctl enable</code>; <code>debug-shell</code> is refused</td></tr>
+<tr><td><code>firstboot LOCALE KEYMAP TIMEZONE</code></td><td>yes</td><td>no</td><td><code>systemd-firstboot</code></td></tr>
+<tr><td><code>key FINGERPRINT</code></td><td>yes</td><td>no</td><td><code>pzkey -f</code></td></tr>
+<tr><td><code>kargs</code></td><td>yes</td><td>no</td><td><code>pzarg</code>, with a line the helper makes from the disk</td></tr>
+<tr><td><code>bootentry</code></td><td>yes</td><td>yes or no</td><td><code>efibootmgr --create</code>, the installer's own entry; <code>write</code> has already made it</td></tr>
+<tr><td><code>check</code></td><td>yes</td><td>no</td><td><code>pzck /mnt</code></td></tr>
+<tr><td><code>seal</code></td><td>yes</td><td>no</td><td><code>pzseal</code></td></tr>
+<tr><td><code>url URL</code></td><td>no</td><td>yes or no</td><td>the browser, only for the sign-in <code>pzai</code> is running; refused to the AI</td></tr>
+<tr><td><code>wait</code>, <code>status</code></td><td>no</td><td>no</td><td>one step runs at a time; a long one goes on</td></tr>
+</tbody></table></div>
+<p>Not possible this way: <code>piece put</code>, Wi-Fi, a layout of your own, more than one disk.</p>
+<p>The exit code is 0 when the step worked, 1 when it failed or was refused, 3 when it is still running.</p>
+<h2 id="the-sign-in">The sign-in</h2>
+<p><code>pzai</code> runs the program's own sign-in (<code>claude auth login --claudeai</code> or <code>--console</code>, <code>opencode auth login opencode --method device</code>) before the AI starts, with all processes of <code>pzai</code> stopped and its home emptied. While it runs, the helper takes one address, asks once, and then takes none. Everything in the address has to match:</p>
+<div class="table"><table><thead><tr><th>Program</th><th>Address</th><th>Must hold</th></tr></thead><tbody>
+<tr><td>Claude Code, claude.ai</td><td><code>https://claude.com/cai/oauth/authorize</code></td><td>client id <code>9d1c250a-e61b-44d9-88ed-5944d1962f5e</code>, <code>response_type=code</code>, PKCE <code>S256</code>, a state, known scopes only, back to <code>http://localhost:PORT/callback</code> where the program, as <code>pzai</code>, waits</td></tr>
+<tr><td>Claude Code, Console</td><td><code>https://platform.claude.com/oauth/authorize</code></td><td>the same</td></tr>
+<tr><td>OpenCode</td><td><code>https://opencode.ai/console/device</code></td><td>a <code>user_code</code>, and no client but <code>opencode-cli</code></td></tr>
+</tbody></table></div>
+<p>Any other parameter is refused. Left out on purpose: pages that show a code to type into Claude Code, API keys, and in OpenCode the sign-ins of other companies (ChatGPT, GitHub Copilot and others). The addresses were taken from Claude Code 2.1.358 and OpenCode 2.6.7; no sign-in has been run.</p>
+<p>The sign-in is kept until a restart or <code>pzai forget</code>, for that program. The browser's home is deleted after it.</p>
+<h2 id="the-chosen-disk">The chosen disk</h2>
+<p>The disk is recognised by name, serial number (or WWN), size, device numbers and the kernel's disk sequence number. All are compared before every write. A disk that is unplugged and plugged in again is refused, and so is one that changed while the list was on the screen. A disk without a serial number cannot be chosen (give a virtual disk one). Tools get <code>/dev/disk/by-diskseq/...</code> when it exists.</p>
+<p>Not offered: the stick itself, a disk that is in use or read-only, and one smaller than 40 GB (<code>pzmk</code> would only refuse it after it was erased). Disk, disk again after every question, and mounts are checked before anything is destroyed. Names and labels read from disks are cut short and kept on one line, on screen 2 and in what the AI gets.</p>
+<h2 id="the-boundary">The boundary</h2>
+<p>The AI program runs as <code>pzai</code> in a transient systemd service, <code>pzai-agent</code>: no new privileges, no capabilities, no device nodes of disks, a read-only system except <code>/var/lib/pzai</code>, an empty <code>/run</code> (no system bus, no systemd, no polkit), no <code>/boot</code>, <code>/mnt</code>, <code>/var/lib/containers</code> or <code>/root</code>, no other users' processes. It has its own pseudo terminal, so it has no console to switch or remap; escape sequences that switch screens or change colours of the Linux console are removed from its output, and so is what would take the console out of UTF-8, where the bytes of ordinary letters can do both. While it runs, the root account is locked and <code>sshd</code> is stopped. The helper listens on <code>/run/puzzle/ai/helper.sock</code> and accepts <code>pzai</code> and root, told apart by the kernel (<code>SO_PEERCRED</code>), which is also what decides between <code>gg. (the AI did it)</code> and <code>gg.</code>.</p>
+<h2 id="the-limits-of-the-unit">The limits of the unit</h2>
+<div class="table"><table><thead><tr><th>Setting</th><th>Effect</th><th>If it is wrong</th></tr></thead><tbody>
+<tr><td><code>IPAddressDeny=</code>, <code>IPAddressAllow=localhost</code></td><td>no private, link-local, shared or multicast address, none of the networks this computer is directly in; DNS goes through <code>systemd-resolved</code> on localhost</td><td>too wide: the program cannot reach its server (also behind a proxy in the local network); not in force: the start is refused after a test packet</td></tr>
+<tr><td><code>SystemCallFilter=@system-service</code>, <code>~@privileged</code></td><td>other system calls fail with "not permitted"</td><td>the program or a tool it runs fails or crashes</td></tr>
+<tr><td><code>MemoryMax=60%</code></td><td>about 2.2 GB of 4; files written to the live system count too</td><td>the program is killed in the middle of the work</td></tr>
+<tr><td><code>TasksMax=512</code></td><td>processes and threads together</td><td>commands fail with "cannot fork"</td></tr>
+<tr><td><code>OOMScoreAdjust=500</code>, <code>OOMPolicy=continue</code></td><td>short of memory, the AI is killed before the helper</td><td>-</td></tr>
+<tr><td><code>PrivateIPC</code>, <code>RemoveIPC</code>, <code>DevicePolicy=closed</code>, <code>KeyringMode=private</code>, <code>UMask=0077</code>, <code>LimitCORE=0</code></td><td>nothing shared or left behind</td><td>unlikely to matter</td></tr>
+</tbody></table></div>
+<p>Not set: <code>MemoryDenyWriteExecute</code> (both programs compile code while they run), <code>PrivateNetwork</code>, <code>ProcSubset</code> (the AI reads <code>/proc/meminfo</code>), <code>~@resources</code>, <code>PrivateUsers</code>. <code>systemd-analyze security</code> rates the unit 1.4.</p>
+<h2 id="files">Files</h2>
+<div class="table"><table><thead><tr><th>Path</th><th>What</th></tr></thead><tbody>
+<tr><td><code>/var/lib/pzai</code></td><td>the AI's home: its sign-in, its instructions (<code>.claude/CLAUDE.md</code>, <code>.config/opencode/AGENTS.md</code>)</td></tr>
+<tr><td><code>/var/lib/pzweb</code></td><td>the browser's home, deleted after the sign-in</td></tr>
+<tr><td><code>/var/lib/puzzle-ai/bin</code></td><td>the fetched programs</td></tr>
+<tr><td><code>/usr/share/puzzle/ai/AGENTS.md</code></td><td>the instructions as they are on the stick</td></tr>
+<tr><td><code>/run/puzzle/aiguard</code></td><td>the chosen disk, which program is signed in</td></tr>
+<tr><td><code>/var/log/puzzle/ai.log</code></td><td>every command of the helper</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Pages"><a class="prev" href="ref-install-manual.html">&larr; Install manual: commands and diagnostics</a><a class="next" href="ref-kernel-by-hand.html">A kernel of your own: options and checks</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/ref-install-with-ai.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

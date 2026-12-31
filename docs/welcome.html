@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Welcome and the PuzzleOS look - PuzzleOS</title>
+<meta name="description" content="Welcome and the PuzzleOS look - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="welcome-and-the-puzzleos-look">Welcome and the PuzzleOS look</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#when-it-opens">When it opens</a></li><li><a href="#the-four-pages">The four pages</a></li><li><a href="#what-the-look-changes">What the look changes</a></li><li><a href="#taking-it-back">Taking it back</a></li></ul></details>
+<p>Welcome is a small window with the first steps. It opens once after your first login and gives Cinnamon, Xfce and GNOME the look of PuzzleOS Base, if you want it. PuzzleOS Base has it. On Cinnamon, Xfce and GNOME it comes with the piece <a href="pieces.html#cinnamon-xfce-and-gnome-the-piece-look"><code>look</code></a>, which you choose when you make the system.</p>
+<div class="warn"><p><strong>Careful:</strong> Welcome and the look are new in 0.6. They were tried in virtual machines only, not on a real computer. On Plasma, Welcome opened at the first login and stayed away at the second. On GNOME and Cinnamon the look was put on and taken back, and the colours and the place of the bar were changed. Xfce was tried too; faults found there were fixed afterwards.</p></div>
+<h2 id="when-it-opens">When it opens</h2>
+<ul>
+<li>Once, at the first login on each desktop. Puzzles share your home folder, so a second puzzle with another desktop opens it once too.</li>
+<li>Never by itself on the live system, on the installer, or after an install by hand or a <a href="install-manual.html">manual install</a>.</li>
+<li>Any time from the menu: <strong>Welcome</strong>.</li>
+</ul>
+<p>Closing the window ends the program. Nothing of it keeps running.</p>
+<p>On GNOME the piece <code>look</code> turns off the "Take Tour" window that GNOME opens at the first login, so there is one greeting and not two. The tour itself is still in the menu, as <strong>Tour</strong>.</p>
+<h2 id="the-four-pages">The four pages</h2>
+<ol>
+<li><strong>Look</strong> (Cinnamon, Xfce and GNOME only). <code>PuzzleOS look</code> or <code>Leave it as it is</code>. The look is applied when you press <strong>Next</strong>. Your files and apps stay as they are.</li>
+<li><strong>Fine-tuning.</strong> Dark or light (with the look), wallpaper, and where the bar is. Changes show at once. A row that cannot work on your desktop is not shown: GNOME can move its bar only with the look, and Plasma has no colours row here (use System Settings). Plasma has a switch for the <a href="dav.html">music bars</a> (new in 0.7).</li>
+<li><strong>What is missing.</strong> Welcome looks for Bluetooth, printing, password storage and an app store on this computer and shows the commands that add what is not there. It never runs them.</li>
+<li><strong>Done.</strong> The Help Center, this handbook, and the button that takes the look back.</li>
+</ol>
+<h2 id="what-the-look-changes">What the look changes</h2>
+<div class="table"><table><thead><tr><th>Desktop</th><th>Changes</th></tr></thead><tbody>
+<tr><td>All three</td><td>Purple folders (other icons are Breeze), Noto Sans, window colours of PuzzleOS with the accent <code>#9a4fcf</code></td></tr>
+<tr><td>Cinnamon</td><td>Panel and menu theme, a 48 pixel panel at the bottom, our logo on the menu button, a clock with the date; the menu bar of the file manager and the desktop icons are off</td></tr>
+<tr><td>Xfce</td><td>One 48 pixel panel at the top with a new menu (Whisker) and taskbar (Docklike), own window frames, the file manager's menu bar off; the dock at the bottom is gone</td></tr>
+<tr><td>GNOME</td><td>Dash to Panel: one bar at the top with our logo on the apps button</td></tr>
+</tbody></table></div>
+<p>Pinned programs are only set where you never chose your own.</p>
+<p>Things the look cannot do:</p>
+<ul>
+<li>GNOME's own menus and pop-ups keep GNOME's grey, and its accent is GNOME's purple, a little different from ours.</li>
+<li>Programs that bring their own icon or theme keep it.</li>
+<li>On GNOME a new GNOME version can break Dash to Panel until it is updated too.</li>
+</ul>
+<h2 id="taking-it-back">Taking it back</h2>
+<p>Press <strong>Undo the PuzzleOS look</strong> on the last page, or choose <code>Leave it as it is</code> on the first. In a terminal:</p>
+<pre><code>puzzle-look status
+puzzle-look apply
+puzzle-look set colours light
+puzzle-look set bar left
+puzzle-look set wallpaper plain
+puzzle-look set dav on
+puzzle-look undo</code></pre>
+<p><code>puzzle-look</code> changes your own settings only; do not use <code>sudo</code>. Before it changes a setting it writes the old value into <code>~/.local/state/puzzleos/look-DESKTOP.json</code>. <code>undo</code> puts exactly those back, also if applying was interrupted.</p>
+<p>A setting you changed yourself in the meantime is <strong>not</strong> overwritten by <code>undo</code>: it names it and leaves it. <code>puzzle-look undo --force</code> puts those back too.</p>
+<p><code>apply</code> run again sets everything again, also what you changed by hand, and says which.</p>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>status</code></td><td>the desktop, whether the look is on, and how many settings were changed</td></tr>
+<tr><td><code>apply</code></td><td>the look on; <code>--colours dark</code> or <code>light</code>, <code>--bar bottom</code>, <code>top</code>, <code>left</code> or <code>right</code></td></tr>
+<tr><td><code>set colours VALUE</code></td><td><code>dark</code> or <code>light</code>, with the look on</td></tr>
+<tr><td><code>set bar VALUE</code></td><td><code>bottom</code>, <code>top</code>, <code>left</code> or <code>right</code></td></tr>
+<tr><td><code>set wallpaper VALUE</code></td><td><code>facets</code>, <code>plain</code> or the full path of a picture</td></tr>
+<tr><td><code>set dav VALUE</code></td><td><code>on</code> or <code>off</code>: the <a href="dav.html">music bars</a>, only on Plasma</td></tr>
+<tr><td><code>undo</code></td><td>the old settings back; <code>--force</code> also over your own later changes</td></tr>
+</tbody></table></div>
+<p><code>--desktop cinnamon</code>, <code>xfce</code>, <code>gnome</code> or <code>plasma</code> before the command names the desktop; without it the one you are using is taken. <code>--json</code> before the command gives an answer for programs.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="desktop.html">&larr; The desktop</a><a class="next" href="quick-settings.html">Quick Settings</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/welcome.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

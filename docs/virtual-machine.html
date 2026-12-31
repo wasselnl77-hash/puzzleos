@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Try it in a virtual machine - PuzzleOS</title>
+<meta name="description" content="Try it in a virtual machine - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="try-it-in-a-virtual-machine">Try it in a virtual machine</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#what-the-vm-needs">What the VM needs</a></li><li><a href="#virt-manager-linux">virt-manager (Linux)</a></li><li><a href="#virtualbox-not-tested">VirtualBox (not tested)</a></li><li><a href="#what-is-different-from-a-real-computer">What is different from a real computer</a></li></ul></details>
+<p>A virtual machine (VM) is a pretend computer in a window. Nothing on your real disk changes, so it is the safest way to look at PuzzleOS.</p>
+<div class="warn"><p><strong>Careful:</strong> PuzzleOS was tested only with QEMU/KVM, the program behind virt-manager and GNOME Boxes. VirtualBox, VMware and Hyper-V are <strong>not tested</strong>.</p></div>
+<h2 id="what-the-vm-needs">What the VM needs</h2>
+<div class="table"><table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td>Processor type</td><td>64-bit (x86-64). A 32-bit VM cannot start it.</td></tr>
+<tr><td>Firmware</td><td><strong>UEFI</strong> (also called EFI). With "BIOS" it does not start. This is off by default in many programs.</td></tr>
+<tr><td>System type, if asked</td><td>Linux, Fedora (64-bit)</td></tr>
+<tr><td>Memory</td><td>4 GB, so your real computer should have 8 GB or more</td></tr>
+<tr><td>Processor cores</td><td>2 or more</td></tr>
+<tr><td>Disk</td><td>40 GB or more. The installer does not list disks under 24 GB.</td></tr>
+<tr><td>Internet</td><td>on: the installer downloads the system (3.5 GB)</td></tr>
+</tbody></table></div>
+<p>Secure Boot may be on or off.</p>
+<h2 id="virt-manager-linux">virt-manager (Linux)</h2>
+<ol>
+<li>Install virt-manager, libvirt, dnsmasq and the UEFI firmware for QEMU. On Arch Linux:</li>
+</ol>
+<pre><code>sudo pacman -S virt-manager qemu-desktop libvirt dnsmasq edk2-ovmf
+sudo systemctl enable --now libvirtd
+sudo usermod -aG libvirt $USER</code></pre>
+<ol start="2">
+<li>Log out and in again, then open virt-manager.</li>
+<li><strong>Create a new virtual machine</strong>, choose <strong>Local install media</strong> and the PuzzleOS ISO. If it does not recognise the system, choose Fedora.</li>
+<li>Give it 4096 MB of memory, 2 processors and a 40 GB disk.</li>
+<li>On the last page tick <strong>Customize configuration before install</strong>. Under <strong>Overview</strong>, set <strong>Firmware</strong> to UEFI. It cannot be changed later. Then choose <strong>Begin Installation</strong>.</li>
+<li>Go on with <a href="install.html">Install PuzzleOS, screen by screen</a>. "Erase this disk" means the disk of the VM, a file.</li>
+</ol>
+<p>If it says that the network <code>default</code> is not active: <code>sudo virsh net-start default</code>.</p>
+<h2 id="virtualbox-not-tested">VirtualBox (not tested)</h2>
+<p>Choose the type Linux, Fedora (64-bit), and turn on EFI in the settings of the VM under <strong>System</strong>.</p>
+<p>"Kernel driver not installed (rc=-1908)" is about the computer VirtualBox runs on, not about PuzzleOS: VirtualBox's own driver is missing there. No VM starts until that is repaired.</p>
+<h2 id="what-is-different-from-a-real-computer">What is different from a real computer</h2>
+<ul>
+<li>No graphics card is passed through, so animations may stutter and games are not a fair test.</li>
+<li>Battery, brightness, Wi-Fi and Bluetooth are missing.</li>
+<li>The service <code>mcelog</code> shows as failed. It reads hardware errors, which a VM does not have.</li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="install.html">&larr; Install PuzzleOS, screen by screen</a><a class="next" href="next-to-windows.html">Install next to Windows</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/virtual-machine.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

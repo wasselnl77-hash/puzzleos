@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "puzzleos-0.9", "date": "2026-12-31", "about": "PuzzleOS", "banner": "puzzleos-09.png",
+      "title": "another major update",
+      "text": "new logo. its a puzzle piece that hasnt slept either. you can also save your whole desktop look now and try a different one, yours comes back if you do nothing. happy new year or whatever, im tired.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/rice.html",
+      "de": {
+        "title": "noch ein großes update",
+        "text": "neues logo. ein puzzleteil, das auch nicht geschlafen hat. außerdem kannst du jetzt deinen ganzen desktop-look speichern und nen anderen ausprobieren, deiner kommt zurück, wenn du nichts machst. frohes neues oder so, ich bin müde."
+      }
+    },
+    {
+      "id": "puzzleos-0.8", "date": "2026-12-29", "about": "PuzzleOS", "banner": "puzzleos-08.png",
+      "title": "major update",
+      "text": "updates dont install themselves anymore. you open this app, you press the button, done. if you want the old way back theres a switch. ok im going to bed.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/updates.html",
+      "de": {
+        "title": "großes update",
+        "text": "updates installieren sich nicht mehr von selbst. app aufmachen, knopf drücken, fertig. wer es wie früher will: gibt nen schalter. ok ich geh schlafen."
+      }
+    },
+    {
+      "id": "hell-mode", "date": "2026-12-27", "about": "PuzzleOS", "banner": "hell-mode.png",
+      "title": "i did the manual install",
+      "text": "took 2 hours and 27 minutes. an ai did the long parts. then i forgot my own username. its in the handbook if you really want to. i wouldnt.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/install-manual.html",
+      "de": {
+        "title": "ich hab die manuelle installation gemacht",
+        "text": "hat 2 stunden und 27 minuten gedauert. die langen teile hat ne ki gemacht. danach hab ich meinen eigenen benutzernamen vergessen. steht im handbuch, falls du das wirklich willst. ich würds lassen."
+      }
+    },
+    {
+      "id": "dssl-moved", "date": "2026-12-27", "about": "DSSL", "banner": "dssl-moved.png",
+      "title": "dssl moved",
+      "text": "its on github now. engine, extension, docs, all in one place. thats it, thats the news.",
+      "link": "https://github.com/wasselnl77-hash/dssl",
+      "de": {
+        "title": "dssl ist umgezogen",
+        "text": "liegt jetzt auf github. engine, erweiterung, anleitung, alles an einem ort. das wars, mehr news gibts nicht."
+      }
+    },
+    {
+      "id": "puzzleos-0.7", "date": "2026-12-27", "about": "PuzzleOS", "banner": "puzzleos-07.png",
+      "title": "less major update",
+      "text": "little bars in the panel that move to your music. theyre off by default. turn them on or dont, i need coffee.",
+      "link": "https://wasselnl77-hash.github.io/puzzleos/docs/dav.html",
+      "de": {
+        "title": "nicht so großes update",
+        "text": "kleine balken in der leiste, die sich zur musik bewegen. sind standardmäßig aus. mach sie an oder nicht, ich brauch kaffee."
+      }
+    }
+  ]
+}

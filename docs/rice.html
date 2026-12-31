@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Rice: save, try and share a look - PuzzleOS</title>
+<meta name="description" content="Rice: save, try and share a look - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="rice-save-try-and-share-a-look">Rice: save, try and share a look</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#save-the-look-you-have">Save the look you have</a></li><li><a href="#try-another-look">Try another look</a></li><li><a href="#give-a-look-to-someone">Give a look to someone</a></li><li><a href="#take-a-look-from-someone">Take a look from someone</a></li><li><a href="#all-commands">All commands</a></li><li><a href="#what-belongs-to-a-rice">What belongs to a rice</a></li><li><a href="#how-it-works">How it works</a></li></ul></details>
+<p><em>New in 0.9.</em> A rice is a whole desktop look: panel, widgets, colours, wallpaper, icons, cursor, fonts, window frames. <code>puzzle rice</code> keeps looks as files, so you can switch between them, try one without risk, and give one to a friend. It works on KDE Plasma, the normal PuzzleOS desktop. It does not work on the other desktops yet.</p>
+<h2 id="save-the-look-you-have">Save the look you have</h2>
+<pre><code>puzzle rice save mine</code></pre>
+<p>It packs your current look into <code>~/.local/share/puzzle-rices/mine.rice</code>. Your desktop does not change. Do this first, before you play around.</p>
+<h2 id="try-another-look">Try another look</h2>
+<pre><code>puzzle rice try puzzleos</code></pre>
+<p><code>puzzleos</code> is the look PuzzleOS comes with; it is always there. The panel goes away for a few seconds and the new look appears. Your open windows stay. Your pinned apps and the icons on your desktop stay yours too.</p>
+<ul>
+<li>You like it: <code>puzzle rice keep</code>. It stays.</li>
+<li>You do not: <code>puzzle rice undo</code>. Your old look is back at once.</li>
+<li>You do nothing: <strong>your old look comes back by itself at the next login.</strong> So if a rice breaks the desktop, log out and in, or restart the computer.</li>
+</ul>
+<p>If you see no desktop at all, press Ctrl+Alt+F3, log in there and type <code>puzzle rice undo</code>.</p>
+<div class="warn"><p><strong>Careful:</strong> Going back also takes back what you changed on the look since then, such as a new widget. After <code>keep</code>, <code>undo</code> still knows the one look before, until you try the next one. Save a look you want to have for good.</p></div>
+<p>Some open programs show the new font or style only after you start them again.</p>
+<h2 id="give-a-look-to-someone">Give a look to someone</h2>
+<pre><code>puzzle rice share mine</code></pre>
+<p>It lists what is in the file, asks, and writes <code>mine.rice</code> into the current folder. Nothing is uploaded; you send the file yourself. Left out are:</p>
+<ul>
+<li>your pinned apps and the icons on your desktop</li>
+<li>places, accounts, addresses and similar settings of widgets</li>
+<li>settings that contain your name, the name of the computer, an e-mail address or a folder of yours</li>
+<li>place and camera data in JPEG and PNG pictures</li>
+</ul>
+<p>Lines in other files that may be about you are shown, and you decide. It cannot find everything, so read the list. For wallpapers, fonts and themes made by other people, check whether you may pass them on.</p>
+<h2 id="take-a-look-from-someone">Take a look from someone</h2>
+<pre><code>puzzle rice get mine.rice</code></pre>
+<p>A link that starts with <code>https://</code> works too. It shows what is inside and asks before it saves. Your desktop changes only with <code>puzzle rice try</code>.</p>
+<div class="warn"><p><strong>Careful:</strong> Widgets, live wallpapers and window effects are small programs. They run with your rights and can read your files. <code>get</code> lists them, and also settings that can start a command, but it cannot say whether they are good. Take a rice only from someone you trust.</p></div>
+<p>If a rice needs something you do not have, it says what, and which Fedora package it comes from. How to add a package: <a href="pieces.html">Building your own system from pieces</a>.</p>
+<h2 id="all-commands">All commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>puzzle rice</code></td><td>Lists your rices, and says which one you are trying or wearing</td></tr>
+<tr><td><code>puzzle rice save NAME</code></td><td>Saves the look of now. <code>--replace</code> writes over a rice with that name</td></tr>
+<tr><td><code>puzzle rice try NAME</code></td><td>Puts it on until the next login</td></tr>
+<tr><td><code>puzzle rice keep</code></td><td>The rice you are trying stays</td></tr>
+<tr><td><code>puzzle rice undo</code></td><td>Back to the look before</td></tr>
+<tr><td><code>puzzle rice show NAME</code></td><td>Lists what is inside, and what can run</td></tr>
+<tr><td><code>puzzle rice rm NAME</code></td><td>Deletes a saved rice, after a question</td></tr>
+<tr><td><code>puzzle rice share NAME</code></td><td>Writes a cleaned file. <code>-o FILE</code> says where; it never overwrites</td></tr>
+<tr><td><code>puzzle rice get LINK-or-FILE</code></td><td>Checks a file, shows it, and saves it. <code>--as NAME</code> gives it another name</td></tr>
+</tbody></table></div>
+<p>A name has 1 to 24 characters: <code>a</code> to <code>z</code>, digits and <code>-</code>, and starts with a letter. None of this needs <code>sudo</code>; as root it refuses. The exit code is 0 if it worked, 1 if not, 2 for a wrong command.</p>
+<h2 id="what-belongs-to-a-rice">What belongs to a rice</h2>
+<ul>
+<li><strong>The desktop:</strong> panels, widgets, wallpaper, lock screen wallpaper, colours, Plasma theme, icons, cursor, fonts, window frames, window effects and scripts that are switched on, splash screen, the GTK settings.</li>
+<li><strong>Programs, only if you have settings of your own:</strong> kitty, Konsole profiles, fastfetch, btop, cava, starship, Kvantum, fontconfig. If a rice has none for a program, yours stay.</li>
+<li><strong>Themes and pictures</strong> from your home folder that the look uses are packed. Those that come with the system are only named.</li>
+</ul>
+<p>Not in a rice: shortcuts, the login screen, the boot screen, anything outside your home folder, the apps themselves, folders of a picture slideshow.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>A <code>.rice</code> file is a compressed archive (tar, gzip) with <code>rice.json</code> and the files below <code>home/</code>. From KDE's settings files only the lines about the look are taken, in both directions: a rice cannot change your browser or your lock screen password rule. Files for any other place, links that leave their folder, more than 300 MB packed or 900 MB unpacked are refused.</p>
+<p>Before the change, the old look is written to <code>~/.local/state/puzzle-rice/before</code>. A small script in <code>/etc/xdg/plasma-workspace/env/</code> looks at login whether a rice was only tried, and puts the old look back before the desktop starts. Nothing runs in the background.</p>
+<nav class="pager" aria-label="Pages"><a class="prev" href="look.html">&larr; Wallpaper, colours and the terminal</a><a class="next" href="gaming.html">Games</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/rice.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>

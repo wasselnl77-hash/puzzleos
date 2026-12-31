@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Windows programs - PuzzleOS</title>
+<meta name="description" content="Windows programs - PuzzleOS">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../index.html"><img src="../icon.svg" alt="" width="32" height="32"> PuzzleOS</a>
+  <nav aria-label="Main">
+<a href="../index.html">Home</a>
+<a href="../docs/features.html">Features</a>
+<a href="../download.html">Download</a>
+<a href="../docs/index.html">Handbook</a>
+  </nav>
+</header>
+<main>
+<h1 id="windows-programs">Windows programs</h1><details class="toc"><summary>On this page</summary><ul><li><a href="#bottles-or-the-piece">Bottles or the piece</a></li><li><a href="#get-bottles">Get Bottles</a></li><li><a href="#get-the-piece">Get the piece</a></li><li><a href="#the-question-before-anything-runs">The question before anything runs</a></li><li><a href="#install-a-program">Install a program</a></li><li><a href="#if-it-does-not-start">If it does not start</a></li><li><a href="#remove-a-program">Remove a program</a></li><li><a href="#remove-the-piece">Remove the piece</a></li><li><a href="#where-the-files-are">Where the files are</a></li><li><a href="#what-usually-does-not-work">What usually does not work</a></li><li><a href="#games">Games</a></li><li><a href="#viruses">Viruses</a></li><li><a href="#does-my-program-work">Does my program work?</a></li><li><a href="#related">Related</a></li></ul></details>
+<p>This page is for you if you come from Windows: how to try a <code>.exe</code> or <code>.msi</code> on PuzzleOS, how to remove it again, and what usually does not work. It is new in PuzzleOS 0.6.</p>
+<div class="warn"><p><strong>Careful:</strong> only a few small programs were tried, in a virtual machine: see <a href="#does-my-program-work">Does my program work?</a>. In Bottles, only an editor. Expect to find things out yourself.</p></div>
+<p>Windows programs run through <strong>Wine</strong>, a free program that stands in for Windows. It is not Windows and not a virtual machine. Some programs work well, some partly, some not at all.</p>
+<p>Do not count on a program because you need it. These generally <strong>do not work</strong>: games and programs with anti-cheat that runs inside the Windows kernel, programs that need their own Windows driver, and some installers. The full list is <a href="#what-usually-does-not-work">further down</a>.</p>
+<p>Look for a Linux program first (<a href="installing-software.html">Installing software</a>). It is usually less trouble.</p>
+<h2 id="bottles-or-the-piece">Bottles or the piece</h2>
+<div class="table"><table><thead><tr><th></th><th>Bottles</th><th>The <code>windows</code> piece</th></tr></thead><tbody>
+<tr><td>What it is</td><td>an app from Flathub</td><td>Wine, winetricks and Bottles in your own system</td></tr>
+<tr><td>How you get it</td><td><code>flpkg install bottles</code></td><td>add the piece and build (<a href="pieces.html">Pieces</a>)</td></tr>
+<tr><td>Where programs live</td><td>in "bottles", each a separate Windows folder</td><td>in <code>~/.wine</code> (Wine) or in bottles</td></tr>
+<tr><td>Your files</td><td>Bottles sees only the file you open</td><td>a program run with Wine can read and change all your files</td></tr>
+<tr><td>Double-click offers</td><td><strong>Open in Bottles</strong></td><td><strong>Run</strong> and <strong>Open in Bottles</strong></td></tr>
+</tbody></table></div>
+<p><strong>Start with Bottles.</strong> It needs no rebuild, it keeps programs apart, and you can throw a bottle away. Take the piece if you want programs started straight from a double-click with entries in the start menu, or if you need <code>winetricks</code> (a helper that adds Windows parts such as fonts and runtimes to Wine).</p>
+<h2 id="get-bottles">Get Bottles</h2>
+<pre><code>flpkg install bottles</code></pre>
+<p>It is a large download: the app and the GNOME parts it runs on are already about 620 MB (1.7 GB on disk), and more parts come with them. You need less if you have some of them. At its first start Bottles also downloads its own copy of Wine from the Bottles project, so it needs the internet then. With its first bottle that was another 3.3 GB in your home folder. Bottles also shows a window that asks for a donation: you can close it.</p>
+<h2 id="get-the-piece">Get the piece</h2>
+<p>On a running PuzzleOS, if you have no recipe yet (use your own desktop and shell):</p>
+<pre><code>sudo pzinit --desktop plasma --shell bash --piece windows</code></pre>
+<p>If you have a recipe already:</p>
+<pre><code>sudo pzadd windows</code></pre>
+<p>Then build, switch and restart:</p>
+<pre><code>sudo pzmk
+sudo pzsw</code></pre>
+<p>After the restart, fetch Bottles once:</p>
+<pre><code>flatpak preinstall -y --system</code></pre>
+<p>The packages of the piece are about 500 MB to download and 2.2 GB on disk, worked out from Fedora 45's package lists against a Plasma PuzzleOS. A smaller desktop may need somewhat more. Bottles comes on top, with the sizes above. <code>pzsw</code> and <code>pzback</code> work as for every piece.</p>
+<p>Wine from the piece brings what .NET programs and web pages inside programs usually ask for (called Mono and Gecko), so it should not need the internet to start a program. In our test Wine did not ask to download them. A test without internet, and one with a .NET program, are still missing.</p>
+<p>The piece adds no service. When no Windows program is running, Wine is not running either.</p>
+<p><strong>The piece loosens one security rule.</strong> SELinux, the guard that limits what programs may do, stops 32-bit Windows programs on systems built like PuzzleOS. The piece adds one rule, called <code>puzzleos-wine</code>, that lets the kernel (the core of the system) accept program libraries that are changed while they load. Everything else SELinux forbids stays forbidden. Without the piece the rule is not there, and removing the piece removes it.</p>
+<h2 id="the-question-before-anything-runs">The question before anything runs</h2>
+<p>A double-click on a <code>.exe</code>, <code>.msi</code> or <code>.lnk</code> file never runs it at once, also not on a USB stick. A small window shows:</p>
+<ul>
+<li>the file name and its size,</li>
+<li>where it was downloaded from, if the browser wrote that down (many do not; no address does not mean safe),</li>
+<li>the reminder that a Windows program can read and change your files.</li>
+</ul>
+<p>Then you choose <strong>Run</strong> (with the piece), <strong>Open in Bottles</strong> (if Bottles is there) or <strong>Cancel</strong>. Cancel is preselected, so Enter, Escape and closing the window start nothing. Without Wine and without Bottles the window only says how to get them.</p>
+<p>A file is only offered if it begins the way such a file does. Wine runs anything else it is given as a Linux program, so a script that is merely named <code>setup.exe</code> is not started. A shortcut (<code>.lnk</code>) can still point to something else than its name says, so the window says so.</p>
+<p>On Plasma, the file manager Dolphin may ask its own question first ("Would you like to launch this file?"). Our window comes after it, so you answer twice. On Xfce only our window comes.</p>
+<p>The question never runs anything as root (the administrator). Do not use <code>sudo wine</code> either: the program could then change the whole computer.</p>
+<p>A file whose name or folder holds <code>"</code>, <code>`</code>, <code>$</code>, <code>\</code> or a line break is not started. Rename it first.</p>
+<p>The question is for opening files. It does not come up when you type <code>wine file.exe</code> in a terminal, or when you start a program you installed from the start menu. If you choose another program under <strong>Open With</strong> and make it remember that, your choice wins over the question.</p>
+<h2 id="install-a-program">Install a program</h2>
+<h3 id="with-bottles">With Bottles</h3>
+<ol>
+<li>Open Bottles and make a new bottle. Give it a name and choose the environment (for a normal program, the one for applications).</li>
+<li>Open the bottle, press <strong>Run Executable</strong> and pick the installer.</li>
+<li>Follow the installer's own windows.</li>
+</ol>
+<p>Or double-click the installer, choose <strong>Open in Bottles</strong> and pick the bottle. Then Bottles gets this one file only. An installer that needs other files beside it will not find them. Let Bottles see that folder, then try again:</p>
+<pre><code>flatpak override --user --filesystem=xdg-download com.usebottles.bottles</code></pre>
+<h3 id="with-wine-the-piece">With Wine (the piece)</h3>
+<ol>
+<li>Double-click the installer and choose <strong>Run</strong>. The first time, Wine sets up the folder <code>.wine</code> in your home folder. That can take a few minutes. A message says so, and Wine shows a small window while it works. Wait for it.</li>
+<li>Follow the installer's own windows.</li>
+<li>Look for the program in the start menu, under <strong>Wine</strong>. Some programs also put an icon on the desktop.</li>
+</ol>
+<p>To run a program that needs no installer, double-click it and choose <strong>Run</strong>. It runs from where it is, so a program on a USB stick needs the stick to stay in. A program that wants to write beside itself cannot do that on a read-only disk; copy it into your home folder first.</p>
+<p>A program can set itself to start with Windows. Wine then starts it whenever you run <strong>any</strong> Windows program. It does not start when you log in to PuzzleOS.</p>
+<h2 id="if-it-does-not-start">If it does not start</h2>
+<ul>
+<li><strong>A message says Wine could not start it, or nothing happens with any program.</strong> The folder <code>.wine</code> may be broken or only half made (for example after the computer was switched off during the first start). Move <code>~/.wine</code> to the trash and try again. Programs installed in it and what they saved there go with it: copy your work out first.</li>
+<li><strong>After a system update a program that worked stops working.</strong> Type <code>wineboot -u</code> in a terminal. It brings <code>.wine</code> up to date with the new Wine. Wine may not notice by itself on PuzzleOS (not tested).</li>
+<li><strong>32-bit programs</strong> need nothing extra with the piece. Very old 16-bit programs may not run.</li>
+<li><strong>Bottles opens its main window and forgets the file.</strong> That can happen at its very first start, while it sets itself up. Finish that, then open the file again.</li>
+<li>To see the error text, type <code>wine "/path/to/the/file.exe"</code> in a terminal. This starts it at once, without the question. On Plasma, <code>xdg-open file.exe</code> in a terminal is refused; that is KDE's own rule.</li>
+</ul>
+<h2 id="remove-a-program">Remove a program</h2>
+<ul>
+<li><strong>Wine:</strong> open <strong>Remove Windows programs</strong> in the application menu (or type <code>wine uninstaller</code>), pick the program and remove it. Files the program saved may stay behind.</li>
+<li><strong>Bottles:</strong> delete the bottle. This removes the program and everything it saved inside the bottle, so copy your work out first.</li>
+<li><strong>Everything Wine ever installed:</strong> move <code>~/.wine</code> to the trash. This also deletes settings and files that programs saved in there.</li>
+</ul>
+<h2 id="remove-the-piece">Remove the piece</h2>
+<pre><code>sudo pzrm windows
+sudo pzmk
+sudo pzsw</code></pre>
+<p>After the restart Wine and winetricks are gone. Your home folder and your apps are not touched, so these stay:</p>
+<div class="table"><table><thead><tr><th>What stays</th><th>How to remove it</th></tr></thead><tbody>
+<tr><td><code>~/.wine</code>, with every program installed with Wine and what they saved there</td><td>move it to the trash</td></tr>
+<tr><td>Start menu entries of those programs, which no longer work</td><td>delete <code>~/.local/share/applications/wine/</code>, <code>~/.config/menus/applications-merged/wine*</code> and <code>~/.local/share/desktop-directories/wine*</code></td></tr>
+<tr><td>Icons those programs put on your desktop</td><td>delete them</td></tr>
+<tr><td>The app Bottles</td><td><code>flatpak uninstall com.usebottles.bottles</code></td></tr>
+<tr><td>Your bottles and Bottles' settings</td><td>move <code>~/.var/app/com.usebottles.bottles</code> to the trash</td></tr>
+</tbody></table></div>
+<p>The question for <code>.exe</code> files stays, as it is in every PuzzleOS. Without Wine and Bottles it only says how to get them.</p>
+<h2 id="where-the-files-are">Where the files are</h2>
+<div class="table"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody>
+<tr><td>Wine's "C:" drive</td><td><code>~/.wine/drive_c</code></td></tr>
+<tr><td>Programs installed with Wine</td><td><code>~/.wine/drive_c/Program Files</code> and <code>Program Files (x86)</code></td></tr>
+<tr><td>Settings and saved data of those programs</td><td>mostly <code>~/.wine/drive_c/users/anna/AppData</code></td></tr>
+<tr><td>Bottles</td><td><code>~/.var/app/com.usebottles.bottles/data/bottles/bottles/NAME/drive_c</code></td></tr>
+<tr><td>Start menu entries made by Wine</td><td><code>~/.local/share/applications/wine/</code></td></tr>
+</tbody></table></div>
+<p><code>~</code> is your home folder. In a file manager, show hidden files to see these folders. Wine shows your whole system to a program as the drive <code>Z:</code>, and by default your Documents folder inside Windows is your real one. All of this is part of the <a href="put.html">Put</a> snapshots, and large programs take space there too.</p>
+<p>PuzzleOS stops Wine from registering its own file types, so your <code>.txt</code> or <code>.pdf</code> files do not suddenly open in a Windows program.</p>
+<h2 id="what-usually-does-not-work">What usually does not work</h2>
+<ul>
+<li>Games and programs with <strong>anti-cheat that runs inside the Windows kernel</strong>. They do not work. Other anti-cheat depends on the game, and many online games refuse to run.</li>
+<li>Programs with <strong>strong copy protection</strong> or a USB licence key.</li>
+<li><strong>Drivers</strong>: most things that talk to special hardware through its own Windows driver (printers, audio interfaces, scanners, VPN programs). Use the Linux driver if there is one.</li>
+<li><strong>Some installers</strong> stop with an error or a blank window.</li>
+<li>Apps from the Microsoft Store.</li>
+</ul>
+<h2 id="games">Games</h2>
+<p>For Windows games, use Steam and its tool Proton, not this piece: see <a href="gaming.html">Games</a>.</p>
+<h2 id="viruses">Viruses</h2>
+<div class="warn"><p><strong>Careful:</strong> Wine is not a protective box. A Windows virus started with Wine can damage or steal your files, just as it could on Windows. Run only programs you trust, from the maker's own website.</p></div>
+<p>Bottles from Flathub is closed off from most of your files, but it still has the network, and whatever you give a bottle access to is open to the programs in it. It is not a promise of safety either.</p>
+<p><code>winetricks</code> and Bottles download extra parts from other places than Fedora and Flathub when you ask them to.</p>
+<h2 id="does-my-program-work">Does my program work?</h2>
+<ol>
+<li>Search for it in the WineHQ Application Database at <code>https://appdb.winehq.org</code>. Read the newest reports and look at the Wine version they used.</li>
+<li>Try it, in its own bottle if you can.</li>
+</ol>
+<p>What we tried ourselves, in a virtual machine on 26 and 27 December 2026. With the piece:</p>
+<div class="table"><table><thead><tr><th>Program</th><th>What happened</th></tr></thead><tbody>
+<tr><td>7-Zip 23.01, 32-bit installer (<code>.exe</code>)</td><td>installs, adds its menu entries, starts</td></tr>
+<tr><td>7-Zip 23.01, 64-bit installer (<code>.msi</code>)</td><td>its first window opens; not installed to the end</td></tr>
+<tr><td>PuTTY 0.85, 32-bit</td><td>its window opens; no connection was made</td></tr>
+<tr><td>Wine's own Notepad, 32-bit and 64-bit</td><td>starts</td></tr>
+</tbody></table></div>
+<p>With Bottles, on a PuzzleOS without the piece: installed with <code>flpkg install bottles</code> (4 minutes here), made a bottle of the kind "Application" (about 4 minutes), double-clicked a copy of Wine's Notepad, <strong>Open in Bottles</strong>, chose the bottle: the program starts.</p>
+<p>That says nothing about larger programs.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="installing-software.html">Installing software</a></li>
+<li><a href="pieces.html">Building your own system from pieces</a></li>
+<li><a href="gaming.html">Games</a></li>
+</ul>
+<nav class="pager" aria-label="Pages"><a class="prev" href="nvidia.html">&larr; NVIDIA graphics (test version)</a><a class="next" href="development.html">Programming on PuzzleOS</a></nav>
+<p class="src"><a href="https://github.com/wasselnl77-hash/puzzleos/blob/main/docs/manual/windows-programs.md">Source of this page</a></p>
+</main>
+<footer>
+  <p>PuzzleOS 0.9 is early work, made by one person and an AI. Own code: Apache License 2.0.
+  <a href="https://github.com/wasselnl77-hash/puzzleos">Source</a> &middot;
+  <a href="https://github.com/wasselnl77-hash/puzzleos/issues">Report a problem</a> &middot;
+  <a href="https://buymeacoffee.com/wassel">Buy me a coffee</a></p>
+  <p>Built on Fedora, Universal Blue and KDE. Not affiliated with any of them. This site has no JavaScript, no cookies and no tracking.</p>
+</footer>
+</body>
+</html>
