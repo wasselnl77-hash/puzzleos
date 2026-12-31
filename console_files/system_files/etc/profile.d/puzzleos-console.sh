@@ -14,6 +14,7 @@ LOGO=/usr/share/puzzleos/fastfetch-logo.txt
 ROWS=$(stty size 2>/dev/null | cut -d" " -f1)
 if [ -r "$LOGO" ] && { [ "${ROWS:-0}" -eq 0 ] || [ "$ROWS" -ge 40 ]; }; then
     # $1 and $2 in the logo file are colour markers (fastfetch): the piece purple, its eye in the terminal's own colour
+    printf '\033[95m'
     sed -e "s/\\\$1/$(printf '\033[95m')/g" -e "s/\\\$2/$(printf '\033[39m')/g" "$LOGO"
     printf '\033[0m'
 fi
