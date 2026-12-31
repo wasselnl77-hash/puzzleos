@@ -198,7 +198,7 @@ An option has a `default` and a table `packages` that maps each allowed value to
 | `printing` | extra | CUPS, printer and scanner tools, Avahi; enables the CUPS and Avahi units. |
 | `gaming` | extra | Steam, Gamescope, MangoHud, GameMode. |
 | `drunk` | extra | [Drunk](https://github.com/wasselnl77-hash/drunk) 0.2, a launcher that runs Roblox at a lower resolution, and Sober (Flathub), which runs Roblox. Its `build.sh` downloads Drunk from GitHub and checks its SHA-256. Conflicts with `none`. New in 0.9, not built in an image yet. |
-| `coal` | extra | [Coal](https://github.com/wasselnl77-hash/coal) 0.4, a small programming language: compiler, library, examples and guide in `/usr/lib/coal`, the command `coal`. Its `build.sh` downloads it from GitHub and checks its SHA-256. New in 0.9, not built in an image yet. |
+| `coal` | extra | [Coal](https://github.com/wasselnl77-hash/coal) 0.5, a small programming language: compiler, library, examples and guide in `/usr/lib/coal`, the command `coal`. Its `build.sh` downloads it from GitHub and checks its SHA-256. New in 0.9, not built in an image yet. |
 | `windows` | extra | Wine, winetricks, Bottles (Flathub): [Windows programs](windows-programs.md). Its `build.sh` stops Wine from adding file types. New in 0.6; a few small programs were tried in a virtual machine. |
 | `dev` | extra | Compilers, build tools, debuggers, git, tmux. Option `editor`: `neovim` (default), `helix`, `vim`, `emacs`. |
 | `office` | extra | LibreOffice Writer, Calc, Impress, English and German spell checking, a PDF viewer. |

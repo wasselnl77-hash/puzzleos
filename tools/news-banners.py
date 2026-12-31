@@ -54,6 +54,12 @@ def you_decide(q):
     q.drawEllipse(QRectF(776, 136, 128, 128))
 
 
+def sleepy(q):
+    wall(q, 900, 900, 2500)
+    text(q, 70, 268, "0.9", font(210))
+    QSvgRenderer(SHARE + "/icons/hicolor/scalable/apps/puzzleos.svg").render(q, QRectF(740, 20, 360, 360))
+
+
 def music(q):
     wall(q, 1100, 200, 2300)
     text(q, 70, 268, "0.7", font(210))
@@ -82,6 +88,7 @@ def dssl(q):
     q.drawPath(path)
 
 
+banner("puzzleos-09", sleepy)
 banner("puzzleos-08", you_decide)
 banner("puzzleos-07", music)
 banner("hell-mode", hell)
